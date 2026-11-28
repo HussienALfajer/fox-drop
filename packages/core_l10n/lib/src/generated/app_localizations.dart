@@ -400,6 +400,54 @@ abstract class AppLocalizations {
   /// **'تعذّر الاتصال بالخادم، حاول مرة أخرى'**
   String get signInError;
 
+  /// Under the number step's heading: says up front that the code comes over WhatsApp (customer sign-in, owner 2026-11-28).
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم جوالك عليه واتساب، وسنرسل لك رمز الدخول'**
+  String get signInPhoneIntro;
+
+  /// attempts_used: five wrong tries of one code (customer sign-in, owner 2026-11-28).
+  ///
+  /// In ar, this message translates to:
+  /// **'استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً'**
+  String get signInAttemptsUsed;
+
+  /// app_check_failed; it can hit a genuine phone too (architecture §22 item 9), so it blames nobody (customer sign-in, owner 2026-11-28).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من هذا التطبيق. حدّثه من المتجر وحاول مرة أخرى، أو تواصل مع الدعم.'**
+  String get signInAppCheckFailed;
+
+  /// The code's delivery status: sent to WhatsApp (customer sign-in; needs the server slice in the backlog).
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل'**
+  String get signInStatusSent;
+
+  /// The code's delivery status, on WhatsApp's delivery receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إلى واتساب'**
+  String get signInStatusDelivered;
+
+  /// The code's status after the sixth digit, while the server checks it.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق…'**
+  String get signInStatusChecking;
+
+  /// The code's delivery status after 15 s with no receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم'**
+  String get signInStatusLate;
+
+  /// The tag beside an optional field's label (Core/Text field, every app).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get fieldOptional;
+
   /// Ends the session on this device.
   ///
   /// In ar, this message translates to:
@@ -615,6 +663,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يجب الموافقة على الشروط للمتابعة'**
   String get customerProfileTermsRequired;
+
+  /// Under «أكمل بياناتك»'s heading (customer sign-in, owner 2026-11-28).
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة أخيرة، ليصل طلبك باسمك'**
+  String get customerProfileIntro;
+
+  /// The birthday field's placeholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get customerProfileBirthdayHint;
+
+  /// invalid_birthday: a date that is not in the past.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخاً قبل اليوم'**
+  String get customerProfileInvalidBirthday;
+
+  /// The link to the terms inside customerProfileTerms (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get customerProfileTermsLink;
+
+  /// The link to the privacy policy inside customerProfileTerms (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get customerProfilePrivacyLink;
+
+  /// Closes the date sheet with the chosen date.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get customerDatePickerDone;
+
+  /// The checkout code field for a guest (CU §5.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لاستخدام الأكواد'**
+  String get customerCodesSignIn;
+
+  /// The guest's invitation inside «طلباتي», and that reason's title (owner 2026-11-24).
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لترى طلباتك'**
+  String get customerGuestOrders;
+
+  /// The guest's invitation inside «حسابي», and that reason's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتحفظ عناوينك وأكوادك ومفضلتك'**
+  String get customerGuestAccount;
+
+  /// The sign-in's title when checkout asked for it (owner 2026-11-29).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك جاهز، بقي تأكيد رقمك وبياناتك'**
+  String get customerSignInReasonCheckout;
+
+  /// The line under the checkout title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنعيدك إلى طلبك فوراً'**
+  String get customerSignInReturnCheckout;
+
+  /// The success header's line for every entry but checkout (2026-11-29).
+  ///
+  /// In ar, this message translates to:
+  /// **'سنعيدك إلى حيث كنت'**
+  String get customerSignInReturnBack;
+
+  /// The number of items on the waiting order in the sign-in.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صنف واحد} =2{صنفان} few{{count} أصناف} other{{count} صنفاً}}'**
+  String customerSignInItems(int count);
+
+  /// The success of a new account, before «أكمل بياناتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق من رقمك'**
+  String get customerSignInPhoneVerified;
+
+  /// The line under customerSignInPhoneVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقيت بياناتك، ثم نعيدك إلى طلبك'**
+  String get customerSignInNextDetails;
+
+  /// The checkout step line's second step, after customerCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك'**
+  String get customerCheckoutStepPhone;
+
+  /// The checkout step line's third step: «أكمل بياناتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك'**
+  String get customerCheckoutStepDetails;
+
+  /// The checkout step line's last step.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get customerCheckoutStepOrder;
+
+  /// The «طلباتي» reason's line (title customerGuestOrders).
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة'**
+  String get customerSignInReasonOrdersLine;
+
+  /// The «حسابي» reason's line (title customerGuestAccount).
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب واحد يحفظ كل شيء، على أي هاتف'**
+  String get customerSignInReasonAccountLine;
+
+  /// The addresses reason's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتحفظ عناوينك'**
+  String get customerSignInReasonAddresses;
+
+  /// The addresses reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة'**
+  String get customerSignInReasonAddressesLine;
+
+  /// The «أكوادي» reason's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لترى أكوادك'**
+  String get customerSignInReasonCodes;
+
+  /// The «أكوادي» reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوماتك وعروضك في مكان واحد'**
+  String get customerSignInReasonCodesLine;
+
+  /// The notifications reason's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لترى إشعاراتك'**
+  String get customerSignInReasonNotifications;
+
+  /// The notifications reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة طلبك وعروضك، أولاً بأول'**
+  String get customerSignInReasonNotificationsLine;
+
+  /// The heart's reason, with the restaurant's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتحفظ {restaurant} في مفضلتك'**
+  String customerSignInReasonFavourite(String restaurant);
+
+  /// The heart's reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجده في «المفضلة» متى عدت إليه'**
+  String get customerSignInReasonFavouriteLine;
+
+  /// A banner's code reason, with the code.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتستخدم الكود {code}'**
+  String customerSignInReasonBannerCode(String code);
+
+  /// A banner's code reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحفظ في «أكوادي» ويُطبّق عند الدفع'**
+  String get customerSignInReasonBannerCodeLine;
+
+  /// The «أبلغ عن سعر مختلف» reason's title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتبلغ عن سعر مختلف'**
+  String get customerSignInReasonPriceReport;
+
+  /// The «أبلغ عن سعر مختلف» reason's line.
+  ///
+  /// In ar, this message translates to:
+  /// **'نراجع البلاغ مع المطعم ونصحح السعر'**
+  String get customerSignInReasonPriceReportLine;
 
   /// Saves a form.
   ///

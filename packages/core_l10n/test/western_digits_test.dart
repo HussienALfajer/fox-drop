@@ -45,6 +45,7 @@ void main() {
       l10n.signInResendInSpoken(60),
       l10n.signInResendInSpoken(5),
       l10n.customerCheckoutStepOf(2, 4, 'رقمك'),
+      l10n.customerSignInItems(3),
       l10n.signInTryLater(12),
       l10n.signInResendWait(30),
       l10n.signInWrongCode(3),
@@ -64,6 +65,23 @@ void main() {
     expect(l10n.signInResendInSpoken(5), 'يمكنك طلب رمز جديد بعد 5 ثوانٍ');
     expect(l10n.signInResendInSpoken(60), 'يمكنك طلب رمز جديد بعد 60 ثانية');
     expect(l10n.customerCheckoutStepOf(2, 4, 'رقمك'), 'الخطوة 2 من 4: رقمك');
+  });
+
+  // The sign-in's waiting order and reasons (customer sign-in, owner 2026-11-28).
+  test('the sign-in counts its items and names the object', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(l10n.customerSignInItems(1), 'صنف واحد');
+    expect(l10n.customerSignInItems(2), 'صنفان');
+    expect(l10n.customerSignInItems(3), '3 أصناف');
+    expect(l10n.customerSignInItems(12), '12 صنفاً');
+    expect(
+      l10n.customerSignInReasonFavourite('مطعم بيت الشام'),
+      'سجّل الدخول لتحفظ مطعم بيت الشام في مفضلتك',
+    );
+    expect(
+      l10n.customerSignInReasonBannerCode('FOX20'),
+      'سجّل الدخول لتستخدم الكود FOX20',
+    );
   });
 
   // The formatters of AP §4.7 and CU §4.6.

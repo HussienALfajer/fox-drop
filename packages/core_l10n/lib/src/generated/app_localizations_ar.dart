@@ -203,6 +203,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInError => 'تعذّر الاتصال بالخادم، حاول مرة أخرى';
 
   @override
+  String get signInPhoneIntro =>
+      'أدخل رقم جوالك عليه واتساب، وسنرسل لك رمز الدخول';
+
+  @override
+  String get signInAttemptsUsed =>
+      'استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً';
+
+  @override
+  String get signInAppCheckFailed =>
+      'تعذّر التحقق من هذا التطبيق. حدّثه من المتجر وحاول مرة أخرى، أو تواصل مع الدعم.';
+
+  @override
+  String get signInStatusSent => 'أُرسل';
+
+  @override
+  String get signInStatusDelivered => 'وصل إلى واتساب';
+
+  @override
+  String get signInStatusChecking => 'جارٍ التحقق…';
+
+  @override
+  String get signInStatusLate =>
+      'لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم';
+
+  @override
+  String get fieldOptional => 'اختياري';
+
+  @override
   String get signOut => 'تسجيل الخروج';
 
   @override
@@ -326,6 +354,126 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerProfileTermsRequired => 'يجب الموافقة على الشروط للمتابعة';
+
+  @override
+  String get customerProfileIntro => 'خطوة أخيرة، ليصل طلبك باسمك';
+
+  @override
+  String get customerProfileBirthdayHint => 'اختر التاريخ';
+
+  @override
+  String get customerProfileInvalidBirthday => 'اختر تاريخاً قبل اليوم';
+
+  @override
+  String get customerProfileTermsLink => 'الشروط';
+
+  @override
+  String get customerProfilePrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get customerDatePickerDone => 'تم';
+
+  @override
+  String get customerCodesSignIn => 'سجّل الدخول لاستخدام الأكواد';
+
+  @override
+  String get customerGuestOrders => 'سجّل الدخول لترى طلباتك';
+
+  @override
+  String get customerGuestAccount =>
+      'سجّل الدخول لتحفظ عناوينك وأكوادك ومفضلتك';
+
+  @override
+  String get customerSignInReasonCheckout =>
+      'طلبك جاهز، بقي تأكيد رقمك وبياناتك';
+
+  @override
+  String get customerSignInReturnCheckout => 'سنعيدك إلى طلبك فوراً';
+
+  @override
+  String get customerSignInReturnBack => 'سنعيدك إلى حيث كنت';
+
+  @override
+  String customerSignInItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنفاً',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerSignInPhoneVerified => 'تم التحقق من رقمك';
+
+  @override
+  String get customerSignInNextDetails => 'بقيت بياناتك، ثم نعيدك إلى طلبك';
+
+  @override
+  String get customerCheckoutStepPhone => 'رقمك';
+
+  @override
+  String get customerCheckoutStepDetails => 'بياناتك';
+
+  @override
+  String get customerCheckoutStepOrder => 'الطلب';
+
+  @override
+  String get customerSignInReasonOrdersLine =>
+      'تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة';
+
+  @override
+  String get customerSignInReasonAccountLine =>
+      'حساب واحد يحفظ كل شيء، على أي هاتف';
+
+  @override
+  String get customerSignInReasonAddresses => 'سجّل الدخول لتحفظ عناوينك';
+
+  @override
+  String get customerSignInReasonAddressesLine =>
+      'اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة';
+
+  @override
+  String get customerSignInReasonCodes => 'سجّل الدخول لترى أكوادك';
+
+  @override
+  String get customerSignInReasonCodesLine => 'خصوماتك وعروضك في مكان واحد';
+
+  @override
+  String get customerSignInReasonNotifications => 'سجّل الدخول لترى إشعاراتك';
+
+  @override
+  String get customerSignInReasonNotificationsLine =>
+      'حالة طلبك وعروضك، أولاً بأول';
+
+  @override
+  String customerSignInReasonFavourite(String restaurant) {
+    return 'سجّل الدخول لتحفظ $restaurant في مفضلتك';
+  }
+
+  @override
+  String get customerSignInReasonFavouriteLine =>
+      'تجده في «المفضلة» متى عدت إليه';
+
+  @override
+  String customerSignInReasonBannerCode(String code) {
+    return 'سجّل الدخول لتستخدم الكود $code';
+  }
+
+  @override
+  String get customerSignInReasonBannerCodeLine =>
+      'يُحفظ في «أكوادي» ويُطبّق عند الدفع';
+
+  @override
+  String get customerSignInReasonPriceReport =>
+      'سجّل الدخول لتبلغ عن سعر مختلف';
+
+  @override
+  String get customerSignInReasonPriceReportLine =>
+      'نراجع البلاغ مع المطعم ونصحح السعر';
 
   @override
   String get customerSave => 'حفظ';
