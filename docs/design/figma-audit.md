@@ -39,12 +39,13 @@ Every count must be zero before the next batch; there are no tolerated findings.
 | `screenSize`                   | On a flow page, a screen frame not 390 × 844, 360 × 800 or 430 × 932 (surfaces.md; other surfaces add theirs when they start)                                               |
 | `iconStroke`                   | A vector inside a `…/Icon/…` component whose stroke is not 1.5 (rules.md, Icons)                                                                                            |
 | `unboundControlSize`           | An interactive component (`TARGETS`) whose height, minimum height or labelled field's `Box` height is not bound to `size/*` (rules.md, Size and touch)                      |
+| `escapedEntities`              | A component or set description holding an HTML entity (`&#39;`); Figma escapes a straight apostrophe when a script sets a description, so descriptions use `’` (rules.md)   |
 
-**Exempt:** the «🧪 Explorations» page; inside the library, the documentation frames around the components, except that their bound colours must still match their variables (`fallbackMismatch`); text named `Expected fail` (the contrast matrix's forbidden pairs, shown on purpose); decoration under `…/Decor/…` and the identity's assets under `…/Brand/…` for paints, radii, raw shapes and layer names (rules.md, Components and screens).
+**Exempt:** the «🧪 Explorations» page; inside the library, the documentation frames around the components, except that their bound colours must still match their variables (`fallbackMismatch`); text named `Expected fail` (the contrast matrix's forbidden pairs, shown on purpose); decoration under `…/Decor/…` and the identity's assets under `…/Brand/…` for paints, radii, raw shapes and layer names (rules.md, Components and screens); on a flow page, the explanation cards named `Docs/…` from `screenSize` and `unkeyedText` only, every other check still applying to them (rules.md, Presentation).
 
 **Limits:** the contrast check reads the nearest ancestor with an opaque solid fill, so text over images or overlapping siblings is checked by eye. Layout direction cannot be checked (Figma's Plugin API has no text or layout direction). The registry match is made by comparing the script's `components` list (library only) with `registry.md`. `STATES` is filled from the registry's «States or variants» column in the batch that builds each interactive component.
 
-**Results:** each run's result is recorded where it applies: in the flow file for a flow page, and in the library's «Changelog» page for the library. Latest, 2026-11-28 (v0.5, published): the library's «🧩 Components» page at 0 with its 54 components (the customer sign-in's Core and Mobile parts); the foundations audit at 0 after the scrim's primitive became `alpha/blue-900-32`. Customer file, 2026-11-28: «🧩 Customer components» at 0 with `Customer/Sign-in reason` and `Customer/Sign-in country list`, and the customer sign-in's flow page «🔐 Sign-in» at 0 with its 39 frames. 2026-11-29 (v0.6.1, published): the library's «🧩 Components» page at 0 with 55 components; the customer file's «🧩 Customer components» at 0 with `Customer/Sign-in reason`, and «🔐 Sign-in» at 0 with 38 frames.
+**Results:** each run's result is recorded where it applies: in the flow file for a flow page, and in the library's «Changelog» page for the library. Latest, 2026-11-28 (v0.5, published): the library's «🧩 Components» page at 0 with its 54 components (the customer sign-in's Core and Mobile parts); the foundations audit at 0 after the scrim's primitive became `alpha/blue-900-32`. Customer file, 2026-11-28: «🧩 Customer components» at 0 with `Customer/Sign-in reason` and `Customer/Sign-in country list`, and the customer sign-in's flow page «🔐 Sign-in» at 0 with its 39 frames. 2026-11-29 (v0.6.1, published): the library's «🧩 Components» page at 0 with 55 components; the customer file's «🧩 Customer components» at 0 with `Customer/Sign-in reason`, and «🔐 Sign-in» at 0 with 38 frames. 2026-11-29, after the independent review (v0.6.3, published) and the new presentation: the library's «🧩 Components» page at 0 with 55 components and a `Doc · …` frame per section; the customer file's «🧩 Customer components» at 0, and «🔐 Sign-in» at 0 with 38 frames and 38 `Docs/…` cards.
 
 ## Script
 
@@ -98,6 +99,7 @@ const CONTRAST_EXCEPTIONS = [
 ];
 const L10N_NAME = /^(new:)?[a-z][A-Za-z0-9]*$/; // a core_l10n key, or new: plus a proposed key
 const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932']); // surfaces.md, Frames
+const DOCS_PREFIX = 'Docs/'; // a flow page's explanation cards: exempt from screenSize and unkeyedText only (rules.md)
 const ICON_STROKE = 1.5; // rules.md, Icons
 const SPACING = ['itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'];
 const RADII = ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'];
@@ -159,6 +161,7 @@ for (const k of [
   'screenSize',
   'iconStroke',
   'unboundControlSize',
+  'escapedEntities',
 ])
   F[k] = [];
 const components = [];
@@ -278,6 +281,7 @@ async function visit(n, ctx) {
       flowPage &&
       ctx.topLevel &&
       n.type === 'FRAME' &&
+      !n.name.startsWith(DOCS_PREFIX) &&
       !SCREEN_SIZES.has(`${Math.round(n.width)}×${Math.round(n.height)}`)
     )
       F.screenSize.push(`${where(n, path)} ${Math.round(n.width)}×${Math.round(n.height)}`);
@@ -319,6 +323,7 @@ async function visit(n, ctx) {
       components.push(n.name);
       if (!LAYER.test(n.name)) F.unprefixedComponents.push(n.name);
       if (!n.description?.trim()) F.missingDescription.push(n.name);
+      if (/&(amp|#39|quot|lt|gt);/.test(n.description ?? '')) F.escapedEntities.push(n.name);
       if (!isLibrary && /^(Core|Mobile|Web)\//.test(n.name))
         F.libraryCopies.push(`${n.name} (a shared component defined in a surface file)`);
       if (n.type === 'COMPONENT_SET' && STATES[n.name]) {
@@ -346,7 +351,7 @@ async function visit(n, ctx) {
           F.rawNodes.push(`${where(n, path)} (TEXT with a raw colour)`);
           break;
         }
-    if (flowPage && owned && !ctx.inComponent && !L10N_NAME.test(n.name))
+    if (flowPage && owned && !ctx.inComponent && !ctx.docsNote && !L10N_NAME.test(n.name))
       F.unkeyedText.push(`${where(n, path)} «${n.characters.slice(0, 30)}»`);
     if (owned && /[؀-ۿ]/.test(n.characters) && n.textAlignHorizontal === 'LEFT')
       F.arabicAlignedLeft.push(where(n, path));
@@ -427,6 +432,7 @@ async function visit(n, ctx) {
         ...ctx,
         path,
         inComponent: ctx.inComponent || isComp,
+        docsNote: ctx.docsNote || n.name.startsWith(DOCS_PREFIX),
         decor,
         bg,
         topLevel: false,
