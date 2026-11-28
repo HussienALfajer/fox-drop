@@ -1,6 +1,6 @@
 # Customer: sign-in
 
-Step: 5 Polish, 2026-11-28: batch 1, the shared Core and Mobile components, built in the library with every state and audited to 0, v0.5 published by Claude at the owner's request and accepted in the customer file (Polish, below); batch 2, `Customer/Sign-in reason`, the country sheet's content and the 39 frames of the flow's page, built from instances and audited to 0 (Polish, below); the owner's corrections of 2026-11-29, with the library v0.6 and v0.6.1 published and accepted, 38 frames audited to 0 (Polish, below); next, the owner's review, then the «Text 130%», 360 and 430 copies, the prototype and the annotations
+Step: 5 Polish, 2026-11-28: batch 1, the shared Core and Mobile components, built in the library with every state and audited to 0, v0.5 published by Claude at the owner's request and accepted in the customer file (Polish, below); batch 2, `Customer/Sign-in reason`, the country sheet's content and the 39 frames of the flow's page, built from instances and audited to 0 (Polish, below); the owner's corrections of 2026-11-29, with the library v0.6 and v0.6.1 published and accepted, 38 frames audited to 0 (Polish, below); the independent review of 2026-11-29, with the library v0.6.2 and v0.6.3 and the new presentation (`Doc · …` frames and `Docs/…` cards), audited to 0 (Polish, below); next, the «Text 130%», 360 and 430 copies, the prototype and the annotations
 
 The phone sign-in of `core_auth`, designed once here for the three apps (rules.md, Components and screens; surfaces.md). The restaurant and captain files link to these screens and add only what differs: «لديّ رمز من العمليات», the captain's «انضم ككابتن», the restaurant's Windows pairing and their own refusals. This file covers the customer's flow: from the moment sign-in is asked for to the customer being back where they were, «أكمل بياناتك» included.
 
@@ -93,38 +93,39 @@ Not for the customer: `signInOperationsCode`, `signInOperationsCodeHint`, `signI
 
 Proposed for the chosen direction D and its revision (2026-11-28), approved by the owner with the choice; the keys enter the translation files at the polish step. B's and E's proposals were dropped with them. The tab label «الرئيسية» belongs to the navigation flow and is only drawn as context here.
 
-| Proposed key                        | Proposed text                                      | Where                                                        |
-| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
-| `new:signInReasonCheckout`          | «طلبك جاهز، بقي تأكيد رقمك وبياناتك»               | The checkout reason's title (owner, 2026-11-29)              |
-| `new:signInPhoneVerified`           | «تم التحقق من رقمك»                                | The success of a new account, before «أكمل بياناتك»          |
-| `new:signInNextDetails`             | «بقيت بياناتك، ثم نعيدك إلى طلبك»                  | Its line                                                     |
-| `new:signInReturnCheckout`          | «سنعيدك إلى طلبك فوراً»                            | The line under it                                            |
-| `new:signInReasonItems`             | «{count} أصناف»                                    | The order drawing (plural forms in the ARB)                  |
-| `new:signInStepPhone`               | «رقمك»                                             | The step line (with `customerCart` «السلة»)                  |
-| `new:signInStepDetails`             | «بياناتك»                                          | The step line of «أكمل بياناتك»                              |
-| `new:signInStepOrder`               | «الطلب»                                            | The step line's last step                                    |
-| `new:signInStatusSent`              | «أُرسل»                                            | The delivery status                                          |
-| `new:signInStatusDelivered`         | «وصل إلى واتساب»                                   | The delivery status, on WhatsApp's delivery receipt          |
-| `new:signInStatusChecking`          | «جارٍ التحقق…»                                     | The delivery status after the sixth digit                    |
-| `new:signInStatusLate`              | «لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم»    | The delivery status after 15 s with no receipt               |
-| `new:signInReasonOrdersLine`        | «تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة»    | The «طلباتي» reason's line (title `new:customerGuestOrders`) |
-| `new:signInReasonAccountLine`       | «حساب واحد يحفظ كل شيء، على أي هاتف»               | The «حسابي» reason's line (title `new:customerGuestAccount`) |
-| `new:signInReasonAddresses`         | «سجّل الدخول لتحفظ عناوينك»                        | The addresses reason                                         |
-| `new:signInReasonAddressesLine`     | «اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة» | Its line                                                     |
-| `new:signInReasonCodes`             | «سجّل الدخول لترى أكوادك»                          | The «أكوادي» reason                                          |
-| `new:signInReasonCodesLine`         | «خصوماتك وعروضك في مكان واحد»                      | Its line                                                     |
-| `new:signInReasonNotifications`     | «سجّل الدخول لترى إشعاراتك»                        | The notifications reason                                     |
-| `new:signInReasonNotificationsLine` | «حالة طلبك وعروضك، أولاً بأول»                     | Its line                                                     |
-| `new:signInReasonFavourite`         | «سجّل الدخول لتحفظ {restaurant} في مفضلتك»         | The heart's reason                                           |
-| `new:signInReasonFavouriteLine`     | «تجده في «المفضلة» متى عدت إليه»                   | Its line                                                     |
-| `new:signInReasonBannerCode`        | «سجّل الدخول لتستخدم الكود {code}»                 | A banner's code                                              |
-| `new:signInReasonBannerCodeLine`    | «يُحفظ في «أكوادي» ويُطبّق عند الدفع»              | Its line                                                     |
-| `new:signInReasonPriceReport`       | «سجّل الدخول لتبلغ عن سعر مختلف»                   | «أبلغ عن سعر مختلف»                                          |
-| `new:signInReasonPriceReportLine`   | «نراجع البلاغ مع المطعم ونصحح السعر»               | Its line                                                     |
-| `new:customerProfileIntro`          | «خطوة أخيرة، ليصل طلبك باسمك»                      | «أكمل بياناتك»                                               |
-| `new:customerOptional`              | «اختياري»                                          | The optional fields' tag                                     |
-| `new:customerProfileBirthdayHint`   | «اختر التاريخ»                                     | The birthday field's placeholder                             |
-| `new:customerDatePickerDone`        | «تم»                                               | The date sheet's button                                      |
+| Proposed key                        | Proposed text                                      | Where                                                               |
+| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| `new:signInReasonCheckout`          | «طلبك جاهز، بقي تأكيد رقمك وبياناتك»               | The checkout reason's title (owner, 2026-11-29)                     |
+| `new:signInPhoneVerified`           | «تم التحقق من رقمك»                                | The success of a new account, before «أكمل بياناتك»                 |
+| `new:signInNextDetails`             | «بقيت بياناتك، ثم نعيدك إلى طلبك»                  | Its line                                                            |
+| `new:signInReturnCheckout`          | «سنعيدك إلى طلبك فوراً»                            | The line under it                                                   |
+| `new:signInReturnBack`              | «سنعيدك إلى حيث كنت»                               | The success header's line for every entry but checkout (2026-11-29) |
+| `new:signInReasonItems`             | «{count} أصناف»                                    | The order drawing (plural forms in the ARB)                         |
+| `new:signInStepPhone`               | «رقمك»                                             | The step line (with `customerCart` «السلة»)                         |
+| `new:signInStepDetails`             | «بياناتك»                                          | The step line of «أكمل بياناتك»                                     |
+| `new:signInStepOrder`               | «الطلب»                                            | The step line's last step                                           |
+| `new:signInStatusSent`              | «أُرسل»                                            | The delivery status                                                 |
+| `new:signInStatusDelivered`         | «وصل إلى واتساب»                                   | The delivery status, on WhatsApp's delivery receipt                 |
+| `new:signInStatusChecking`          | «جارٍ التحقق…»                                     | The delivery status after the sixth digit                           |
+| `new:signInStatusLate`              | «لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم»    | The delivery status after 15 s with no receipt                      |
+| `new:signInReasonOrdersLine`        | «تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة»    | The «طلباتي» reason's line (title `new:customerGuestOrders`)        |
+| `new:signInReasonAccountLine`       | «حساب واحد يحفظ كل شيء، على أي هاتف»               | The «حسابي» reason's line (title `new:customerGuestAccount`)        |
+| `new:signInReasonAddresses`         | «سجّل الدخول لتحفظ عناوينك»                        | The addresses reason                                                |
+| `new:signInReasonAddressesLine`     | «اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة» | Its line                                                            |
+| `new:signInReasonCodes`             | «سجّل الدخول لترى أكوادك»                          | The «أكوادي» reason                                                 |
+| `new:signInReasonCodesLine`         | «خصوماتك وعروضك في مكان واحد»                      | Its line                                                            |
+| `new:signInReasonNotifications`     | «سجّل الدخول لترى إشعاراتك»                        | The notifications reason                                            |
+| `new:signInReasonNotificationsLine` | «حالة طلبك وعروضك، أولاً بأول»                     | Its line                                                            |
+| `new:signInReasonFavourite`         | «سجّل الدخول لتحفظ {restaurant} في مفضلتك»         | The heart's reason                                                  |
+| `new:signInReasonFavouriteLine`     | «تجده في «المفضلة» متى عدت إليه»                   | Its line                                                            |
+| `new:signInReasonBannerCode`        | «سجّل الدخول لتستخدم الكود {code}»                 | A banner's code                                                     |
+| `new:signInReasonBannerCodeLine`    | «يُحفظ في «أكوادي» ويُطبّق عند الدفع»              | Its line                                                            |
+| `new:signInReasonPriceReport`       | «سجّل الدخول لتبلغ عن سعر مختلف»                   | «أبلغ عن سعر مختلف»                                                 |
+| `new:signInReasonPriceReportLine`   | «نراجع البلاغ مع المطعم ونصحح السعر»               | Its line                                                            |
+| `new:customerProfileIntro`          | «خطوة أخيرة، ليصل طلبك باسمك»                      | «أكمل بياناتك»                                                      |
+| `new:customerOptional`              | «اختياري»                                          | The optional fields' tag                                            |
+| `new:customerProfileBirthdayHint`   | «اختر التاريخ»                                     | The birthday field's placeholder                                    |
+| `new:customerDatePickerDone`        | «تم»                                               | The date sheet's button                                             |
 
 ### States to design
 
@@ -215,7 +216,7 @@ Batch 2, 2026-11-28 (the owner approved the anatomy and the screen list in the c
 | Phone `52:6`      | P01 empty (focused, keyboard), P02 valid, P03 a phone problem, P04 the six phone problems (strip), P04a country sheet, P04b country search, P04c no country, P05 sending, P06 not on WhatsApp, P07 daily limit with the support buttons, P08 `app_check_failed`, P09 try later, unavailable, no answer and the switched country (strip), P10 offline |
 | Code `54:1339`    | C01 sent, C02 delivered, C03 late, C04 paste on Android, C05 paste on iOS, C06 typing, C07 checking, C08 wrong code, C09 attempts used, C10 expired, C11 resend refused, C12 offline, C13 success of an existing account, C14 a new account verified (2026-11-29)                                                                                    |
 | Details `55:2672` | K01 empty, K02 typing with the keyboard, K03 errors, K04 saving, K05 birthday sheet, K06 save failed                                                                                                                                                                                                                                                 |
-| Reasons `56:3296` | R03 sign-in from «طلباتي», R04 from the heart, R05 success back to «طلباتي», R06 and R07 the eight reasons' headers (strips)                                                                                                                                                                                                                         |
+| Reasons `56:3296` | R01 sign-in from «طلباتي», R02 from the heart, R03 success back to «طلباتي», R04 and R05 the eight reasons' headers (strips); renumbered 2026-11-29                                                                                                                                                                                                  |
 
 - **Sample data** on the screens (the restaurant, the total, the phone number) is named `sample…` (`sampleRestaurantName`, `sampleOrderTotal`, `samplePhone`), never a key (rules.md, Sources of truth).
 - **The phone number in `signInCodeSent`** sits on its own line under the sentence, in `Numeric/M`: Figma's text engine ignores the direction marks and draws `+963 944 123 456` as `963 944 123 456+` inside an Arabic line (rules.md, Right to left). The app may keep one line, with the number isolated left to right.
@@ -232,6 +233,16 @@ The owner's corrections, 2026-11-29 (reviewed in the chat; each answered with Cl
 - **Not taken, with the owner's agreement:** the offline banner stays a warning, not red (red is for an error the customer must act on; the specs make the bar red only in the restaurant and captain apps); «تعديل الرقم» has no underline (underlines mark links inside sentences) and one icon colour (Solar Linear is single-colour); the country check stays at the row's end (platform convention, the names stay aligned); the terms links stay styled text, not a component (rules.md).
 - **Removed:** R01 and R02, the tab invitations (no screen outside the sign-in on this page); the Tab and Compact layouts stay in the component for the «طلباتي» and «حسابي» flows.
 - **Audit:** the library's «🧩 Components» page at 0 with 55 components, and the customer file's two pages at 0 (38 frames).
+
+The independent review, 2026-11-29 (a fresh session reviewed every component and screen; the owner approved all 24 recommendations in the chat the same day, and the new presentation from a sample):
+
+- **Library v0.6.2 and v0.6.3** (published by Claude, accepted in the customer file): ten component and four variable descriptions held literal `&#39;` (a script's straight apostrophe is stored escaped), now `’`, and the audit gained `escapedEntities`; `Core/Code input/Cell` Filled uses `border/input` (it used `border/strong`, «not for controls»); `Core/Search field` has a `border/input` border at rest on `bg/surface`; every `Core/Code delivery status` state has a border of its tone, as the rule on status pills says; `Core/Phone field` gained the `Clear` property (an empty-field error no longer shows the clear button) and a `Body/L` placeholder, which read as a typed number in bold `Numeric/M`; `Mobile/Progress steps` describes four steps; the price report illustration's badge is `icon/brand`, since red reads as an error in an invitation; `Mobile/Decor/Keyboard` gained Type=Code, the number pad without «+», used on every code screen.
+- **`Customer/Sign-in reason`:** `Favourite title` and `Banner code title` text properties, so the restaurant and the code are set without editing the text (a single title property overwrote every variant's text); the Success line is `new:signInReturnBack` «سنعيدك إلى حيث كنت».
+- **Screens:** totals as «245 ₺» and the birthday as «15/03/1998» (CU §4.6); K02's content is clipped 16 above «حفظ» instead of peeking under it; P09's «تعذّر إرسال الرمز الآن» is a warning (the customer can only wait, the reasoning of the offline decision) and the switched-country line sits under a field showing Turkey's code; C09 to C11 keep «أرسلنا الرمز» and the number; the reason screens are R01 to R05.
+- **Decided with the review:** «إرسال الرمز» stays enabled on an empty or wrong number and offline; a tap shows the field's problem, or `signInError` with no connection (accessible, no silent disabled button). The phone field is read-only while sending, the country sheet keeps its open height and shows the Arabic keyboard while searching, and the terms checkbox's visible box aligns with the fields' edge while its 48 target overhangs: written on the screens' cards for the code, since the components have no state for them yet.
+- **Not taken, waiting for the owner's confirmation:** the recommended heading on the code screens; above the keyboard it pushes «تعديل الرقم» and «إعادة الإرسال» under it (C04), so «أرسلنا الرمز…» stays the screen's first line.
+- **Presentation** (rules.md, Presentation): every library section and `Customer/Sign-in reason` has an Arabic `Doc · …` frame; every one of the 38 screens has a `Docs/…` card with its state, what the customer sees and does, where it leads and the keys of its component strings; the audit exempts `Docs/` frames from `screenSize` and `unkeyedText` only.
+- **Audit:** the library's «🧩 Components» page, the customer file's «🧩 Customer components» and «🔐 Sign-in» (38 frames, 38 cards) at 0.
 
 ## Figma
 
