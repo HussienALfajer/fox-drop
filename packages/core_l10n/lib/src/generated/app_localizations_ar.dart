@@ -138,6 +138,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String signInResendInSpoken(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'يمكنك طلب رمز جديد بعد $seconds ثانية',
+      few: 'يمكنك طلب رمز جديد بعد $seconds ثوانٍ',
+      two: 'يمكنك طلب رمز جديد بعد ثانيتين',
+      one: 'يمكنك طلب رمز جديد بعد ثانية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCheckoutStepOf(int current, int total, String name) {
+    return 'الخطوة $current من $total: $name';
+  }
+
+  @override
   String get signInEditPhone => 'تعديل الرقم';
 
   @override

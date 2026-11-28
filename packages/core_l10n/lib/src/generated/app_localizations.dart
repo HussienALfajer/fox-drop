@@ -310,6 +310,18 @@ abstract class AppLocalizations {
   /// **'إعادة الإرسال بعد {seconds} ث'**
   String signInResendIn(int seconds);
 
+  /// What the screen reader says for the countdown, once when the code step opens, never every second (customer sign-in annotations, owner 2026-11-29).
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds, plural, =1{يمكنك طلب رمز جديد بعد ثانية واحدة} =2{يمكنك طلب رمز جديد بعد ثانيتين} few{يمكنك طلب رمز جديد بعد {seconds} ثوانٍ} other{يمكنك طلب رمز جديد بعد {seconds} ثانية}}'**
+  String signInResendInSpoken(int seconds);
+
+  /// What the screen reader says for the checkout step line, read as one sentence (customer sign-in annotations, owner 2026-11-29).
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {current} من {total}: {name}'**
+  String customerCheckoutStepOf(int current, int total, String name);
+
   /// Back to the number (CU §5.2 item 2).
   ///
   /// In ar, this message translates to:

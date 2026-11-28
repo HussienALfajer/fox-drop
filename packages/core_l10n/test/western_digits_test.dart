@@ -42,6 +42,9 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('ar'));
     for (final text in [
       l10n.signInResendIn(45),
+      l10n.signInResendInSpoken(60),
+      l10n.signInResendInSpoken(5),
+      l10n.customerCheckoutStepOf(2, 4, 'رقمك'),
       l10n.signInTryLater(12),
       l10n.signInResendWait(30),
       l10n.signInWrongCode(3),
@@ -50,6 +53,17 @@ void main() {
       expect(text, isNot(matches(_easternDigits)));
       expect(text, matches(RegExp(r'\d')));
     }
+  });
+
+  // The screen reader's countdown says the seconds in words for 1 and 2,
+  // and the plural noun of Arabic otherwise (customer sign-in annotations).
+  test('the spoken countdown uses the Arabic plural', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(l10n.signInResendInSpoken(1), 'يمكنك طلب رمز جديد بعد ثانية واحدة');
+    expect(l10n.signInResendInSpoken(2), 'يمكنك طلب رمز جديد بعد ثانيتين');
+    expect(l10n.signInResendInSpoken(5), 'يمكنك طلب رمز جديد بعد 5 ثوانٍ');
+    expect(l10n.signInResendInSpoken(60), 'يمكنك طلب رمز جديد بعد 60 ثانية');
+    expect(l10n.customerCheckoutStepOf(2, 4, 'رقمك'), 'الخطوة 2 من 4: رقمك');
   });
 
   // The formatters of AP §4.7 and CU §4.6.
