@@ -12,7 +12,7 @@
 | Owner web portal    | MO only | No: a read-only live view | Everything an owner can do | Current Chrome, Edge, Firefox or Safari |
 
 - The Android and Windows apps MUST have the same features and rules. They are one Flutter codebase, with native layers for ringing on Android and Windows (technology-stack §12).
-- Layout follows the window width, not the platform: at 840 dp or wider, the orders screen shows four columns; below that it shows tabs (§6.2).
+- Layout follows the window width, not the platform: at 1024 dp or wider, the orders screen shows four columns; below that it shows tabs (§6.2). Owner, 2026-12-01: at 840 dp four columns are about 170 wide, too narrow for the order card.
 
 ## 4.2 Distribution and updates
 
