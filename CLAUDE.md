@@ -5,7 +5,7 @@ Food delivery platform for Syria, launching in Azaz: a customer app, a restauran
 ## Where things are
 
 - `docs/README.md`: the map of all documentation, the citation codes (AP, RA, CA, CU) and the decision ID prefixes. Start there, then read only the sections a task needs.
-- `docs/design/`: the design system (rules, component registry, surfaces, the Figma audit). Read its `rules.md` and `registry.md` before any design work in Figma.
+- `docs/design/`: the design system and the UI/UX, restarted from nothing on 2026-12-01; its `README.md` holds the order of work. Read it before any design work.
 - `docs/product/v1/<party>/`: the specs, one file per section. `docs/domain/`: the shared rules (AP §8). `docs/architecture/`: the stack and its rules. The specs are the source of truth; never guess an open item (`docs/open-questions.md`): ask the owner.
 - How we work (risk tiers, slice loop, definition of done): `docs/process/development-workflow.md`. A slice's plan and hand-over: its file in `docs/slices/`. Open items: `docs/backlog.md`.
 - Folder `CLAUDE.md` files and the path-scoped `.claude/rules/*.md` hold the rules for working in a folder and load by themselves; `docs/code/<folder path>.md` holds what each feature there does, what was decided and why. Grep it for your feature; never read it whole.
@@ -33,6 +33,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - **Arabic, right to left:** every user-facing string lives in translation files; layouts use start and end, never left and right; Western digits (AP §4.7).
 - **Public repository:** no secrets, keys, signing files, `google-services.json`, `GoogleService-Info.plist` or real personal data. `.env.example` holds fake values only.
 - **Private research:** the BeeOrder research stays outside this repository.
+- **Design clean start (owner, 2026-12-01):** never read, restore or reuse design work made before 2026-12-01: the Figma files in `99 Archive`, `docs/design/` in git history, old branches and pull requests, earlier session transcripts, artifacts and memory. If a task seems to need it, ask the owner.
 - A rule a machine can check belongs in a test, a lint rule or a hook, not in prose.
 
 ## How to work

@@ -19,7 +19,3 @@ From the owner's pack (V1.1, 2026-11-21); its boards are the reference.
 - **Typeface:** CoFo Sans Pro is the primary UI typeface; the apps use its Arabic edition, CoFo Sans Pro Arabic. Its files are licensed and never enter this repository.
 - **Logo use:** the four lockups are used unchanged, with their clear space and at least 24 px for the mark and 120 px wide for the horizontal lockup; never rotated, stretched or given effects.
 - **App icon:** the official one is the white fox on orange.
-
-## In Figma
-
-The library's «🏷️ Brand» page holds these SVGs as `Core/Brand/…` components (the lockups, the ten marks and the six app icons) with the three boards as reference images; they keep these literal colours and are never restyled (`docs/design/rules.md`, `docs/design/registry.md`).
