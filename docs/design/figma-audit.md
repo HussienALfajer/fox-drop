@@ -124,7 +124,7 @@ const CONTRAST_EXCEPTIONS = [
   /Ring prompt.*Kind=New order/, // rules.md: the owner kept white on #FF6E31 for the new order prompt (2026-12-01)
 ];
 const L10N_NAME = /^(new:)?[a-z][A-Za-z0-9]*$/; // a core_l10n key, or new: plus a proposed key
-const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932', '1280×800', '1366×768']); // surfaces.md, Frames: phones, the restaurant tablet (landscape) and Windows
+const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932', '1280×800', '840×1200', '1366×768']); // surfaces.md, Frames: phones, the restaurant tablet (landscape and portrait) and Windows
 const DOCS_PREFIX = 'Docs/'; // a flow page's explanation cards: exempt from screenSize and unkeyedText only (rules.md)
 const ICON_STROKE = 1.5; // rules.md, Icons
 const SPACING = ['itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'];

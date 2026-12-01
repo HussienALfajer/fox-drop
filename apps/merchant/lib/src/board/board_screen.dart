@@ -151,8 +151,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // RA §4.1: the tablet layout from 840 dp.
-        final wide = constraints.maxWidth >= 840;
+        // RA §4.1: four columns from 1024 dp, tabs below.
+        final wide = constraints.maxWidth >= 1024;
         final body = wide
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
