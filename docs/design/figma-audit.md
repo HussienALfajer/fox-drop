@@ -10,36 +10,36 @@ Paste the script into the Figma MCP `use_figma` tool. Set `PAGE_ID` to the page 
 
 Every count must be zero before the next batch; there are no tolerated findings. Each finding names the layer path and its node id, so a fix script can target it.
 
-| Check                          | Fails on                                                                                                                                                                    |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unboundPaints`                | A visible solid fill or stroke not bound to a variable                                                                                                                      |
-| `fallbackMismatch`             | A bound paint whose stored colour differs from the variable's value (the fallback trap)                                                                                     |
-| `nonTokenPaints`               | A gradient or image paint on a screen, outside components                                                                                                                   |
-| `unboundSpacing`               | Auto-layout gap, wrap gap or padding above 0 and not bound                                                                                                                  |
-| `unboundRadius`                | A corner radius above 0 and not bound                                                                                                                                       |
-| `unboundStrokeWeight`          | A visible stroke whose weight is not bound to `border-width/*`                                                                                                              |
-| `textWithoutStyle`             | A text without a text style                                                                                                                                                 |
-| `foreignFonts`, `missingFonts` | A family other than `ALLOWED_FONTS`, or a font Figma cannot load                                                                                                            |
-| `rawNodes`                     | A shape on a screen outside a component or an instance, or a text with a raw colour                                                                                         |
-| `detached`                     | A frame detached from a component                                                                                                                                           |
-| `rawStyleOverrides`            | An instance override of a paint, spacing, radius, stroke weight or type size with an unbound value                                                                          |
-| `smallTargets`                 | Any interactive instance, nested ones included, smaller than 48 in either direction                                                                                         |
-| `unprefixedComponents`         | A component or set whose name does not start with its layer                                                                                                                 |
-| `missingDescription`           | A component or set without a description                                                                                                                                    |
-| `missingStates`                | A component set missing a state its kind requires (`STATES`)                                                                                                                |
-| `defaultNames`                 | A layer still named «Frame 12», «Rectangle», «Text» and so on (icon and decoration internals exempt)                                                                        |
-| `hiddenLayers`, `emptyFrames`  | Leftovers on a screen; a frame with an image fill is not empty                                                                                                              |
-| `noAutoLayout`                 | A container with several children and no auto layout, below the screen frame                                                                                                |
-| `arabicAlignedLeft`            | Arabic text aligned left                                                                                                                                                    |
-| `arabicIndicDigits`            | Arabic-Indic digits (the product uses Western digits)                                                                                                                       |
-| `lowContrast`                  | Text below 4.5:1 (3:1 at 24 or 18.66 bold) against its nearest filled ancestor; the declared exception is the primary button; a variant or layer named `Disabled` is exempt |
-| `draftOutsideExplorations`     | A `Draft/…` layer outside the Explorations page                                                                                                                             |
-| `libraryCopies`                | In a surface file, a Core, Mobile or Web component defined locally or used from a local copy                                                                                |
-| `unkeyedText`                  | On a flow page, a text in a screen not named after its `core_l10n` key or `new:` plus a proposed key (rules.md)                                                             |
-| `screenSize`                   | On a flow page, a screen frame not 390 × 844, 360 × 800 or 430 × 932 (surfaces.md; other surfaces add theirs when they start)                                               |
-| `iconStroke`                   | A vector inside a `…/Icon/…` component whose stroke is not 1.5 (rules.md, Icons)                                                                                            |
-| `unboundControlSize`           | An interactive component (`TARGETS`) whose height, minimum height or labelled field's `Box` height is not bound to `size/*` (rules.md, Size and touch)                      |
-| `escapedEntities`              | A component or set description holding an HTML entity (`&#39;`); Figma escapes a straight apostrophe when a script sets a description, so descriptions use `’` (rules.md)   |
+| Check                          | Fails on                                                                                                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unboundPaints`                | A visible solid fill or stroke not bound to a variable                                                                                                                                 |
+| `fallbackMismatch`             | A bound paint whose stored colour differs from the variable's value (the fallback trap)                                                                                                |
+| `nonTokenPaints`               | A gradient or image paint on a screen, outside components                                                                                                                              |
+| `unboundSpacing`               | Auto-layout gap, wrap gap or padding above 0 and not bound                                                                                                                             |
+| `unboundRadius`                | A corner radius above 0 and not bound                                                                                                                                                  |
+| `unboundStrokeWeight`          | A visible stroke whose weight is not bound to `border-width/*`                                                                                                                         |
+| `textWithoutStyle`             | A text without a text style                                                                                                                                                            |
+| `foreignFonts`, `missingFonts` | A family other than `ALLOWED_FONTS`, or a font Figma cannot load                                                                                                                       |
+| `rawNodes`                     | A shape on a screen outside a component or an instance, or a text with a raw colour                                                                                                    |
+| `detached`                     | A frame detached from a component                                                                                                                                                      |
+| `rawStyleOverrides`            | An instance override of a paint, spacing, radius, stroke weight or type size with an unbound value                                                                                     |
+| `smallTargets`                 | Any interactive instance, nested ones included, smaller than 48 in either direction                                                                                                    |
+| `unprefixedComponents`         | A component or set whose name does not start with its layer                                                                                                                            |
+| `missingDescription`           | A component or set without a description                                                                                                                                               |
+| `missingStates`                | A component set missing a state its kind requires (`STATES`)                                                                                                                           |
+| `defaultNames`                 | A layer still named «Frame 12», «Rectangle», «Text» and so on (icon and decoration internals exempt)                                                                                   |
+| `hiddenLayers`, `emptyFrames`  | Leftovers on a screen; a frame with an image fill is not empty                                                                                                                         |
+| `noAutoLayout`                 | A container with several children and no auto layout, below the screen frame                                                                                                           |
+| `arabicAlignedLeft`            | Arabic text aligned left                                                                                                                                                               |
+| `arabicIndicDigits`            | Arabic-Indic digits (the product uses Western digits)                                                                                                                                  |
+| `lowContrast`                  | Text below 4.5:1 (3:1 at 24 or 18.66 bold) against its nearest filled ancestor; the declared exception is the primary button; a variant or layer named `Disabled` is exempt            |
+| `draftOutsideExplorations`     | A `Draft/…` layer outside the Explorations page                                                                                                                                        |
+| `libraryCopies`                | In a surface file, a Core, Mobile or Web component defined locally or used from a local copy                                                                                           |
+| `unkeyedText`                  | On a flow page, a text in a screen not named after its `core_l10n` key or `new:` plus a proposed key (rules.md)                                                                        |
+| `screenSize`                   | On a flow page, a screen frame not 390 × 844, 360 × 800, 430 × 932, the restaurant tablet's 1280 × 800 or Windows' 1366 × 768 (surfaces.md; other surfaces add theirs when they start) |
+| `iconStroke`                   | A vector inside a `…/Icon/…` component whose stroke is not 1.5 (rules.md, Icons)                                                                                                       |
+| `unboundControlSize`           | An interactive component (`TARGETS`) whose height, minimum height or labelled field's `Box` height is not bound to `size/*` (rules.md, Size and touch)                                 |
+| `escapedEntities`              | A component or set description holding an HTML entity (`&#39;`); Figma escapes a straight apostrophe when a script sets a description, so descriptions use `’` (rules.md)              |
 
 **Exempt:** the «🧪 Explorations» page; inside the library, the documentation frames around the components, except that their bound colours must still match their variables (`fallbackMismatch`); text named `Expected fail` (the contrast matrix's forbidden pairs, shown on purpose); decoration under `…/Decor/…` and the identity's assets under `…/Brand/…` for paints, radii, raw shapes and layer names (rules.md, Components and screens); on a flow page, the explanation cards named `Docs/…` from `screenSize` and `unkeyedText` only, every other check still applying to them (rules.md, Presentation).
 
@@ -123,7 +123,7 @@ const CONTRAST_EXCEPTIONS = [
   /Tone=Inverse/, // inverse rings and bars are made for orange or blue grounds; the library shows them on a light set
 ];
 const L10N_NAME = /^(new:)?[a-z][A-Za-z0-9]*$/; // a core_l10n key, or new: plus a proposed key
-const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932']); // surfaces.md, Frames
+const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932', '1280×800', '1366×768']); // surfaces.md, Frames: phones, the restaurant tablet (landscape) and Windows
 const DOCS_PREFIX = 'Docs/'; // a flow page's explanation cards: exempt from screenSize and unkeyedText only (rules.md)
 const ICON_STROKE = 1.5; // rules.md, Icons
 const SPACING = ['itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'];
