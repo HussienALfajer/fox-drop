@@ -45,7 +45,7 @@ Every count must be zero before the next batch; there are no tolerated findings.
 
 **Limits:** the contrast check reads the nearest ancestor with an opaque solid fill, so text over images or overlapping siblings is checked by eye. Layout direction cannot be checked (Figma's Plugin API has no text or layout direction). The registry match is made by comparing the script's `components` list (library only) with `registry.md`. `STATES` is filled from the registry's «States or variants» column in the batch that builds each interactive component.
 
-**Results:** each run's result is recorded where it applies: in the flow file for a flow page, and in the library's «Changelog» page for the library. Latest, 2026-11-28 (v0.5, published): the library's «🧩 Components» page at 0 with its 54 components (the customer sign-in's Core and Mobile parts); the foundations audit at 0 after the scrim's primitive became `alpha/blue-900-32`. Customer file, 2026-11-28: «🧩 Customer components» at 0 with `Customer/Sign-in reason` and `Customer/Sign-in country list`, and the customer sign-in's flow page «🔐 Sign-in» at 0 with its 39 frames. 2026-11-29 (v0.6.1, published): the library's «🧩 Components» page at 0 with 55 components; the customer file's «🧩 Customer components» at 0 with `Customer/Sign-in reason`, and «🔐 Sign-in» at 0 with 38 frames. 2026-11-29, after the independent review (v0.6.3, published) and the new presentation: the library's «🧩 Components» page at 0 with 55 components and a `Doc · …` frame per section; the customer file's «🧩 Customer components» at 0, and «🔐 Sign-in» at 0 with 38 frames and 38 `Docs/…` cards. 2026-11-29, after the «Ready for dev» checks (v0.6.4, published): the library's «🧩 Components» page at 0 with 55 components; «🔐 Sign-in» at 0 with 152 frames (the 38 screens and their «Text 130%», 360 and 430 copies) and 41 `Docs/…` cards. 2026-11-29, after the strings' final keys (v0.6.5, published): «🔐 Sign-in» at 0, with no layer named `new:` left.
+**Results:** each run's result is recorded where it applies: in the flow file for a flow page, and in the library's «Changelog» page for the library. Latest, 2026-12-01 (v0.7.0, published): the library's «🧩 Components» page at 0 with 90 published components and sets, and the foundations audit at 0 with 177 variables, after the restaurant orders board's components, the Hover and Focused states and the new kinds in `TARGETS` and `STATES`. Earlier, 2026-11-28 (v0.5, published): the library's «🧩 Components» page at 0 with its 54 components (the customer sign-in's Core and Mobile parts); the foundations audit at 0 after the scrim's primitive became `alpha/blue-900-32`. Customer file, 2026-11-28: «🧩 Customer components» at 0 with `Customer/Sign-in reason` and `Customer/Sign-in country list`, and the customer sign-in's flow page «🔐 Sign-in» at 0 with its 39 frames. 2026-11-29 (v0.6.1, published): the library's «🧩 Components» page at 0 with 55 components; the customer file's «🧩 Customer components» at 0 with `Customer/Sign-in reason`, and «🔐 Sign-in» at 0 with 38 frames. 2026-11-29, after the independent review (v0.6.3, published) and the new presentation: the library's «🧩 Components» page at 0 with 55 components and a `Doc · …` frame per section; the customer file's «🧩 Customer components» at 0, and «🔐 Sign-in» at 0 with 38 frames and 38 `Docs/…` cards. 2026-11-29, after the «Ready for dev» checks (v0.6.4, published): the library's «🧩 Components» page at 0 with 55 components; «🔐 Sign-in» at 0 with 152 frames (the 38 screens and their «Text 130%», 360 and 430 copies) and 41 `Docs/…` cards. 2026-11-29, after the strings' final keys (v0.6.5, published): «🔐 Sign-in» at 0, with no layer named `new:` left.
 
 ## Script
 
@@ -67,35 +67,60 @@ const SHAPES = new Set([
 ]);
 // Kinds of interactive component, by the end of their name; a new kind joins in the batch that builds it.
 const TARGETS =
-  /(\/Button|\/Icon button|\/Chip|\/Choice tile|\/Checkbox|\/Text field|\/Search field|\/Phone field|\/Country chip|\/List row|\/Paste offer)$/;
+  /(\/Button|\/Icon button|\/Chip|\/Choice tile|\/Checkbox|\/Text field|\/Search field|\/Phone field|\/Country chip|\/List row|\/Paste offer|\/Segmented|\/Tabs\/Tab|\/Navigation rail\/Item)$/;
 const DEFAULT_NAME =
   /^(Frame|Group|Rectangle|Ellipse|Vector|Line|Polygon|Star|Text|Component|Instance)( \d+)?$/;
 // One line per interactive component set, copied from its registry.md «States or variants» cell
 // in the batch that builds it, e.g. 'Core/Button': ['Default', 'Pressed', 'Loading', 'Disabled'].
 const STATES = {
-  'Core/Button': ['Default', 'Pressed', 'Disabled', 'Loading'],
-  'Core/Icon button': ['Default', 'Pressed', 'Disabled'],
-  'Core/Text field': ['Default', 'Pressed', 'Focused', 'Typing', 'Filled', 'Error', 'Disabled'],
-  'Core/Phone field': ['Default', 'Focused', 'Typing', 'Filled', 'Valid', 'Error', 'Disabled'],
+  'Core/Button': ['Default', 'Hover', 'Focused', 'Pressed', 'Disabled', 'Loading'],
+  'Core/Icon button': ['Default', 'Hover', 'Focused', 'Pressed', 'Disabled'],
+  'Core/Text field': [
+    'Default',
+    'Hover',
+    'Pressed',
+    'Focused',
+    'Typing',
+    'Filled',
+    'Error',
+    'Disabled',
+  ],
+  'Core/Phone field': [
+    'Default',
+    'Hover',
+    'Focused',
+    'Typing',
+    'Filled',
+    'Valid',
+    'Error',
+    'Disabled',
+  ],
   'Core/Phone field/Country chip': ['Default', 'Pressed', 'Disabled'],
-  'Core/Search field': ['Default', 'Focused', 'Filled', 'Disabled'],
+  'Core/Search field': ['Default', 'Hover', 'Focused', 'Filled', 'Disabled'],
   'Core/Code input': ['Empty', 'Typing', 'Checking', 'Error', 'Success', 'Disabled'],
   'Core/Code input/Cell': ['Empty', 'Focused', 'Filled', 'Error', 'Success', 'Disabled'],
   'Core/Code delivery status': ['Sent', 'Delivered', 'Checking', 'Late'],
-  'Core/Checkbox': ['Default', 'Pressed', 'Error', 'Disabled'],
-  'Core/Choice tile': ['Default', 'Pressed', 'Selected', 'Error', 'Disabled'],
-  'Core/List row': ['Default', 'Pressed', 'Selected', 'Disabled'],
+  'Core/Checkbox': ['Default', 'Hover', 'Focused', 'Pressed', 'Error', 'Disabled'],
+  'Core/Choice tile': ['Default', 'Hover', 'Focused', 'Pressed', 'Selected', 'Error', 'Disabled'],
+  'Core/List row': ['Default', 'Hover', 'Focused', 'Pressed', 'Selected', 'Disabled'],
   'Core/Loader': ['Faint', 'Fill 1', 'Fill 2', 'Full'],
   'Mobile/Top bar': ['Default', 'Scrolled'],
   'Mobile/Progress steps/Step': ['Done', 'Current', 'Upcoming'],
   'Mobile/Paste offer': ['Default', 'Pressed'],
   'Mobile/Date picker': ['Default', 'Today limit'],
   'Core/Country list': ['Default', 'Searching', 'Empty'],
+  'Core/Chip': ['Default', 'Hover', 'Pressed', 'Focused', 'Selected', 'Disabled'],
+  'Core/Segmented': ['Default', 'Disabled'],
+  'Core/Tabs/Tab': ['Default', 'Hover', 'Focused', 'Selected'],
+  'Core/Connection status': ['Connected', 'Reconnecting', 'Offline'],
+  'Mobile/Bottom navigation/Item': ['Default', 'Pressed', 'Selected'],
+  'Mobile/Navigation rail/Item': ['Default', 'Hover', 'Focused', 'Selected'],
 };
 const CONTRAST_EXCEPTIONS = [
   /Core\/Button.*Style=Primary/, // rules.md: the primary button
   /Expected fail/, // the Foundations contrast matrix shows the forbidden pairs on purpose
   /Decor\/Status bar.*Content=Ivory/, // ivory content is made for blue grounds; the library shows it on a light set
+  /Tone=Inverse/, // inverse rings and bars are made for orange or blue grounds; the library shows them on a light set
 ];
 const L10N_NAME = /^(new:)?[a-z][A-Za-z0-9]*$/; // a core_l10n key, or new: plus a proposed key
 const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932']); // surfaces.md, Frames

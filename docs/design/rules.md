@@ -70,6 +70,9 @@ One rule per line: the rule, then why, then the date it was set. Every correctio
 - **Instances are never detached; overrides go through component properties only.** A detached or restyled instance stops following its component. 2026-11-28.
 - **A change wanted on one screen is first asked as: one-off, or the component?** If the component, the main component changes or gains a property or state. 2026-11-28.
 - **Interactive components carry Default, Pressed and Disabled; fields add Focused and Error; async actions add Loading.** Every screen needs them, and prototypes need them to feel real. 2026-11-28.
+- **Hover is the `bg/hover` state layer (blue/900 at 8%) over the control's own fill; Focused is a `border/focus` ring of `border-width/strong` outside the control.** The restaurant app on Windows and the web surfaces are used with a mouse and a keyboard; one layer and one ring keep every control consistent without a hover colour per fill. 2026-12-01.
+- **A bound colour is written with its resolved value, in every script.** A paint bound with a grey placeholder renders grey inside instance overrides until something refreshes it (the bottom navigation's icons, 2026-12-01). 2026-12-01.
+- **The bottom navigation is the owner's wave (`Mobile/Bottom navigation`), drawn from his reference's measured geometry, not redrawn by eye.** The owner asked for his reference exactly; the geometry is in the component's description and the restaurant batch's flow file. 2026-12-01.
 
 ## Explorations
 

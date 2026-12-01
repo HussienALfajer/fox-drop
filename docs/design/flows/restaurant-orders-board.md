@@ -1,6 +1,6 @@
 # Restaurant: orders board and receiving
 
-Step: 3 Explorations, 2026-12-01: direction A «شاشة المطبخ» drawn on the restaurant file's «🧪 Explorations» page, phone and Windows; waiting for the owner's review.
+Step: 5 Polish, 2026-12-01: direction A chosen, the list of parts approved, the bottom navigation chosen (the owner's wave reference), and the library v0.7.0 published with the batch's Core and Mobile components; next, the restaurant components on the restaurant file's components page and the screens rebuilt from instances with the tablet and the remaining states.
 
 Batch 1 of the restaurant app (owner, 2026-12-01). The owner's batch method: each batch of related screens starts with a study of every server route, field, state and real-time event it uses, so the design uses all the data the server gives; then the analysis and a recommended direction in chat; the owner picks and edits; Claude draws by the flow method ([`../README.md`](../README.md), How design work runs); the batch is coded only once all of it is approved. The eight batches, in order (owner approval 2026-12-01): 1 orders board and receiving, 2 order exceptions, 3 status and hours, 4 menu, 5 setup, team and support, 6 history, reports and ratings, 7 money, 8 the owner web portal.
 
@@ -77,11 +77,49 @@ Drawn as the spec says; added by a small read-only server slice before the batch
 | B «زر واحد كبير» | The action is the hero: large calm cards, half of each card is its button, details in the detail screen                                                                                                     | Large card                                                        | Fewer cards on a tablet, lateness less visible | Not drawn (2026-12-01)    |
 | C «تذكرة المطبخ» | Each card a paper kitchen ticket, toothed edge, moving along a ticket rail                                                                                                                                  | Ticket card, decoration                                           | More decoration, more empty space on a phone   | Not drawn (2026-12-01)    |
 
-«الطلب جاهز» stays one tap as RA §8.8 says (Claude's recommendation; the owner asked about a slide and the comparison is drawn): one tap is fastest in a busy kitchen, works the same with touch and a mouse, and pressing early is already allowed, so a mistaken tap costs little; a slide prevents mistakes but is slower, hard with wet hands, odd with a mouse on Windows, and changes the spec. Waiting for the owner's choice.
+«الطلب جاهز» stays one tap as RA §8.8 says (Claude's recommendation; the owner asked about a slide and the comparison is drawn): one tap is fastest in a busy kitchen, works the same with touch and a mouse, and pressing early is already allowed, so a mistaken tap costs little; a slide prevents mistakes but is slower, hard with wet hands, odd with a mouse on Windows, and changes the spec. The owner chose one tap (2026-12-01).
 
 ## Choice
 
-Not made yet.
+Direction A «شاشة المطبخ», chosen by the owner on 2026-12-01; B and C were not drawn. «الطلب جاهز» stays one tap (RA §8.8); the slide option stays on the Explorations page marked «Not chosen». The owner approved the list of parts below on 2026-12-01, which approves the new shared components.
+
+The bottom navigation: five designs were drawn and the owner chose design 1, his own reference image, to be matched exactly (2026-12-01). Its geometry was measured from the reference (1804 × 510 px): lobe radius 195, lobe spacing 331, neck half-height 145.5 joined by tangent concave arcs, a stone halo of 223.5 at the lobes and 178.5 at the necks (`#E3DFD8`, now `bg/halo`), ivory circles of radius 140 and the selected orange one of 160.5, icons at about 60 % of their circle. No labels: the page name is for the screen reader and a long-press tooltip.
+
+| `Draft/…` element                             | Decision | Registry match                                            | Layer      | Approved   |
+| --------------------------------------------- | -------- | --------------------------------------------------------- | ---------- | ---------- |
+| Status bar                                    | Reuse    | `Mobile/Decor/Status bar`                                 | Mobile     | 2026-12-01 |
+| Badge, stack counter                          | New      | `Core/Badge` (Count tone for counts)                      | Core       | 2026-12-01 |
+| Order status pill in the detail               | New      | `Core/Order status`                                       | Core       | 2026-12-01 |
+| Time bar                                      | New      | `Core/Progress bar`                                       | Core       | 2026-12-01 |
+| Countdown ring                                | New      | `Core/Countdown ring`                                     | Core       | 2026-12-01 |
+| Prep time chips, currency lines               | New      | `Core/Chip`                                               | Core       | 2026-12-01 |
+| «حتى الغد / حتى أعيده»                        | New      | `Core/Segmented`                                          | Core       | 2026-12-01 |
+| Captain avatar                                | New      | `Core/Avatar` (Photo, Initial, Empty)                     | Core       | 2026-12-01 |
+| Connection dot                                | New      | `Core/Connection status`                                  | Core       | 2026-12-01 |
+| Timeline rows                                 | New      | `Core/Timeline item`                                      | Core       | 2026-12-01 |
+| Order line                                    | New      | `Core/Order line` (Photo, no photo, missing photo)        | Core       | 2026-12-01 |
+| Items value, money lines                      | New      | `Core/Money row`                                          | Core       | 2026-12-01 |
+| Column tabs                                   | New      | `Core/Tabs/Tab`, `Core/Tabs`                              | Core       | 2026-12-01 |
+| Detail sections                               | New      | `Core/Section card`                                       | Core       | 2026-12-01 |
+| Windows dialog shell                          | New      | `Core/Dialog`                                             | Core       | 2026-12-01 |
+| Bottom navigation                             | New      | `Mobile/Bottom navigation` (the wave) and its Item        | Mobile     | 2026-12-01 |
+| Navigation rail                               | New      | `Mobile/Navigation rail` and its Item                     | Mobile     | 2026-12-01 |
+| Pinned «الطلب جاهز» bar                       | New      | `Mobile/Action bar`                                       | Mobile     | 2026-12-01 |
+| Customer note box                             | Extend   | `Core/Inline message` (icon exposed for swapping)         | Core       | 2026-12-01 |
+| Buttons, fields, choice, list rows on Windows | Extend   | Hover and Focused states                                  | Core       | 2026-12-01 |
+| Drawn stand-in icons                          | Extend   | 13 Solar icons in `Core/Icon/*`                           | Core       | 2026-12-01 |
+| Order card                                    | New      | `Restaurant/Order card`                                   | Restaurant | 2026-12-01 |
+| Captain line                                  | New      | `Restaurant/Captain line`                                 | Restaurant | 2026-12-01 |
+| Board column and header                       | New      | `Restaurant/Board column`                                 | Restaurant | 2026-12-01 |
+| App bar                                       | New      | `Restaurant/App bar`                                      | Restaurant | 2026-12-01 |
+| Restaurant status pill                        | New      | `Restaurant/Status pill`                                  | Restaurant | 2026-12-01 |
+| New order and pickup prompts                  | New      | `Restaurant/Ring prompt` (phone full screen, wide dialog) | Restaurant | 2026-12-01 |
+| Prep time chooser                             | New      | `Restaurant/Prep time chooser`                            | Restaurant | 2026-12-01 |
+| Pickup amount                                 | New      | `Restaurant/Pickup amount`                                | Restaurant | 2026-12-01 |
+| Detail hero                                   | New      | `Restaurant/Order hero`                                   | Restaurant | 2026-12-01 |
+| Reject sheet content                          | New      | `Restaurant/Reject sheet content`                         | Restaurant | 2026-12-01 |
+
+New foundations (library v0.7.0): `bg/success`, `bg/error`, `bg/neutral`, `bg/inverse-subtle`, `bg/halo`, `bg/hover`, `border/brand`; primitives `alpha/sand-50-28`, `stone/200`, `alpha/blue-900-08`; effect styles `Shadow/Card`, `Shadow/Floating`, `Shadow/Dialog`. Photos: generated sample photos (the captain, six dishes) live in the restaurant file as `sample…` and in the library on `Core/Avatar` and `Core/Order line`; the apps get real photos from the server.
 
 ## Figma
 
@@ -97,7 +135,6 @@ Not made yet.
 
 ## Open points
 
-- The owner's review of direction A and the choice between one tap and a slide for «الطلب جاهز».
 - The library's `Display/L` text style stopped importing by key into the restaurant file during the session (`Unable to create style`), after it had imported once; the other styles import. Check the library's publish state before the polish step.
 - Bound colour paints ignore a paint opacity set by script (the column tint and the ring track were fixed with node opacity or another token); the polish step needs real tokens for a translucent track and the column tint.
 - A strong green and a strong neutral fill do not exist (`border/success` and `border/strong` stand in for the ready and with-captain time bars); likewise a strong red fill (`text/error` stands in). The polish step proposes the status tokens.
