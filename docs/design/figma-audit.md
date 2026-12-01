@@ -121,6 +121,7 @@ const CONTRAST_EXCEPTIONS = [
   /Expected fail/, // the Foundations contrast matrix shows the forbidden pairs on purpose
   /Decor\/Status bar.*Content=Ivory/, // ivory content is made for blue grounds; the library shows it on a light set
   /Tone=Inverse/, // inverse rings and bars are made for orange or blue grounds; the library shows them on a light set
+  /Ring prompt.*Kind=New order/, // rules.md: the owner kept white on #FF6E31 for the new order prompt (2026-12-01)
 ];
 const L10N_NAME = /^(new:)?[a-z][A-Za-z0-9]*$/; // a core_l10n key, or new: plus a proposed key
 const SCREEN_SIZES = new Set(['390×844', '360×800', '430×932', '1280×800', '1366×768']); // surfaces.md, Frames: phones, the restaurant tablet (landscape) and Windows

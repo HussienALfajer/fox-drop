@@ -30,6 +30,7 @@ One rule per line: the rule, then why, then the date it was set. Every correctio
 - **Text buttons are blue (`text/accent`, icons `icon/primary`, pressed on `bg/accent-soft`); orange stays for the one primary action.** Orange text competes with the main action and is weaker at 14 to 16. Owner, customer sign-in, 2026-11-28.
 - **The scrim behind sheets and dialogs is `blue/900` at 32% (`alpha/blue-900-32`).** At 45% the screen behind turned too blue (owner, 2026-11-28); 32% is Material's scrim strength. 2026-11-28.
 - **Exception: the primary button is `#FF6E31` with white text (2.8:1), bold and 16 or larger.** The owner's choice (direction A). It fails even WCAG's 3:1 large-text threshold, so the owner judges it again on a phone outdoors at the first flow's approval, before it is coded; the audit exempts it by name. 2026-11-28.
+- **Exception: the new order ring prompt (`Restaurant/Ring prompt`, Kind New order) keeps white text on `bg/brand` `#FF6E31` (2.79:1), like the primary button.** The owner chose to keep the brand orange for the prompt that must be seen from across the kitchen, over a darker orange (`#C2410C`, 5.2:1), 2026-12-01; its large type (the order number at 34, the countdown at 28) carries it. No other text on orange is allowed. 2026-12-01.
 
 ## Typography
 

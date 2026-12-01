@@ -1,6 +1,6 @@
 # Restaurant: orders board and receiving
 
-Step: 5 Polish, 2026-12-01: the library v0.7.0 published; the 17 restaurant components built on the restaurant file's components page; the 17 screens of the batch rebuilt from published and local instances on its «📋 Orders board» page (phone, tablet landscape, Windows), each with its Docs card; the page audit at 0 except the white text on the orange ring prompt, which waits for the owner (Open points). Next: the owner's decision on that contrast, then the «Text 130%», 360 and 430 checks, the prototype and the annotations.
+Step: 5 Polish, 2026-12-01: the library v0.7.0 published; the 17 restaurant components built on the restaurant file's components page; the 17 screens of the batch rebuilt from published and local instances on its «📋 Orders board» page (phone, tablet landscape, Windows), each with its Docs card; the page audit at 0 on both pages, after the owner kept white on `#FF6E31` for the new order ring prompt as a second declared contrast exception (rules.md, 2026-12-01). Next: the owner's decision on the 840 dp portrait tablet, then the «Text 130%», 360 and 430 checks, the prototype and the annotations.
 
 Batch 1 of the restaurant app (owner, 2026-12-01). The owner's batch method: each batch of related screens starts with a study of every server route, field, state and real-time event it uses, so the design uses all the data the server gives; then the analysis and a recommended direction in chat; the owner picks and edits; Claude draws by the flow method ([`../README.md`](../README.md), How design work runs); the batch is coded only once all of it is approved. The eight batches, in order (owner approval 2026-12-01): 1 orders board and receiving, 2 order exceptions, 3 status and hours, 4 menu, 5 setup, team and support, 6 history, reports and ratings, 7 money, 8 the owner web portal.
 
@@ -135,7 +135,7 @@ New foundations (library v0.7.0): `bg/success`, `bg/error`, `bg/neutral`, `bg/in
 - Screens (page «📋 Orders board» `29:9`), every one built from published library instances and local restaurant components, with a `Docs/<code>` card under it: RA-B1-01 board on Preparing, 02 board on New, 03 empty, 04 offline, 05 loading, 06 new order ringing, 07 late, 07R reject sheet, 08 detail, 09 detail scrolled, 11 pickup request ringing, 12 dispute sheet; RA-B1-T1 tablet board (1280 × 800); RA-B1-W1 Windows board, W2 new order dialog, W3 pickup dialog, W4 captain number dialog (1366 × 768).
 - The tablet is drawn in landscape: at exactly 840 dp in portrait, four columns would be about 170 wide, too narrow for the card (Open points).
 - Text layers outside instances carry their `core_l10n` keys or a `new:` proposal: `new:merchantBoardEmptyHint` «تصلك الطلبات الجديدة هنا وترنّ على هذا الجهاز», `new:merchantCaptainNumberHint` «اتصل من هاتفك. يظهر الرقم هنا فقط، ويُسجَّل الاتصال في سجل الطلب.»; sample data is named `sample…`.
-- Audit (2026-12-01): the flow page and the components page at 0 for every check except `lowContrast` 16 on each, all the white text on the orange `Restaurant/Ring prompt` (2.79:1).
+- Audit (2026-12-01): the flow page and the components page at 0 for every check, once the owner kept white text on the orange `Restaurant/Ring prompt` (2.79:1) and it joined the declared contrast exceptions.
 
 ## Reviews
 
@@ -144,7 +144,6 @@ New foundations (library v0.7.0): `bg/success`, `bg/error`, `bg/neutral`, `bg/in
 
 ## Open points
 
-- Owner decision: the new order ring prompt puts white text on `bg/brand` (2.79:1), like the primary button the owner accepted, but rules.md allows that only for the button. Either extend the exception to the ring prompt, or darken its ground to orange/700 (`#C2410C`, 5.2:1) with a new `bg/brand-strong` token.
 - Owner decision: the tablet in portrait at 840 dp gives four columns about 170 wide; keep four columns from 840 (RA §6.2) or switch to columns from 1024 and tabs below.
 - Before «Ready for dev»: the «Text 130%», 360 and 430 copies, the prototype links, the Dev Mode annotations, and the designer's review is not required for the restaurant app.
 
