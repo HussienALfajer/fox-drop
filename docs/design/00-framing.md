@@ -30,7 +30,7 @@ Every party completes its part of an order at the first attempt, on a cheap phon
 
 ## Success measures
 
-Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA §11); targets are set after the first two weeks, never guessed.
+Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA §11); targets are set after the first two weeks. Phase 1 sets decision bands from the evidence, reset at the two-week review (owner, 2026-12-01; [`01-research.md`](01-research.md)).
 
 | Level       | Measures                                                                                                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
