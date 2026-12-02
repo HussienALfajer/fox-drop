@@ -1,6 +1,6 @@
 # Phase 4: Grey wireframes
 
-Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Parts (b) restaurant app and owner portal, (c) captain app and (d) admin panel follow, each evaluated and approved before the next. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
+Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Parts (c) captain app and (d) admin panel follow, each evaluated and approved before the next. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
 
 ## Plan (owner, 2026-12-02)
 
@@ -102,6 +102,69 @@ Spec edits the owner approved here, applied with the screens they shape:
 - Server: the three outcome-change texts in `content/notification-templates.ts`; `signInTryLater` plural (backlog).
 - V2 masked calls: the owner decides the Turkish contract holder and asks Verimor and KobiKom for quotes; then a call test from Azaz across networks and a `/spec`.
 
+## Part (b): restaurant app and owner portal
+
+File: [04 Wireframes — B · Restaurant + Owner portal](https://www.figma.com/design/JEK6aES4M3GAly6JvUtVsg), same method and helper library as part (a). Frames (owner, 2026-12-03): the phone at 360 × 800 for every restaurant screen; the board, the ring and the pickup also on an Android tablet at 1280 × 800 landscape and on Windows at 1366 × 768, with the minimum Windows window of 600 × 500; the portal at 1440 and 360, its shell, board and statement checked at 1024 and 800, and the statement as an A4 page.
+
+| Page                         | Frames                                                                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RA 01 Sign-in and activation | Refusals, sign-in limits in the restaurant's voice, Windows pairing, naming the device, owner terms, signed out, terminated (7)                                              |
+| RA 02 Device check           | First-run wizard, a failing step with its screenshot specification, still failing with fallbacks, volume, test ring, verdicts, re-run lists (10)                             |
+| RA 03 Shell and board        | Four phone tabs, loading, empty, offline, banners, «المزيد» for owner and cashier, tablet and Windows boards (11)                                                            |
+| RA 04 New order and reject   | The ring over any screen, 30 minutes chosen, owner block, 3 minutes, three waiting, offline, results, silent owner strip, lock screen, reject, item unavailable, tablet (15) |
+| RA 05 Order detail           | Owner and cashier detail, late, ready help, captain waiting, item ran out, edit and cancel rings (9)                                                                         |
+| RA 06 Pickup                 | One and two currencies, wrong amount, not ready or short, after a dispute, outcomes, redelivery, after pickup, tablet (9)                                                    |
+| RA 07 Status                 | Status sheet, own pause, open-ended pause confirm, locked, auto-pause, busy and full, cashier view, owner hours (8)                                                          |
+| RA 08 Menu, owner, settings  | Menu availability, turn off, offline, owner account, staff and devices, pairing code, this device, sign-out, support (9)                                                     |
+| RA 09 Gates                  | Maintenance with running orders, forced update, owner-only page, emergency stop, test mode, update available (6)                                                             |
+| OP 01 Sign-in and shell      | Phone and code steps, cashier refused, session ended, phone, «المزيد», the 800 rail (7)                                                                                      |
+| OP 02 Account and statements | Summary, four balance states, weekly statement (desktop, phone, A4), list, receipt, inquiry, export states, phone summary, complaint line (11)                               |
+| OP 03 Board and order        | Live board, offline with no receiving device, order detail and outcome, phone, problem panel, history (7)                                                                    |
+| OP 04 Status and other       | Status popover, hours with the long-pause confirm, menu, staff and devices, terms, terminated, banners (7)                                                                   |
+| P Prototype flows            | R1 activation, R2 rush, R3 order to pickup with a wrong amount, R4 auto-pause, R5 offline accept, P1 portal order, P2 statement, P3 phone                                    |
+| Size checks                  | 10 key screens at 360 × 640 and 393 × 873, Windows 600 × 500, the portal at 1024 and 800                                                                                     |
+
+### Evaluation (part b)
+
+Two rounds before the owner's review, both by agents that did not draw the screens.
+
+1. **Expert evaluation**, as in part (a): heuristics (34 findings), a cognitive walkthrough of seven tasks (35) and Arabic, right to left and fail points (45). No severity 4; ten severity 3 after merging, all fixed: the most urgent new order first, what silence means on the pickup countdown, the dispute sheet prefilled with the captain's currencies, the next order guarded after an accept, direction words on every statement line, the consequence on the no-device banner, offline accept wording, fallbacks when a device-check step fails, the correction label's direction and sample money that did not add up. Fail points F3, F4, F5, F8 and F9 adequate; F6, F7, F15 and F17 partial, F15 and F17 now drawn.
+2. **Persona review** asked by the owner after his page-by-page approval: a cashier and the owner each walked a shift and a week through every frame (35 and 40 findings), and all eight prototype flows were run in the browser in both roles (13 findings: steps that did not match between frames, text cut on the phone). All applied, with the twelve decisions below.
+
+Prototype: 36 frames, 33 links, 8 flows; the audit finds every frame reachable and no broken or cross-flow link.
+
+### Owner decisions (2026-12-03)
+
+- **Ring:** full screen on phones with the prep-time chips (10 · 15 · 20 · 30 · 45 minutes, «−» beside 10 and «+» beside 45) and «قبول — {المدة} دقيقة» fixed at the bottom; a large panel on tablet and Windows. Countdowns are a clock, a shrinking bar and a word. The owner's commission, discount share and net sit under the items value. «صنف غير متوفر» on the ring accepts the rest and asks operations to offer the customer removal or a substitute.
+- **Items:** one line per item with its image (cached menu image, placeholder if none) and the quantity in a box, quantities above 1 stronger, everywhere including board cards; board cards show three lines then «+{n} أصناف أخرى».
+- **Preparing:** one-time «+5 · +10 دقائق» per order, telling the customer and operations; after that, a call. «الطلب جاهز» waits 5 seconds with «تراجع» before it is sent. An open item report disables «جاهز» until operations decide.
+- **Pickup:** one large line per currency with the base equivalent and today's rate; «يقول الكابتن إنه دفع لكم»; the 60-second countdown starts when a device opens the request (it rings until then), stops while the dispute sheet is open and the request never waits more than 3 minutes; «المبلغ صحيح — سُلّم الطلب»; «الطلب غير جاهز أو ناقص» splits into not ready yet and an item short.
+- **Status:** a confirm on «حتى نعيد الفتح»; a new «حتى موعد الفتح القادم» and a heads-up 15 minutes before the scheduled close; «زحمة» replaces «وضع الضغط».
+- **Device check:** a wizard on first activation (one screen per failing item), a checklist on re-runs; screenshots stay grey placeholders until real captures from five Arabic-UI phones (Samsung, Xiaomi, Huawei/Honor, Oppo/Realme, Vivo) that the owner arranges.
+- **Words:** the restaurant app speaks to the team in the plural, the portal to one owner in the singular; live help is «العمليات» on both surfaces and «الدعم» is the tickets page; who answered is named by the device only; time units as part (a); 12-hour times with ص/م and ranges as «من … إلى …».
+- **Money (portal):** «عليك / لك» in words, never signs; exceptions are «تعديلات على الحساب», each with its date, reason, who decided and its calculation; «حصتك من خصم العرض»; the issued statement apart from «هذا الأسبوع حتى الآن»; a «كيف أدفع» block; one exchange rate printed on each statement; a comparison with last week down to the total; «لدي استفسار» on every line with an open inquiry's badge; a disputed statement is paid as issued and corrected in the next one; a customer complaint charged to the restaurant is a statement line with its evidence, an objection deadline and a notification; commission is rounded per order to the nearest lira and the statement adds the lines; the late-receipt help line; the statement on a phone as summary, adjustments and day cards with the total fixed.
+- **Cashier money:** «مقبوض اليوم من الكباتن» per currency, cash in hand only.
+- **Portal board:** read-only, with a call to the restaurant's device or to operations on late cards; «أجهزة تستقبل: {العدد}» in the top bar; the no-receiving-device banner offers «إيقاف مؤقت».
+- **Other:** a copy button on the pairing code; where to download the Windows app; the restaurant name dropped from the phone's top bar.
+
+### Texts settled in part (b)
+
+Written into RA Appendix B; texts still marked «proposed» on the frames stay proposed until their screen's slice.
+
+### Follow-ups (part b)
+
+Spec edits the owner approved here, applied with the screens they shape:
+
+- RA §8.3, §8.5: the ring's «صنف غير متوفر» path (accept the rest, operations call the customer); the guard after an accept; the next order after one second.
+- RA §8.8, R7: one-time «+5 · +10 دقائق»; «الطلب جاهز» with a 5-second undo; «جاهز» disabled while an item report is open.
+- RA §8.10, AP and the captain app: the pickup countdown from the moment a device opens the request, paused while disputing, at most 3 minutes; the new labels and the two reasons for not handing over.
+- RA §7.2: a confirm on the open-ended pause, «حتى موعد الفتح القادم», the 15-minute heads-up, the auto-pause's own text; «زحمة».
+- RA §12, AP §8.7, §13.5: words instead of signs; adjustments with date, calculation and statement; the customer-complaint line (F15) with evidence, deadline and push; pay as issued, corrected next week; per-order rounding to the nearest lira; one exchange rate per statement; the cashier's cash-in-hand total (an exception to the cashier's no-money rule).
+- RA §5, §14: device names in conflict notices; the Windows download step; the sign-out and «فصل الجهاز» confirms.
+- RA §17, portal: «العمليات» for live help, the device count in the top bar, calls on late cards, the no-device banner's pause.
+- `/spec` first: whether orders that arrive while a restaurant is offline count toward the three unanswered orders; the office address and hours in Content and a «اطلب زيارة موظف» request; special opening hours (Eid, Ramadan).
+- Phase 8: the portal's paused, locked and auto-paused states; a per-order inquiry on the phone statement; the full menu tools; result cards that stay until closed when they concern money or cancellation.
+
 ## Sources
 
 Accessed 2026-12-02.
@@ -112,3 +175,10 @@ Accessed 2026-12-02.
 - Evaluation and testing: [NN/g ten heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/); [NN/g severity ratings](https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/); [NN/g heuristic evaluation](https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/); [NN/g cognitive walkthroughs](https://www.nngroup.com/articles/cognitive-walkthroughs/); [NN/g lower-literacy users](https://www.nngroup.com/articles/writing-for-lower-literacy-users/); [NN/g five users](https://www.nngroup.com/articles/5-test-users-qual-quant/); [NN/g moderated remote tests](https://www.nngroup.com/articles/moderated-remote-usability-test/).
 - Delivery apps: [Baymard food delivery](https://baymard.com/blog/food-delivery-takeout-launch); [Zomato on Android](https://developer.android.com/stories/apps/zomato?hl=en).
 - The owner's reference concept (Dribbble, 2025–2026): structure only, kept outside the repository.
+
+Part (b), accessed 2026-12-03:
+
+- Restaurant order apps: [Uber Eats Orders app](https://merchants.ubereats.com/gb/en/resources/learning-center/uber-eats-orders-app/); [DoorDash tablet overview](https://help.doordash.com/en-us/merchants/article/tablet-order-manager-overview); [Deliveroo busy mode](https://help.deliveroo.com/en/articles/2408618-how-to-give-yourself-more-time-to-prepare-food-with-busy-mode); [Deliveroo order ready and more time](https://help.deliveroo.com/en/articles/7048177-faqs-order-ready-need-more-time-buttons); [Wolt managing orders](https://merchant.wolt.com/en/aze/learning-center/manage-wolt-orders); [ShopeeFood pause orders](https://help.shopee.com.my/4/article/78512-%5BShopeeFood-Merchant%5D-How-to-Manage-Store-Opening-and-Pause-Orders); [Square KDS](https://squareup.com/help/us/en/article/7944-get-started-with-square-kds-android).
+- Alerts on Android: [full-screen intent limits](https://source.android.com/docs/core/permissions/fsi-limits); [Play full-screen intent policy](https://support.google.com/googleplay/android-developer/answer/13392821); [notification channels](https://developer.android.com/training/notify-user/channels); [FCM message priority](https://firebase.google.com/docs/cloud-messaging/android-message-priority); [Don't kill my app, Xiaomi](https://dontkillmyapp.com/xiaomi); [Deliveroo tablet notifications](https://help.deliveroo.com/en/articles/1963114-setting-up-tablet-notifications).
+- Sizes: [Android window size classes](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes); [StatCounter tablet resolutions](https://gs.statcounter.com/screen-resolution-stats/tablet/worldwide); [StatCounter desktop resolutions](https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide/).
+- Owner money pages: [DoorDash payouts and statements](https://merchants.doordash.com/en-us/learning-center/payout-and-monthly-statement); [Uber Eats earnings and invoices](https://merchants.ubereats.com/pl/en/resources/learning-center/earnings-and-invoices); [Deliveroo invoices](https://help.deliveroo.com/en/articles/2037435-invoices-and-payments); [NN/g mobile tables](https://www.nngroup.com/articles/mobile-tables/); [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/); [NN/g icon usability](https://www.nngroup.com/articles/icon-usability/).
