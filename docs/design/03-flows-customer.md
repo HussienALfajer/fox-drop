@@ -2,6 +2,8 @@
 
 Approved by the owner on 2026-12-02. Shared rules (state codes, tags, marks, rules for every surface) in [`03-flows.md`](03-flows.md); sources at the end. Spec: CU (`docs/product/v1/customer-app/`).
 
+> Phase 4 (2026-12-02) changed some of this: the home layout and its active-order card, search, the cart line actions, the checkout review sheet and «إرسال الطلب», and a map for the whole order. The owner's decisions are in [`04-wireframes.md`](04-wireframes.md) and win over this page where they differ.
+
 ## Screen map
 
 Status: built (unstyled, matches spec), differs, missing, built-only.

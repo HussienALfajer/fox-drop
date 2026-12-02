@@ -45,19 +45,21 @@ These defaults are editable in Content: the lists in AP §9.13 and AP Appendix B
 
 **Pre-order problems** (§10.6):
 
-| Problem                       | Text                                         | Action           |
-| ----------------------------- | -------------------------------------------- | ---------------- |
-| Restaurant cannot take orders | The state text (§9.2)                        | —                |
-| Item or option unavailable    | «{الصنف} لم يعد متوفراً»                     | «حذف»            |
-| Price changed                 | «تغيّر سعر {الصنف} من {القديم} إلى {الجديد}» | «موافق»          |
-| Below minimum order           | «أضف {المبلغ} لتصل إلى الحد الأدنى»          | «أضف أصنافاً»    |
-| Outside coverage or zones     | «هذا المطعم لا يوصل إلى هذا العنوان»         | «تغيير العنوان»  |
-| Active-order limit            | §5.5                                         | «طلباتي»         |
-| Account state                 | §5.5                                         | «تواصل مع الدعم» |
-| Emergency stop                | The browsing message (AP §9.1.6)             | —                |
-| Outside platform hours        | «FOX DROP يستقبل الطلبات من الساعة {الساعة}» | —                |
-| Capacity check                | «الضغط عالٍ الآن، جرّب بعد دقائق»            | «إعادة المحاولة» |
-| Terms pending                 | «وافق على الشروط الجديدة لتتمكن من الطلب»    | «عرض الشروط»     |
+| Problem                                                                                                                                              | Text                                                                                      | Action           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------- |
+| Restaurant cannot take orders                                                                                                                        | The state text (§9.2)                                                                     | —                |
+| Item or option unavailable                                                                                                                           | «{الصنف} لم يعد متوفراً»                                                                  | «حذف»            |
+| Price changed                                                                                                                                        | «تغيّر سعر {الصنف} من {القديم} إلى {الجديد}»                                              | «موافق»          |
+| Below minimum order                                                                                                                                  | «أضف {المبلغ} لتصل إلى الحد الأدنى»                                                       | «أضف أصنافاً»    |
+| Outside coverage or zones                                                                                                                            | «هذا المطعم لا يوصل إلى هذا العنوان»                                                      | «تغيير العنوان»  |
+| Active-order limit                                                                                                                                   | §5.5                                                                                      | «طلباتي»         |
+| Account state                                                                                                                                        | §5.5                                                                                      | «تواصل مع الدعم» |
+| Emergency stop                                                                                                                                       | The browsing message (AP §9.1.6)                                                          | —                |
+| Outside platform hours                                                                                                                               | «FOX DROP يستقبل الطلبات من الساعة {الساعة}»                                              | —                |
+| Capacity check                                                                                                                                       | «الضغط عالٍ الآن، جرّب بعد دقائق»                                                         | «إعادة المحاولة» |
+| Terms pending                                                                                                                                        | «وافق على الشروط الجديدة لتتمكن من الطلب»                                                 | «عرض الشروط»     |
+| Restaurant setup incomplete (`delivery_unpriced`, `captain_pay_unset`, `minimum_not_in_base_currency`, `price_not_in_base_currency`; design phase 4) | «لا يمكن الطلب من {المطعم} الآن» + «نعمل على إصلاح ذلك. جرّب مطعماً آخر أو عُد بعد قليل.» | «مطاعم أخرى»     |
+| Exchange rates missing (`rates_unavailable`; design phase 4)                                                                                         | «تعذّر حساب المبلغ بالعملات الأخرى الآن» + «سنحاول مرة أخرى بعد قليل.»                    | «إعادة المحاولة» |
 
 **Code refusals** (AP §9.11.1):
 
