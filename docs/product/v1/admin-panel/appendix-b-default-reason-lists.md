@@ -28,3 +28,13 @@
 | Kit items (owner decision 2026-11-19)                 | «حقيبة حرارية» · «سترة». The size is typed when the kit is issued                                                                                                                                                                           |
 | Captain violation types (owner decision 2026-11-19)   | «تأخير متكرر» · «سوء معاملة الزبون» · «طلب مبلغ أكثر من التطبيق» · «عدم ارتداء الخوذة» · «إهمال التغليف» · «أخرى» (with its text)                                                                                                           |
 | Severe captain violations (owner decision 2026-11-19) | «سرقة» · «تحرش» · «عنف». The ladder suggests «إنهاء التعاقد» at once (§9.7.6)                                                                                                                                                               |
+
+Added by design phase 4 part (d) (owner decision 11, 2026-12-04): actions that had no list take preset chips plus «سبب آخر» with a required text. Proposed until each screen's slice.
+
+| List                               | Default reasons                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Restaurant pause by operations     | «ضغط في المطبخ» · «انقطاع الكهرباء» · «طلب المطعم» · «شكاوى متكررة» · «سبب آخر» (text)             |
+| Captain offboarding                | «استقالة» · «أداء» · «مخالفة جسيمة» · «سبب آخر» (text)                                             |
+| Cash drawer difference at close    | «خطأ في العدّ» · «فكّة أُعطيت ولم تُسجَّل» · «سبب آخر» (text)                                      |
+| Manual ledger entry                | «تعويض» · «غرامة متفق عليها» · «تصحيح خطأ» · «سبب آخر» (text)                                      |
+| Restaurant change request rejected | «السعر غير مبرر» · «الصورة غير مناسبة» · «بيانات ناقصة» · «سبب آخر» (text, sent to the restaurant) |

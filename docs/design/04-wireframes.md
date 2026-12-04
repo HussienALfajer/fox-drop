@@ -1,6 +1,6 @@
 # Phase 4: Grey wireframes
 
-Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page, then reviewed again by two captain personas and a full prototype run. Part (d), the admin panel, follows, evaluated and approved before phase 5. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
+Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page, then reviewed again by two captain personas and a full prototype run. Part (d), the admin panel, approved on 2026-12-04 page by page after its evaluation. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
 
 ## Plan (owner, 2026-12-02)
 
@@ -253,6 +253,95 @@ Spec edits the owner approved here, applied with the screens they shape:
 - `/spec` first: the customer moving the pin during delivery (CU, CA, server; with D6 and F14); the change rule at the door stays with part (a)'s F13 `/spec`.
 - Phase 8: the restaurant's device-check screenshots apply here too (five Arabic-UI phones); the sample data checked end to end before user tests.
 
+## Part (d): admin panel
+
+File: [04 Wireframes — D · Admin panel](https://www.figma.com/design/rvqjCNNv4svWtGGSQbtCDq), same method and helper library as parts (a) to (c), with an admin library (shell with sidebar or rail, top bar, alert card and tray, board, order panel, next-step box, money preview per party, dialog footer, phone shell). 114 frames: web at 1440 × 900, the phone at 360 × 800. One reference shift feeds every number: Tuesday 08/12 about 1:31 م, dispatcher حسن (OPS and FIN), order #4821 from مطعم بيت الشاورما to أحمد (items 400 ₺, fee 40, discount −32, total 408 ₺), captain عمر with 24 ₺ owed before the order; after it he hands in 10 $ and gets 308 ₺ back (net 32 ₺ owed), as in part (c).
+
+| Page                                   | Frames                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AD 01 Access and frame                 | Sign-in, the authenticator code, refused or locked, first-time QR and backup codes, the sound gate, the idle warning, the permission page, my sessions (9)                                                                                                                                                                                                                                                                                                                            |
+| AD 02 Dashboard and alerts             | Dashboard at shift start with the «بداية ورديتك» block, the critical tray on any page, the alerts page and today's history, the emergency stop dialog, approvals, the desktop notification (7)                                                                                                                                                                                                                                                                                        |
+| AD 03 Operations room                  | Three zones (queue, board, panel), the panel open with the board as a compact list and the sidebar as a rail, a filter, quiet night, connection lost, emergency stop running, escalation to the owner by WhatsApp, the command palette (8)                                                                                                                                                                                                                                            |
+| AD 04 Order journey #4821              | Restaurant not answering, call, accept and reject on its behalf; no captain, the picker, offer sent, nobody online, assigned; late prep, item ran out, edit and its wait, captain waiting; pickup dispute, confirm on behalf, the money dialog's L, X and K; GPS lost, handover, emergency, withdraw, late delivery; the door, outcome, shortfall, record delivery; cancel, compensation over the cap, finished read-only, change outcome, SUP and FIN views, the «إجراءات» menu (37) |
+| AD 05 Map, history, customers, tickets | Live map with a captain card, map failed as lists, history with export, a customer blocked for dues, the block dialog, tickets with SLA words, a pickup-dispute ticket resolved by FIN (7)                                                                                                                                                                                                                                                                                            |
+| AM 01 Admin patterns                   | List, quick drawer, profile tabs, pause dialog, wizard, activation checklist, menu editor, change request before and after, the captain hiring board, offboarding, a config card with its calculator, a pay table's pending version, page banners, the audit log (14)                                                                                                                                                                                                                 |
+| AM 02 Money and cash desk              | Desk with no session, opening float, the desk, Omar's hand-in, its preview and the 80 mm receipt, a hand-in with a difference, a critical alert mid-count, the blind close in two steps, sessions, Thursday pay, Saturday statements, exchange rate, manual entry (15)                                                                                                                                                                                                                |
+| PH Admin on the phone                  | Alerts, the room as tabs with late first, the order full screen, the call sheet, «افتح على الحاسوب», «المزيد» with «الصندوق», a field session, Saturday statements, the field settlement, offline, the map, two checks at 360 × 640 (13)                                                                                                                                                                                                                                              |
+| SZ Size checks                         | The room with the panel, the desk and the dashboard at 1366 × 768; the room with the rail at 1024 × 768 (4)                                                                                                                                                                                                                                                                                                                                                                           |
+| P Prototype flows                      | F1 shift start to an assigned captain, F2 restaurant not answering, F3 item ran out, F4 the door and the shortfall, F5 the desk hand-in with an alert mid-count, F6 the blind close, F7 the Saturday field visit on the phone, F8 offline and session end                                                                                                                                                                                                                             |
+
+### Evaluation (part d)
+
+Three fresh evaluators: heuristics (24 findings, none severity 4, eight 3), a cognitive walkthrough of eight tasks as the dispatcher, the owner and finance (about 45, seven 3) and the fail points with Arabic, right to left and arithmetic (one 4, three 3). After merging, 17 problems were severity 3 or 4, all fixed:
+
+| Problem                                                                                | Fix                                                                                                                  |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Omar's custody shown as 54 then 454 ₺, backwards to the hand-in (4)                    | One story: 24 ₺ owed before, «له 376 ₺» after paying the restaurant, «يسلّم 10 $ · يستلم 308 ₺» at the desk          |
+| The desk showed the drawer's totals, defeating the blind close                         | The desk shows counts only; each captain's row says the hand-in per currency in words                                |
+| Hand-in fields prefilled with the expected amounts and «مطابق» before any input        | Empty fields, the difference only after typing, a tick for the cash paid out                                         |
+| No hand-in with a difference (F16)                                                     | A frame: «ناقص 1 $», a reason, the captain agrees or objects, kept on custody until finance reviews                  |
+| An alert mid-count changed the form and had no acknowledge                             | The form stays as typed, «معاملة غير مكتملة» on the session line, «استلمته» on the tray                              |
+| Desktop alert cards had no acknowledge without acting                                  | «استلمته» on every unheld alert card and tray card, as on the phone                                                  |
+| Reasons, outcomes and the responsible party preselected in money and blocking dialogs  | Nothing preselected; the confirm stays disabled until chosen («يُفعَّل بعد اختيار السبب»)                            |
+| Dialogs hid a new critical behind the overlay                                          | A «حرج جديد» strip inside the dialog with «فتح (يبقى اختيارك هنا)»                                                   |
+| The 1024 room lost the queue's header and two of three cards                           | The queue keeps its header, count and every card                                                                     |
+| With the panel open the active filter disappeared                                      | A filter line on top of the compact list                                                                             |
+| Timers in several unlabelled forms                                                     | One rule: card = time in the column, queue = time to the limit, clock times with «ص/م»; «تجاوز 8 د» on the phone too |
+| Idle sign-out while only watching the room                                             | No idle sign-out while the room or alerts page is open with the sound on; the 12 h limit stays (owner, H01)          |
+| Masked phone numbers rendered reversed                                                 | Every phone number is a left-to-right run of its parts                                                               |
+| The phone field settlement had a fixed amount, no second currency, no partial payment  | One editable field per currency, partial allowed, «مراجعة القبض»; the field session opens at 0                       |
+| No phone path to the restaurant to settle                                              | A phone list of Saturday statements, overdue first, from «الصندوق» and from the overdue alert                        |
+| The pickup-dispute ticket had no claim, history or order link, drawn as the dispatcher | Drawn as لمى (FIN): «استلمتها», status, the order link, the timeline, editable lines with the rate and its age       |
+| The block dialog's reasons differed from App. B                                        | App. B «Customer block» list                                                                                         |
+
+Fail points: F3 to F12 adequate; F13, F15 to F17 partial (the change code at the door stays with part (a)'s `/spec`; free re-delivery, overdue +2 days and the restaurant's three-strike pause drawn later with their slices); F1 correctly absent; F2 (lost demand) and F14 (delivery away from the address) have no admin frame yet, listed below. Prototype: 8 flows, 31 links, audit clean; F1 run in the browser to the offer, F7 from «المزيد» to the field settlement.
+
+### Owner review (2026-12-04)
+
+The owner approved every page in order, each shown as a screenshot with its open questions; fixed during the review: the sign-in cards centred at 440 wide, the permission card at the top, the emergency stop dialog with its reason chosen, the open order panel (room and 1366 check) showing its sections under «الخطوة التالية», 64 alert-card button rows that clipped «قبول نيابة» (six now wrap to two lines), the ticket filters above the table. Decisions:
+
+- **Idle sign-out (H01):** none while the room or alerts page is open with the sound on; the 12-hour session limit stays (OD-2 and AP §5 change).
+- **Emergency stop:** the dialog is the protection; no hold or typed confirmation.
+- **Opening an order in the room:** the board becomes the compact list.
+- **Captain picker:** «إرسال عرض رغم ذلك» only when the pickup amount is the blocker; busy captains and those over the custody limit stay disabled.
+- **Live map at scale:** a pin shows the name and a state icon; the words show on hover and in the captain card.
+- **Settings changes:** the owner saves directly with the preview, the effective date and the audit log; no second approval in V1.
+- **Drawer close:** «إعادة العدّ» once; both counts stay in the audit log.
+- **Money on the phone:** stays on the computer, except the field session and the Saturday settlement.
+
+### Owner decisions (2026-12-04)
+
+- **Scope:** about 120 frames: the order #4821 journey with every state and dialog, alerts, the cash desk's day with Thursday and Saturday, one frame per admin pattern, the phone.
+- **Operations room:** three zones: «يحتاجك الآن» at the start (alerts and unassigned orders ranked by time left), the board of five columns in the centre, the order panel at the end; when the panel opens the sidebar becomes a rail and the board a compact list (AP §9.2 change).
+- **Order detail:** one page in a side panel of about 560 to 640: a sticky header, «الخطوة التالية» with one button, sections in order with jump links, every other action in «إجراءات», disabled ones saying why.
+- **Sizes:** 1440 × 900; the room, the panel and the desk checked at 1366 × 768 and the room at 1024 (rail); key phone screens at 360 × 800, checked at 360 × 640.
+- **Escalation:** a critical not acknowledged in 3 minutes goes to the owner by WhatsApp from the code-sending number (`/spec`, server).
+- **Keyboard:** Ctrl+K and a few shortcuts bound to key position, each beside a visible button.
+- **Cash:** a blind count at the drawer's close only; a captain's hand-in keeps the expected amount visible (AP §9.10 change).
+- **Money preview:** one card per party in words, «عرض القيود» for the entries, a button that names the act.
+- **Texts:** a new [AP Appendix D](../product/v1/admin-panel/appendix-d-main-arabic-ui-texts.md); reason lists for actions without one added to App. B («سبب آخر» needs text).
+- **Collection pending:** stays in «الكابتن وصل» with a badge.
+- **Gaps:** the code-sender alert for OPS shows «اتصل بالمالك» and the sender state read-only; FIN can open AD-54; «الصندوق» sits in the phone's «المزيد» with the field settlement (AP §6 change).
+
+### Rules for the build (part d)
+
+- One modal at a time and never a modal for an alert; a dialog shows a «حرج جديد» strip and keeps what was typed.
+- No reason, outcome or responsible party is preselected where money moves or someone is blocked; the confirm names the act and stays disabled until chosen.
+- Custody and hand-ins are always per currency in words («يسلّم 10 $ · يستلم 308 ₺»); the drawer's total is never shown to the person who will close it.
+- Phone numbers, amounts, percentages and times are separate left-to-right runs; maps are never mirrored; forward chevrons point to the end side.
+- Below about 1200 the sidebar is a rail with labels on hover and focus; the queue never drops cards at any size.
+
+### Texts settled in part (d)
+
+Written into AP Appendix D and Appendix B; texts on the frames stay «proposed» until their screen's slice.
+
+### Follow-ups (part d)
+
+- AP §9.2 (three zones, compact list, rail), §9.3 (the order panel, the «حرج جديد» strip, no preselection), §9.10 (blind close only at the drawer's close, the hand-in with a difference, «معاملة غير مكتملة» blocking the close), §6 (FIN on AD-54, «الصندوق» on the phone, the code-sender alert for OPS), §7.3 («استلمته» on desktop cards), with the screens they shape.
+- `/spec` first: the escalation to the owner by WhatsApp (server and AP §9.1); the idle rule while watching the room (owner decision H01; AP §5); the single recount at the drawer's close (AP §9.10).
+- Missing frames for later slices: F2 lost demand on the dashboard, F14 the «تسليم بعيد عن العنوان» review, the restaurant's three-strike pause, the overdue statement after two days, free re-delivery.
+- Sample data: AM-24/25 nets pay against custody; check with domain §8.5.5 before the money slices.
+
 ## Sources
 
 Accessed 2026-12-02.
@@ -278,3 +367,11 @@ Part (c), accessed 2026-12-03:
 - Phones, sun and networks: [Android Go](https://developer.android.com/guide/topics/androidgo); [NN/g dark mode](https://www.nngroup.com/articles/dark-mode/); [Android offline-first](https://developer.android.com/topic/architecture/data-layer/offline-first); [full-screen intent limits](https://source.android.com/docs/core/permissions/fsi-limits).
 - Cash and the door: [Uber cash trips](https://www.uber.com/tw/en/deliver/basics/making-deliveries/cash-trips/); [GrabFood cash orders](https://www.grab.com/my/zh/blog/driver/cash-orders-for-grabfood/); [DoorDash customer unavailable](https://help.doordash.com/en-us/dashers/article/how-to-complete-a-delivery-when-the-customer-is-unavailable); [Uber proof of delivery](https://developer.uber.com/docs/deliveries/guides/proof-of-delivery).
 - Low literacy and safety: [Medhi et al., text-free UIs](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ToCHI2711_Medhi.pdf); [Uber emergency button](https://www.uber.com/us/en/newsroom/emergencybutton/).
+
+Part (d), accessed 2026-12-04:
+
+- Alarm handling and operator screens: [ISA, from alarm floods](https://www.isa.org/intech-home/2021/august-2021/features/from-alarm-floods-to-highly-protected-status); [IChemE alarm management guide](https://www.icheme.org/media/16019/icheme-alarm-management-practical-guide-06_05_2021.pdf); [ABB alarm rationalization](https://new.abb.com/control-systems/system-800xa/800xa-dcs/operator-interfaces-hmi/alarm-management/article/alarm-rationalization); [APSF medical alarms](https://www.apsf.org/wp-content/uploads/newsletters/2023/3802/APSF3802-2023-6-a07-medical-alarms.pdf).
+- Layout and keyboard: [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views); [Retool command palette](https://retool.com/blog/designing-the-command-palette); [Superhuman command palette](https://blog.superhuman.com/how-to-build-a-remarkable-command-palette/); [hidden versus disabled](https://smashingmagazine.com/2024/05/hidden-vs-disabled-ux/); [W3C sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/).
+- Stale data and offline: [Atlassian sync indicators](https://www.atlassian.com/engineering/sync-indicators); [Google offline sync guideline](https://developers.google.com/open-health-stack/design/offline-sync-guideline); [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+- Cash drawers: [Oracle Xstore till reconciliation](https://docs.oracle.com/en/industries/retail/retail-xstore-point-of-service/24.0/rpxmo/reconcile-register-till.htm); [WCPOS reconciliation](https://docs.wcpos.com/pos/reconciliation).
+- Right to left: [W3C inline bidi markup](https://www.w3.org/International/articles/inline-bidi-markup/); [Cloudscape bidirectionality](https://cloudscape.design/foundation/core-principles/bidirectionality/); [Wikimedia Codex bidirectionality](https://doc.wikimedia.org/codex/main/style-guide/bidirectionality.html).
