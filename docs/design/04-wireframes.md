@@ -1,6 +1,6 @@
 # Phase 4: Grey wireframes
 
-Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page, then reviewed again by two captain personas and a full prototype run. Part (d), the admin panel, follows, evaluated and approved before phase 5. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
+Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page, then reviewed again by two captain personas and a full prototype run. Part (d), the admin panel, approved on 2026-12-04 page by page after its evaluation. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
 
 ## Plan (owner, 2026-12-02)
 
@@ -287,7 +287,7 @@ Three fresh evaluators: heuristics (24 findings, none severity 4, eight 3), a co
 | The 1024 room lost the queue's header and two of three cards                           | The queue keeps its header, count and every card                                                                     |
 | With the panel open the active filter disappeared                                      | A filter line on top of the compact list                                                                             |
 | Timers in several unlabelled forms                                                     | One rule: card = time in the column, queue = time to the limit, clock times with «ص/م»; «تجاوز 8 د» on the phone too |
-| Idle sign-out while only watching the room                                             | Proposed: no idle sign-out while the room or alerts page is open with the sound on (owner to confirm)                |
+| Idle sign-out while only watching the room                                             | No idle sign-out while the room or alerts page is open with the sound on; the 12 h limit stays (owner, H01)          |
 | Masked phone numbers rendered reversed                                                 | Every phone number is a left-to-right run of its parts                                                               |
 | The phone field settlement had a fixed amount, no second currency, no partial payment  | One editable field per currency, partial allowed, «مراجعة القبض»; the field session opens at 0                       |
 | No phone path to the restaurant to settle                                              | A phone list of Saturday statements, overdue first, from «الصندوق» and from the overdue alert                        |
@@ -295,6 +295,19 @@ Three fresh evaluators: heuristics (24 findings, none severity 4, eight 3), a co
 | The block dialog's reasons differed from App. B                                        | App. B «Customer block» list                                                                                         |
 
 Fail points: F3 to F12 adequate; F13, F15 to F17 partial (the change code at the door stays with part (a)'s `/spec`; free re-delivery, overdue +2 days and the restaurant's three-strike pause drawn later with their slices); F1 correctly absent; F2 (lost demand) and F14 (delivery away from the address) have no admin frame yet, listed below. Prototype: 8 flows, 31 links, audit clean; F1 run in the browser to the offer, F7 from «المزيد» to the field settlement.
+
+### Owner review (2026-12-04)
+
+The owner approved every page in order, each shown as a screenshot with its open questions; fixed during the review: the sign-in cards centred at 440 wide, the permission card at the top, the emergency stop dialog with its reason chosen, the open order panel (room and 1366 check) showing its sections under «الخطوة التالية», 64 alert-card button rows that clipped «قبول نيابة» (six now wrap to two lines), the ticket filters above the table. Decisions:
+
+- **Idle sign-out (H01):** none while the room or alerts page is open with the sound on; the 12-hour session limit stays (OD-2 and AP §5 change).
+- **Emergency stop:** the dialog is the protection; no hold or typed confirmation.
+- **Opening an order in the room:** the board becomes the compact list.
+- **Captain picker:** «إرسال عرض رغم ذلك» only when the pickup amount is the blocker; busy captains and those over the custody limit stay disabled.
+- **Live map at scale:** a pin shows the name and a state icon; the words show on hover and in the captain card.
+- **Settings changes:** the owner saves directly with the preview, the effective date and the audit log; no second approval in V1.
+- **Drawer close:** «إعادة العدّ» once; both counts stay in the audit log.
+- **Money on the phone:** stays on the computer, except the field session and the Saturday settlement.
 
 ### Owner decisions (2026-12-04)
 
@@ -325,7 +338,7 @@ Written into AP Appendix D and Appendix B; texts on the frames stay «proposed»
 ### Follow-ups (part d)
 
 - AP §9.2 (three zones, compact list, rail), §9.3 (the order panel, the «حرج جديد» strip, no preselection), §9.10 (blind close only at the drawer's close, the hand-in with a difference, «معاملة غير مكتملة» blocking the close), §6 (FIN on AD-54, «الصندوق» on the phone, the code-sender alert for OPS), §7.3 («استلمته» on desktop cards), with the screens they shape.
-- `/spec` first: the escalation to the owner by WhatsApp (server and AP §9.1); the idle rule while watching the room (owner to confirm; AP §5).
+- `/spec` first: the escalation to the owner by WhatsApp (server and AP §9.1); the idle rule while watching the room (owner decision H01; AP §5); the single recount at the drawer's close (AP §9.10).
 - Missing frames for later slices: F2 lost demand on the dashboard, F14 the «تسليم بعيد عن العنوان» review, the restaurant's three-strike pause, the overdue statement after two days, free re-delivery.
 - Sample data: AM-24/25 nets pay against custody; check with domain §8.5.5 before the money slices.
 
