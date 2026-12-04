@@ -1,6 +1,6 @@
 # Phase 4: Grey wireframes
 
-Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Parts (c) captain app and (d) admin panel follow, each evaluated and approved before the next. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
+Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page. Part (d), the admin panel, follows, evaluated and approved before phase 5. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
 
 ## Plan (owner, 2026-12-02)
 
@@ -165,6 +165,85 @@ Spec edits the owner approved here, applied with the screens they shape:
 - `/spec` first: whether orders that arrive while a restaurant is offline count toward the three unanswered orders; the office address and hours in Content and a «اطلب زيارة موظف» request; special opening hours (Eid, Ramadan).
 - Phase 8: the portal's paused, locked and auto-paused states; a per-order inquiry on the phone statement; the full menu tools; result cards that stay until closed when they concern money or cancellation.
 
+## Part (c): captain app
+
+File: [04 Wireframes — C · Captain](https://www.figma.com/design/mEfPgvnDdlqjqGO2bWQUoK), same method and helper library as parts (a) and (b), with a captain library (map with the route, the step sheet, the slide control). 145 frames at 360 × 800 (owner, 2026-12-03: the order journey with every state and fail point, one frame per repeated pattern); the phone and code steps are part (a)'s SI frames. Sample order #4821: items 400 ₺, fee 40, discount −32; the customer pays 408 ₺ (12 $ at 1 $ = 34 ₺); the captain pays the restaurant 400, hands in 8 and earns 35, paid on Thursday.
+
+| Page                                | Frames                                                                                                                                                                                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CA 01 Sign-in and joining           | Entry with «ماذا تحتاج», three refusals, session ended, application steps, document capture, status (review, interview, rejected), tour, cash setup (14)                                                                                 |
+| CA 02 Device check, permissions     | Checklist, a failing step, test offer, result, location rationale, full-screen alerts refused, the daily ring test (7)                                                                                                                   |
+| CA 03 Home and availability         | Offline, online with peak, no offers with the reason, busy with the order card, no internet, loading, blocks, max pickup, hand-in, three unanswered, grace, suspended, banners, location, the order bar, low acceptance (16)             |
+| CA 04 Offer                         | Map with the route and slide to accept, assigned above my maximum, handover, missing values, last seconds, sending, reject with undo, expired, gone, locked Android and iPhone (11)                                                      |
+| CA 05 to CA 08 Active order         | Step 1 (9), step 2 and the pickup request with its three waiting states, the dispute sheet and the restaurant's change (15), step 3 with late and moved-pin states (10), the door with pings and the confirm (7)                         |
+| CA 09 Payment at the door           | Start, what the customer gave, paid in full, mixed currencies with change, short with the reason, paid more with the tip, amount changed, currency refused, offline, collect after an operations outcome (10)                            |
+| CA 10 Order end                     | Summary per currency, pay not computed, cancelled before and after paying, withdrawn, failed, handed over, charge, the pending card on Home (9)                                                                                          |
+| CA 11 Problems, handover, emergency | «مشكلة», can't complete, waiting for operations, searching, no captain found, handover giving and receiving with the code, emergency hold, sent, no location, platform stop, test order (12)                                             |
+| CA 12 Money                         | Earnings, an order's calculation, a negative week, statements, statement, custody per currency, entries and receipts, desk count difference, overdue, settled, empty (11)                                                                |
+| CA 13 More, CA 14 Gates             | Performance, appeal with a voice note, history, profile and pay table, documents, settings during an order, support, messages; starting offline, update, maintenance with and without an order, new terms, the ongoing notification (14) |
+| P Prototype flows                   | C1 joining to activation, C2 blocked to settled, C3 offer to delivery, C4 pickup amount refused, C5 customer not answering, C6 handover, C7 end of shift                                                                                 |
+| Size checks                         | 10 key screens at 360 × 640 and 393 × 873                                                                                                                                                                                                |
+
+### Evaluation (part c)
+
+Three fresh evaluators, as in parts (a) and (b): heuristics (35 findings, one severity 4, nine 3), a cognitive walkthrough of seven tasks as the captain persona (23, one 4, ten 3) and Arabic, right to left and fail points (31, seven 3). After merging, 14 problems were severity 3 or 4, all fixed before the owner's review:
+
+| Problem                                                                            | Fix                                                                                                             |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Custody said «عليك 32 ₺» when the captain must hand in 10 $ and get 308 ₺ back (4) | The action per currency is the headline everywhere («سلّم للمكتب 10 $ · واستلم من المكتب 308 ₺»), the net small |
+| «لك» on custody lines read like earnings                                           | «زاد ما عليك / نقص ما عليك» in custody; «لك / عليك» kept for money paid to the captain                          |
+| «متصل» meant the state, going online, a call and the network                       | «متصل» is the state only; «ابدأ العمل / أوقف العمل», «لا يوجد إنترنت», «ساعات العمل»                            |
+| The switch caption read as the state; «متصل متاح» beside «لا تصلك عروض»            | A verb caption; the big word becomes «لا تصلك عروض» while blocked                                               |
+| The currency sign and percentages moving inside sentences                          | Every amount and percentage is its own left-to-right run                                                        |
+| Paying the restaurant in two currencies hidden behind a link                       | «دفعت بأكثر من عملة», the remainder filled in, the waiting screen echoing the lines sent                        |
+| The restaurant amount hidden while checking items                                  | «ستدفع للمطعم 400 ₺ بعد تأكيد الأصناف»                                                                          |
+| No progress toward «الزبون لا يستجيب»                                              | «الوقت 6 من 15 دقيقة · التنبيهات 2 من 3»                                                                        |
+| A breakdown was last in «مشكلة», «حادث أو طارئ» led nowhere                        | «لا أستطيع إكمال الطلب (عطل، حادث…)» first; «خطر عليّ الآن ← طوارئ»                                             |
+| No outcome when no captain is found for a handover                                 | A frame where operations decide: wait, or return the food                                                       |
+| No «طوارئ» on the payment screens                                                  | The hold button in their top bar                                                                                |
+| Who bears a shortfall; two refund paths after a cancellation                       | Owner decisions below                                                                                           |
+| The Syrian pound offered as an equivalent, then refused                            | Only the currencies the order accepts                                                                           |
+| «قبول» on the lock-screen notification accepted blind                              | The notification opens the offer                                                                                |
+
+Fail points: F2, F5 to F10, F12, F15, F16 adequate; F3/F4, F11, F13, F14 partial, closed by the owner's decisions below; F1 (another file) and F17 correctly absent. Prototype: 57 frames, 50 links, 7 flows, audit clean; C3 run in the browser from the offer to the summary, C6 to the handover.
+
+### Owner decisions (2026-12-03 and 2026-12-04)
+
+- **Order screen:** full map with a draggable step sheet (D1); every step confirmed by sliding toward the end side, with press-and-hold on the knob as the non-drag alternative (WCAG 2.5.7); «مشكلة» in the top card, «طوارئ» held 2 seconds on the map.
+- **Offer:** full map with the route, me → 1 the restaurant → 2 the customer's neighbourhood (no exact pin before pickup); the pay largest; «اسحب للقبول»; «رفض» small at the top with a 3-second «تراجع»; the lock-screen notification only opens the offer.
+- **Pickup:** three waiting states (the restaurant has not opened the request; 60 seconds of review; disputing, countdown stopped); the restaurant's change recorded like the door change; a lasting line «أكّد المطعم استلام 400 ₺» or «اعتُبر المبلغ صحيحاً — لم يردّ المطعم» with a chime; with weak GPS, «اطلب من المطعم تأكيد وصولي» rings the restaurant's device.
+- **On the way and at the door:** past the promised time, a quiet line and «اتصل بالزبون»; the customer moves the pin on request and the route redraws (operations review the distance); «الزبون لا يستجيب» needs a short confirm; operations waits show the elapsed time and «إن لم يردّوا خلال 5 دقائق اتصل بهم».
+- **Door money:** the amount due in the customer's currency first, «قبضت 408 ₺ كاملاً» in one tap, otherwise big currency choices then one field per currency with the change proposed; a shortfall goes on the captain's custody until operations review it; «تركه لي إكرامية» records the change as returned.
+- **Order end:** what the captain paid a restaurant for a cancelled order is always repaid at the office; a captain who followed the no-answer steps gets the full order pay; a card with money or an instruction stays on Home until it is settled.
+- **Handover:** the giving captain sees the receiver's photo and plate and reads a 4-digit code the receiver types.
+- **Money:** the portal's patterns (words, a line per currency, each order's calculation, «لدي استفسار», last week's comparison); captain pay rounded per order to the nearest lira; a settled custody state with the day's receipt.
+- **Home and setup:** the state card, then custody, then today; acceptance below 70 % as a line inside «اليوم»; a 3-second ring test on the first «ابدأ العمل» each day; «تحتاج: هوية، إخراج قيد، «لا حكم عليه»، مركبة مرخّصة، وعمرك 18 سنة أو أكثر» under «انضم ككابتن»; a voice note instead of typing on appeals and reports.
+
+### Rules for the build (part c)
+
+- The step slide and «اسحب للقبول» take a press-and-hold of the knob too; the knob starts on the start side and moves toward the end side.
+- A sheet over the map caps at 60 % of the height and scrolls inside, the slide stays pinned and the top card folds to one line: at 360 × 640 step 2 took 85 %, the door 79 %, the offer 64 %.
+- Custody is never one converted total when more than one currency is held: one line per currency, the net small.
+- The order screen shows only banners B1, B2 and B9; the offline banner on an order says the steps are kept and sent.
+
+### Texts settled in part (c)
+
+Written into CA Appendix B; texts still marked «proposed» on the frames stay proposed until their screen's slice.
+
+### Follow-ups (part c)
+
+Spec edits the owner approved here, applied with the screens they shape:
+
+- CA §8.2, §8.3, §4.4: the offer's map and route, «اسحب للقبول», «رفض» with undo, the notification opening the offer.
+- CA §9.1–9.6: the slide with hold, the three pickup waiting states, the restaurant's change, the pickup result line, the late line, the confirm on «الزبون لا يستجيب», operations waits with the elapsed time and fallback.
+- CA §9.2 with RA and the server: «اطلب من المطعم تأكيد وصولي» on the restaurant's device.
+- CA §9.7, App. C: the currency choices first, the shortfall on custody until reviewed, «تركه لي إكرامية».
+- CA §9.10–9.12, AP §10: the office always repays a cancelled pickup; full pay on a no-answer failure that followed the steps; the pending card on Home; the handover's photo, plate and 4-digit code (server).
+- CA §10.2–10.6, AP §13.5: custody per currency as the headline; «زاد / نقص ما عليك»; captain pay rounded per order to the nearest lira; the settled state.
+- CA §4.5: the daily 3-second ring test; CA §5.1 the requirements line; CA §11.1 the acceptance line in «اليوم»; CA §11.3 and §13 voice notes (server storage).
+- `/spec` first: the customer moving the pin during delivery (CU, CA, server; with D6 and F14); the change rule at the door stays with part (a)'s F13 `/spec`.
+- Phase 8: the restaurant's device-check screenshots apply here too (five Arabic-UI phones); the sample data checked end to end before user tests.
+
 ## Sources
 
 Accessed 2026-12-02.
@@ -182,3 +261,11 @@ Part (b), accessed 2026-12-03:
 - Alerts on Android: [full-screen intent limits](https://source.android.com/docs/core/permissions/fsi-limits); [Play full-screen intent policy](https://support.google.com/googleplay/android-developer/answer/13392821); [notification channels](https://developer.android.com/training/notify-user/channels); [FCM message priority](https://firebase.google.com/docs/cloud-messaging/android-message-priority); [Don't kill my app, Xiaomi](https://dontkillmyapp.com/xiaomi); [Deliveroo tablet notifications](https://help.deliveroo.com/en/articles/1963114-setting-up-tablet-notifications).
 - Sizes: [Android window size classes](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes); [StatCounter tablet resolutions](https://gs.statcounter.com/screen-resolution-stats/tablet/worldwide); [StatCounter desktop resolutions](https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide/).
 - Owner money pages: [DoorDash payouts and statements](https://merchants.doordash.com/en-us/learning-center/payout-and-monthly-statement); [Uber Eats earnings and invoices](https://merchants.ubereats.com/pl/en/resources/learning-center/earnings-and-invoices); [Deliveroo invoices](https://help.deliveroo.com/en/articles/2037435-invoices-and-payments); [NN/g mobile tables](https://www.nngroup.com/articles/mobile-tables/); [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/); [NN/g icon usability](https://www.nngroup.com/articles/icon-usability/).
+
+Part (c), accessed 2026-12-03:
+
+- Offers and acceptance: [DoorDash accepting an order](https://help.doordash.com/dashers/s/article/How-to-Accept-an-Order?language=en_US); [Wolt partner app](https://explore.wolt.com/en/cze/couriers/learning-center/partner-app); [Bolt accepting orders](https://bolt.eu/support/articles/4402073680530/); [Deliveroo accepting orders](https://rider.deliveroo.co.uk/support/orders/accepting-orders); [Uber delivery](https://www.uber.com/us/es/drive/delivery/); [algorithmic management, CHI 2015](https://minlee.ischool.utexas.edu/materials/Publication/2015-CHI_algorithmic_management.pdf).
+- Glance, touch and confirmation: [US DOT distraction guidelines](https://www.transportation.gov/briefing-room/us-dot-releases-guidelines-minimize-vehicle-distractions); [Android touch targets](https://support.google.com/accessibility/android/answer/7101858); [Baymard accidental taps](https://baymard.com/blog/handling-accidental-taps-on-touch-devices); [WCAG 2.5.7 dragging movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements); [NN/g confirmation dialogs](https://www.nngroup.com/articles/confirmation-dialog/).
+- Phones, sun and networks: [Android Go](https://developer.android.com/guide/topics/androidgo); [NN/g dark mode](https://www.nngroup.com/articles/dark-mode/); [Android offline-first](https://developer.android.com/topic/architecture/data-layer/offline-first); [full-screen intent limits](https://source.android.com/docs/core/permissions/fsi-limits).
+- Cash and the door: [Uber cash trips](https://www.uber.com/tw/en/deliver/basics/making-deliveries/cash-trips/); [GrabFood cash orders](https://www.grab.com/my/zh/blog/driver/cash-orders-for-grabfood/); [DoorDash customer unavailable](https://help.doordash.com/en-us/dashers/article/how-to-complete-a-delivery-when-the-customer-is-unavailable); [Uber proof of delivery](https://developer.uber.com/docs/deliveries/guides/proof-of-delivery).
+- Low literacy and safety: [Medhi et al., text-free UIs](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ToCHI2711_Medhi.pdf); [Uber emergency button](https://www.uber.com/us/en/newsroom/emergencybutton/).
