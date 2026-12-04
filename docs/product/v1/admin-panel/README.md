@@ -38,3 +38,4 @@ Each section of the original document is one file, and a long section is a folde
 | Appendix A. Settings catalogue                         | [appendix-a-settings-catalogue.md](appendix-a-settings-catalogue.md)                                           |
 | Appendix B. Default reason lists (editable in Content) | [appendix-b-default-reason-lists.md](appendix-b-default-reason-lists.md)                                       |
 | Appendix C. Arabic labels for statuses and outcomes    | [appendix-c-arabic-labels-for-statuses-and-outcomes.md](appendix-c-arabic-labels-for-statuses-and-outcomes.md) |
+| Appendix D. Main Arabic UI texts                       | [appendix-d-main-arabic-ui-texts.md](appendix-d-main-arabic-ui-texts.md)                                       |
