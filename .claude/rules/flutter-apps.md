@@ -20,6 +20,6 @@ The customer, captain and restaurant apps are Flutter apps in the Dart pub works
 - **Server address:** `--dart-define=API_BASE_URL=http://<address>:3000`. A release build refuses to start without it. Never put a key or secret in the app (E7): every `--dart-define` ships inside it. Never hand out a release build signed with the debug key.
 - **Native folders:** `android/`, `ios/` and `windows/` come from `flutter create`; edit them only for a reason stated in a comment.
 - **Arabic, right to left (AP §4.7):** every user-facing string is a getter of `AppLocalizations` from `core_l10n` (`packages/core_l10n/CLAUDE.md`); never a literal in a widget. Use `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end`, never `left`/`right`. Only the launcher name and the system's permission texts stay outside ARB (`AndroidManifest.xml`, `Info.plist`).
-- **Unstyled:** the screens use plain Material with its defaults.
+- **Unstyled:** the screens use plain Material with its defaults until phase 7 wires the theme from `core_theme` (`packages/core_theme/CLAUDE.md`).
 - **Pinned SDK:** `dart` and `flutter` are `.fvm/flutter_sdk`, never `C:\flutter`: first on `PATH` in Bash (SessionStart hook); in PowerShell, the prefix the shell guard gives.
 - **Run and test** from the app's folder with the pinned Flutter, after `docker compose up --detach` and the server on port 3000: `flutter run` (`-d windows` for the restaurant app), `flutter test` and `dart analyze --fatal-infos`.

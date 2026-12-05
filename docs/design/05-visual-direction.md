@@ -71,7 +71,7 @@ Approved by the owner on 2026-12-05, point by point. The freelance right-to-left
 ## Open
 
 - **Designer review:** the freelance right-to-left designer's review is pending ([`05-designer-review.md`](05-designer-review.md)).
-- **Typeface:** licensed CoFo Sans Pro Arabic files are needed before phase 6 sets the type tokens.
+- **Typeface:** settled in phase 6 ([`06-tokens.md`](06-tokens.md)). The licensed files are bundled. CoFo has no SemiBold or ExtraBold, so the scale uses Medium and Black in their place.
 - **Owner portal:** it follows the admin panel's direction. No frame was drawn for it in this phase.
 
 ## Sources

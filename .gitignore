@@ -32,12 +32,15 @@ build/
 *.keystore
 google-services.json
 GoogleService-Info.plist
-# Font files: licensed fonts never enter this public repository
+# Font files stay out of this public repository, except the four CoFo Sans Pro
+# Arabic weights the apps bundle: the owner confirmed on 2026-12-05 that the
+# licence allows public redistribution (packages/core_theme/fonts/README.md).
 *.ttf
 *.otf
 *.ttc
 *.woff
 *.woff2
+!packages/core_theme/fonts/cofo-sans-pro-arabic/*.ttf
 
 # Tests
 coverage/

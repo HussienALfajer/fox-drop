@@ -1,0 +1,241 @@
+{
+  "$description": "Tier 2, semantic tokens of the customer surface in dark mode. Every semantic file has the same names.",
+  "color": {
+    "bg": {
+      "accent": {
+        "$type": "color",
+        "$value": "{color.ivory.50}",
+        "$description": "The main button and the promo tab (ivory in the customer dark mode)."
+      },
+      "action": {
+        "$type": "color",
+        "$value": "{color.orange.500}",
+        "$description": "Actions and offers: the brand orange."
+      },
+      "action-subtle": {
+        "$type": "color",
+        "$value": "{color.orange.950}"
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "{color.blue.800}",
+        "$description": "Brand-blue blocks: stage tabs, the selected sidebar pill."
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.warm.950}",
+        "$description": "The screen ground."
+      },
+      "chrome": {
+        "$type": "color",
+        "$value": "{color.warm.950}",
+        "$description": "App bars, headers and the sidebar."
+      },
+      "info-subtle": {
+        "$type": "color",
+        "$value": "{color.blue.950}"
+      },
+      "success-subtle": {
+        "$type": "color",
+        "$value": "{color.green.950}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.warm.900}",
+        "$description": "Cards, sheets and tickets."
+      },
+      "surface-subtle": {
+        "$type": "color",
+        "$value": "{color.warm.800}",
+        "$description": "Recessed areas: columns, table stripes."
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.warm.800}",
+        "$description": "Decorative dividers; never the only edge of a control."
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{color.ivory.600}",
+        "$description": "Control outlines, such as the outlined «رفض» (3:1 at least)."
+      }
+    },
+    "severity": {
+      "critical": {
+        "$type": "color",
+        "$value": "{color.red.700}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.amber.700}"
+      }
+    },
+    "stage": {
+      "arrived": {
+        "$type": "color",
+        "$value": "{color.teal.700}"
+      },
+      "late": {
+        "$type": "color",
+        "$value": "{color.red.700}"
+      },
+      "new": {
+        "$type": "color",
+        "$value": "{color.orange.500}"
+      },
+      "preparing": {
+        "$type": "color",
+        "$value": "{color.blue.600}"
+      },
+      "ready": {
+        "$type": "color",
+        "$value": "{color.green.700}"
+      },
+      "with-captain": {
+        "$type": "color",
+        "$value": "{color.slate.500}"
+      }
+    },
+    "text": {
+      "action": {
+        "$type": "color",
+        "$value": "{color.orange.500}",
+        "$description": "Orange text; on light grounds only under the owner exception."
+      },
+      "action-strong": {
+        "$type": "color",
+        "$value": "{color.orange.200}"
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "{color.blue.300}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.400}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.blue.400}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{color.warm.950}",
+        "$description": "White on orange is the owner exception: at least 15 Bold, never the only sign of a state."
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{color.white}"
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "{color.white}"
+      },
+      "on-brand-secondary": {
+        "$type": "color",
+        "$value": "{color.blue.100}"
+      },
+      "on-chrome": {
+        "$type": "color",
+        "$value": "{color.ivory.50}"
+      },
+      "on-status": {
+        "$type": "color",
+        "$value": "{color.white}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.ivory.50}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.ivory.600}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.green.400}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.amber.400}"
+      }
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{radius.24}"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "{radius.full}"
+    },
+    "chip": {
+      "$type": "dimension",
+      "$value": "{radius.full}"
+    }
+  },
+  "size": {
+    "control-main": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "The height of the main button."
+    }
+  },
+  "space": {
+    "screen-inline": {
+      "$type": "dimension",
+      "$value": "{space.16}",
+      "$description": "The inline padding at the screen edges."
+    }
+  },
+  "shadow": {
+    "card": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{color.shadow.black-50}",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 6,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 18,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "floating": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{color.shadow.black-50}",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 16,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Blocks floating over the map or the content."
+    }
+  }
+}
