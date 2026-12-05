@@ -13,7 +13,7 @@
 | Photos in ratings, published comments                                      | V2                   |
 | «أخبرني عندما يفتح» (notify me when a restaurant opens or an item is back) | V2                   |
 | Favourite items, share links to restaurants                                | V2                   |
-| English UI and dark theme                                                  | V2                   |
+| English UI                                                                 | V2                   |
 | Supermarkets and stores, several carts at once                             | V3                   |
 | Loyalty points, referral and invite codes, birthday offers                 | V4                   |
 | Online payment, wallet, in-app tips                                        | V5                   |

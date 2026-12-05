@@ -22,7 +22,8 @@
 - **Bottom navigation:** «الرئيسية» · «أرباحي» · «عهدتي» · «المزيد». «المزيد» holds the other screens.
 - **Active order:** while an order is active, the home screen shows it as a large card, and a bar on every screen returns to it.
 - **Touch targets:** at least 48 dp. The main button of each order step is full width and at least 64 dp tall.
-- **Sunlight:** high-contrast colours and text that is readable outdoors. A dark theme is V2.
+- **Sunlight:** high-contrast colours and text that is readable outdoors.
+- **Theme:** light by default. «المزيد» holds «المظهر» with two options, «فاتح» (default) and «داكن»; the choice is kept on the device and never follows the phone's setting (owner, 2026-12-05).
 
 ## 6.3 Banners (highest priority first)
 
