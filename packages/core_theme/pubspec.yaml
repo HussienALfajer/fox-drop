@@ -1,0 +1,30 @@
+name: core_theme
+description: The theme of the FOX DROP Flutter apps, generated from the design tokens (docs/design/06-tokens.md).
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  fonts:
+    - family: CoFo Sans Pro Arabic
+      fonts:
+        - asset: fonts/cofo-sans-pro-arabic/cofo-sans-pro-arabic-regular.ttf
+          weight: 400
+        - asset: fonts/cofo-sans-pro-arabic/cofo-sans-pro-arabic-medium.ttf
+          weight: 500
+        - asset: fonts/cofo-sans-pro-arabic/cofo-sans-pro-arabic-bold.ttf
+          weight: 700
+        - asset: fonts/cofo-sans-pro-arabic/cofo-sans-pro-arabic-black.ttf
+          weight: 900

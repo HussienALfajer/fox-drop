@@ -16,6 +16,6 @@ The owner's visual identity pack (V1.1, 2026-11-21): the logo, the app icon and 
 From the owner's pack (V1.1, 2026-11-21); its boards are the reference.
 
 - **Colours:** ivory `#FFFAED` 60% (backgrounds), coral orange `#FF6E31` 30% (the identity and primary buttons), royal blue `#03428E` 10% (headings).
-- **Typeface:** CoFo Sans Pro is the primary UI typeface; the apps use its Arabic edition, CoFo Sans Pro Arabic. Its files are licensed and never enter this repository. The lira sign `₺` falls back to Noto Sans in the same weight (phase 5, 2026-12-05). Until the licensed files are in hand, Figma uses Noto Sans Arabic in their place.
+- **Typeface:** CoFo Sans Pro is the primary UI typeface; the apps use its Arabic edition, CoFo Sans Pro Arabic. The four weights the apps use (400, 500, 700 and 900) are in `packages/core_theme/fonts/`: the owner confirmed on 2026-12-05 that the licence allows public redistribution. The lira sign `₺` is not in the font: it falls back to Noto Sans in Figma and to the platform font in the apps (phase 6). Figma's cloud connector cannot use the font, so the library's text styles show Noto Sans Arabic until they are switched in the desktop app.
 - **Logo use:** the four lockups are used unchanged, with their clear space and at least 24 px for the mark and 120 px wide for the horizontal lockup; never rotated, stretched or given effects.
 - **App icon:** the official one is the white fox on orange.
