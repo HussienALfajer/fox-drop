@@ -40,7 +40,9 @@ Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA
 | Restaurant  | Time to accept; «لم يُضغط جاهز»; captain wait at the restaurant                                                                                                               |
 | Captain     | Time to accept an offer; expired offers; arrival and delivery outside the geofence; statement questions to the office                                                         |
 | Operations  | Alert to action time; corrected money adjustments                                                                                                                             |
-| Design      | WCAG 2.2 AA; every screen usable at 200% text; Flutter guideline tests for target size, labels and contrast                                                                   |
+| Design      | WCAG 2.2 AA, with the owner's orange exception (below); every screen usable at 200% text; Flutter guideline tests for target size, labels and contrast                        |
+
+**Orange exception (owner, 2026-12-05):** the brand orange `#FF6E31` stays as it is where the identity shows: white text on it (2.79:1, the promo card, the customer's main buttons, the selected tab, the captain's slide and sheet header, the restaurant's new-order header and takeover) and orange on ivory (2.68:1). Its text is at least 15 Bold, and the state it shows is never in the colour alone. Everything else meets AA. See [`05-visual-direction.md`](05-visual-direction.md).
 
 ## Principles
 
@@ -49,7 +51,7 @@ Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA
 3. **One main action per screen.**
 4. **Readable at a glance, in the sun, with one hand.**
 5. **Honest about the network.** Works from what is cached, shows what is still sending, never does an action twice.
-6. **The words people in Azaz use.** Text with an icon, never an icon alone; labels taken from users' own words.
+6. **The words people in Azaz use.** Text with an icon, never an icon alone; labels taken from users' own words. One exception (owner, 2026-12-05): the customer app's four bottom tabs are icons only, each with its accessibility label.
 7. **Research and wireframes before looks.** No colour before phase 5.
 8. **Every assumption is a hypothesis with a measure,** logged in phase 1 and checked in the pilot.
 

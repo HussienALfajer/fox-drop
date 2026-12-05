@@ -132,7 +132,7 @@ The owner's reference concept (Dribbble, 2025–2026), a pizza-delivery app: mec
 
 ## Navigation
 
-- **Root:** CU-60 with «الرئيسية», «البحث», «طلباتي», «حسابي» from the start side, icon + one word; never hidden or disabled for guests: the personal tabs show CU-72 (§6.1, §5.1).
+- **Root:** CU-60 with «الرئيسية», «البحث», «طلباتي», «حسابي» from the start side, icons only with an accessibility label each (owner, 2026-12-05); never hidden or disabled for guests: the personal tabs show CU-72 (§6.1, §5.1).
 - **Stacks:** one per tab, restored on reselect; tapping the active tab pops to its root; restaurant, category and banner list join the opening stack (I).
 - **Bar visibility:** on tab roots and pushed screens, CU-21 included; hidden in cart → checkout → sign-in, pin, CU-36, CU-38 and the item sheet (I).
 - **Cart:** CU-61 with count and items value while the cart has items, on Home, Search, CU-07, CU-08, CU-11; shows the gap to the minimum; opens CU-16 full screen, closing returns to the origin (§6.1).

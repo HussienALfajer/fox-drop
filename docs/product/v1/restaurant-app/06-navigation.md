@@ -24,7 +24,7 @@
 - **Tablet (840 dp or wider) and Windows:** a navigation rail on the right. The orders board shows four columns at 1024 dp or wider, and the phone's tabs below that (owner, 2026-12-01).
 - **Touch targets:** at least 48 dp. The main action on a card is at least 56 dp tall.
 - **Keep screen on:** an option on Android, on by default for tablets and off for phones. While on, the orders screen keeps the display awake.
-- **Theme:** light theme in V1, with high-contrast status colours.
+- **Theme:** light by default, with high-contrast status colours. «المزيد» holds «المظهر» with two options, «فاتح» (default) and «داكن»; the choice is kept on the device and never follows the system's setting (owner, 2026-12-05).
 
 ## 6.3 Banners (highest priority first)
 

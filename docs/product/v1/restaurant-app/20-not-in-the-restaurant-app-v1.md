@@ -11,7 +11,7 @@
 | Several branches under one account                               | V2      |
 | More roles than owner and cashier (for example a kitchen screen) | V2      |
 | Opening outside the schedule with one tap                        | V2      |
-| English UI and dark theme                                        | V2      |
+| English UI                                                       | V2      |
 | Excel menu import by the restaurant (admins have it in V1)       | V2      |
 | Campaigns created by the restaurant, with return on investment   | V4      |
 | Customer insights                                                | V4      |

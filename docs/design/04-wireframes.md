@@ -69,7 +69,7 @@ The prototype run added: long screens shown tiny (now scrolling phone-size frame
 - **Checkout:** note chips scroll sideways; time kept as «الوقت المتوقع 35 إلى 45 دقيقة (تقديري)» with «يتأكد الوقت بعد قبول المطعم لطلبك»; the button becomes «إرسال الطلب — {المجموع}» and opens «راجع طلبك قبل الإرسال»: address, notes, time, total in the chosen currency, item count, «كل شيء صحيح · أرسل (5)» counting down 5 s and pausing on any touch, «تعديل الطلب». The order is created only at 0 or on the tap.
 - **Live order:** a map for the whole order with a sheet (collapsed, half, full). Preparing: a still map with the restaurant and home; captain assigned: a dotted route to the restaurant, 30 s updates; picked up: live every 10 s; at the door the sheet opens with the amount. «اتصال بالكابتن» stays from pickup. Stage looks and animation in phase 5, light and honouring «reduce motion».
 - **Masked calls:** stay V2. A research note (kept with the session notes, outside the repository) found that a phone-call bridge through a licensed Turkish provider works without the customer's internet; it needs a Turkish contract holder first. In V1, a no-poaching clause in captain and restaurant contracts.
-- **Bottom bar:** floating or full width is decided in phase 5; the four labelled tabs stay.
+- **Bottom bar:** settled in phase 5 (owner, 2026-12-05): a floating bead chain of four icon-only tabs, each with its accessibility label; see [`05-visual-direction.md`](05-visual-direction.md).
 
 ## Texts settled in part (a)
 
@@ -86,7 +86,7 @@ Written into CU Appendix B and C where they belong; the rest is on the frames, m
 - Amounts, phone numbers, codes and order numbers render as isolated left-to-right runs; a golden test per amount style.
 - Chips may look 36 tall but take a 48 touch area.
 - The map fits the route into the area above the sheet.
-- At 360 × 640 the cart button, the active-order bar and the tab bar take about 30 % of the screen: phase 5 makes them compact together.
+- At 360 × 640 the cart button, the active-order bar and the tab bar take about 30 % of the screen: they become compact together (phase 5 kept the rule; the compact form is drawn in phase 7).
 - Timed prototype steps pause in a hidden browser tab; on a phone they run.
 
 ## Follow-ups

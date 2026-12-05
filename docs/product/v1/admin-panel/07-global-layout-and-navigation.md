@@ -58,6 +58,7 @@ Each user sees only the modules their roles allow.
   - the list of who will be notified
 - Empty states explain what to do, for example «لا توجد طلبات حية الآن».
 - Each form field shows its validation error next to the field.
+- Theme: light by default. The user menu holds «المظهر» with two options, «فاتح» (default) and «داكن»; the choice is kept per browser and never follows the system's setting (owner, 2026-12-05).
 
 ## 7.5 Devices
 
