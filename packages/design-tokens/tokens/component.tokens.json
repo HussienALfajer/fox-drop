@@ -46,7 +46,8 @@
     },
     "text": {
       "$type": "typography",
-      "$value": "{typography.label-strong}"
+      "$value": "{typography.button}",
+      "$description": "15 Bold: the new stage's header is white on orange (owner exception)."
     }
   },
   "nav": {

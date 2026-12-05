@@ -114,7 +114,13 @@ export function generateCss() {
     `${selector} {\n${lines.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}\n`;
   const lightLines: [string, string][] = [
     ['color-scheme', 'light'],
-    ['--fd-font-family', "'CoFo Sans Pro Arabic', 'Noto Sans', sans-serif"],
+    [
+      '--fd-font-family',
+      [light!.get('font.family.primary')!.value, light!.get('font.family.fallback')!.value]
+        .map((family) => `'${String(family)}'`)
+        .concat('sans-serif')
+        .join(', '),
+    ],
     ...paths.flatMap((p) => cssDeclarations(light!.get(p)!)),
   ];
   const darkLines: [string, string][] = [

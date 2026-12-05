@@ -33,6 +33,18 @@ describe('the committed outputs', () => {
   it('the CSS is the generator output, unchanged', () => {
     expect(committed(CSS_FILE)).toBe(generateCss());
   });
+
+  it('the Dart is the generator output, as dart format left it', () => {
+    // dart format only moves whitespace and adds trailing commas.
+    const bare = (dart: string) => dart.replace(/[\s,]/g, '');
+    expect(bare(committed(DART_FILE))).toBe(bare(generateDart()));
+  });
+
+  it('takes the CSS font stack from the tokens', () => {
+    expect(generateCss()).toContain(
+      "--fd-font-family: 'CoFo Sans Pro Arabic', 'Noto Sans', sans-serif;",
+    );
+  });
 });
 
 describe('generateCss (the admin panel and the owner portal)', () => {

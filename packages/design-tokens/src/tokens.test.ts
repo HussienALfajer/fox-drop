@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { contrast, hexOf } from './color.ts';
-import { CONTRAST_PAIRS, ORANGE_EXCEPTION, ORANGE_EXCEPTION_FLOOR } from './contrast-pairs.ts';
+import {
+  CONTRAST_PAIRS,
+  ORANGE_EXCEPTION,
+  ORANGE_EXCEPTION_FLOOR,
+  ORANGE_TEXT_STYLES,
+} from './contrast-pairs.ts';
 import { flatten, loadTokenFiles, MODES, resolveTheme, SURFACES, type Theme } from './tokens.ts';
 
 const files = loadTokenFiles();
@@ -126,10 +131,24 @@ describe('type (phase 5 scale)', () => {
     expect([400, 500, 700, 900]).toContain(fontWeight);
   });
 
-  it('text on orange is at least 15 Bold', () => {
-    const { fontSize, fontWeight } = value('button.main.text');
+  it.each(ORANGE_TEXT_STYLES)('%s, text that may sit on orange, is at least 15 Bold', (path) => {
+    const { fontSize, fontWeight } = value(path);
     expect(fontSize.value).toBeGreaterThanOrEqual(15);
     expect(fontWeight).toBeGreaterThanOrEqual(700);
+  });
+
+  it('lists the style of every component whose text colour is in the orange exception', () => {
+    const excepted = new Set(ORANGE_EXCEPTION.map(({ fg }) => `{${fg}}`));
+    const component = flatten(files.component);
+    const onOrange = [...component.values()]
+      .filter((token) => token.type === 'typography')
+      .map((token) => token.path)
+      .filter((path) => {
+        const foreground = component.get(path.replace(/\.text$/, '.foreground'));
+        return typeof foreground?.value === 'string' && excepted.has(foreground.value);
+      });
+    expect(onOrange.length).toBeGreaterThan(0);
+    expect([...ORANGE_TEXT_STYLES].sort()).toEqual(onOrange.sort());
   });
 });
 

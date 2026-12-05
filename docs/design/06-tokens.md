@@ -57,14 +57,14 @@ Colour roles:
 
 ## Checks (tests)
 
-`packages/design-tokens` runs 369 tests, and `packages/core_theme` runs 12. They check:
+`packages/design-tokens` runs 373 tests, and `packages/core_theme` runs 12. They check:
 
 - every file is valid 2025.10 (types, sRGB colours, px dimensions);
 - every semantic file has the same names;
 - every alias resolves, to a token of its own type;
 - light and dark differ only in colour and shadow;
 - type is at least 12, in a bundled weight;
-- text on orange is at least 15 Bold;
+- text on orange is at least 15 Bold, in every component whose text colour is in the exception;
 - the generated CSS and Dart match the JSON;
 - **Contrast** (WCAG 2.2): every text and ground pair in `contrast-pairs.ts`, in all eight themes:
   - 4.5:1 for text and 3:1 for control edges;
@@ -86,6 +86,7 @@ Colour roles:
 ## Found in this phase
 
 - **Status text:** green and amber text reach only 4.44:1 on the recessed ground `#F5F1E6`. Status text therefore sits on the canvas, a surface or its own tint, never on a recessed ground.
+- **Stage headers:** the new stage's header is white on orange, so its label is 15 Bold, not the 13 Bold of the other labels.
 - **Text below 12:** the ops frames in phase 5 have text at 9 to 11. The tokens hold 12 as the minimum. The final screens (phase 8) use 12.
 - **Scales:** about twenty corner values and four shadows in the phase 5 frames were reduced to the scales above.
   - Card radius: customer 24, restaurant 12, captain and admin 16.

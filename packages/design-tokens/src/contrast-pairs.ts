@@ -58,5 +58,8 @@ export const ORANGE_EXCEPTION = [
   { fg: 'nav.bead-foreground-selected', bg: 'nav.bead-background-selected' },
 ];
 
+/** The component type styles whose text may sit on orange: at least 15 Bold. */
+export const ORANGE_TEXT_STYLES = ['button.main.text', 'stage-header.text'];
+
 /** White on orange is 2.79:1 and orange on ivory 2.68:1; nothing may go lower. */
 export const ORANGE_EXCEPTION_FLOOR = 2.6;
