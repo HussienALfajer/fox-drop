@@ -15,6 +15,7 @@ The theme of the three Flutter apps, built from the design tokens (`docs/design/
 ## Rules
 
 - **The mode:** an app passes `foxTheme(surface, Brightness.light)` and `Brightness.dark` to `MaterialApp`. It picks the mode from its «المظهر» setting: light by default, never `ThemeMode.system`.
+- **Material roles:** `primary` is the brand text colour and `error` the danger text colour, so Material's own focus rings, cursors, controls and field errors meet AA. The brand orange is never a `ColorScheme` role: the main button takes `button.main.*` from `FoxColors` (owner exception). A test checks both.
 - **Reading tokens:** screens read colours and sizes only through the theme: `Theme.of(context)`, `.extension<FoxColors>()` or `.extension<FoxMetrics>()`. Never use a hex value or a raw number for a token.
 - **Type styles:** come from `FoxType` or the `TextTheme`. Each one names the font with `package: 'core_theme'`.
 - **The lira sign:** `₺` is not in CoFo. The platform font draws it.

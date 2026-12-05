@@ -18,9 +18,9 @@ Approved by the owner on 2026-12-05, point by point. The freelance right-to-left
 - **Colours:** the brand pack's three: ivory `#FFFAED` canvas, royal blue `#03428E` and coral orange `#FF6E31`. Surfaces are white.
   - **Blue:** headings, text, navigation and icons.
   - **Orange:** actions and offers, and what must not be missed.
-  - Secondary text is `#5B6576` (`#4F5F78` in the customer app).
+  - Secondary text is `#5B6576` (`#4F5F78` in the customer and captain apps, as their decided frames draw it).
 - **Orange exception (owner):** white on orange (2.79:1) and orange on ivory (2.68:1) stay, with text at least 15 Bold and never the only sign of a state. [`00-framing.md`](00-framing.md) records it.
-- **Type:** CoFo Sans Pro Arabic in code. Figma uses Noto Sans Arabic in its place until the licensed files are in hand. The `₺` sign falls back to Noto Sans. Western digits.
+- **Type:** CoFo Sans Pro Arabic. These frames use Noto Sans Arabic in its place; since phase 6 the library's text styles use CoFo. The `₺` sign falls back to Noto Sans. Western digits.
 - **Type scale (customer, "A balanced"):**
 
   | Role                 | Size and weight |

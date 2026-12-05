@@ -11,14 +11,18 @@ import 'generated/tokens.g.dart';
 ThemeData foxTheme(FoxSurface surface, Brightness brightness) {
   final colors = FoxColors.of(surface, brightness);
   final metrics = FoxMetrics.of(surface, brightness);
+  // Material paints focus rings, the cursor, selection controls, text
+  // buttons and field errors with primary and error, so both are text
+  // colours that meet AA in each mode. The brand orange stays out of the
+  // scheme: the main button gets it from its own tokens (owner exception).
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: colors.buttonMainBackground,
-    onPrimary: colors.buttonMainForeground,
+    primary: colors.textBrand,
+    onPrimary: colors.bgSurface,
     secondary: colors.bgBrand,
     onSecondary: colors.textOnBrand,
-    error: colors.severityCritical,
-    onError: colors.textOnStatus,
+    error: colors.textDanger,
+    onError: colors.bgSurface,
     surface: colors.bgSurface,
     onSurface: colors.textPrimary,
     onSurfaceVariant: colors.textSecondary,
