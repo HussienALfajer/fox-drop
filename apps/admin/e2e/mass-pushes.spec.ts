@@ -41,6 +41,9 @@ const scheduled = (status: string) => ({
 // AP §9.11.4: OWN counts the customers who never ordered, confirms a
 // scheduled push to them, sees it in the history and cancels it.
 test('schedules a push to those who never ordered after the confirmation', async ({ page }) => {
+  // The send time must fall within the next 30 days, so the page's clock is
+  // pinned before it; a real clock made this test expire on 2026-12-01.
+  await page.clock.setFixedTime(new Date('2026-11-18T10:00:00.000Z'));
   await fakeSession(page, ['marketing.read', 'marketing.manage']);
   await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
   let pushes: object[] = [];
