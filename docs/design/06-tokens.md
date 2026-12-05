@@ -47,10 +47,11 @@ Colour roles:
   - `FoxType` holds the type styles and `FoxSpace` the gaps.
   - The Dart file is generated.
 - **Web:** `@fox-drop/design-tokens/tokens.css` holds the admin surface. Light is on `:root`; dark is under `:root[data-theme='dark']`, set from the «المظهر» setting.
-- **Figma:** the library file [Fox Drop · Tokens](https://www.figma.com/design/LCy5hh5ij5U7tRqkfbOXRz) has the same names:
+- **Figma:** the library file [Fox Drop · Tokens](https://www.figma.com/design/LCy5hh5ij5U7tRqkfbOXRz), in the team's `00 Design System` project and published as a library, has the same names:
   - three collections: Primitives, Semantic (eight modes, one per surface and mode) and Component;
   - scopes, and the CSS name as each variable's code syntax;
-  - eleven text styles and two shadow styles;
+  - eleven text styles in CoFo Sans Pro Arabic and two shadow styles;
+  - a **Guide** page: the token flow, every primitive, the semantic and component tokens in all eight modes side by side, sizes and spacing, shadows, the type scale and the rules. Its swatches are bound to the variables, so they follow a change;
   - a specimen of every mode.
 
   The variables were written from the JSON once, by a script. There is no automatic sync, because the REST Variables API needs an Enterprise plan. A change goes into the JSON first, then by hand into Figma.
@@ -92,10 +93,10 @@ Colour roles:
   - Card radius: customer 24, restaurant 12, captain and admin 16.
   - Main button height: customer 48, restaurant 56, captain 64 (the specs' step button), admin 40.
 - **Values not yet drawn:** the restaurant dark mode was never drawn; it takes the admin dark values. The dark tint for info, `#0D1A2E`, is derived. Phase 8 checks both.
-- **CoFo in Figma:** the font is installed on the owner's computer, but the Figma connector runs in the cloud and cannot use it.
-  - For now, the text styles use Noto Sans Arabic.
-  - In the desktop app, switch each style's family to CoFo Sans Pro Arabic.
-  - Then move the file to the team project and publish it as a library.
+- **CoFo in Figma:** the Figma connector runs in the cloud. It cannot load a font installed on the owner's computer, nor apply a text style that uses one; shared custom fonts need an Organization plan.
+  - The script wrote the text styles in Noto Sans Arabic. On 2026-12-05 the owner switched all eleven to CoFo Sans Pro Arabic in the desktop app, each in its token weight.
+  - The computer also has the family's Hairline, Light and Book weights. Styles never use them, since the apps do not bundle them.
+  - Text a script writes is therefore set in Noto Sans Arabic at the right size and weight, and the owner applies its CoFo style in the desktop app (one click per text). The Guide page's eleven type samples are written that way.
 
 ## Sources
 
