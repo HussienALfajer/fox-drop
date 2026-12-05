@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:core_theme/core_theme.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +22,8 @@ void main() {
             same(FoxMetrics.of(surface, brightness)),
           );
           expect(theme.scaffoldBackgroundColor, colors.bgCanvas);
-          expect(theme.colorScheme.primary, colors.buttonMainBackground);
-          expect(theme.colorScheme.onPrimary, colors.buttonMainForeground);
+          expect(theme.colorScheme.primary, colors.textBrand);
+          expect(theme.colorScheme.error, colors.textDanger);
           expect(theme.colorScheme.surface, colors.bgSurface);
           expect(theme.colorScheme.onSurface, colors.textPrimary);
           expect(theme.textTheme.bodyMedium?.color, colors.textPrimary);
@@ -30,6 +31,50 @@ void main() {
             theme.textTheme.bodyMedium?.fontFamily,
             'packages/core_theme/CoFo Sans Pro Arabic',
           );
+        });
+      }
+    }
+
+    // Material paints focus rings, cursors, checkboxes, text buttons and
+    // field errors with these roles, so they must meet AA on every ground.
+    // The brand orange reaches a screen only through the main button's own
+    // tokens (the owner exception, 00-framing.md), never as a Material role.
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+    }
+
+    for (final surface in FoxSurface.values) {
+      for (final brightness in modes) {
+        test('${surface.name} ${brightness.name} roles meet AA', () {
+          final scheme = foxTheme(surface, brightness).colorScheme;
+          final colors = FoxColors.of(surface, brightness);
+          for (final (role, color) in [
+            ('primary', scheme.primary),
+            ('error', scheme.error),
+          ]) {
+            for (final (ground, bg) in [
+              ('canvas', colors.bgCanvas),
+              ('surface', colors.bgSurface),
+            ]) {
+              expect(
+                contrast(color, bg),
+                greaterThanOrEqualTo(4.5),
+                reason: '$role on $ground',
+              );
+            }
+          }
+          expect(
+            contrast(scheme.onPrimary, scheme.primary),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            contrast(scheme.onError, scheme.error),
+            greaterThanOrEqualTo(4.5),
+          );
+          for (final role in [scheme.primary, scheme.secondary, scheme.error]) {
+            expect(role, isNot(colors.bgAccent), reason: 'no orange role');
+          }
         });
       }
     }

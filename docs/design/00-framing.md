@@ -42,7 +42,7 @@ Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA
 | Operations  | Alert to action time; corrected money adjustments                                                                                                                             |
 | Design      | WCAG 2.2 AA, with the owner's orange exception (below); every screen usable at 200% text; Flutter guideline tests for target size, labels and contrast                        |
 
-**Orange exception (owner, 2026-12-05):** the brand orange `#FF6E31` stays as it is where the identity shows: white text on it (2.79:1, the promo card, the customer's main buttons, the selected tab, the captain's slide and sheet header, the restaurant's new-order header and takeover) and orange on ivory (2.68:1). Its text is at least 15 Bold, and the state it shows is never in the colour alone. Everything else meets AA. See [`05-visual-direction.md`](05-visual-direction.md).
+**Orange exception (owner, 2026-12-05):** the brand orange `#FF6E31` stays as it is where the identity shows: white text on it (2.79:1, the promo card, the customer's main buttons, the selected tab, the captain's slide and sheet header, the restaurant's new-order header and takeover) and orange text on ivory (2.68:1) or on a white card (2.79:1, the home frames' «اطلب الآن»). Its text is at least 15 Bold, and the state it shows is never in the colour alone. Everything else meets AA. See [`05-visual-direction.md`](05-visual-direction.md).
 
 ## Principles
 

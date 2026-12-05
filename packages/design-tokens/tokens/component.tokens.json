@@ -56,6 +56,11 @@
       "$type": "dimension",
       "$value": "{space.56}"
     },
+    "chain-background": {
+      "$type": "color",
+      "$value": "{color.blue.800}",
+      "$description": "The blue chain the beads sit on, in both modes (phase 5 frames 39:11, 48:78)."
+    },
     "bead-background": {
       "$type": "color",
       "$value": "{color.ivory.50}",

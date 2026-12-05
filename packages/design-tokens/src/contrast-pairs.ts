@@ -41,6 +41,8 @@ export const CONTRAST_PAIRS: Pair[] = [
   // The customer's bead-chain navigation: icons, held to the text minimum.
   { fg: 'nav.bead-foreground', bg: 'nav.bead-background', min: TEXT },
   { fg: 'nav.bead-foreground-selected', bg: 'nav.bead-background-selected', min: TEXT },
+  // The ivory beads are shapes on the blue chain, held to the control-edge minimum.
+  { fg: 'nav.bead-background', bg: 'nav.chain-background', min: UI },
 ];
 
 /**

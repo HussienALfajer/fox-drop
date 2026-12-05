@@ -104,6 +104,20 @@ describe('contrast (WCAG 2.2, owner exception 2026-12-05)', () => {
     }
   });
 
+  it('keeps the orange exception to the six pairs the owner allowed (closed list)', () => {
+    // White on orange, and orange on ivory or on the white card (the same
+    // 2.79:1, as in the decided home frames' «اطلب الآن»). A seventh pair
+    // needs the owner's decision first.
+    expect(ORANGE_EXCEPTION.map(({ fg, bg }) => `${fg} on ${bg}`).sort()).toEqual([
+      'color.text.action on color.bg.canvas',
+      'color.text.action on color.bg.surface',
+      'color.text.on-accent on color.bg.accent',
+      'color.text.on-action on color.bg.action',
+      'color.text.on-status on color.stage.new',
+      'nav.bead-foreground-selected on nav.bead-background-selected',
+    ]);
+  });
+
   it('tests every text colour on every ground it may sit on', () => {
     const texts = [...themes[0]!.tokens.keys()].filter((path) => path.startsWith('color.text.'));
     for (const text of texts)
