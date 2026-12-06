@@ -1,6 +1,6 @@
 # Phase 5: Direction on a pilot flow
 
-**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. His nine small-size heads were approved the same day. Placing the fox in the screens is deferred to the flows and components (owner, 2026-12-07): each flow of phase 7 places him where it needs him. What remains for this phase is the owner's closing approval.
+**Status:** done; the owner closed the phase on 2026-12-07. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. His nine small-size heads were approved the same day. Placing the fox in the screens is deferred to the flows and components (owner, 2026-12-07): each flow of phase 7 places him where it needs him. The items under «Not decided or not drawn yet» pass to phases 6 and 7.
 
 Where this page differs from [`03-flows-customer.md`](03-flows-customer.md) or [`04-wireframes.md`](04-wireframes.md) on the layout of the four pilot screens, this page wins. The phase 4 decisions on behaviour, money and texts stand.
 
@@ -111,6 +111,7 @@ They apply when the styled flow is built (phase 9); the built app keeps its curr
 
 ## Not decided or not drawn yet
 
+- **The right-to-left designer's review** of this phase ([`README.md`](README.md)) has not taken place: there is no designer yet. The owner closed the phase without it.
 - **Dish photos:** whether they come from the restaurants or are shot by FOX DROP (open, owner). The photos in the drawings are generated placeholders and never ship.
 - **The fox in the drawings:** the screens on pages «04» and «05» still show the brand mark where the character will stand. His name, his dark-theme use and his motion are not decided.
 - **Typeface:** the drawings use Noto Sans Arabic because the Figma connector cannot load CoFo Sans Pro Arabic.
