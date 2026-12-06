@@ -1,6 +1,6 @@
 # Phase 5: Direction on a pilot flow
 
-**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. Still to do in this phase: one key screen of each other surface in the same direction (the restaurant board, a captain step, the admin operations room), and the fox character, which the owner and Claude build together.
+**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction was approved on 2026-12-07. Still to do in this phase: the fox character, which the owner and Claude build together.
 
 Where this page differs from [`03-flows-customer.md`](03-flows-customer.md) or [`04-wireframes.md`](04-wireframes.md) on the layout of the four pilot screens, this page wins. The phase 4 decisions on behaviour, money and texts stand.
 
@@ -14,6 +14,7 @@ File [«05 Pilot flow — customer order»](https://www.figma.com/design/nktBpal
 | «02 Chosen flow and free concepts» | The owner's first combination («أ») and two free concepts                                           |
 | «03 A2 revised flow»               | The revised grey flow («أ2») at 360 × 640                                                           |
 | «04 Colour directions»             | The approved direction only: home, restaurant page and item page, and the cart, each light and dark |
+| «05 Other surfaces»                | One key screen of the restaurant app, the captain app and the admin panel, light only               |
 
 Five colour directions were drawn on the «أ2» flow; the owner picked «الجمر», changed it, and had the other four removed.
 
@@ -57,6 +58,24 @@ Rules (owner, 2026-12-06, unless marked as Claude's):
 - **No blue in the dark theme.** The royal blue on black is about 2 : 1, so ivory takes its role there. The dark theme is black, orange and ivory.
 - **Orange is never text in the light theme** (Claude's): it fails on ivory and on white.
 
+## The other surfaces (owner approval 2026-12-07)
+
+One key screen of each, drawn in the light theme only, to check that the direction holds outside the customer app. They show the look; the layout of each flow is studied in phase 7.
+
+| Surface                | Screen                                                                                                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Restaurant app, tablet | The orders board, 1280 × 800: four columns («جديدة», «قيد التحضير», «جاهزة», «مع الكابتن»). A card has the order number, the items with a quantity box, the captain line, a timer in large numerals with a shrinking bar, and one large button |
+| Captain app            | Payment at the door, 360 × 800: the amount due in very large numerals, «قبضت {المبلغ} كاملاً», one field per currency, the change for the customer as a blue card, and the slide to confirm in orange                                          |
+| Admin panel, web       | The operations room, 1440 × 900: the sidebar, the top bar, the queue «يحتاجك الآن» with the captains' counts, and a five-column board of compact order cards. The sidebar's module names in the drawing are placeholders, not the spec's       |
+
+What these screens add to the direction:
+
+- **Status colours**, drawn values: red `#C4281C` on `#FDECEA` (late, critical), amber `#9A5B00` on `#FFF1D0` (warning), green `#1E7B3C` on `#E5F4EA` (open, connected, on time). They are not brand colours. A status always carries a word («متأخر», «تجاوز الحد»), never the colour alone.
+- **Orange on a dense screen** (Claude's, approved with the screens): only the most urgent action is orange («قبول», the confirm slide, «استلمته» on a critical alert); every other button is royal blue.
+- **Large numerals** carry the timers and the amounts, as they carry prices in the customer app.
+
+Known weaknesses: the compact admin cards lose the drop shape and the large numerals, so the operations room needs its own idea study in phase 7; the red sits close to the orange where a late card has an orange button, which needs a check on a real screen; contrast was not measured with a tool.
+
 ## Changes this makes to the specs
 
 They apply when the styled flow is built (phase 9); the built app keeps its current screens until then.
@@ -72,4 +91,5 @@ They apply when the styled flow is built (phase 9); the built app keeps its curr
 - **Typeface:** the drawings use Noto Sans Arabic because the Figma connector cannot load CoFo Sans Pro Arabic.
 - **Icons:** the bottom bar and the back buttons are empty shapes.
 - **Review sheet:** «راجع طلبك قبل الإرسال» (phase 4) stays, and is not drawn in this direction yet.
+- **Dark theme of the other surfaces:** not drawn; the status colours have no dark values yet.
 - **Cart length:** about two and a half screens at 360 × 640 for a first order; the total is always on the pinned button.
