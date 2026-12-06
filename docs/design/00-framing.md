@@ -49,7 +49,7 @@ Baselines come from the pilot's data (architecture §16, AP §9.1.2, RA §11, CA
 3. **One main action per screen.**
 4. **Readable at a glance, in the sun, with one hand.**
 5. **Honest about the network.** Works from what is cached, shows what is still sending, never does an action twice.
-6. **The words people in Azaz use.** Text with an icon, never an icon alone; labels taken from users' own words. One exception (owner, 2026-12-05): the customer app's four bottom tabs are icons only, each with its accessibility label.
+6. **The words people in Azaz use.** Text with an icon, never an icon alone; labels taken from users' own words.
 7. **Research and wireframes before looks.** No colour before phase 5.
 8. **Every assumption is a hypothesis with a measure,** logged in phase 1 and checked in the pilot.
 
