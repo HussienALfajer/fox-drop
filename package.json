@@ -9,7 +9,6 @@
   "scripts": {
     "verify": "node scripts/verify.mjs",
     "generate:api": "node scripts/generate-api.mjs",
-    "generate:tokens": "pnpm --filter @fox-drop/design-tokens generate",
     "format": "prettier --write .",
     "lint:root": "eslint --ignore-pattern \"apps/**\" --ignore-pattern \"packages/**\" ."
   },

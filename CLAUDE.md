@@ -33,7 +33,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - **Arabic, right to left:** every user-facing string lives in translation files; layouts use start and end, never left and right; Western digits (AP §4.7).
 - **Public repository:** no secrets, keys, signing files, `google-services.json`, `GoogleService-Info.plist` or real personal data. `.env.example` holds fake values only.
 - **Private research:** the BeeOrder research stays outside this repository.
-- **Design clean start (owner, 2026-12-01):** never read, restore or reuse design work made before 2026-12-01: the Figma files in `99 Archive`, `docs/design/` in git history, old branches and pull requests, earlier session transcripts, artifacts and memory. If a task seems to need it, ask the owner.
+- **Design clean start (owner, 2026-12-01):** never read, restore or reuse design work made before 2026-12-01: the Figma files in `99 Archive`, `docs/design/` in git history, old branches and pull requests, earlier session transcripts, artifacts and memory. Likewise phases 5 to 7, removed on 2026-12-06. If a task seems to need it, ask the owner.
 - A rule a machine can check belongs in a test, a lint rule or a hook, not in prose.
 
 ## How to work

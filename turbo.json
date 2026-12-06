@@ -64,21 +64,6 @@
       ],
       "outputs": ["dist/**"]
     },
-    "@fox-drop/design-tokens#test": {
-      "dependsOn": ["^transit"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/core_theme/lib/src/generated/tokens.g.dart"
-      ],
-      "outputs": [],
-      "passThroughEnv": [
-        "DOCKER_HOST",
-        "DOCKER_TLS_VERIFY",
-        "DOCKER_CERT_PATH",
-        "DOCKER_CONTEXT",
-        "TESTCONTAINERS_*"
-      ]
-    },
     "@fox-drop/infra#test": {
       "dependsOn": ["^transit"],
       "inputs": [

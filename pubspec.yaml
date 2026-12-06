@@ -18,7 +18,6 @@ workspace:
   - packages/core_push
   - packages/core_realtime
   - packages/core_storage
-  - packages/core_theme
   - packages/core_time
 
 dev_dependencies:
