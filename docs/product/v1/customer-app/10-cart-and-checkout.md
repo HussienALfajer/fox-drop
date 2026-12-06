@@ -2,6 +2,8 @@
 
 > Part of the [customer app spec](README.md) (CU). A bare "§n" here means CU §n.
 
+> **Owner, 2026-12-06 (design phase 5):** the cart and the checkout become one screen, without «متابعة»; the minimum-order rule then disables «إرسال الطلب». The layout is in [`docs/design/05-direction.md`](../../../design/05-direction.md). It applies when the styled flow is built; until then the app keeps the two screens below.
+
 ## 10.1 Cart (U8, Q9)
 
 - **One restaurant:** adding an item from another restaurant asks:
