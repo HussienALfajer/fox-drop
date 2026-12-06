@@ -96,7 +96,7 @@ How he is made:
 - **Two tiers.** The drawn character for large placements, as raster images; a simplified flat head, built as vectors in Figma from the same design, for sizes under about 48 (status icons, notifications), where the drawn detail is lost. The head is not built yet.
 - **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
 - **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
-- **Not here:** the images are not in this repository; the owner decides whether the sheet joins [`../brand/`](../brand/README.md).
+- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07). The test poses stay in Figma.
 
 ## Changes this makes to the specs
 
