@@ -15,7 +15,7 @@ File [«05 Pilot flow — customer order»](https://www.figma.com/design/nktBpal
 | «03 A2 revised flow»               | The revised grey flow («أ2») at 360 × 640                                                           |
 | «04 Colour directions»             | The approved direction only: home, restaurant page and item page, and the cart, each light and dark |
 | «05 Other surfaces»                | One key screen of the restaurant app, the captain app and the admin panel, light only               |
-| «06 Fox character»                 | The approved character sheet, the three test poses, the nine head components and the pose trace     |
+| «06 Fox character»                 | The character sheet and the three test poses as vectors, their images, and the nine head components |
 
 Five colour directions were drawn on the «أ2» flow; the owner picked «الجمر», changed it, and had the other four removed.
 
@@ -93,13 +93,13 @@ Where he appears, and where not (Claude's proposal, discussed with the owner; ea
 
 How he is made:
 
-- **Two tiers.** The drawn character for large placements, as raster images; a set of simplified head icons for small sizes (status icons, notifications), where the drawn detail is lost.
+- **Two tiers.** The drawn character for large placements; a set of simplified head icons for small sizes (status icons, notifications), where the drawn detail is lost.
 - **The nine heads (owner approval 2026-12-07):** happy, smile, wink, sorry, asleep, celebrate, cooking (chef's hat), riding (helmet) and delivering (a paper food bag in his gloved hand), in [`../brand/character/heads/`](../brand/character/heads/) as SVG files, 512 × 512 on a transparent ground. They were generated from the character sheet in flat colours with a royal blue outline; a head drawn by hand as vectors was tried first and rejected as too far from the character. They read at 48 and their expression still reads at 32, where the bag and the sweat drop get very small; on black the outline fades and the head still reads.
 - **The heads are vectors (owner, 2026-12-07).** Each generated image was traced with Figma's Vectorize, never redrawn, and the generated images were removed. After the trace, every fill is set to the nearest of the three brand colours and the near-transparent specks the trace leaves are deleted: 17 to 26 paths and 13 to 19 KB a head. On the Figma page «06 Fox character» they are the components «Fox head / {name}». Left as traced: the line is slightly thicker on the sorry, asleep and delivering heads, and those three fill less of their square than the other six.
-- **Full poses: raster for now, a trace is possible** (Claude's, not yet confirmed by the owner). One full pose (cooking) was traced as a test: 441 paths in 41 colours, faithful at screen sizes, with the soft shading turned into flat bands. So a pose can ship as a vector where a flow needs it sharp at any size or animated; each flow of phase 7 decides. The test stays in Figma beside its image.
+- **The poses are vectors too (owner, 2026-12-07).** The three test poses and the character sheet were traced the same way and stand as vectors on the Figma page, with the generated images kept in a row below them. A pose is 420 to 460 paths in 41 to 53 colours, the sheet 1,769 paths in 81: faithful to the image, with the soft shading turned into flat bands, so their colours are not snapped to the brand's three. A new pose is still generated as an image from the sheet and then traced. Whether a pose ships as SVG or as an image exported from the vector is decided when a flow first uses one (phase 7).
 - **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
 - **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
-- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07), with the nine heads beside it. The test poses stay in Figma.
+- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07), with the nine heads beside it. It stays an image there because it is the reference attached to every generation request. The traced sheet and poses stay in Figma.
 
 ## Changes this makes to the specs
 
