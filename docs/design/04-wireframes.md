@@ -1,5 +1,7 @@
 # Phase 4: Grey wireframes
 
+**Role since 2026-12-06 (owner):** these wireframes are a checklist of states, texts and behaviour decisions, not a layout to follow. A flow's layout is studied again when the flow is designed ([`README.md`](README.md)); the decisions on behaviour, money and texts below stand.
+
 Part (a), sign-in and the customer app, approved by the owner on 2026-12-02. Part (b), the restaurant app and the owner portal, approved on 2026-12-03. Part (c), the captain app, approved on 2026-12-04 page by page, then reviewed again by two captain personas and a full prototype run. Part (d), the admin panel, approved on 2026-12-04 page by page after its evaluation. Grey screens fix what each screen holds, in what order, in every state; looks (colour, font, icons, shape, motion) come in phases 5 and 8.
 
 ## Plan (owner, 2026-12-02)
