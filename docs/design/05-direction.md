@@ -1,6 +1,6 @@
 # Phase 5: Direction on a pilot flow
 
-**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. His nine small-size heads were approved the same day. Still to do in this phase: the fox placed in two of the approved screens.
+**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. His nine small-size heads were approved the same day. Placing the fox in the screens is deferred to the flows and components (owner, 2026-12-07): each flow of phase 7 places him where it needs him. What remains for this phase is the owner's closing approval.
 
 Where this page differs from [`03-flows-customer.md`](03-flows-customer.md) or [`04-wireframes.md`](04-wireframes.md) on the layout of the four pilot screens, this page wins. The phase 4 decisions on behaviour, money and texts stand.
 
@@ -95,6 +95,7 @@ How he is made:
 
 - **Two tiers.** The drawn character for large placements, as raster images; a set of simplified head icons for small sizes (status icons, notifications), where the drawn detail is lost.
 - **The nine heads (owner approval 2026-12-07):** happy, smile, wink, sorry, asleep, celebrate, cooking (chef's hat), riding (helmet) and delivering (a paper food bag in his gloved hand), in [`../brand/character/heads/`](../brand/character/heads/) as 512 px images on a transparent ground. They are generated from the character sheet in flat colours with a royal blue outline; a head drawn by hand as vectors was tried first and rejected as too far from the character. They read at 48 and their expression still reads at 32, where the bag and the sweat drop get very small; on black the outline fades and the head still reads.
+- **Drawn images stay raster** (Claude's proposal, not yet confirmed by the owner). The character's full poses are shaded, so a trace would be heavy and inexact; they ship as compressed images.
 - **Vectors later.** The heads are used as images now. Phase 6 converts them to vectors with a tracing tool, never by redrawing, and then fixes what the images got slightly wrong: a thicker line on the three later heads, faint lashes on the sleeping one, and a gradient in the sweat drop.
 - **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
 - **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
