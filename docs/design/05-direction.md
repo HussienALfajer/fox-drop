@@ -1,6 +1,6 @@
 # Phase 5: Direction on a pilot flow
 
-**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction was approved on 2026-12-07. Still to do in this phase: the fox character, which the owner and Claude build together.
+**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. Still to do in this phase: the simplified fox head for small sizes, and the fox placed in two of the approved screens.
 
 Where this page differs from [`03-flows-customer.md`](03-flows-customer.md) or [`04-wireframes.md`](04-wireframes.md) on the layout of the four pilot screens, this page wins. The phase 4 decisions on behaviour, money and texts stand.
 
@@ -15,6 +15,7 @@ File [«05 Pilot flow — customer order»](https://www.figma.com/design/nktBpal
 | «03 A2 revised flow»               | The revised grey flow («أ2») at 360 × 640                                                           |
 | «04 Colour directions»             | The approved direction only: home, restaurant page and item page, and the cart, each light and dark |
 | «05 Other surfaces»                | One key screen of the restaurant app, the captain app and the admin panel, light only               |
+| «06 Fox character»                 | The approved character sheet and the three poses of the consistency test                            |
 
 Five colour directions were drawn on the «أ2» flow; the owner picked «الجمر», changed it, and had the other four removed.
 
@@ -76,6 +77,27 @@ What these screens add to the direction:
 
 Known weaknesses: the compact admin cards lose the drop shape and the large numerals, so the operations room needs its own idea study in phase 7; the red sits close to the orange where a late card has an orange button, which needs a check on a real screen; contrast was not measured with a tool.
 
+## The fox character (owner approval 2026-12-07)
+
+The owner rejected four flat styles and chose a drawn mascot with a full outfit. The character sheet on the Figma page «06 Fox character» is the reference for every later drawing.
+
+- **Who he is:** the clever, helpful local who knows every restaurant and brings the order: quick, warm, confident and trustworthy, never sly. Playful in small moments (an order sent, free delivery, the welcome); calm when something goes wrong, where he apologises and offers the fix. He has no name yet (owner).
+- **Look:** a young fox with a large head and a compact body, large upright ears with ivory inside, round navy eyes, a tuft of fur and a fluffy tail with an ivory tip. A clean outline and flat colours with soft shading.
+- **Outfit:** an open orange jacket over an ivory hoodie, royal blue cargo trousers and gloves, ivory trainers with orange and blue details, and an orange insulated delivery backpack with an ivory stripe. Props change with the role and take the brand colours: a chef's hat and a pan, a helmet and a scooter, a paper food bag.
+- **Colours:** the brand's three only (orange `#FF6E31`, ivory `#FFFAED`, royal blue `#03428E`); no black, grey or brown. The drawing shades the orange, so its fur is not one flat value.
+
+Where he appears, and where not (Claude's proposal, discussed with the owner; each flow confirms its own uses in phase 7):
+
+- **Appears:** the order's stages (waiting at the restaurant, cooking, carrying, riding, at the door, celebrating), empty screens and errors, the free-delivery meter, loading and success moments, the welcome and the permission requests, and marketing.
+- **Does not appear:** next to money (the cart's total, the captain's payment, settlements), on the restaurant board while it has orders, and in the admin panel outside empty screens. At most one fox on a screen, and he never moves while the user reads or types.
+
+How he is made:
+
+- **Two tiers.** The drawn character for large placements, as raster images; a simplified flat head, built as vectors in Figma from the same design, for sizes under about 48 (status icons, notifications), where the drawn detail is lost. The head is not built yet.
+- **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
+- **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
+- **Not here:** the images are not in this repository; the owner decides whether the sheet joins [`../brand/`](../brand/README.md).
+
 ## Changes this makes to the specs
 
 They apply when the styled flow is built (phase 9); the built app keeps its current screens until then.
@@ -87,7 +109,7 @@ They apply when the styled flow is built (phase 9); the built app keeps its curr
 ## Not decided or not drawn yet
 
 - **Dish photos:** whether they come from the restaurants or are shot by FOX DROP (open, owner). The photos in the drawings are generated placeholders and never ship.
-- **The fox:** the brand mark stands in for the character.
+- **The fox in the drawings:** the screens on pages «04» and «05» still show the brand mark where the character will stand. His name, his small-size head, his dark-theme use and his motion are not decided.
 - **Typeface:** the drawings use Noto Sans Arabic because the Figma connector cannot load CoFo Sans Pro Arabic.
 - **Icons:** the bottom bar and the back buttons are empty shapes.
 - **Review sheet:** «راجع طلبك قبل الإرسال» (phase 4) stays, and is not drawn in this direction yet.
