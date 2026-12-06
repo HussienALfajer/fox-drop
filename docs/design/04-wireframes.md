@@ -69,7 +69,7 @@ The prototype run added: long screens shown tiny (now scrolling phone-size frame
 - **Checkout:** note chips scroll sideways; time kept as «الوقت المتوقع 35 إلى 45 دقيقة (تقديري)» with «يتأكد الوقت بعد قبول المطعم لطلبك»; the button becomes «إرسال الطلب — {المجموع}» and opens «راجع طلبك قبل الإرسال»: address, notes, time, total in the chosen currency, item count, «كل شيء صحيح · أرسل (5)» counting down 5 s and pausing on any touch, «تعديل الطلب». The order is created only at 0 or on the tap.
 - **Live order:** a map for the whole order with a sheet (collapsed, half, full). Preparing: a still map with the restaurant and home; captain assigned: a dotted route to the restaurant, 30 s updates; picked up: live every 10 s; at the door the sheet opens with the amount. «اتصال بالكابتن» stays from pickup. Stage looks and animation in phase 5, light and honouring «reduce motion».
 - **Masked calls:** stay V2. A research note (kept with the session notes, outside the repository) found that a phone-call bridge through a licensed Turkish provider works without the customer's internet; it needs a Turkish contract holder first. In V1, a no-poaching clause in captain and restaurant contracts.
-- **Bottom bar:** settled in phase 5 (owner, 2026-12-05): a floating bead chain of four icon-only tabs, each with its accessibility label; see [`05-visual-direction.md`](05-visual-direction.md).
+- **Bottom bar:** its form is settled in phase 5, reopened on 2026-12-06.
 
 ## Texts settled in part (a)
 

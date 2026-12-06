@@ -21,7 +21,6 @@ As built (aligned with the code on 2026-11-27, §2 T17):
 | `core_storage`  | `shared_preferences` for small caches and queues (`DeviceStore`), `flutter_secure_storage` for tokens; a database (Drift) when a cache outgrows it (when needed)                 |
 | `core_l10n`     | Arabic strings (ARB files), formatters for money, dates, durations and distances (AP §4.7), the country list                                                                     |
 | `core_maps`     | The map interface on `maplibre_gl`, the shared style from `/maps/`, route drawing                                                                                                |
-| `core_theme`    | `foxTheme(surface, brightness)` and the `FoxColors`, `FoxMetrics` and `FoxType` tokens, generated from `packages/design-tokens`; the CoFo Sans Pro Arabic font                   |
 | `core_platform` | The forced update, maintenance, terms and the emergency stop (CU §4.2, §4.7, RA §4.2)                                                                                            |
 | `core_alerts`   | The native ringing layer: alarm audio stream, full-screen intents, foreground services, the device checks' readers, Windows tray and window control (§12, §14)                   |
 | `core_push`     | FCM registration, token refresh, notification channels, the notification permission                                                                                              |
