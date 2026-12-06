@@ -1,6 +1,6 @@
 # Phase 5: Direction on a pilot flow
 
-**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. Still to do in this phase: the simplified fox head for small sizes, and the fox placed in two of the approved screens.
+**Status:** in progress. The pilot flow and its direction, «الجمر» (Ember), were approved by the owner on 2026-12-06. One key screen of each other surface in the same direction, and the fox character, were approved on 2026-12-07. His nine small-size heads were approved the same day. Still to do in this phase: the fox placed in two of the approved screens.
 
 Where this page differs from [`03-flows-customer.md`](03-flows-customer.md) or [`04-wireframes.md`](04-wireframes.md) on the layout of the four pilot screens, this page wins. The phase 4 decisions on behaviour, money and texts stand.
 
@@ -93,10 +93,12 @@ Where he appears, and where not (Claude's proposal, discussed with the owner; ea
 
 How he is made:
 
-- **Two tiers.** The drawn character for large placements, as raster images; a simplified flat head, built as vectors in Figma from the same design, for sizes under about 48 (status icons, notifications), where the drawn detail is lost. The head is not built yet.
+- **Two tiers.** The drawn character for large placements, as raster images; a set of simplified head icons for small sizes (status icons, notifications), where the drawn detail is lost.
+- **The nine heads (owner approval 2026-12-07):** happy, smile, wink, sorry, asleep, celebrate, cooking (chef's hat), riding (helmet) and delivering (a paper food bag in his gloved hand), in [`../brand/character/heads/`](../brand/character/heads/) as 512 px images on a transparent ground. They are generated from the character sheet in flat colours with a royal blue outline; a head drawn by hand as vectors was tried first and rejected as too far from the character. They read at 48 and their expression still reads at 32, where the bag and the sweat drop get very small; on black the outline fades and the head still reads.
+- **Vectors later.** The heads are used as images now. Phase 6 converts them to vectors with a tracing tool, never by redrawing, and then fixes what the images got slightly wrong: a thicker line on the three later heads, faint lashes on the sleeping one, and a gradient in the sweat drop.
 - **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
 - **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
-- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07). The test poses stay in Figma.
+- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07), with the nine heads beside it. The test poses stay in Figma.
 
 ## Changes this makes to the specs
 
@@ -109,7 +111,7 @@ They apply when the styled flow is built (phase 9); the built app keeps its curr
 ## Not decided or not drawn yet
 
 - **Dish photos:** whether they come from the restaurants or are shot by FOX DROP (open, owner). The photos in the drawings are generated placeholders and never ship.
-- **The fox in the drawings:** the screens on pages «04» and «05» still show the brand mark where the character will stand. His name, his small-size head, his dark-theme use and his motion are not decided.
+- **The fox in the drawings:** the screens on pages «04» and «05» still show the brand mark where the character will stand. His name, his dark-theme use and his motion are not decided.
 - **Typeface:** the drawings use Noto Sans Arabic because the Figma connector cannot load CoFo Sans Pro Arabic.
 - **Icons:** the bottom bar and the back buttons are empty shapes.
 - **Review sheet:** «راجع طلبك قبل الإرسال» (phase 4) stays, and is not drawn in this direction yet.
