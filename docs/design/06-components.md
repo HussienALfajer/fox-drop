@@ -4,6 +4,8 @@
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md); only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours. Every set lists its variant options in one order: sizes from small to large, then the states `default`, `pressed`, `focused`, `disabled`, then the set's own (`selected`, `filled`, `error`, `min`, `max`).
 
+The first full run of the Figma lint (`scripts/figma/lint.js`, 2026-12-07) is zero outside its allowlist on both files. All but two of its fixes changed nothing that is seen: bindings of sizes and strokes, stale fallback colours, layer names, dead hidden layers, and descriptions that now say the meaning only. Two changed what is seen, by the owner's delegation (2026-12-07; [`rules.md`](rules.md)): a label on a `bg/track` ground is `text/primary`, and the price button's amount capsule hugs its amount. The library was published again after them, and every component is listed in [`registry.json`](registry.json).
+
 The phase 6 audit (2026-12-07) was fixed in both files: stale descriptions rewritten, raw values bound, outlines drawn inside the layout box so a button keeps its width in every state, and the points below. This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
 ## Buttons
@@ -13,7 +15,7 @@ Page «Button»: the four sets with the name of every variant above it, and the 
 ### Shape and states, shared by all four
 
 - **Shape:** `radius/sm` (12) on three corners and a square bottom end corner (`radius/none`; the bottom left in Arabic), at every size. The square corner is the family's signature (owner, 2026-12-07; it replaces the pill with a 3 px corner).
-- **Pressed:** the round corners tighten to `radius/xs` (8), with no colour change. A kind without a fill shows a `bg/track` fill instead.
+- **Pressed:** the round corners tighten to `radius/xs` (8), with no colour change. A kind without a fill shows a `bg/track` fill instead, and its label takes `text/primary` there: the same blue in light, ivory instead of orange in dark, where orange on the track is under 4.5.
 - **Focused:** a 2 px `border/selected` ring, 4 px outside the shape. A link's ring sits 4 px outside its label.
 - **Disabled:** one look for every kind: a `bg/track` fill, a `text/secondary` label, no outline. A kind without a fill stays unfilled with a `text/secondary` label.
 - **Loading:** three dots in the label's colour; the button keeps its width.
@@ -37,7 +39,7 @@ A destructive action takes two steps: `danger` opens the question, `danger-solid
 
 ### Price button
 
-The main action that carries an amount («إرسال الطلب»): the amount sits in its own light capsule, because white on orange is kept to bold labels of 16 px or larger. Height 56, full width. Tones `primary` and `secondary`.
+The main action that carries an amount («إرسال الطلب»): the amount sits in its own light capsule, because white on orange is kept to bold labels of 16 px or larger; the capsule hugs its amount. Height 56, full width. Tones `primary` and `secondary`.
 
 ### Icon button
 
@@ -71,7 +73,7 @@ Page «Chip»: the two sets with the name of every variant above it, and the boa
 | `Chip`        | `md` 36, `sm` 32       | A filter or a category in a row: «الكل», «مشاوي». An optional icon before the label                |
 | `Option chip` | 44, a mark and a price | A choice inside an item: an add-on or a size. The mark fills with orange and a check when selected |
 
-States, the same for both: **pressed** is a `bg/track` fill; **focused** is the buttons' ring; **disabled** is the buttons' look (`bg/track`, `text/secondary`, no outline). A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule.
+States, the same for both: **pressed** is a `bg/track` fill, on which an option's price takes `text/primary`; **focused** is the buttons' ring; **disabled** is the buttons' look (`bg/track`, `text/secondary`, no outline). A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule.
 
 ## Badges
 

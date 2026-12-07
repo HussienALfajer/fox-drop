@@ -28,4 +28,50 @@ Each phase ends with the owner's approval before the next starts. No one can do 
 | 7   | Flows, one at a time       | Not started. For each flow: a study of its ideas, the owner's choice, its screens built from the existing components, and only the new components it needs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 8   | Check of each flow         | With each flow: a clickable prototype sent to about five people over WhatsApp, and the right-to-left designer's review; after the last flow, an accessibility review                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 9   | Handoff and build          | Not started; each approved flow is handed to code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 10  | Governance                 | Short rules and the component registry, with phase 7                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 10  | Governance                 | Started (2026-12-07): the method below, the rules ([`rules.md`](rules.md)), the generated registry ([`registry.json`](registry.json)) and the Figma lint (`scripts/figma/`); it continues with phase 7                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+## Method (owner's delegation, 2026-12-07)
+
+Checks as wide as possible, process as light as possible. What a machine can check is checked by a script; the owner approves what only a person can judge.
+
+### The four carriers
+
+| Carrier                                            | Holds                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`rules.md`](rules.md)                             | The decision log: one sentence per rule, with its reason and date. Every correction of the owner lands there in the same session, gets a lint check when a machine can check it, and is applied to everything already drawn                                                            |
+| [`registry.json`](registry.json)                   | Every component of «Fox Drop · Components» and every variable and text style of «Fox Drop · Tokens»: name, key, node, properties and options, kind (`core`, `block`, `private`), nested components. Generated, never typed, but for `status` (`draft`, `approved`, `coded`) and `code` |
+| [`scripts/figma/`](../../scripts/figma/prelude.js) | `lint.js` and `registry.js`, with `prelude.js` (the two file keys). They only read Figma: their text is passed to the Figma connector's `use_figma` tool. `build-registry.mjs` writes the registry from their results                                                                  |
+| `packages/design-tokens/tokens/*.json`             | The variables exported as DTCG JSON, the source of every generated theme. Not built yet: it comes with the tokens slice                                                                                                                                                                |
+
+The lint returns counts and node ids, one page per call, and must be zero outside the allowlist written at the top of `lint.js`. Screenshots remain for what it cannot see: alignment, clipping, long Arabic strings and taste. Before every approval request, the `design-auditor` agent runs the lint and looks at the screenshots in a fresh context.
+
+### The component ladder
+
+Before anything is drawn, each element climbs this ladder and stops at the first step that fits:
+
+1. **Reuse** a component of the registry as it is.
+2. **Configure** it through its properties.
+3. **Extend** it with a variant or a property, when the anatomy and the behaviour stay the same.
+4. **Compose** a block from instances.
+5. **New** component.
+
+Split instead of extending when the anatomy or the role differs, when a property would apply only under one value of another, or when a set would pass about 30 variants. Three kinds exist: a core component; a block, which is a product composition made of instances only; and a one-off, drawn in a screen from variables only and promoted at its second appearance.
+
+### Composition
+
+If a part exists in the library, it is an instance. Three exceptions only:
+
+- a leaf shape of an atom (a track, a mark);
+- a part unique to one component, drawn in place from variables or as a private `_Part`;
+- a free content area (a slot).
+
+Icons, buttons, links, badges and fields are never an exception. A part becomes a component at its second appearance, or at its first when it is interactive and has states.
+
+### Each flow of phase 7
+
+1. The study of the flow's ideas; the owner picks the direction in chat.
+2. The inventory, before drawing: every element of every screen placed on the ladder against the registry, and the missing tokens listed.
+3. **Approval 1:** the rows to extend, the new components and any new token.
+4. The build, in this order: tokens (publish, then accept the updates in «Components»), extensions, new components, blocks, screens made of instances. The lint runs after each batch.
+5. **Approval 2:** the screens together with the new and extended components, in light and dark.
+6. The close: the registry regenerated, the libraries published, the tokens exported if they changed, and one docs pull request. Then the flow's code slice.

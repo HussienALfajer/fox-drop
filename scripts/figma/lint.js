@@ -1,0 +1,629 @@
+/* global fox, figma */
+// The Figma lint (docs/design/README.md, "Method"; the rules are in docs/design/rules.md).
+// Read-only. Run after prelude.js, one page per call:
+//
+//   return await fox.lint('<page id>');
+//   return await fox.lintVariables([<the usedVars of every page of «Components»>]);  (in «Tokens»)
+//
+// A result holds, per check, a complete count and the first node ids. `found` must be empty;
+// `allowed` counts what the written allowlist below let through, by reason.
+
+// [check, where, why, note]: `check` and `where` are patterns; `where` is tested against the layer
+// path ("Set > Variant > layer > layer") and the optional `note` against the finding's note.
+// Adding a line is a design decision: it goes through docs/design/rules.md.
+fox.allow = [
+  [/./, /_Fox head/, 'the fox heads are artwork: raw colours and free shapes'],
+  [/./, /_Slot/, 'a slot is a free content area'],
+  [/^(radius-unbound|size-unbound)$/, /> caret$/, 'the text caret is a drawing detail'],
+  [
+    /^absolute$/,
+    /> (focus ring|ember|marker|loading dots|pressed highlight|selected mark)$/,
+    'drawn over the layout by design',
+  ],
+  [
+    /^opacity$/,
+    /State=loading > (label|amount|label group)$/,
+    'hidden by opacity so that a loading button keeps its width',
+  ],
+  [
+    /^(no-auto-layout|size-unbound)$/,
+    /^(Meter|Timer bar) > /,
+    'a bar is drawn at a sample value: the width of its fill is set in code',
+    /^$|^width=/,
+  ],
+  [
+    /^(no-auto-layout|size-unbound|loose-vector)$/,
+    /^Divider > /,
+    'a divider is one line: its stroke is its height',
+  ],
+  [
+    /^(ring-shape|ring-offset)$/,
+    /^Link > /,
+    'the ring of a link hugs its line of text, as approved (owner)',
+  ],
+  [/^matrix-gap$/, /^Status badge$/, 'solid exists for danger and neutral only'],
+  [/^prop-unused$/, /^Link > Show chevron$/, 'only a standalone link has an arrow'],
+  [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
+  [
+    /^prop-unused$/,
+    /^Text field > (Error|Helper|Show helper)$/,
+    'the error message exists only in the error state, in the place of the helper',
+  ],
+  [/^size-jump$/, /^Text field > /, 'the error message adds its line under the field'],
+  [/^states-missing$/, /field$/, 'a press focuses a field: it has no pressed state', /^pressed$/],
+  [/^name-left-right$/, /(chevron|arrow)-(left|right)/, 'the name of a directional glyph'],
+  [/^paint-not-role$/, /^0\d /, 'the specimen shows the palette itself'],
+  [
+    /^(paint-unbound|text-no-style|stroke-unbound)$/,
+    /^0\d /,
+    'the specimen is documentation: its captions and frames have a neutral style of their own',
+  ],
+  [/^prop-unused$/, /^Step badge > Number$/, 'a done step shows a check, not its number'],
+  [/^var-orphan$/, /^space\/0$/, 'the zero of the scale, kept so that no gap is a named step'],
+  [
+    /^radius-shape$/,
+    /^Quantity stepper > .* > (decrease|remove)$/,
+    'the minus of the stepper is round on four corners (owner)',
+  ],
+  [
+    /^target-small$/,
+    /^(Button|Icon button|Link|Chip|Quantity stepper)$/,
+    'a control under 48 gets a 48 touch area in code',
+  ],
+];
+
+// [what, ground, where, why]: a pair below its contrast threshold that the owner accepted
+// (docs/design/06-tokens.md, "Contrast"). `what` is tested against "<kind> <role>", `where`
+// against the name of the component the layer belongs to.
+fox.contrastAllow = [
+  [
+    /^(text-bold|text-large|icon) color\/text\/on-brand$/,
+    /bg\/brand$/,
+    /^/,
+    'white on orange: a bold label of 16 or larger, or an icon',
+  ],
+  [
+    /^text color\/text\/on-brand$/,
+    /bg\/brand$/,
+    /^(Count badge|Step badge)$/,
+    'white on orange: a number of one or two digits',
+  ],
+  [/^icon color\/icon\/brand$/, /^/, /^/, 'the ember is decoration: the glyph alone reads'],
+  [
+    /^outline color\/border\/(default|divider)$/,
+    /^/,
+    /^/,
+    'card and field outlines are decorative: the fill separates the surface',
+  ],
+  [/^/, /^/, /^_Slot$/, 'a slot shows placeholder content'],
+];
+
+fox.lint = async function (pageId) {
+  figma.skipInvisibleInstanceChildren = false;
+  const page = await figma.getNodeByIdAsync(pageId);
+  if (!page || page.type !== 'PAGE') return { pageNotFound: pageId };
+  await figma.setCurrentPageAsync(page);
+
+  const specimen = figma.fileKey === fox.files.tokens;
+  const found = {};
+  const allowed = {};
+  const used = new Set();
+  const vars = new Map();
+  const pairs = new Map();
+  const bare = [];
+  const darkSeen = new Set();
+  const owners = page
+    .findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] })
+    .filter((n) => n.parent.type !== 'COMPONENT_SET');
+  const names = new Set(owners.map((n) => n.name));
+
+  const hit = (check, node, note, path) => {
+    const rule = fox.allow.find(
+      (a) => a[0].test(check) && a[1].test(path) && (!a[3] || a[3].test(note)),
+    );
+    if (rule) {
+      const key = check + ': ' + rule[2];
+      allowed[key] = (allowed[key] || 0) + 1;
+      return;
+    }
+    const bag = found[check] || (found[check] = { n: 0, ids: [] });
+    bag.n++;
+    if (bag.ids.length < fox.cap) bag.ids.push(note ? node.id + ' ' + note : node.id);
+  };
+
+  const variable = async (alias) => {
+    if (!alias || !alias.id) return null;
+    if (!vars.has(alias.id))
+      vars.set(alias.id, await figma.variables.getVariableByIdAsync(alias.id));
+    const v = vars.get(alias.id);
+    if (v) used.add(v.name);
+    return v;
+  };
+
+  const lum = (c) => {
+    const f = (x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const pair = (kind, fg, ground, node, ctx) => {
+    if (!ground) return bare.push([kind, fg, node, ctx]);
+    const mode = ctx.dark ? 'dark' : 'light';
+    const key = [kind, fg.name, ground.name, mode, ctx.owner || ''].join(' | ');
+    const [hi, lo] = [lum(fg.rgb), lum(ground.rgb)].sort((a, b) => b - a);
+    const entry = pairs.get(key);
+    if (entry) entry.n++;
+    else pairs.set(key, { r: (hi + 0.05) / (lo + 0.05), n: 1, id: node.id });
+  };
+
+  // The role of the first visible paint, with its colour resolved for this node's mode.
+  const paints = async (node, key, path, report) => {
+    const list = node[key];
+    if (list === figma.mixed) {
+      if (report) hit('paint-mixed', node, key, path);
+      return null;
+    }
+    let first = null;
+    for (const p of list || []) {
+      if (p.visible === false) continue;
+      if (p.type !== 'SOLID') {
+        if (report) hit('paint-not-solid', node, p.type, path);
+        continue;
+      }
+      const v = await variable(p.boundVariables && p.boundVariables.color);
+      if (!v) {
+        if (report) hit('paint-unbound', node, key, path);
+        continue;
+      }
+      const rgb = v.resolveForConsumer(node).value;
+      if (report) {
+        if (p.opacity !== undefined && p.opacity < 1) hit('opacity', node, key, path);
+        if (!v.name.startsWith('color/')) hit('paint-not-role', node, v.name, path);
+        if (['r', 'g', 'b'].some((ch) => Math.abs(rgb[ch] - p.color[ch]) > 0.004))
+          hit('paint-fallback', node, v.name, path);
+      }
+      first = first || { name: v.name, rgb };
+    }
+    return first;
+  };
+
+  const DEFAULT =
+    /^(Frame|Rectangle|Ellipse|Group|Vector|Line|Polygon|Star|Union|Subtract|Intersect|Exclude|Text|Component|Instance)( \d+)?$/;
+  const SHAPES = ['VECTOR', 'LINE', 'STAR', 'POLYGON', 'BOOLEAN_OPERATION'];
+  const CORNERS = ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius'];
+  const SPACES = [
+    'paddingLeft',
+    'paddingRight',
+    'paddingTop',
+    'paddingBottom',
+    'itemSpacing',
+    'counterAxisSpacing',
+  ];
+  const BOARD = ['FRAME', 'INSTANCE', 'TEXT', 'SECTION', 'COMPONENT_SET', 'COMPONENT'];
+  const round = (x) => Math.round(x * 100) / 100;
+
+  // Boxes are sm/sm/sm/none, pressed xs/xs/xs/none, the focus ring md/md/md/none; pills and
+  // circles are full, and a pill that says "you are here" is full/full/full/none. The square
+  // corner is the bottom end one: the bottom left. The ember of a card is a quarter circle.
+  const radius = async (node, bv, path) => {
+    if (CORNERS.every((k) => !node[k])) return;
+    const got = [];
+    for (const k of CORNERS) {
+      const v = await variable(bv[k]);
+      got.push(v ? v.name.replace('radius/', '') : null);
+    }
+    if (got.includes(null))
+      return hit('radius-unbound', node, CORNERS.map((k) => node[k]).join('/'), path);
+    const [tl, tr, br, bl] = got;
+    const even = tl === tr && tr === br;
+    const pill = even && br === bl && (tl === 'full' || tl === 'none');
+    const box = even && bl === 'none' && ['xs', 'sm', 'md', 'full'].includes(tl);
+    const quarter = node.name === 'ember' && got.join('/') === 'none/full/none/none';
+    if (!pill && !box && !quarter) hit('radius-shape', node, got.join('/'), path);
+    else if (node.name === 'focus ring' && tl !== 'md' && tl !== 'full')
+      hit('ring-shape', node, got.join('/'), path);
+  };
+
+  const size = async (node, bv, path, icon, root) => {
+    if (node.type === 'TEXT' || SHAPES.includes(node.type)) return;
+    if (node.type === 'INSTANCE' && !icon) return;
+    if (node.layoutPositioning === 'ABSOLUTE' && node.name !== 'ember') return;
+    for (const dim of ['width', 'height']) {
+      const sizing = dim === 'width' ? node.layoutSizingHorizontal : node.layoutSizingVertical;
+      if (sizing !== 'FIXED') continue;
+      // A component is drawn at a sample width, set where it is used; a square one is a size.
+      if (root && dim === 'width' && round(node.width) !== round(node.height)) continue;
+      const v = await variable(bv[dim]);
+      const note = dim + '=' + round(node[dim]) + (root ? ' root' : '');
+      if (!v) hit('size-unbound', node, note, path);
+      else if (!v.name.startsWith('size/')) hit('size-not-size-token', node, v.name, path);
+      else if (node.name === 'ember' && v.name !== 'size/20') hit('ember-size', node, v.name, path);
+    }
+  };
+
+  // The focus ring sits 4 px outside the shape it surrounds.
+  const ring = (node, path) => {
+    const p = node.parent;
+    const off = [node.x, node.y, p.width - node.x - node.width, p.height - node.y - node.height];
+    if (off.some((x) => round(x) !== -4)) hit('ring-offset', node, off.map(round).join('/'), path);
+  };
+
+  const strokeRole = async (layer) => {
+    const p = layer && layer.strokes !== figma.mixed && layer.strokes[0];
+    const v = p && (await variable(p.boundVariables && p.boundVariables.color));
+    return v ? v.name.replace('color/', '') : null;
+  };
+
+  // An icon component is two stroked layers, `glyph` and `ember`, in the quiet pair.
+  const iconAnatomy = async (node, path) => {
+    const bad = [];
+    if (node.width !== 24 || node.height !== 24) bad.push('grid');
+    for (const want of ['glyph', 'ember'])
+      if (!node.children.some((c) => c.name === want)) bad.push('no ' + want);
+    for (const c of node.children) {
+      if (c.type !== 'VECTOR' || (c.name !== 'glyph' && c.name !== 'ember')) {
+        bad.push('layer ' + c.name);
+        continue;
+      }
+      const weight = await variable((c.boundVariables || {}).strokeWeight);
+      if (!weight || weight.name !== 'stroke/medium') bad.push(c.name + ' stroke');
+      const want = c.name === 'glyph' ? 'icon/default' : 'icon/brand';
+      if ((await strokeRole(c)) !== want) bad.push(c.name + ' colour');
+      if (c.fills !== figma.mixed && c.fills.some((f) => f.visible !== false))
+        bad.push(c.name + ' fill');
+    }
+    if (bad.length) hit('icon-anatomy', node, bad.join(', '), path);
+  };
+
+  // The pair of an icon instance (docs/design/06-icons.md): the ember is `icon/brand`, the
+  // glyph's own colour on an orange surface or when disabled, `text/primary` beside a status.
+  const iconPair = async (node, path) => {
+    const glyph = await strokeRole(node.children.find((c) => c.name === 'glyph'));
+    const ember = await strokeRole(node.children.find((c) => c.name === 'ember'));
+    let want = 'icon/brand';
+    if (/^text\/(danger|warning|success)$/.test(glyph)) want = 'text/primary';
+    else if (glyph === 'text/on-brand' || glyph === 'text/secondary') want = glyph;
+    if (ember !== want) hit('icon-pair', node, glyph + ' + ' + ember, path);
+  };
+
+  const walk = async (node, ctx) => {
+    const path = ctx.path ? ctx.path + ' > ' + node.name : node.name;
+    const refs = node.componentPropertyReferences || {};
+    if (!node.visible) {
+      if (ctx.comp && !ctx.inst && !refs.visible) hit('hidden-unwired', node, '', path);
+      return;
+    }
+    const next = { ...ctx, path };
+    const modes = Object.values(node.explicitVariableModes || {});
+    if (modes.includes(fox.modes.dark)) next.dark = true;
+    else if (modes.includes(fox.modes.light)) next.dark = false;
+
+    const root = node.type === 'COMPONENT';
+    if (node.type === 'COMPONENT_SET' || (root && !ctx.owner)) next.owner = node.name;
+    if (root) {
+      next.comp = node;
+      next.iconComp = node.name.startsWith('Icon/');
+      next.icon = next.iconComp;
+      next.disabled = /State=disabled/.test(node.name);
+      if (next.iconComp) await iconAnatomy(node, path);
+    }
+    // A layer the component itself defines, the root of a nested instance included.
+    const own = next.comp && !ctx.inst;
+    // Inside an instance only what the instance overrides is reported: the rest is its main's.
+    const report = !ctx.inst || ctx.over.has(node.id);
+
+    if (node.type === 'INSTANCE') {
+      const main = await node.getMainComponentAsync();
+      if (!main) hit('instance-no-main', node, '', path);
+      else {
+        if (main.remote) hit('instance-foreign', node, main.name, path);
+        if (!ctx.comp && !ctx.inst && next.dark) darkSeen.add(main.id);
+        next.icon = main.name.startsWith('Icon/');
+        if (!next.icon)
+          next.owner = main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name;
+        if (/State=disabled/.test(main.name)) next.disabled = true;
+        const touched = report || node.children.some((c) => ctx.over.has(c.id));
+        if (next.icon && touched) await iconPair(node, path);
+      }
+      if (!ctx.inst) next.over = new Set(node.overrides.map((o) => o.id));
+      next.inst = true;
+    }
+
+    const bv = node.boundVariables || {};
+    for (const bound of Object.values(bv))
+      for (const alias of Array.isArray(bound) ? bound : [bound]) await variable(alias);
+
+    const fill = 'fills' in node ? await paints(node, 'fills', path, report) : null;
+    const stroke = 'strokes' in node ? await paints(node, 'strokes', path, report) : null;
+    if (stroke && report) {
+      const weight = await variable(
+        bv.strokeWeight || bv.strokeTopWeight || bv.strokeBottomWeight || bv.strokeLeftWeight,
+      );
+      if (!weight) hit('stroke-unbound', node, String(node.strokeWeight), path);
+      else if (next.icon && weight.name !== 'stroke/medium')
+        hit('icon-stroke', node, weight.name, path);
+    }
+
+    // Contrast: text, icon strokes and outlines against the nearest filled ancestor. A disabled
+    // control is exempt (WCAG 1.4.3); the specimen is documentation.
+    if (!next.disabled && !specimen) {
+      const outside = node.layoutPositioning === 'ABSOLUTE' && node.x < 0;
+      const ground = outside ? ctx.outer : ctx.ground;
+      if (node.type === 'TEXT') {
+        const px = typeof node.fontSize === 'number' ? node.fontSize : 0;
+        const bold = node.fontWeight >= 700;
+        const kind =
+          px >= 24 || (bold && px >= 18.5) ? 'text-large' : bold && px >= 16 ? 'text-bold' : 'text';
+        if (fill) pair(kind, fill, ground, node, next);
+      } else if (next.icon && node.type === 'VECTOR') {
+        if (stroke) pair('icon', stroke, ground, node, next);
+      } else if (stroke && !SHAPES.includes(node.type)) {
+        pair('outline', stroke, ground, node, next);
+      }
+    }
+    if (fill && node.type !== 'TEXT' && 'children' in node) {
+      next.outer = ctx.ground;
+      next.ground = fill;
+    }
+
+    if (!ctx.inst) {
+      if (node.type === 'TEXT') {
+        if (!node.textStyleId || node.textStyleId === figma.mixed)
+          hit('text-no-style', node, '', path);
+        if (
+          !specimen &&
+          node.textAlignHorizontal === 'LEFT' &&
+          node.textAutoResize !== 'WIDTH_AND_HEIGHT'
+        )
+          hit('rtl-text-left', node, '', path);
+      }
+      if ('opacity' in node && node.opacity !== 1) hit('opacity', node, 'layer', path);
+      if (node.effects && node.effects.length && !node.effectStyleId)
+        hit('effect-no-style', node, '', path);
+      if (/\b(left|right)\b/i.test(node.name)) hit('name-left-right', node, node.name, path);
+      if (node.type === 'FRAME' && node.detachedInfo) hit('detached', node, '', path);
+      if ((node.type === 'FRAME' || node.type === 'GROUP') && names.has(node.name))
+        hit('frame-shadows-component', node, node.name, path);
+      if (!next.comp && !specimen && !BOARD.includes(node.type))
+        hit('board-loose-shape', node, node.type, path);
+    }
+
+    if (own && !next.iconComp) {
+      if (DEFAULT.test(node.name)) hit('name-default', node, node.name, path);
+      if (SHAPES.includes(node.type)) hit('loose-vector', node, node.type, path);
+      if (node.layoutPositioning === 'ABSOLUTE') hit('absolute', node, node.name, path);
+      if (node.type !== 'INSTANCE' && 'layoutMode' in node) {
+        if (node.layoutMode === 'NONE') {
+          if (node.children.length) hit('no-auto-layout', node, '', path);
+        } else {
+          const between = node.primaryAxisAlignItems === 'SPACE_BETWEEN';
+          for (const k of SPACES) {
+            if (!node[k] || bv[k]) continue;
+            if (k === 'itemSpacing' && (between || node.children.length < 2)) continue;
+            if (k === 'counterAxisSpacing' && node.layoutWrap !== 'WRAP') continue;
+            hit('space-unbound', node, k + '=' + node[k], path);
+          }
+          // A proxy for "the start is on the right": a row wider than its content that packs
+          // its children to the left.
+          if (
+            node.layoutMode === 'HORIZONTAL' &&
+            node.primaryAxisAlignItems === 'MIN' &&
+            node.layoutSizingHorizontal !== 'HUG' &&
+            node.children.length &&
+            !node.children.some((c) => c.layoutGrow === 1)
+          )
+            hit('rtl-pack-left', node, '', path);
+        }
+      }
+      if ('topLeftRadius' in node && node.type !== 'INSTANCE') await radius(node, bv, path);
+      if (node.name === 'focus ring') ring(node, path);
+      await size(node, bv, path, next.icon, root);
+    }
+
+    if ('children' in node) for (const child of node.children) await walk(child, next);
+  };
+
+  for (const child of page.children) await walk(child, { path: '', dark: false });
+
+  // Meaning only: no pixel, hex, token value, date, TODO or PROPOSAL. A token's name, a quoted
+  // label and the licence's name are not values.
+  const describe = (node, path) => {
+    const text = node.description || '';
+    if (!text.trim()) {
+      if (!node.name.startsWith('_')) hit('desc-missing', node, '', path);
+      return;
+    }
+    const meaning = text
+      .replace(/CC BY 4\.0/g, '')
+      .replace(/«[^»]*»/g, '')
+      .replace(/\b(color|space|radius|stroke|size|font)\/[\w/-]+/g, '');
+    const bad = meaning.match(/\bpx\b|#[0-9a-f]{6}\b|&#?\w+;|TODO|PROPOSAL|\d+(\.\d+)?/i);
+    if (bad) hit('desc-content', node, JSON.stringify(bad[0]), path);
+  };
+
+  const STATES = ['default', 'pressed', 'focused', 'disabled'];
+  const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+  const sorted = (name) => name.split(', ').sort().join(', ');
+
+  for (const owner of owners) {
+    const path = owner.name;
+    describe(owner, path);
+    if (owner.type === 'COMPONENT') {
+      if (!owner.name.startsWith('_') && !darkSeen.has(owner.id))
+        hit('board-missing-dark', owner, '', path);
+      continue;
+    }
+    const defs = owner.componentPropertyDefinitions;
+    const axes = Object.entries(defs)
+      .filter(([, d]) => d.type === 'VARIANT')
+      .map(([k, d]) => [k, d.variantOptions]);
+
+    let combos = [[]];
+    for (const [k, options] of axes)
+      combos = combos.flatMap((c) => options.map((o) => [...c, k + '=' + o]));
+    const have = new Set(owner.children.map((c) => sorted(c.name)));
+    const gap = combos.map((c) => c.join(', ')).filter((n) => !have.has(sorted(n)));
+    if (gap.length) hit('matrix-gap', owner, gap.length + ': ' + gap.slice(0, 6).join(' ; '), path);
+
+    // One option order everywhere: sizes from small to large; the four shared states, then the
+    // set's own.
+    for (const [k, options] of axes) {
+      const rank = k === 'State' ? STATES : k === 'Size' ? SIZES : null;
+      if (!rank) continue;
+      let ok = true;
+      let last = -1;
+      let ownOption = false;
+      for (const option of options) {
+        const i = rank.indexOf(option);
+        if (i === -1) ownOption = true;
+        else if (ownOption || i < last) ok = false;
+        else last = i;
+      }
+      const numbers = options.map(Number);
+      if (numbers.every((x) => !isNaN(x)) && numbers.some((x, i) => i && x < numbers[i - 1]))
+        ok = false;
+      if (!ok) hit('option-order', owner, k + ': ' + options.join('|'), path);
+    }
+
+    const states = (axes.find(([k]) => k === 'State') || [])[1] || [];
+    const interactive = states.includes('pressed') || states.includes('focused');
+    const lack = STATES.filter((s) => !states.includes(s));
+    if (interactive && lack.length) hit('states-missing', owner, lack.join(','), path);
+
+    // No size jump between the states of one variant.
+    const groups = {};
+    for (const c of owner.children) {
+      const key = c.name
+        .split(', ')
+        .filter((p) => !p.startsWith('State='))
+        .join(', ');
+      (groups[key] || (groups[key] = [])).push(c);
+    }
+    for (const [key, list] of Object.entries(groups)) {
+      const dims = new Set(list.map((c) => round(c.width) + 'x' + round(c.height)));
+      if (dims.size > 1)
+        hit('size-jump', list[0], key + ': ' + [...dims].join(' '), path + ' > ' + key);
+    }
+
+    // Every property is used in every variant.
+    for (const [k, d] of Object.entries(defs)) {
+      if (d.type === 'VARIANT') continue;
+      const lost = owner.children.filter(
+        (c) => !c.findOne((n) => Object.values(n.componentPropertyReferences || {}).includes(k)),
+      );
+      if (lost.length) {
+        const label = k.split('#')[0];
+        hit('prop-unused', owner, label + ' in ' + lost.length, path + ' > ' + label);
+      }
+    }
+
+    const small = [];
+    const undrawn = [];
+    for (const c of owner.children) {
+      // An error state always says its message, in `text/danger`.
+      let said = !/State=error/.test(c.name);
+      for (const text of said ? [] : c.findAllWithCriteria({ types: ['TEXT'] })) {
+        const paint = text.visible && text.fills !== figma.mixed && text.fills[0];
+        const v = paint && (await variable(paint.boundVariables && paint.boundVariables.color));
+        if (v && v.name === 'color/text/danger') said = true;
+      }
+      if (!said) hit('error-no-message', c, '', path + ' > ' + c.name);
+      if (interactive && Math.min(c.width, c.height) < 44) small.push(c.name);
+      if (!darkSeen.has(c.id)) undrawn.push(c.name);
+    }
+    if (small.length) hit('target-small', owner, small.length + ' under 44', path);
+    if (undrawn.length)
+      hit(
+        'board-missing-dark',
+        owner,
+        undrawn.length + ': ' + undrawn.slice(0, 4).join(' ; '),
+        path,
+      );
+  }
+
+  // A component on the bare page stands on the canvas.
+  const canvas = [...vars.values()].find((v) => v && v.name === 'color/bg/canvas');
+  for (const [kind, fg, node, ctx] of bare) {
+    if (!canvas) {
+      found['contrast-no-ground'] = { n: bare.length, ids: [] };
+      break;
+    }
+    const rgb = canvas.resolveForConsumer(node).value;
+    pair(kind, fg, { name: canvas.name, rgb }, node, ctx);
+  }
+  const THRESHOLD = { text: 4.5, 'text-bold': 4.5, 'text-large': 3, icon: 3, outline: 3 };
+  for (const [key, entry] of pairs) {
+    const [kind, fg, ground, , owner] = key.split(' | ');
+    if (entry.r >= THRESHOLD[kind]) continue;
+    const rule = fox.contrastAllow.find(
+      (a) => a[0].test(kind + ' ' + fg) && a[1].test(ground) && a[2].test(owner),
+    );
+    if (rule) {
+      const label = 'contrast: ' + rule[3];
+      allowed[label] = (allowed[label] || 0) + entry.n;
+      continue;
+    }
+    const bag = found.contrast || (found.contrast = { n: 0, ids: [] });
+    bag.n++;
+    bag.ids.push(entry.id + ' ' + key + ' = ' + entry.r.toFixed(2) + ' (' + entry.n + ')');
+  }
+
+  const total = Object.values(found).reduce((sum, bag) => sum + bag.n, 0);
+  return { page: page.name, total, found, allowed, usedVars: [...used].sort() };
+};
+
+// The variables and text styles of «Fox Drop · Tokens». `used` is the union of the `usedVars`
+// of every page of «Fox Drop · Components»: without it a colour or a scale step that no
+// component uses cannot be told from one that is used.
+fox.lintVariables = async function (used) {
+  const found = {};
+  const allowed = {};
+  const hit = (check, note) => {
+    const rule = fox.allow.find((a) => a[0].test(check) && a[1].test(note));
+    if (rule) allowed[check + ': ' + rule[2]] = note;
+    else (found[check] || (found[check] = [])).push(note);
+  };
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const all = await figma.variables.getLocalVariablesAsync();
+  const byId = new Map(all.map((v) => [v.id, v]));
+  const referenced = new Set();
+  const values = new Map();
+
+  for (const collection of collections) {
+    for (const id of collection.variableIds) {
+      const v = byId.get(id);
+      for (const mode of collection.modes) {
+        const value = v.valuesByMode[mode.modeId];
+        if (value === undefined) hit('var-mode-missing', v.name + ' ' + mode.name);
+        else if (value.type === 'VARIABLE_ALIAS') referenced.add(value.id);
+        else if (collection.name === 'Color') hit('var-copied-value', v.name + ' ' + mode.name);
+        else if (collection.name === 'Palette') {
+          const key = JSON.stringify(value);
+          if (values.has(key)) hit('var-duplicate', v.name + ' = ' + values.get(key));
+          else values.set(key, v.name);
+        }
+      }
+      // The palette is hidden from every picker; every other variable names its scopes.
+      const scoped = v.scopes.length > 0 && !v.scopes.includes('ALL_SCOPES');
+      if (collection.name === 'Palette' ? v.scopes.length > 0 : !scoped) hit('var-scope', v.name);
+      for (const platform of ['WEB', 'ANDROID', 'iOS'])
+        if (!v.codeSyntax[platform]) hit('var-code-syntax', v.name + ' ' + platform);
+    }
+  }
+
+  for (const style of await figma.getLocalTextStylesAsync()) {
+    const bound = style.boundVariables || {};
+    for (const key of ['fontFamily', 'fontSize', 'lineHeight'])
+      if (!bound[key]) hit('style-unbound', style.name + ' ' + key);
+    if (!bound.fontWeight && !bound.fontStyle) hit('style-unbound', style.name + ' fontWeight');
+    for (const alias of Object.values(bound)) if (alias && alias.id) referenced.add(alias.id);
+  }
+
+  const usedNames = new Set(used || []);
+  for (const v of all) {
+    if (referenced.has(v.id) || usedNames.has(v.name)) continue;
+    if (used || v.name.startsWith('palette/') || v.name.startsWith('font/'))
+      hit('var-orphan', v.name);
+  }
+
+  const total = Object.values(found).reduce((sum, list) => sum + list.length, 0);
+  return { variables: all.length, total, found, allowed };
+};
