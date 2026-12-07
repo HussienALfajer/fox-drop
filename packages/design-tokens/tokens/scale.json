@@ -1,0 +1,370 @@
+{
+  "radius": {
+    "full": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "radiusFull",
+            "WEB": "var(--radius-full)",
+            "iOS": "radiusFull"
+          },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 9999 }
+    },
+    "lg": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "radiusLg", "WEB": "var(--radius-lg)", "iOS": "radiusLg" },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 24 }
+    },
+    "md": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "radiusMd", "WEB": "var(--radius-md)", "iOS": "radiusMd" },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 16 }
+    },
+    "none": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "radiusNone",
+            "WEB": "var(--radius-none)",
+            "iOS": "radiusNone"
+          },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 0 }
+    },
+    "sm": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "radiusSm", "WEB": "var(--radius-sm)", "iOS": "radiusSm" },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 12 }
+    },
+    "xs": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "radiusXs", "WEB": "var(--radius-xs)", "iOS": "radiusXs" },
+          "scopes": ["CORNER_RADIUS"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 8 }
+    }
+  },
+  "size": {
+    "6": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size6", "WEB": "var(--size-6)", "iOS": "size6" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 6 }
+    },
+    "8": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size8", "WEB": "var(--size-8)", "iOS": "size8" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 8 }
+    },
+    "16": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size16", "WEB": "var(--size-16)", "iOS": "size16" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 16 }
+    },
+    "20": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size20", "WEB": "var(--size-20)", "iOS": "size20" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 20 }
+    },
+    "24": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size24", "WEB": "var(--size-24)", "iOS": "size24" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 24 }
+    },
+    "28": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size28", "WEB": "var(--size-28)", "iOS": "size28" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 28 }
+    },
+    "32": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size32", "WEB": "var(--size-32)", "iOS": "size32" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 32 }
+    },
+    "36": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size36", "WEB": "var(--size-36)", "iOS": "size36" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 36 }
+    },
+    "40": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size40", "WEB": "var(--size-40)", "iOS": "size40" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 40 }
+    },
+    "44": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size44", "WEB": "var(--size-44)", "iOS": "size44" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 44 }
+    },
+    "48": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size48", "WEB": "var(--size-48)", "iOS": "size48" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 48 }
+    },
+    "52": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size52", "WEB": "var(--size-52)", "iOS": "size52" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 52 }
+    },
+    "56": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size56", "WEB": "var(--size-56)", "iOS": "size56" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 56 }
+    },
+    "64": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size64", "WEB": "var(--size-64)", "iOS": "size64" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 64 }
+    },
+    "96": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size96", "WEB": "var(--size-96)", "iOS": "size96" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 96 }
+    }
+  },
+  "space": {
+    "0": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space0", "WEB": "var(--space-0)", "iOS": "space0" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 0 }
+    },
+    "2": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space2", "WEB": "var(--space-2)", "iOS": "space2" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 2 }
+    },
+    "4": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space4", "WEB": "var(--space-4)", "iOS": "space4" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 4 }
+    },
+    "6": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space6", "WEB": "var(--space-6)", "iOS": "space6" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 6 }
+    },
+    "8": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space8", "WEB": "var(--space-8)", "iOS": "space8" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 8 }
+    },
+    "12": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space12", "WEB": "var(--space-12)", "iOS": "space12" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 12 }
+    },
+    "16": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space16", "WEB": "var(--space-16)", "iOS": "space16" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 16 }
+    },
+    "20": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space20", "WEB": "var(--space-20)", "iOS": "space20" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 20 }
+    },
+    "24": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space24", "WEB": "var(--space-24)", "iOS": "space24" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 24 }
+    },
+    "32": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "space32", "WEB": "var(--space-32)", "iOS": "space32" },
+          "scopes": ["GAP"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 32 }
+    }
+  },
+  "stroke": {
+    "medium": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "strokeMedium",
+            "WEB": "var(--stroke-medium)",
+            "iOS": "strokeMedium"
+          },
+          "scopes": ["STROKE_FLOAT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 1.5 }
+    },
+    "thick": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "strokeThick",
+            "WEB": "var(--stroke-thick)",
+            "iOS": "strokeThick"
+          },
+          "scopes": ["STROKE_FLOAT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 2 }
+    },
+    "thin": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "strokeThin",
+            "WEB": "var(--stroke-thin)",
+            "iOS": "strokeThin"
+          },
+          "scopes": ["STROKE_FLOAT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 1 }
+    }
+  }
+}

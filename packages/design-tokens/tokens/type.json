@@ -1,0 +1,432 @@
+{
+  "font": {
+    "family": {
+      "base": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontFamilyBase",
+              "WEB": "var(--font-family-base)",
+              "iOS": "fontFamilyBase"
+            },
+            "scopes": ["FONT_FAMILY"]
+          }
+        },
+        "$type": "fontFamily",
+        "$value": "Noto Sans Arabic"
+      }
+    },
+    "line-height": {
+      "11": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight11",
+              "WEB": "var(--font-line-height-11)",
+              "iOS": "fontLineHeight11"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 14 }
+      },
+      "12": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight12",
+              "WEB": "var(--font-line-height-12)",
+              "iOS": "fontLineHeight12"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 16 }
+      },
+      "13": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight13",
+              "WEB": "var(--font-line-height-13)",
+              "iOS": "fontLineHeight13"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 17 }
+      },
+      "14": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight14",
+              "WEB": "var(--font-line-height-14)",
+              "iOS": "fontLineHeight14"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 18 }
+      },
+      "16": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight16",
+              "WEB": "var(--font-line-height-16)",
+              "iOS": "fontLineHeight16"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 21 }
+      },
+      "18": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight18",
+              "WEB": "var(--font-line-height-18)",
+              "iOS": "fontLineHeight18"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 23 }
+      },
+      "20": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight20",
+              "WEB": "var(--font-line-height-20)",
+              "iOS": "fontLineHeight20"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 26 }
+      },
+      "24": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight24",
+              "WEB": "var(--font-line-height-24)",
+              "iOS": "fontLineHeight24"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 31 }
+      },
+      "28": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight28",
+              "WEB": "var(--font-line-height-28)",
+              "iOS": "fontLineHeight28"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 36 }
+      },
+      "32": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight32",
+              "WEB": "var(--font-line-height-32)",
+              "iOS": "fontLineHeight32"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 42 }
+      },
+      "40": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight40",
+              "WEB": "var(--font-line-height-40)",
+              "iOS": "fontLineHeight40"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 52 }
+      },
+      "48": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight48",
+              "WEB": "var(--font-line-height-48)",
+              "iOS": "fontLineHeight48"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 62 }
+      },
+      "60": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontLineHeight60",
+              "WEB": "var(--font-line-height-60)",
+              "iOS": "fontLineHeight60"
+            },
+            "scopes": ["LINE_HEIGHT"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 78 }
+      }
+    },
+    "size": {
+      "11": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize11",
+              "WEB": "var(--font-size-11)",
+              "iOS": "fontSize11"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 11 }
+      },
+      "12": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize12",
+              "WEB": "var(--font-size-12)",
+              "iOS": "fontSize12"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 12 }
+      },
+      "13": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize13",
+              "WEB": "var(--font-size-13)",
+              "iOS": "fontSize13"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 13 }
+      },
+      "14": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize14",
+              "WEB": "var(--font-size-14)",
+              "iOS": "fontSize14"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 14 }
+      },
+      "16": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize16",
+              "WEB": "var(--font-size-16)",
+              "iOS": "fontSize16"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 16 }
+      },
+      "18": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize18",
+              "WEB": "var(--font-size-18)",
+              "iOS": "fontSize18"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 18 }
+      },
+      "20": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize20",
+              "WEB": "var(--font-size-20)",
+              "iOS": "fontSize20"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 20 }
+      },
+      "24": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize24",
+              "WEB": "var(--font-size-24)",
+              "iOS": "fontSize24"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 24 }
+      },
+      "28": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize28",
+              "WEB": "var(--font-size-28)",
+              "iOS": "fontSize28"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 28 }
+      },
+      "32": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize32",
+              "WEB": "var(--font-size-32)",
+              "iOS": "fontSize32"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 32 }
+      },
+      "40": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize40",
+              "WEB": "var(--font-size-40)",
+              "iOS": "fontSize40"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 40 }
+      },
+      "48": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize48",
+              "WEB": "var(--font-size-48)",
+              "iOS": "fontSize48"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 48 }
+      },
+      "60": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontSize60",
+              "WEB": "var(--font-size-60)",
+              "iOS": "fontSize60"
+            },
+            "scopes": ["FONT_SIZE"]
+          }
+        },
+        "$type": "dimension",
+        "$value": { "unit": "px", "value": 60 }
+      }
+    },
+    "weight": {
+      "black": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontWeightBlack",
+              "WEB": "var(--font-weight-black)",
+              "iOS": "fontWeightBlack"
+            },
+            "scopes": ["FONT_WEIGHT"]
+          }
+        },
+        "$type": "fontWeight",
+        "$value": 900
+      },
+      "bold": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontWeightBold",
+              "WEB": "var(--font-weight-bold)",
+              "iOS": "fontWeightBold"
+            },
+            "scopes": ["FONT_WEIGHT"]
+          }
+        },
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "medium": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "fontWeightMedium",
+              "WEB": "var(--font-weight-medium)",
+              "iOS": "fontWeightMedium"
+            },
+            "scopes": ["FONT_WEIGHT"]
+          }
+        },
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    }
+  }
+}
