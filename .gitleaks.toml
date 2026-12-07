@@ -9,5 +9,22 @@
 [extend]
 useDefault = true
 
-# No path or value is allowed: .env.example's fake values are low-entropy
-# placeholders the default rules do not flag.
+# .env.example's fake values are low-entropy placeholders the default rules do
+# not flag. The two allowances below are identifiers of Figma, not credentials:
+# they open nothing without an account that already has access to the file.
+
+# The key of the file «Fox Drop · Tokens», already public in the links of
+# docs/design/. The rule `generic-api-key` flags it for the word "tokens"
+# beside it. Only this exact value is allowed.
+[[allowlists]]
+description = "The Figma file key of «Fox Drop · Tokens»"
+regexes = ['''^LCy5hh5ij5U7tRqkfbOXRz$''']
+
+# The component keys of docs/design/registry.json, generated from Figma: 40
+# hexadecimal characters after the word "key". Allowed in that file only, and
+# only for a value of that exact shape.
+[[allowlists]]
+description = "Figma component keys in the generated design registry"
+condition = "AND"
+paths = ['''^docs/design/registry\.json$''']
+regexes = ['''^[0-9a-f]{40}$''']
