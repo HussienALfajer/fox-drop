@@ -1,6 +1,6 @@
 # Phase 6: Icons
 
-**Status:** approved by the owner on 2026-12-07, after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in this style, and the page «Icon system» of «Fox Drop · Components» shows the whole system in light and dark. Nothing is in code yet.
+**Status:** approved by the owner on 2026-12-07, after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in this style, and the page «Icons» of «Fox Drop · Components» holds them with two boards that show the whole system, in light and in dark. Nothing is in code yet.
 
 Every batch of icons, now and later, follows this page, so that the icons stay one family.
 
