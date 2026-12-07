@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip family and the badge family are approved too (2026-12-07). The fields: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families are approved too (2026-12-07). The quantity stepper: the owner chose its shape (2026-12-07) and it is rebuilt and checked; it waits for his last look. The other families of wave 1 (cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -109,6 +109,19 @@ A field keeps its size in every state: the thicker outline is drawn inside.
 | `Amount field` | A card, `radius/md`, with a caption, a large numeral and a hint | Money typed by hand, one per screen: the cash a captain takes from a customer |
 
 A field differs from the `outline` button by its thin sand outline, its label above and its text at the start; a button has a blue outline and a centred bold label.
+
+## Quantity stepper
+
+Page «Stepper»: the set with the name of every variant above it, and the board «Stepper · dark».
+
+**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button, the quantity and a plus button. The plus is the `brand` icon button itself, square corner included; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
+
+- **At one:** the minus becomes a red bin on a `bg/danger-subtle` fill: one more press removes the item.
+- **At the limit:** the plus turns to `bg/track` and does nothing.
+- **Pressed and focused:** the pressed inner button follows the buttons' rule; the focus ring sits around the inner button that has the focus.
+- **Disabled:** the buttons' look: a `bg/track` frame with no outline and `text/secondary` signs.
+
+Used wherever a quantity changes: `lg` on the item screen, `sm` in a cart row and on a card.
 
 ## Open
 
