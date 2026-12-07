@@ -542,7 +542,7 @@ function checkInstructionSizes() {
 const SCRIPT_TESTS = {
   name: 'Claude Code hooks and scripts',
   command:
-    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs',
+    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/figma/save-tokens.test.mjs',
 };
 
 function formatSteps(files) {
@@ -613,6 +613,19 @@ const contractSteps = () =>
     // 4 min on 2026-11-25 (the server's build, then the Java generator); the
     // Dart half is skipped when the document is unchanged (generate-api.mjs).
     { paths: ['apps/server', 'packages/api-schema', 'packages/core_api', ...ROOT_FILES] },
+  );
+
+// docs/design/README.md "Method": the committed CSS of the design tokens must
+// match their DTCG files (packages/design-tokens). Seconds.
+const tokensSteps = () =>
+  generated(
+    'Generate the design tokens',
+    'pnpm --filter @fox-drop/design-tokens build',
+    '.',
+    'packages/design-tokens/generated',
+    'The committed CSS in packages/design-tokens/generated was stale. It is regenerated' +
+      ' now: review and commit it.',
+    { paths: ['packages/design-tokens', ...ROOT_FILES] },
   );
 
 // Architecture §11.2: the committed localizations must match the ARB files.
@@ -844,6 +857,7 @@ async function verifyChanged(since) {
 
   await sequence(formatSteps(files));
   if (touched.contract) await sequence(contractSteps());
+  if (touched.tokens) await sequence(tokensSteps());
 
   // The changed packages and every package that depends on one, committed or
   // not, and the packages whose tasks read a changed file outside them, which
@@ -964,7 +978,8 @@ async function verifyParts() {
       `verify: ${[...parts].join(', ')}; each step's whole output goes to ${shown(runDir)}`,
     );
   if (parts.has('contract')) await sequence(contractSteps());
-  if (parts.has('format')) await sequence(formatSteps(null));
+  // The design tokens' generator runs in seconds: with the format checks, on every change.
+  if (parts.has('format')) await sequence([...tokensSteps(), ...formatSteps(null)]);
 
   const typescript = parts.has('typescript');
   await together([

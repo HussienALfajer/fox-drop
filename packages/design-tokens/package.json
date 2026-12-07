@@ -1,0 +1,19 @@
+{
+  "name": "@fox-drop/design-tokens",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.css": "./generated/theme.css"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "4.3.5",
+    "prettier": "3.9.10",
+    "style-dictionary": "5.8.0",
+    "tailwindcss": "4.3.5"
+  }
+}
