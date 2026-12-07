@@ -71,6 +71,18 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
   its sudo rule names the environment.
 - `nginx` on the server is 1.24: `listen 443 ssl http2;`, not `http2 on;`.
 
+## Fonts (slice DS.3)
+
+CoFo Sans Pro Arabic is licensed (owner, 2026-12-08), so its files never enter this public repository (`.gitignore` refuses every font file).
+
+- **Where:** the private repository `HussienALfajer/fox-drop-fonts` holds the weights the type scale uses: `CoFoSansProArabic-Medium.ttf`, `-Bold.ttf`, `-Black.ttf`. `scripts/fonts.sha256` holds their hashes, no font data.
+- **Fetch:** `node scripts/fonts.mjs` clones it into a temporary folder, checks each file against its hash and only then copies them into `.fonts/` (git-ignored); it does nothing when `.fonts/` already matches. A failed fetch, a missing file or a wrong hash stops it with one message, never a stack.
+- **Access:** in CI, a read-only deploy key of that repository, in the Actions secret `FONTS_DEPLOY_KEY`, passed to the `flutter` job's «Fetch the fonts» step only; the script writes it to a private temporary file only while git runs and pins github.com's host key. Locally, git's own GitHub sign-in (`gh auth login`), nothing in `.env`. A deploy key, not a fine-grained token: it is generated and stored without anyone reading it, never expires and reads one repository only (owner, 2026-12-08).
+- **Rotate the key** (in Git Bash: PowerShell has no `<` and drops `-N ""`): `ssh-keygen -t ed25519 -N "" -f <temp>/key`; `gh repo deploy-key add <temp>/key.pub -R HussienALfajer/fox-drop-fonts` (read-only by default); `gh secret set FONTS_DEPLOY_KEY < <temp>/key`; delete the old deploy key (`gh repo deploy-key list/delete`) and the two files.
+- **New weight or font file:** push it to the private repository, add its line (`sha256sum`) to `scripts/fonts.sha256`.
+- **Goldens:** `node scripts/goldens.mjs <package> [--update]` fetches the fonts, builds once an image of Debian pinned by digest with the Flutter of `.fvmrc` (its archive checked by hash; a new Flutter pin means a new `FLUTTER` in the script), copies into the container only the files git tracks or does not ignore, plus `.fonts/` (so the host's `.dart_tool/`, `.env` and worktrees stay out), runs `flutter test --tags golden` in the package and copies back the changed images (with `--update`) or the failure images. Docker must be running.
+- Release builds of the apps need the same font; how they fetch it is decided with the release build.
+
 ## Not yet
 
 - **Trust boundary:** `foxdrop-deploy` runs, as root, the `compose.yaml` of a commit on `main` with images from ghcr.io.

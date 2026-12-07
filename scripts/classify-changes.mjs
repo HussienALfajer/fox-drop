@@ -40,9 +40,9 @@ export const NATIVE_PACKAGES = ['packages/core_alerts'];
 
 const DOCS = /(.*\.md$|^docs\/)/;
 // CI runs the Dart jobs for its workflow and for the check engine: verify.mjs
-// and every script it runs or imports.
+// and every script it runs or imports; and for the font fetch its flutter job runs.
 const DART =
-  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs$)/;
+  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs$|^scripts\/fonts\.(mjs|sha256)$)/;
 // What can break a native release build that the Dart tests cannot see: a
 // native project, a resolved dependency (the lock file), a package with
 // native code, the pinned Flutter. A pubspec.yaml whose change leaves the

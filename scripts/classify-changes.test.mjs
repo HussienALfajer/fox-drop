@@ -158,6 +158,9 @@ describe('the change classifier', () => {
     ])
       assert.equal(flags([file]), 'code dart build typescript', file);
     assert.equal(flags(['scripts/verify-support.test.mjs']), 'code build typescript');
+    // The font fetch the flutter job runs (DS.3).
+    for (const file of ['scripts/fonts.mjs', 'scripts/fonts.sha256'])
+      assert.equal(flags([file]), 'code dart build typescript', file);
   });
 
   it('lists every spec file a test reads', () => {
