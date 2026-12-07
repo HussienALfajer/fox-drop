@@ -7,6 +7,7 @@ import { whenSessionEnds } from './api.js';
 import { i18n } from './i18n.js';
 import { createAppRouter } from './router.js';
 import { forgetSession } from './session.js';
+import './styles.css';
 
 document.title = i18n.t('app.name');
 

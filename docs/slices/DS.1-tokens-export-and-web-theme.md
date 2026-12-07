@@ -47,7 +47,7 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Not started.
+Tooling and package built and committed (export, save, build, checks, first export); next: the web layer (both apps load the theme).
 
 ## Evidence
 

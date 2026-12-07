@@ -507,3 +507,9 @@ From the repository root, after `docker compose up --detach` and the server on p
 
 - «التطبيقات»: the maintenance return time, a `datetime-local` on the first city's clock (the city the settings list is read for), empty for none (`formValues(form, timeZone)`).
 - «المكتب»: «وصف المكان», one line of 120 characters at most, trimmed, empty as none (`officeRequestOf`), shown in the office in force.
+
+## Slice DS.1
+
+- `src/styles.css`, imported once by `src/main.tsx` and built by `@tailwindcss/vite`: Tailwind's theme and utilities layers (no preflight, which would restyle every screen), `@fox-drop/design-tokens/tokens.css` and its Tailwind theme (`docs/code/packages/design-tokens.md`).
+  `source(none)`: no file is scanned, so no class is generated and no screen changes; the first screen built on the tokens adds its `@source`.
+  The bundle carries the token variables only, light in `:root` and dark under `[data-theme='dark']`, which nothing sets yet (a web flow of design phase 7 decides the theme).

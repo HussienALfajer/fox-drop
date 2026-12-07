@@ -2,7 +2,10 @@
 // by scripts/figma/save-tokens.mjs). Style Dictionary reads and resolves the tokens; the formats
 // are this package's own (formats/), no built-in one.
 //
-//   pnpm --filter @fox-drop/design-tokens build
+//   pnpm --filter @fox-drop/design-tokens generate
+//
+// `generate`, not `build`: the output is committed, and a `build` script would make the package
+// one of CI's build and smoke test jobs (classify-changes.test.mjs).
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

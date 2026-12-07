@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -19,7 +20,8 @@ const api = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind builds src/styles.css from the design tokens (packages/design-tokens).
+  plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true, proxy: api },
   preview: { port: 4173, strictPort: true, proxy: api },
   // e2e/ holds the Playwright tests.

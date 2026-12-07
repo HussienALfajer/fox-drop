@@ -620,7 +620,7 @@ const contractSteps = () =>
 const tokensSteps = () =>
   generated(
     'Generate the design tokens',
-    'pnpm --filter @fox-drop/design-tokens build',
+    'pnpm --filter @fox-drop/design-tokens generate',
     '.',
     'packages/design-tokens/generated',
     'The committed CSS in packages/design-tokens/generated was stale. It is regenerated' +
