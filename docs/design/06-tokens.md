@@ -92,10 +92,10 @@ These are the pairs that fail; every measured pair is on the specimen page.
 
 ## Core components, wave 1 (awaiting approval)
 
-Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on 18 provisional icons. Their rules are written here once the owner approves them.
+Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on the 18 icons of [`06-icons.md`](06-icons.md). Their rules are written here once the owner approves them.
 
 ## Open
 
-- The icon family is provisional: 18 line icons drawn for the components. The final family is chosen with the first flow of phase 7.
+- The icons have their own page: [`06-icons.md`](06-icons.md) (Solar Linear with the ember; owner, 2026-12-07).
 - States were not drawn in phase 5: pressed, focused, disabled, loading and error are Claude's proposals inside the components.
 - Elevation and motion have no tokens yet; no approved screen uses them.
