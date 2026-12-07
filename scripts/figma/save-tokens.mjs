@@ -133,15 +133,27 @@ function sorted(value) {
 
 /** The DTCG files of an export: file name -> formatted JSON text. */
 export async function tokenFiles(results) {
-  for (const result of results)
+  for (const result of results) {
+    if (result?.collectionNotFound)
+      throw new Error(`fox.exportTokens('${result.collectionNotFound}'): no such collection`);
+    if (typeof result?.sum !== 'number' || !result.data)
+      throw new Error('a file that holds no result of fox.exportTokens() ({ sum, data })');
     if (checksum(result.data) !== result.sum)
       throw new Error('a result whose checksum does not match its data: copy it again, whole');
+  }
 
   const index = results.find((result) => result.data.textStyles)?.data;
   if (!index) throw new Error('no result of fox.exportTokens() (the text styles) in the export');
-  const collections = new Map(
-    results.filter((r) => r.data.collection).map((r) => [r.data.collection, r.data]),
-  );
+  const collections = new Map();
+  for (const { data } of results.filter((result) => result.data.collection)) {
+    if (collections.has(data.collection))
+      throw new Error(`collection ${data.collection}: two results of it in the export`);
+    collections.set(data.collection, data);
+  }
+  // A collection or mode gone from Figma would leave its file behind, still built: refuse.
+  for (const name of Object.keys(FILES))
+    if (!index.collections.includes(name))
+      throw new Error(`collection ${name}: no longer in Figma; remove it from FILES and its file`);
   for (const name of index.collections) {
     if (!FILES[name]) throw new Error(`collection ${name}: no file for it in save-tokens.mjs`);
     if (!collections.has(name)) throw new Error(`collection ${name}: missing from the export`);
@@ -163,6 +175,9 @@ export async function tokenFiles(results) {
         place(trees[file], variable.name, token(variable, variable.values[mode]));
     }
   }
+  for (const [name, modes] of Object.entries(FILES))
+    for (const [mode, file] of Object.entries(modes))
+      if (!trees[file]) throw new Error(`collection ${name}: its mode ${mode} is gone from Figma`);
   trees['text-styles.json'] = {};
   for (const style of index.textStyles)
     place(trees['text-styles.json'], `text/${style.name}`, textStyle(style));

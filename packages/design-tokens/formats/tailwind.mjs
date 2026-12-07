@@ -3,7 +3,9 @@
 // exist. The palette has no class: a design uses a role, never a raw colour (rules.md "Tokens").
 //
 // Two blocks, because a theme variable named like its token (`--radius-sm`, `--color-bg-canvas`)
-// would be defined as itself, a cycle the browser drops:
+// and valued `var(` of itself would be a cycle in Tailwind's theme layer. The unlayered :root of
+// tokens.css would hide it by the cascade (not inside a shadow root's :host); it is avoided
+// rather than relied on:
 // - `@theme`: the colour roles, radii and weights, valued as in tokens.css's :root. Utilities read
 //   the variable (`var(--color-bg-canvas)`), so [data-theme='dark'] in tokens.css, unlayered, wins
 //   over Tailwind's theme layer.
