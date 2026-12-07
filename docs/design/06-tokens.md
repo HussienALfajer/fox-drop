@@ -54,7 +54,7 @@ The dark status values (the 300 and 950 steps) were not drawn in phase 5: Claude
 
 `radius/none` 0, `radius/drop` 3, `radius/xs` 8, `radius/sm` 12, `radius/md` 16, `radius/lg` 24, `radius/full` 9999.
 
-The pilot screens draw a drop shape: three round corners and `radius/drop` on the fourth, **the bottom end corner** (the bottom left in Arabic; owner, 2026-12-07). In the components that fourth corner became fully square (`radius/none`; owner, 2026-12-07): every box carries it (buttons, fields, the stepper, cards, the status strip, the selected chip, the current step), and every pill stays round ([`06-components.md`](06-components.md)). `radius/drop` is no longer used and leaves with the next publish.
+The pilot screens draw a drop shape: three round corners and `radius/drop` on the fourth, **the bottom end corner** (the bottom left in Arabic; owner, 2026-12-07). In the components that fourth corner became fully square (`radius/none`; owner, 2026-12-07): every box carries it (buttons, fields, the stepper, cards, the status strip, the selected chip, the current step), and every pill stays round ([`06-components.md`](06-components.md)). `radius/drop` is used by no component and leaves with the next publish.
 
 ### Type
 
