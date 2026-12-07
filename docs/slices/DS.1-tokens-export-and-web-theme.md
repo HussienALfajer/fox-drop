@@ -1,0 +1,69 @@
+# DS.1 Tokens export and web theme
+
+Status: Planned · Tier: T1 · Branch: `feat/design-tokens`
+Spec: [`docs/design/README.md`](../design/README.md) "Method" (the four carriers), [`docs/design/rules.md`](../design/rules.md) "Tokens", [`docs/design/06-tokens.md`](../design/06-tokens.md) · Definition of done: the variables of «Fox Drop · Tokens» are in git as DTCG JSON; both web apps load the generated theme with no visible change; `verify` fails on a stale generated file.
+
+Rollout step 2 of the design method, part 1 of 4 (DS.1 → DS.2 → DS.4; DS.3 beside DS.2). The owner put the web theme in this slice (2026-12-08); the Flutter output is DS.2 so that this one stays near the size limit.
+
+## Goal
+
+The variables and text styles approved in Figma are exported to DTCG 2025.10 JSON committed in `packages/design-tokens`, and generated into CSS variables and a Tailwind v4 theme that the admin panel and the owner portal load, without restyling a screen.
+
+## Plan
+
+1. **Export (tooling).**
+   - `scripts/figma/export-tokens.js`: read-only, the pattern of `registry.js` (`fox.exportTokens()` after `prelude.js`, its result through `fox.pack`). It reads every local variable of «Fox Drop · Tokens»: collection, type, scopes, code syntax (WEB, ANDROID, iOS) and the value in each mode, an alias kept as an alias; and every text style with its bound family, weight, size and line height and its decoration.
+   - `scripts/figma/save-tokens.mjs <result file>` (the pattern of `build-registry.mjs`): checks the checksum, then writes DTCG 2025.10 to `packages/design-tokens/tokens/`: `palette.json`, `color.light.json`, `color.dark.json`, `scale.json`, `type.json`, `text-styles.json` (typography composites). Aliases as `{palette.orange}`; code syntax and scopes under `$extensions["com.figma"]`. Keys sorted and the files formatted with Prettier, so a re-export with no change in Figma is no diff. A variable without its three code names is refused (rules.md "Tokens").
+   - `scripts/figma/prelude.js`: the usage line of the new script.
+2. **Package** `packages/design-tokens` (`@fox-drop/design-tokens`; Style Dictionary v5 is pinned here, once). `build.mjs` with custom formats only, no built-in format trusted:
+   - `generated/tokens.css`: `:root` holds the light roles and every scale; `[data-theme='dark']` holds the dark roles. Variable names are the WEB code syntax as exported (`--color-bg-canvas`). No `prefers-color-scheme` rule: no spec chooses the web apps' theme yet.
+   - `generated/theme.css`: a Tailwind v4 `@theme` that sets every default namespace it replaces to `initial` (`--color-*`, `--spacing-*`, `--radius-*`, `--text-*`, `--font-*`, `--font-weight-*`, `--leading-*`, …) and defines only the tokens, so a class outside the tokens does not exist.
+   - Verify early, by a test on the built CSS: whether a Tailwind theme name equal to a `tokens.css` name makes a cycle under `@theme inline`. If it does, the light values go straight into `@theme` and `tokens.css` keeps the dark overrides only.
+   - Script `build`: `pnpm --filter @fox-drop/design-tokens build`.
+3. **Web.** In `apps/admin` and `apps/merchant-portal`: `tailwindcss` and `@tailwindcss/vite` (pinned), the Vite plugin, and `src/styles.css` importing `tailwindcss/theme.css`, `tailwindcss/utilities.css` and the package's CSS **without preflight** (preflight would restyle every screen), imported once in `src/main.tsx`. No class is added to any screen.
+4. **Checks.**
+   - `scripts/verify.mjs`: a `generated('Generate the design tokens', …)` step over `packages/design-tokens/generated`, reusing `generated()` (`scripts/verify.mjs`, "A generator step"); `save-tokens.test.mjs` added to `SCRIPT_TESTS`.
+   - `scripts/classify-changes.mjs`: a change under `packages/design-tokens` runs that step.
+   - Edit guard: `.claude/hooks/lib/policy.mjs` adds `packages/design-tokens/tokens/` (written only by `save-tokens.mjs`); `generated/` is already guarded.
+   - The slice touches `verify.mjs`: run the full check locally, and the pull request has `## Checks changed`.
+5. **First export.** Run the export once through `use_figma`, save the JSON with `save-tokens.mjs` and commit it in a commit of its own. Note in "Notes for the next session" which family `font/family/base` holds today (DS.4 needs it).
+
+Files (hand-written count, about 27, two layers: tooling and web):
+
+- Tooling (6): `scripts/figma/export-tokens.js`, `scripts/figma/prelude.js`, `scripts/figma/save-tokens.mjs`, `scripts/figma/save-tokens.test.mjs`, `.claude/hooks/lib/policy.mjs`, `.claude/hooks/hooks.test.mjs`.
+- Package (5): `packages/design-tokens/package.json`, `build.mjs`, `formats/css.mjs`, `formats/tailwind.mjs`, `test/build.test.mjs`.
+- Checks (3): `scripts/verify.mjs`, `scripts/classify-changes.mjs`, `scripts/classify-changes.test.mjs`.
+- Web (8): per app `package.json`, `vite.config.ts`, `src/main.tsx`, `src/styles.css`.
+- Docs (5): `docs/code/packages/design-tokens.md`, `docs/code/apps/admin.md`, `docs/code/apps/merchant-portal.md`, `docs/design/README.md` (the carrier row), `docs/roadmap.md`.
+- Apart: `packages/design-tokens/tokens/*.json`, `generated/*.css`, the lockfile.
+
+Tests written first (locked in the red phase):
+
+- `scripts/figma/save-tokens.test.mjs`: a bad checksum is refused; an alias stays a reference; both colour modes are written; a variable without code syntax is refused; a second save of the same result changes nothing.
+- `packages/design-tokens/test/build.test.mjs`: light roles in `:root`, dark roles under `[data-theme='dark']`; the Tailwind defaults are cleared (no `--color-red-500`, no default spacing); every token of the JSON appears once in each output with its value.
+- `.claude/hooks/hooks.test.mjs`: an edit of `packages/design-tokens/tokens/*.json` is refused.
+- `scripts/classify-changes.test.mjs`: a design-tokens path selects its step.
+- Each web app's existing Playwright smoke test still passes unchanged (no restyle).
+
+## Stopped at
+
+Not started.
+
+## Evidence
+
+- `node scripts/verify.mjs --changed`: <summary line>
+- Full check (the slice touches `verify.mjs`): <summary line>
+- Review: <reviewer findings fixed; deferred to the backlog>
+
+## Before deploying
+
+Nothing: the web builds carry the new CSS; no screen changes.
+
+## To check on staging
+
+Nothing new: the admin panel and the owner portal look as before.
+
+## Notes for the next session
+
+- The theme choice on the web (an attribute `data-theme`, no system rule) stays until a web flow of phase 7 decides it.
+- Out of scope: the raw-value checks and the ratchet (rollout step 3), any web component, any change in Figma.
