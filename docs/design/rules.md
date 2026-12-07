@@ -81,9 +81,9 @@ Found by Claude while building; each is a check of the lint or a line of `.claud
 - The fallback colour stored in a bound paint equals the variable's value in the mode of its board: a stale fallback shows a wrong colour wherever the variable fails to load (2026-12-07).
 - The specimen page of «Fox Drop · Tokens» is documentation: its captions and frames have a neutral style of their own, outside the rules above (2026-12-07).
 
-## Waiting on the owner
+## Fixed by the first full lint
 
-Found by the first full lint (2026-12-07); each fix would change what is seen, so nothing was touched.
+Two findings changed what is seen; the owner left the choice to Claude (2026-12-07).
 
-- In dark, a pressed `text` or `outline` button and the price of a pressed option chip show `text/accent` (orange) on `bg/track`: 4.33, under 4.5.
-- The amount capsule of the price button has a fixed width of 80, which is not a step of the size scale: it either hugs its amount or the scale gains a step.
+- On a `bg/track` ground a label is `text/primary`, never `text/accent`: orange on the dark track is 4.33, under 4.5. So a pressed `text` button and the price of a pressed option chip turn ivory in dark; in light both roles are the same blue and nothing changes.
+- The amount capsule of the price button hugs its amount: a fixed width of 80 was not a step of the size scale and would clip a long amount.
