@@ -16,7 +16,7 @@ The variables were extracted from the approved pilot screens of phase 5 ([`05-di
 | Collection | Count | Holds                                                                                                                             |
 | ---------- | ----- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `Palette`  | 23    | The raw colours. Hidden from the pickers: a design never uses one directly                                                        |
-| `Color`    | 30    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                      |
+| `Color`    | 29    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                      |
 | `Scale`    | 33    | `space` 0, 2, 4, 6, 8, 12, 16, 20, 24, 32; `radius`; `stroke` thin 1, medium 1.5, thick 2; `size` 6, 8, 20 to 56 in steps, and 64 |
 | `Type`     | 30    | `font/family/base`, three weights (Medium 500, Bold 700, Black 900), 13 sizes and their line heights (1.3 × the size, rounded)    |
 
@@ -43,7 +43,6 @@ Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black
 | `text/secondary`, `border/strong`, `icon/default`            | slate 500                  | sand 500                      |
 | `text/accent`, `border/accent`                               | blue                       | orange                        |
 | `text/on-brand`, `text/on-danger`                            | white                      | white                         |
-| `icon/on-brand-ember`                                        | blue                       | black                         |
 | `text/danger`, `border/danger`                               | red 600                    | red 300                       |
 | `text/warning`, `text/success`                               | amber 700, green 700       | amber 300, green 300          |
 | `border/default`                                             | sand 300                   | grey 700                      |

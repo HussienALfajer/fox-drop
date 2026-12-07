@@ -38,16 +38,16 @@ The whole part of a built icon is the one that says most about the object: the l
 
 **Layers and colour.** Each icon is two layers, `glyph` and `ember`. Their colours come as a pair chosen by the place (owner, 2026-12-07):
 
-| Place                                    | `glyph`                                       | `ember`                                     |
-| ---------------------------------------- | --------------------------------------------- | ------------------------------------------- |
-| The canvas or a card                     | `text/primary` (blue; ivory in dark)          | `icon/brand` (orange)                       |
-| A quiet, secondary icon                  | `icon/default` (slate; sand in dark)          | `icon/brand`                                |
-| A selected surface (blue; ivory in dark) | `text/on-selected` (white; black in dark)     | `icon/brand`                                |
-| An orange surface (the primary button)   | `text/on-brand` (white)                       | `icon/on-brand-ember` (blue; black in dark) |
-| A status (danger, warning, success)      | `text/danger`, `text/warning`, `text/success` | `text/primary` (blue; ivory in dark)        |
-| Disabled                                 | `text/secondary`                              | `text/secondary`: one colour                |
+| Place                                    | `glyph`                                       | `ember`                               |
+| ---------------------------------------- | --------------------------------------------- | ------------------------------------- |
+| The canvas or a card                     | `text/primary` (blue; ivory in dark)          | `icon/brand` (orange)                 |
+| A quiet, secondary icon                  | `icon/default` (slate; sand in dark)          | `icon/brand`                          |
+| A selected surface (blue; ivory in dark) | `text/on-selected` (white; black in dark)     | `icon/brand`                          |
+| An orange surface (the primary button)   | `text/on-brand` (white)                       | `text/on-brand`: one colour, no ember |
+| A status (danger, warning, success)      | `text/danger`, `text/warning`, `text/success` | `text/primary` (blue; ivory in dark)  |
+| Disabled                                 | `text/secondary`                              | `text/secondary`: one colour          |
 
-The component's default is the quiet pair. Three limits: the ember never takes a status colour; a disabled icon is one colour; and the ember is decoration, so the glyph alone must still read as the icon.
+The component's default is the quiet pair. The limits: the ember never takes a status colour; an icon on an orange surface is white only, because the surface is the ember there and a darker piece reads as a break in the icon (owner, 2026-12-07); a disabled icon is one colour; and the ember is decoration, so the glyph alone must still read as the icon.
 
 ## Signature icons: generated in the drop style
 
