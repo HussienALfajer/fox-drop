@@ -1,6 +1,6 @@
 # Phase 6: Tokens and core components
 
-**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button, chip, badge, field, card and progress families and the quantity stepper are approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
+**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: every family of wave 1 is approved by the owner (2026-12-07; [`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
 
 The variables were extracted from the approved pilot screens of phase 5 ([`05-direction.md`](05-direction.md)), never predicted. The screens are flat drawings without auto layout, so the spacing was derived from their geometry. A drawn value was adjusted where it was a near-duplicate; no role and no drawn colour was changed.
 
@@ -92,7 +92,7 @@ These are the pairs that fail; every measured pair is on the specimen page.
 
 ## Core components, wave 1
 
-Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on the 18 icons of [`06-icons.md`](06-icons.md). The buttons are approved; the rules of each family are written in [`06-components.md`](06-components.md) as the owner approves it.
+Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on the 18 icons of [`06-icons.md`](06-icons.md). Every family is approved (owner, 2026-12-07); their rules are in [`06-components.md`](06-components.md).
 
 ## Open
 
