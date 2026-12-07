@@ -22,7 +22,13 @@ class FoxIconData {
 /// [FoxColors] (light without one). The icon is never mirrored in right to
 /// left: the ember stays at the top right.
 class FoxIcon extends StatelessWidget {
-  const FoxIcon(this.icon, {super.key, this.size = 24, this.glyph, this.ember});
+  const FoxIcon(
+    this.icon, {
+    super.key,
+    this.size = FoxSize.size24,
+    this.glyph,
+    this.ember,
+  });
 
   final FoxIconData icon;
 

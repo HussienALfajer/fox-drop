@@ -62,6 +62,13 @@ const CONTRACT =
   /^(scripts\/generate-api\.mjs|openapitools\.json|apps\/server\/scripts\/write-openapi\.mjs|apps\/server\/src\/http\/|packages\/(api-schema|core_api)\/)|^apps\/server\/src\/.*\.controller\.ts$/;
 const SERVER_SOURCE = /^apps\/server\/src\/.*\.ts$/;
 const TOKENS = 'packages/design-tokens/';
+// What the design tokens' build writes besides its own package (verify.mjs, tokensSteps).
+export const TOKEN_OUTPUTS = [
+  'packages/design-tokens/generated',
+  'packages/core_theme/lib/src/generated',
+  'packages/core_theme/test/generated',
+  'packages/core_ui/lib/src/generated',
+];
 // The check engine: CI's workflow, Turborepo's task graph, verify.mjs and the
 // scripts it runs or imports. A change to one runs every CI job (ciJobs).
 export const CHECK_ENGINE =
@@ -149,8 +156,13 @@ export function classify(files, read = readText) {
       CONTRACT.test(file) ||
       (SERVER_SOURCE.test(file) && !file.endsWith('.test.ts') && declaresSchema(read(file))),
   );
-  // What the design tokens' CSS is generated from: the package's tokens, build and pins.
-  const tokens = files.some((file) => file.startsWith(TOKENS) && !DOCS.test(file));
+  // What the design tokens' outputs are generated from (the package's tokens, build and pins),
+  // and the outputs themselves, so that a stale one is regenerated and caught.
+  const tokens = files.some(
+    (file) =>
+      (file.startsWith(TOKENS) && !DOCS.test(file)) ||
+      TOKEN_OUTPUTS.some((output) => file.startsWith(`${output}/`)),
+  );
   return {
     code,
     dart,

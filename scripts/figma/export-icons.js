@@ -8,7 +8,7 @@
 // 24 grid: a layer's path data is in its own frame, so every point is moved by the layer's
 // transform here, and the result needs no transform. Save the result as it is in one JSON file of
 // a folder outside the repository, with the token results or apart, then run
-// `node scripts/figma/save-tokens.mjs <folder>`: it writes packages/design-tokens/icons.json.
+// `node scripts/figma/save-tokens.mjs <folder>`: it writes packages/design-tokens/tokens/icons.json.
 
 fox.exportIcons = async function () {
   const page = figma.root.children.find((each) => each.name === 'Icons');

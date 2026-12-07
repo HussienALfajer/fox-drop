@@ -45,14 +45,28 @@ const camel = (parts) =>
     .map((part, i) => (i === 0 ? part : part[0].toUpperCase() + part.slice(1)))
     .join('');
 
-// [name, token] for each token; refuses a name that is no Dart identifier or is taken twice.
-function named(tokens, name) {
+// The members a generated class already has beside its tokens.
+const MEMBERS = [
+  'light',
+  'dark',
+  'copyWith',
+  'lerp',
+  'type',
+  'hashCode',
+  'runtimeType',
+  'toString',
+];
+
+// [name, token] for each token; refuses a name that is no Dart identifier, is taken twice or is
+// one of the class's other members (`taken`).
+function named(tokens, name, taken = []) {
   const seen = new Set();
   return tokens.map((token) => {
     const each = name(token);
     if (!/^[a-z][A-Za-z0-9]*$/.test(each))
       throw new Error(`${token.path.join('.')}: ${each} is not a Dart name`);
-    if (seen.has(each)) throw new Error(`${each}: two tokens of the same Dart name`);
+    if (seen.has(each) || taken.includes(each))
+      throw new Error(`${each}: two tokens of the same Dart name`);
     seen.add(each);
     return [each, token];
   });
@@ -215,7 +229,7 @@ function textStylesClass(styles, byPath) {
  * typography tokens, and `byPath` every token by its dotted path.
  */
 export function dartTokens({ light, dark, scale, styles, byPath }) {
-  const roles = named(light, roleName);
+  const roles = named(light, roleName, MEMBERS);
   const darkByPath = new Map(dark.map((token) => [token.path.join('.'), token]));
   for (const [, token] of roles)
     if (!darkByPath.has(token.path.join('.')))
@@ -223,7 +237,14 @@ export function dartTokens({ light, dark, scale, styles, byPath }) {
   if (dark.length !== roles.length) throw new Error('a dark role that has no light value');
   const lightByPath = new Map(light.map((token) => [token.path.join('.'), token]));
   const scales = named(scale, android);
-  const textStyles = named(styles, (token) => camel(token.path.slice(1)));
+  // An underlined style adds two constants of its own: no style may take their names.
+  const underlined = styles
+    .filter((token) => token.$extensions?.['com.figma']?.textDecoration)
+    .flatMap((token) => {
+      const name = camel(token.path.slice(1));
+      return [`${name}Offset`, `${name}Thickness`];
+    });
+  const textStyles = named(styles, (token) => camel(token.path.slice(1)), underlined);
 
   const theme = [
     DART_HEADER,

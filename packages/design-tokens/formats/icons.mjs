@@ -12,9 +12,12 @@ const dartName = (name) => name.replace(/-([a-z0-9])/g, (_, first) => first.toUp
 
 /** The text of fox_icons.dart from the `icons` of icons.json. */
 export function dartIcons(icons) {
+  const seen = new Set(['all']);
   const entries = Object.entries(icons).map(([name, { glyph, ember }]) => {
     const each = dartName(name);
     if (!/^[a-z][A-Za-z0-9]*$/.test(each)) throw new Error(`icon ${name}: not a Dart name`);
+    if (seen.has(each)) throw new Error(`icon ${name}: ${each} is taken`);
+    seen.add(each);
     for (const data of [glyph, ember])
       if (!/^[MLCQZ0-9. -]+$/.test(data))
         throw new Error(`icon ${name}: path data Dart cannot hold`);

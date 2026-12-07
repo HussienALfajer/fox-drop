@@ -36,7 +36,13 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 
-import { changedFiles, classify, READ_BY_SERVER_TESTS, turboScope } from './classify-changes.mjs';
+import {
+  changedFiles,
+  classify,
+  READ_BY_SERVER_TESTS,
+  TOKEN_OUTPUTS,
+  turboScope,
+} from './classify-changes.mjs';
 import { recordGreen, treeState } from './green-tree.mjs';
 import { serverTestScope } from './server-test-readers.mjs';
 import {
@@ -617,13 +623,8 @@ const contractSteps = () =>
 
 // docs/design/README.md "Method": the committed CSS of the design tokens, the
 // Dart of core_theme and the icons of core_ui must match their JSON
-// (packages/design-tokens). Seconds; no Dart SDK needed.
-const TOKEN_OUTPUTS = [
-  'packages/design-tokens/generated',
-  'packages/core_theme/lib/src/generated',
-  'packages/core_theme/test/generated',
-  'packages/core_ui/lib/src/generated',
-];
+// (packages/design-tokens). Seconds; no Dart SDK needed. TOKEN_OUTPUTS comes
+// from classify-changes.mjs, which runs the step when one of them changes.
 const tokensSteps = () =>
   generated(
     'Generate the design tokens',
