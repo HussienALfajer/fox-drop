@@ -54,7 +54,7 @@ The dark status values (the 300 and 950 steps) were not drawn in phase 5: Claude
 
 `radius/none` 0, `radius/drop` 3, `radius/xs` 8, `radius/sm` 12, `radius/md` 16, `radius/lg` 24, `radius/full` 9999.
 
-The drop shape is three round corners and `radius/drop` on the fourth. **The fourth corner is the bottom end corner** (the bottom left in Arabic), as the pilot screens draw it (owner, 2026-12-07). The buttons and the selected chip take a fully square fourth corner instead (`radius/none`; owner, 2026-12-07); the other families are decided as each is approved.
+The drop shape is three round corners and `radius/drop` on the fourth. **The fourth corner is the bottom end corner** (the bottom left in Arabic), as the pilot screens draw it (owner, 2026-12-07). The buttons, the fields, the selected chip, the current step and the status strip take a fully square fourth corner instead (`radius/none`; owner, 2026-12-07); the other families are decided as each is approved.
 
 ### Type
 

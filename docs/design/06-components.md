@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip family and the badge family are approved too (2026-12-07). The other families of wave 1 (fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip family and the badge family are approved too (2026-12-07). The fields: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -88,6 +88,27 @@ Page «Badge»: the five sets with the name of every variant above it, and the b
 A status always says its state in words: the colour and the dot only support them.
 
 White on orange (2.79) is also accepted for a number of one or two digits, in the `brand` count and the current step (owner, 2026-12-07): the number is short, and the step is known by its shape too.
+
+## Fields
+
+Page «Field»: the three sets with the name of every variant above it, and the board «Fields · dark».
+
+**A field keeps one shape in every state** (owner, 2026-12-07, from five options): a shape that changes while the user types can read as a fault. So a field always carries the square bottom end corner, like a button, and its state shows in the outline and the fill only:
+
+- **Default and filled:** a `bg/surface` fill and a thin `border/default` outline. A placeholder is `text/secondary`; a typed value is bold `text/primary`.
+- **Focused:** a 2 px `border/selected` outline and an orange caret.
+- **Error:** a 2 px `border/danger` outline and a message under the field that says what to do. The colour never stands alone.
+- **Disabled:** the buttons' look, a `bg/track` fill with no outline.
+
+A field keeps its size in every state: the thicker outline is drawn inside.
+
+| Field          | Look                                                            | Used for                                                                      |
+| -------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Search field` | 44 high, `radius/sm`, a search icon and a clear button          | Search only. No label: the placeholder says what is searched                  |
+| `Text field`   | A label above a 52 high box, `radius/sm`; one line or several   | Any typed text: a name, an address, a note. The label is always shown         |
+| `Amount field` | A card, `radius/md`, with a caption, a large numeral and a hint | Money typed by hand, one per screen: the cash a captain takes from a customer |
+
+A field differs from the `outline` button by its thin sand outline, its label above and its text at the start; a button has a blue outline and a centred bold label.
 
 ## Open
 
