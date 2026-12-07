@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families and the quantity stepper are approved too (2026-12-07). The other families of wave 1 (cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families and the quantity stepper are approved too (2026-12-07). The cards: the owner chose their shape (2026-12-07) and they are rebuilt and checked; they wait for his last look. The other families of wave 1 (progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -123,9 +123,27 @@ Page «Stepper»: the set with the name of every variant above it, and the board
 
 Used wherever a quantity changes: `lg` on the item screen, `sm` in a cart row and on a card.
 
+## Cards
+
+Page «Card»: the sets `Card` and `Number card` with the name of every variant above it, and the board «Cards · dark».
+
+**Every card carries the square corner and an ember in it** (owner, 2026-12-07, after two rounds of options): `radius/sm` (12) on three corners, a square bottom end corner, and in that corner a filled orange quarter circle, 20 px, in every tone. The ember is the card's mark, as it is the icons' ([`06-icons.md`](06-icons.md)); nothing else in a card sits in that corner.
+
+| Tone       | Look                                                    | Used for                                                              |
+| ---------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `surface`  | A `bg/surface` fill, a thin outline                     | The default container of a group of content                           |
+| `selected` | The same with a 2 px `border/selected` outline, a check | The chosen one of several cards whose choices take several lines      |
+| `dark`     | A `bg/selected` fill (ivory in dark)                    | The one card that matters most now: the running order, the amount due |
+| `danger`   | A `bg/danger-subtle` fill, a thin `border/danger`       | A card about a fault that needs action: a late order                  |
+
+- **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end. Sizes `md` and `lg` differ in padding and title size.
+- **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list.
+- **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header.
+
 ## Open
 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
-- `radius/drop` (3) stays in «Tokens» for the cards only; whether they take the square corner too is decided with that family.
+- No component uses `radius/drop` (3) any more; it leaves «Tokens» with the next publish of the library, which also brings the size of the card's ember (20, not bound to a variable yet).
+- The `selected` card is Claude's proposal: no approved screen uses it yet. It stays or goes with the first flow that chooses between cards.
 - The usage rules of the other families are written here as each is approved.
