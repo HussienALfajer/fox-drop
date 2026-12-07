@@ -1,0 +1,54 @@
+# DS.4 Button family in Flutter with goldens
+
+Status: Planned · Tier: T1 · Branch: `feat/core-ui-buttons`
+Spec: [`docs/design/06-components.md`](../design/06-components.md) "Buttons", [`docs/design/rules.md`](../design/rules.md) "Shape" and "Components", [`docs/design/registry.json`](../design/registry.json) entries `Button`, `Price button`, `Icon button`, `Link` · Definition of done: the four components exist with the registry's names and options; goldens of every variant pass on Linux CI in light and dark, right to left; the four registry entries are `coded`.
+
+Rollout step 2, part 4 of 4: the proof of the whole path from Figma to code. Needs DS.2 (theme and icons) and DS.3 (the font) merged.
+
+## Goal
+
+The Button family of wave 1 is in `packages/core_ui`, built from the generated tokens only, frozen by goldens, and marked coded in the registry.
+
+## Plan
+
+1. **Names.** The Dart class is `Fox` + the registry name in PascalCase: `FoxButton`, `FoxPriceButton`, `FoxIconButton`, `FoxLink` (Material owns `IconButton`). Enums `FoxButtonTone`, `FoxButtonSize`, `FoxIconButtonTone`, `FoxLinkKind`, … whose values are the registry options in camelCase (`danger-solid` → `dangerSolid`). `State` is not a parameter: `disabled` is `onPressed == null`, `loading` is `loading: true`, and `pressed` and `focused` come from a `WidgetStatesController`, which the goldens also use to force them. Text properties are parameters (`label`, `amount`, `count`); a boolean that shows a part becomes a nullable value (`icon`, `count`, `chevron`).
+2. **Shared shape** `lib/src/fox_box_shape.dart`: `radius/sm` on three corners and a square bottom end corner resolved with `Directionality`; `radius/xs` when pressed, and a `bg/track` fill for a kind without a fill; the focus ring 2 px of `border/selected`, 4 px outside, `radius/md`; outlines drawn inside, so the size never changes; a 48 px touch area for smaller controls; the loading dots hide the label by opacity.
+3. **Components:** `button.dart` (six tones, three sizes, icon), `price_button.dart` (the capsule hugs its amount), `icon_button.dart` (three tones, two sizes), `link.dart` (`standalone` with its chevron, `inline` with `body/md-underline`; the ring hugs the label). Colours only from `FoxColors`, sizes, radii, strokes and type only from the generated constants: no literal.
+4. **Goldens:** `alchemist` (pinned here); `test/flutter_test_config.dart` loads the font from `.fonts/` (DS.3) and the theme; `dart_test.yaml` declares the tag `golden`; one golden per component per theme with every variant, under `TextDirection.rtl` with Arabic labels. `scripts/verify.mjs` leaves out the `golden` tag off Linux (CI runs it; locally `node scripts/goldens.mjs packages/core_ui`) and adds `scripts/fonts.test.mjs` to `SCRIPT_TESTS`. If `font/family/base` still names the stand-in font (see DS.1's notes), ask the owner to switch it in Figma first.
+5. **Registry:** `status: coded` and `code: { name, path }` for the four entries, the two fields kept by hand; `test/registry_test.dart` reads `registry.json` and proves every `coded` entry's options equal its Dart enum values.
+
+Files (hand-written count, about 19, one layer: Flutter):
+
+- `core_ui` (12): `pubspec.yaml`, `dart_test.yaml`, `lib/core_ui.dart`, `lib/src/fox_box_shape.dart`, `lib/src/button.dart`, `lib/src/price_button.dart`, `lib/src/icon_button.dart`, `lib/src/link.dart`, `test/flutter_test_config.dart`, `test/buttons_test.dart`, `test/buttons_golden_test.dart`, `test/registry_test.dart`.
+- Root (2): `docs/design/registry.json` (`status` and `code` only), `scripts/verify.mjs`.
+- Docs (4): `docs/code/packages/core_ui.md`, `docs/design/06-components.md` (status), `docs/design/README.md` (phase 6 row), `docs/roadmap.md`.
+- Apart: the golden images, the lockfile.
+
+Tests written first (locked in the red phase):
+
+- `test/buttons_test.dart`: a null `onPressed` shows the disabled look and ignores taps; loading keeps the width and blocks taps; the touch area of `sm` is at least 48; the square corner sits at the bottom end and flips with the direction; the pressed radius; the semantics label.
+- `test/registry_test.dart`: every `coded` registry entry matches its Dart class and enums.
+- `test/buttons_golden_test.dart`: the images, made once in the red phase and compared with the Figma boards by the owner before they are locked.
+
+## Stopped at
+
+Not started.
+
+## Evidence
+
+- `node scripts/verify.mjs --changed`: <summary line>
+- Full check (the slice touches `verify.mjs`): <summary line>
+- Goldens beside the Figma boards (outside the repository): <where>
+- Review: <reviewer findings fixed; deferred to the backlog>
+
+## Before deploying
+
+Nothing: no app uses `core_ui` yet.
+
+## To check on staging
+
+Nothing new. The owner compares the golden images with the «Button» page of «Fox Drop · Components».
+
+## Notes for the next session
+
+- The other wave 1 families in code, the web components and the raw-value checks are later slices (rollout steps 3 and 6).
