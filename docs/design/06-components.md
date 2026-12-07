@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The other families of wave 1 (chips, badges, fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chips: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (badges, fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -58,8 +58,22 @@ Sizes `md` 40 and `sm` 32. Three tones:
 
 The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that it clears the dots of the Arabic letters.
 
+## Chips
+
+Page «Chip»: the two sets with the name of every variant above it, and the board «Chips · dark».
+
+**A chip chooses; it never runs an action** (that is a button). Its shape says its state (owner, 2026-12-07, from eight options): an unselected chip is a pill (`radius/full`), and the selected one takes the buttons' shape, `radius/sm` (12) with the square bottom end corner, on a `bg/selected` fill. So the selection reads by shape and by colour, and the whole system has one signature corner.
+
+| Chip          | Size                   | Used for                                                                                           |
+| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `Chip`        | `md` 36, `sm` 32       | A filter or a category in a row: «الكل», «مشاوي». An optional icon before the label                |
+| `Option chip` | 44, a mark and a price | A choice inside an item: an add-on or a size. The mark fills with orange and a check when selected |
+
+States, the same for both: **pressed** is a `bg/track` fill; **focused** is the buttons' ring; **disabled** is the buttons' look (`bg/track`, `text/secondary`, no outline). A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule.
+
 ## Open
 
+- A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
-- `radius/drop` (3) stays in «Tokens» for the cards and the chips; whether they take the square corner too is decided with those families.
+- `radius/drop` (3) stays in «Tokens» for the cards only; whether they take the square corner too is decided with that family.
 - The usage rules of the other families are written here as each is approved.
