@@ -1,6 +1,6 @@
 # Phase 6: Icons
 
-**Status:** the icon system is chosen by the owner (2026-12-07) after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in the chosen style, and the page «Icon system» of «Fox Drop · Components» shows the whole system in light and dark; it waits for the owner's final approval. Nothing is in code yet.
+**Status:** approved by the owner on 2026-12-07, after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in this style, and the page «Icon system» of «Fox Drop · Components» shows the whole system in light and dark. Nothing is in code yet.
 
 Every batch of icons, now and later, follows this page, so that the icons stay one family.
 
@@ -25,7 +25,7 @@ The recipe, the same for every icon:
 - **Grid and stroke:** 24 × 24, stroke 1.5, round caps and joins, no fills. The stroke is 1.5 px at every size (16, 20, 24 and larger): the shape scales, the stroke does not.
 - **Where:** on the point of the outline nearest the top right corner of the grid. The place is the same in both reading directions; it is not mirrored.
 - **How it is cut:** the outline is split into real paths, a glyph part and an ember part. No dashes, no masks, so the icon survives every export.
-- **By hand, when needed:** if the automatic place lands badly (on a detail, on a wheel, at the bottom), the ember is moved to the nearest good stretch of the main outline, or the icon takes the joined form.
+- **By hand, when needed:** if the automatic place lands badly (on a detail, at the bottom), the ember is moved to the nearest good stretch of the main outline, or the icon takes the joined form.
 
 **Two forms** (owner, 2026-12-07). The gap is used where the icon stays clear with it, and left out where it would break the shape. The lengths were chosen by the owner from a comparison of 5, 6, 7, 9 and 10 units:
 
@@ -34,7 +34,7 @@ The recipe, the same for every icon:
 | Cut ember    | An icon with one long outline, at least 42 units: search, heart, clock, pin, bag, phone, alert                 | 10 units long, so never more than about a quarter of its outline; a gap of 3.1 units between the centre of each end and the rest, which leaves about 0.6 px clear at size 16, 1.6 at 24 |
 | Joined ember | An icon of one or two strokes, or one built from several short parts where no outline is long enough for a cut | No gap. On a stroke: its last 7 units, at the end nearest the top right; on an arrow or a chevron that is the upper arm of the head. On a built icon: one whole part, chosen by hand    |
 
-The whole part of a built icon is the one that says something and sits high in the drawing: the lid of the bin, the head of the pen, the handlebar of the scooter. It is 7 to 14 units long. A wheel, a base line or an inner detail never carries the ember.
+The whole part of a built icon is the one that says something and sits high in the drawing: the lid of the bin, the head of the pen, the front wheel of the scooter (the owner's choice, 2026-12-07). It is 7 to 19 units long. A base line or an inner detail never carries the ember.
 
 **Layers and colour.** Each icon is two layers, `glyph` and `ember`. Their colours come as a pair chosen by the place (owner, 2026-12-07):
 
@@ -81,17 +81,17 @@ The cutting and tracing scripts are not in the repository yet: they move to `scr
 
 The 18 the core components use. Names are ours; the source is the Solar Linear name.
 
-| Icon            | Solar source      | Ember  | Icon      | Solar source      | Ember                 |
-| --------------- | ----------------- | ------ | --------- | ----------------- | --------------------- |
-| `plus`          | `add`             | joined | `heart`   | `heart`           | cut                   |
-| `minus`         | `minus`           | joined | `trash`   | `trash-bin-trash` | joined: the lid       |
-| `close`         | `close`           | joined | `clock`   | `clock-circle`    | cut                   |
-| `check`         | `check`           | joined | `pin`     | `map-point`       | cut                   |
-| `chevron-left`  | `alt-arrow-left`  | joined | `bag`     | `bag-4`           | cut                   |
-| `chevron-right` | `alt-arrow-right` | joined | `phone`   | `phone`           | cut                   |
-| `chevron-down`  | `alt-arrow-down`  | joined | `alert`   | `danger-triangle` | cut                   |
-| `arrow-right`   | `arrow-right`     | joined | `edit`    | `pen-2`           | joined: the head      |
-| `search`        | `magnifier`       | cut    | `scooter` | `scooter`         | joined: the handlebar |
+| Icon            | Solar source      | Ember  | Icon      | Solar source      | Ember             |
+| --------------- | ----------------- | ------ | --------- | ----------------- | ----------------- |
+| `plus`          | `add`             | joined | `heart`   | `heart`           | cut               |
+| `minus`         | `minus`           | joined | `trash`   | `trash-bin-trash` | joined: the lid   |
+| `close`         | `close`           | joined | `clock`   | `clock-circle`    | cut               |
+| `check`         | `check`           | joined | `pin`     | `map-point`       | cut               |
+| `chevron-left`  | `alt-arrow-left`  | joined | `bag`     | `bag-4`           | cut               |
+| `chevron-right` | `alt-arrow-right` | joined | `phone`   | `phone`           | cut               |
+| `chevron-down`  | `alt-arrow-down`  | joined | `alert`   | `danger-triangle` | cut               |
+| `arrow-right`   | `arrow-right`     | joined | `edit`    | `pen-2`           | joined: the head  |
+| `search`        | `magnifier`       | cut    | `scooter` | `scooter`         | joined: the wheel |
 
 All 18 were found in Solar; none was generated. The eight joined ones are redrawn as straight strokes on the same grid, so that the stroke can be split at an exact point.
 
@@ -103,7 +103,6 @@ All 18 were found in Solar; none was generated. The eight joined ones are redraw
 
 ## Open
 
-- The owner's final approval of the page «Icon system».
 - In Figma the pair is set on each icon instance by the table above; whether it becomes a property of the icon component or a rule of each parent component is decided with the component rules.
 - The ember's place on the seven cut icons was set by the script and looked at on the board; one may still move when it is seen inside real screens.
 - The dark theme stays black, ivory and orange: blue is not brought into it as a general rule (owner, 2026-12-07). A place that would gain from it is shown to the owner with a real example in its flow.
