@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip, badge, field and card families and the quantity stepper are approved too (2026-12-07). The other families of wave 1 (progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip, badge, field and card families and the quantity stepper are approved too (2026-12-07). The progress family is rebuilt in the shape of the other families and waits for his last look; the basics wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -140,10 +140,26 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 - **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list.
 - **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header.
 
-## Open
+## Progress
+
+Page «Progress»: the three sets with the name of every variant above it, and the board «Progress · dark».
+
+**A bar is a pill, 8 px thick; the part that says «you are here» carries the square bottom end corner** (owner, 2026-12-07: the simplest form, in the shape of the other families). So a track and a finished part are round, and the meter's marker and the current step are orange with the square corner, like the current step badge.
+
+| Bar         | Look                                                                                   | Used for                                                                  |
+| ----------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `Meter`     | A `bg/selected` fill on a track, from the start; an orange marker at its head          | An amount that nears a goal: the cart's free-delivery meter               |
+| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+» | Time that runs out: a restaurant's or a captain's deadline                |
+| `Step bar`  | Four parts: done in `bg/selected`, the current one orange, the rest in `bg/track`      | Where a task stands among a few steps, when the steps are named beside it |
+
+- **The fox on the meter** (owner, 2026-12-07, from six options): the variant `Mark=fox` replaces the marker with the fox's head, 32 px, riding the head of the fill: «smile» on the way and «celebrate» at the goal. Only for the customer, and only where reaching the goal is good news; `Mark=ember` is the default everywhere else.
+- **No fox on the timer or the step bar.** A late timer is red with its digits; the fox never turns angry or red ([`05-direction.md`](05-direction.md)).
+- A bar never stands alone: the meter has its sentence, the timer its digits, the step bar its step names.
 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
 - No component uses `radius/drop` (3) any more; it leaves «Tokens» with the next publish of the library, which also brings the size of the card's ember (20, not bound to a variable yet).
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
+- Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
+- The bars' thickness (8) is not bound to a variable yet, and the two fox heads on the page «Progress» are local copies of the approved SVG files; both are settled with the next publish of the libraries.
 - The usage rules of the other families are written here as each is approved.
