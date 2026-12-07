@@ -1,6 +1,6 @@
 # Phase 6: Tokens and core components
 
-**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button family is approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
+**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button, chip and badge families are approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
 
 The variables were extracted from the approved pilot screens of phase 5 ([`05-direction.md`](05-direction.md)), never predicted. The screens are flat drawings without auto layout, so the spacing was derived from their geometry. A drawn value was adjusted where it was a near-duplicate; no role and no drawn colour was changed.
 
@@ -80,13 +80,13 @@ Left out on purpose: the map placeholder colours, the sizes of frames and bars, 
 
 ## Contrast (WCAG 2, measured)
 
-| Pair                                 | Ratio      | Decision                                                                                                                 |
-| ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| White text on orange                 | 2.79       | The accepted exception, kept to bold labels at 16 or larger (owner, 2026-12-07). An amount sits in its own light capsule |
-| Orange shape on ivory, on white      | 2.68, 2.79 | Below 3 for a non-text shape. The orange always carries a label or an icon; it never stands alone as the only cue        |
-| Orange on the meter track            | 2.11       | The meter's fill is `bg/selected`; the orange is only the marker at its head                                             |
-| Card and field outlines, both themes | 1.4 to 1.6 | Decorative: the surface's fill separates it. Selection and focus use `border/selected` at 2 px                           |
-| Red beside orange                    | 2.05       | A late state always says so in words and digits                                                                          |
+| Pair                                 | Ratio      | Decision                                                                                                                                                                                 |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| White text on orange                 | 2.79       | The accepted exception, kept to bold labels at 16 or larger and to a number of one or two digits in a count or a step badge (owner, 2026-12-07). An amount sits in its own light capsule |
+| Orange shape on ivory, on white      | 2.68, 2.79 | Below 3 for a non-text shape. The orange always carries a label or an icon; it never stands alone as the only cue                                                                        |
+| Orange on the meter track            | 2.11       | The meter's fill is `bg/selected`; the orange is only the marker at its head                                                                                                             |
+| Card and field outlines, both themes | 1.4 to 1.6 | Decorative: the surface's fill separates it. Selection and focus use `border/selected` at 2 px                                                                                           |
+| Red beside orange                    | 2.05       | A late state always says so in words and digits                                                                                                                                          |
 
 These are the pairs that fail; every measured pair is on the specimen page.
 

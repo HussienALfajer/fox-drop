@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip family is approved too (2026-12-07). The badges: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip family and the badge family are approved too (2026-12-07). The other families of wave 1 (fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -87,9 +87,10 @@ Page «Badge»: the five sets with the name of every variant above it, and the b
 
 A status always says its state in words: the colour and the dot only support them.
 
+White on orange (2.79) is also accepted for a number of one or two digits, in the `brand` count and the current step (owner, 2026-12-07): the number is short, and the step is known by its shape too.
+
 ## Open
 
-- White on orange at 11 to 14 px (2.79): the `brand` count and the small current step fall outside the accepted exception (bold labels of 16 px or larger). The owner decides.
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
 - `radius/drop` (3) stays in «Tokens» for the cards only; whether they take the square corner too is decided with that family.
