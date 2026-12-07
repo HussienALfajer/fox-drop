@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families are approved too (2026-12-07). The quantity stepper: the owner chose its shape (2026-12-07) and it is rebuilt and checked; it waits for his last look. The other families of wave 1 (cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families and the quantity stepper are approved too (2026-12-07). The other families of wave 1 (cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
