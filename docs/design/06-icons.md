@@ -1,6 +1,6 @@
 # Phase 6: Icons
 
-**Status:** the icon system is chosen by the owner (2026-12-07) after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in the chosen style. Nothing is in code yet.
+**Status:** the icon system is chosen by the owner (2026-12-07) after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in the chosen style, and the page «Icon system» of «Fox Drop · Components» shows the whole system in light and dark; it waits for the owner's final approval. Nothing is in code yet.
 
 Every batch of icons, now and later, follows this page, so that the icons stay one family.
 
@@ -18,27 +18,34 @@ Nothing is generated ahead of need (owner, 2026-12-07): a signature icon or a mi
 
 Solar is by 480 Design, licence CC BY 4.0: the apps name the source on their «حول التطبيق» screen. Its Linear style has about 1,700 icons drawn as strokes on a 24 grid, which is what lets the ember be cut from the real outline.
 
-**The ember** («الجمرة») is one short orange segment of the icon's own outline, separated from the rest by a small gap. It is the family's signature and it is present at every size (owner, 2026-12-07).
+**The ember** («الجمرة») is one short segment of the icon's own outline in a second colour. It is the family's signature: every icon carries it, at every size (owner, 2026-12-07).
 
 The recipe, the same for every icon:
 
 - **Grid and stroke:** 24 × 24, stroke 1.5, round caps and joins, no fills. The stroke is 1.5 px at every size (16, 20, 24 and larger): the shape scales, the stroke does not.
-- **Where:** on the point of the outline nearest the top right corner of the grid. Only an outline at least 9 units long can carry it. The place is the same in both reading directions; it is not mirrored.
-- **How long:** 5 units, and never more than a fifth of the outline it sits on.
-- **The gap:** 3.1 units between the centre of each end of the ember and the blue outline. With the fixed 1.5 px stroke that leaves a clear gap of about 0.6 px at size 16 and 1.6 px at size 24.
-- **How it is cut:** the outline is split into real paths, a blue part and an orange part. No dashes, no masks, so the icon survives every export.
-- **By hand, when needed:** if the automatic place lands badly (on a detail, on a wheel, at the bottom), the ember is moved to the nearest good stretch of the main outline. The lengths and the gap do not change.
-- **Without an ember:** operators and arrows (plus, minus, close, check, the chevrons, the arrows). They are one or two strokes with nothing to cut.
+- **Where:** on the point of the outline nearest the top right corner of the grid. The place is the same in both reading directions; it is not mirrored.
+- **How it is cut:** the outline is split into real paths, a glyph part and an ember part. No dashes, no masks, so the icon survives every export.
+- **By hand, when needed:** if the automatic place lands badly (on a detail, on a wheel, at the bottom), the ember is moved to the nearest good stretch of the main outline. The lengths do not change.
 
-**Layers and colour.** Each icon is two layers: `glyph`, bound to `color/icon/default` and tinted by its context, and `ember`, bound to `color/icon/brand`.
+**Two forms** (owner, 2026-12-07). The gap is used where the icon stays clear with it, and left out where it would break the shape:
 
-| The glyph is                                                        | The ember is           |
-| ------------------------------------------------------------------- | ---------------------- |
-| `text/primary`, `icon/default`, `text/accent`, `text/on-selected`   | orange                 |
-| `text/on-brand` (on an orange surface), `text/secondary` (disabled) | the glyph's own colour |
-| a status colour (`text/danger`, `text/warning`, `text/success`)     | the glyph's own colour |
+| Form         | For                                                                                | Numbers                                                                                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cut ember    | An icon with a long outline (at least 9 units): the object icons                   | 5 units long, never more than a fifth of its outline; a gap of 3.1 units between the centre of each end and the rest, which leaves about 0.6 px clear at size 16 and 1.6 px at size 24 |
+| Joined ember | An icon of one or two strokes: plus, minus, close, check, the chevrons, the arrows | The last 4 to 5 units of the stroke that ends nearest the top right, coloured with no gap. On an arrow or a chevron it is the upper arm of the head                                    |
 
-The orange ember is decoration: the blue outline alone must still read as the icon.
+**Layers and colour.** Each icon is two layers, `glyph` and `ember`. Their colours come as a pair chosen by the place (owner, 2026-12-07):
+
+| Place                                    | `glyph`                                       | `ember`                                     |
+| ---------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| The canvas or a card                     | `text/primary` (blue; ivory in dark)          | `icon/brand` (orange)                       |
+| A quiet, secondary icon                  | `icon/default` (slate; sand in dark)          | `icon/brand`                                |
+| A selected surface (blue; ivory in dark) | `text/on-selected` (white; black in dark)     | `icon/brand`                                |
+| An orange surface (the primary button)   | `text/on-brand` (white)                       | `icon/on-brand-ember` (blue; black in dark) |
+| A status (danger, warning, success)      | `text/danger`, `text/warning`, `text/success` | `text/primary` (blue; ivory in dark)        |
+| Disabled                                 | `text/secondary`                              | `text/secondary`: one colour                |
+
+The component's default is the quiet pair. Three limits: the ember never takes a status colour; a disabled icon is one colour; and the ember is decoration, so the glyph alone must still read as the icon.
 
 ## Signature icons: generated in the drop style
 
@@ -61,8 +68,8 @@ A line icon generated as an image never stands beside the Solar icons: after tra
 
 1. List the icons the flow or the components need, by meaning.
 2. Find each in Solar Linear. A missing one goes through the three steps above.
-3. Apply the ember recipe.
-4. Look at the batch at 16, 20 and 24, in light and in dark, beside icons of earlier batches. Move an ember that landed badly.
+3. Apply the ember recipe: the cut ember where the outline carries it, the joined ember otherwise.
+4. Look at the batch at 16, 20 and 24, in light and in dark, on every place of the colour table, beside icons of earlier batches. Move an ember that landed badly.
 5. Add each to the page «Icons» of «Fox Drop · Components» as the component `Icon/<name>`, with the layers `glyph` and `ember`.
 6. Add its row to the table below.
 
@@ -72,19 +79,19 @@ The cutting and tracing scripts are not in the repository yet: they move to `scr
 
 The 18 the core components use. Names are ours; the source is the Solar Linear name.
 
-| Icon            | Solar source      | Ember | Icon      | Solar source      | Ember |
-| --------------- | ----------------- | ----- | --------- | ----------------- | ----- |
-| `plus`          | `add`             | no    | `heart`   | `heart`           | yes   |
-| `minus`         | `minus`           | no    | `trash`   | `trash-bin-trash` | yes   |
-| `close`         | `close`           | no    | `clock`   | `clock-circle`    | yes   |
-| `check`         | `check`           | no    | `pin`     | `map-point`       | yes   |
-| `chevron-left`  | `alt-arrow-left`  | no    | `bag`     | `bag-4`           | yes   |
-| `chevron-right` | `alt-arrow-right` | no    | `phone`   | `phone`           | yes   |
-| `chevron-down`  | `alt-arrow-down`  | no    | `alert`   | `danger-triangle` | yes   |
-| `arrow-right`   | `arrow-right`     | no    | `edit`    | `pen-2`           | yes   |
-| `search`        | `magnifier`       | yes   | `scooter` | `scooter`         | yes   |
+| Icon            | Solar source      | Ember  | Icon      | Solar source      | Ember |
+| --------------- | ----------------- | ------ | --------- | ----------------- | ----- |
+| `plus`          | `add`             | joined | `heart`   | `heart`           | cut   |
+| `minus`         | `minus`           | joined | `trash`   | `trash-bin-trash` | cut   |
+| `close`         | `close`           | joined | `clock`   | `clock-circle`    | cut   |
+| `check`         | `check`           | joined | `pin`     | `map-point`       | cut   |
+| `chevron-left`  | `alt-arrow-left`  | joined | `bag`     | `bag-4`           | cut   |
+| `chevron-right` | `alt-arrow-right` | joined | `phone`   | `phone`           | cut   |
+| `chevron-down`  | `alt-arrow-down`  | joined | `alert`   | `danger-triangle` | cut   |
+| `arrow-right`   | `arrow-right`     | joined | `edit`    | `pen-2`           | cut   |
+| `search`        | `magnifier`       | cut    | `scooter` | `scooter`         | cut   |
 
-All 18 were found in Solar; none was generated.
+All 18 were found in Solar; none was generated. The eight joined ones are redrawn as straight strokes on the same grid, so that the stroke can be split at an exact point.
 
 ## What was compared (2026-12-07)
 
@@ -94,6 +101,8 @@ All 18 were found in Solar; none was generated.
 
 ## Open
 
+- The owner's final approval of the page «Icon system».
+- In Figma the pair is set on each icon instance by the table above; whether it becomes a property of the icon component or a rule of each parent component is decided with the component rules.
 - The ember's place was set by the script for these 18 and looked at once; a few (the bin, the phone) may move when they are seen inside real screens.
 - The attribution line for Solar and its place in each app are not written yet.
 - How the fixed 1.5 px stroke is kept in Flutter and on the web is decided when the icons enter the code.
