@@ -47,7 +47,15 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Tooling and package built and committed (export, save, build, checks, first export); next: the web layer (both apps load the theme).
+Every layer built and committed (export, save, package, checks, first export, both web apps); next: the full check, the review, the pull request.
+
+## Changes from the plan
+
+- **The export is split** (`fox.exportTokens()` for the collections' names and the text styles, `fox.exportTokens('<collection>')` per collection): one result of 53 KB was refused by the connector (48 KB). `save-tokens.mjs` takes a folder of results, one or a list per file.
+- **The package's script is `generate`**, not `build`: a `build` script makes a package one of CI's build and smoke test jobs (`classify-changes.test.mjs`), and this output is committed.
+- **The cycle is real** under a plain `@theme` (a theme variable named like its token, `--radius-sm`, would be defined as itself). Rather than moving the light values out of `tokens.css`, `theme.css` has two blocks: colours, radii and weights valued as in `:root` (no `inline`, so the dark roles still win), and spacing, the family and the text styles under `@theme inline`, pointing at their tokens. `tokens.css` keeps every token.
+- **Spacing classes keep the token's group:** `p-space-16`, `size-size-24`; the palette and the strokes have no class. Everything is in `docs/code/packages/design-tokens.md`.
+- `@source` is `none` in both apps: Tailwind's automatic scan would have generated classes for words already in the screens (`hidden`, `table`), a restyle.
 
 ## Evidence
 
@@ -67,3 +75,5 @@ Nothing new: the admin panel and the owner portal look as before.
 
 - The theme choice on the web (an attribute `data-theme`, no system rule) stays until a web flow of phase 7 decides it.
 - Out of scope: the raw-value checks and the ratchet (rollout step 3), any web component, any change in Figma.
+- `font/family/base` holds **Noto Sans Arabic** on 2026-12-08 (the stand-in; CoFo Sans Pro Arabic is switched in the Figma desktop app). DS.4 needs it.
+- DTCG's typography wants `lineHeight` as a ratio; ours references the px line-height variable it is bound to in Figma. DS.2's Flutter format reads it as px.
