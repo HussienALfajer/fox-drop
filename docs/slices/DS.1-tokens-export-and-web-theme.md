@@ -1,6 +1,6 @@
 # DS.1 Tokens export and web theme
 
-Status: Planned · Tier: T1 · Branch: `feat/design-tokens`
+Status: Done · Tier: T1 · Branch: `feat/design-tokens`
 Spec: [`docs/design/README.md`](../design/README.md) "Method" (the four carriers), [`docs/design/rules.md`](../design/rules.md) "Tokens", [`docs/design/06-tokens.md`](../design/06-tokens.md) · Definition of done: the variables of «Fox Drop · Tokens» are in git as DTCG JSON; both web apps load the generated theme with no visible change; `verify` fails on a stale generated file.
 
 Rollout step 2 of the design method, part 1 of 4 (DS.1 → DS.2 → DS.4; DS.3 beside DS.2). The owner put the web theme in this slice (2026-12-08); the Flutter output is DS.2 so that this one stays near the size limit.
@@ -47,7 +47,7 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Every layer built and committed (export, save, package, checks, first export, both web apps); next: the full check, the review, the pull request.
+Done: every layer built, checked and reviewed; the pull request is open.
 
 ## Changes from the plan
 
@@ -59,9 +59,15 @@ Every layer built and committed (export, save, package, checks, first export, bo
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Full check (the slice touches `verify.mjs`): <summary line>
-- Review: <reviewer findings fixed; deferred to the backlog>
+- Red phase: the four test files failed for the right reason (modules missing, the `tokens` flag absent, `packages/design-tokens/tokens/` not guarded), then were locked.
+- First export: `node scripts/figma/save-tokens.mjs <folder>` → `changed: palette.json, color.light.json, color.dark.json, scale.json, type.json, text-styles.json`; a second run → `no change`. 23 palette colours, 28 roles in two modes, 34 scale tokens, 30 type tokens, 21 text styles, as `06-tokens.md`.
+- `node --test scripts/figma/save-tokens.test.mjs`: 10 pass; `packages/design-tokens` `node --test`: 7 pass (the theme compiled by Tailwind 4.3.5: every token class present, the defaults gone, no variable defined as itself).
+- The admin panel's build: its CSS gains the token variables only (4.6 KB, `:root` and `[data-theme=dark]`), no utility and no preflight.
+- `node scripts/verify.mjs --changed` (final tree): `verify: the checks of the change passed` (tokens generated and current, hooks and scripts, Prettier, Turborepo lint, type check, build and smoke tests of both web apps, server tests).
+- Full check (`pnpm verify`, the slice touches `verify.mjs`): every step passed (the design tokens, hooks and scripts, Prettier, Turborepo, server tests, localizations, Dart analyze) but two, both from `pnpm generate:api` on Windows: `dart format` could not overwrite some generated `core_api` files (error 1224, a file mapped by another process), so the contract and Dart format steps saw unformatted files. Reproduced alone (`verify.mjs contract`); `openapi.json` unchanged; the files restored from git; in the backlog. CI regenerates on Linux.
+- Review (T1, `reviewer`, two rounds): no blocking finding; three minor fixed (the cycle note, stale files kept by save-tokens, a crash on an unpacked result); one deferred to the backlog (tests for the new refusals: the test file was locked).
+
+What the owner can try (after the merge): open the admin panel and the owner portal; they look exactly as before.
 
 ## Before deploying
 
