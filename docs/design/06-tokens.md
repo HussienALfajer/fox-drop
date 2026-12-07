@@ -6,10 +6,10 @@ The variables were extracted from the approved pilot screens of phase 5 ([`05-di
 
 ## Figma
 
-| File                                                                           | Holds                                                                                                                                         |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| [«Fox Drop · Tokens»](https://www.figma.com/design/LCy5hh5ij5U7tRqkfbOXRz)     | The four variable collections, the 21 text styles and the page «Tokens · specimen» (colour, type, scales, contrast, changes). A team library  |
-| [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT) | The core components of wave 1, one page per family, and the page «Showcase» in light and dark. Every value is bound to a variable of «Tokens» |
+| File                                                                           | Holds                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [«Fox Drop · Tokens»](https://www.figma.com/design/LCy5hh5ij5U7tRqkfbOXRz)     | The four variable collections, the 21 text styles and the page «Tokens · specimen» (colour, type, scales, contrast, changes). A team library                                                 |
+| [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT) | The core components of wave 1, one page per family, and the page «Showcase» in light and dark. Every value is bound to a variable of «Tokens». A team library, first published on 2026-12-07 |
 
 ## Collections
 
