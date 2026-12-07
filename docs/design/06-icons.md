@@ -103,7 +103,7 @@ All 18 were found in Solar; none was generated. The eight joined ones are redraw
 
 ## Open
 
-- In Figma the pair is set on each icon instance by the table above; whether it becomes a property of the icon component or a rule of each parent component is decided with the component rules.
+- In Figma the pair is set on each icon instance by the table above. Inside a button it is a rule of the button: the glyph takes the label's colour ([`06-components.md`](06-components.md)); the other families are decided as each is approved.
 - The ember's place on the seven cut icons was set by the script and looked at on the board; one may still move when it is seen inside real screens.
 - The dark theme stays black, ivory and orange: blue is not brought into it as a general rule (owner, 2026-12-07). A place that would gain from it is shown to the owner with a real example in its flow.
 - The attribution line for Solar and its place in each app are not written yet.

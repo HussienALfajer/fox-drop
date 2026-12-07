@@ -1,6 +1,6 @@
 # Phase 6: Tokens and core components
 
-**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma and waits for the owner's approval; nothing is in code yet (Figma first, then code).
+**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button family is approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
 
 The variables were extracted from the approved pilot screens of phase 5 ([`05-direction.md`](05-direction.md)), never predicted. The screens are flat drawings without auto layout, so the spacing was derived from their geometry. A drawn value was adjusted where it was a near-duplicate; no role and no drawn colour was changed.
 
@@ -54,7 +54,7 @@ The dark status values (the 300 and 950 steps) were not drawn in phase 5: Claude
 
 `radius/none` 0, `radius/drop` 3, `radius/xs` 8, `radius/sm` 12, `radius/md` 16, `radius/lg` 24, `radius/full` 9999.
 
-The drop shape is three round corners and `radius/drop` on the fourth. **The fourth corner is the bottom end corner** (the bottom left in Arabic), as the pilot screens draw it (owner, 2026-12-07).
+The drop shape is three round corners and `radius/drop` on the fourth. **The fourth corner is the bottom end corner** (the bottom left in Arabic), as the pilot screens draw it (owner, 2026-12-07). The buttons take a fully square fourth corner instead (`radius/none`; owner, 2026-12-07); the other families are decided as each is approved.
 
 ### Type
 
@@ -90,12 +90,12 @@ Left out on purpose: the map placeholder colours, the sizes of frames and bars, 
 
 These are the pairs that fail; every measured pair is on the specimen page.
 
-## Core components, wave 1 (awaiting approval)
+## Core components, wave 1
 
-Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on the 18 icons of [`06-icons.md`](06-icons.md). Their rules are written here once the owner approves them.
+Built in «Fox Drop · Components», with full creative freedom given by the owner (2026-12-07): the pilot flow is a reference, not a constraint. Families: buttons (button, price button, icon button, link), chips (chip, option chip), badges (count, step, status, tag, status strip), fields (search, text, amount), the quantity stepper, the card, the number card, progress (meter, timer bar, step bar) and basics (divider, thumb, avatar), on the 18 icons of [`06-icons.md`](06-icons.md). The buttons are approved; the rules of each family are written in [`06-components.md`](06-components.md) as the owner approves it.
 
 ## Open
 
 - The icons have their own page: [`06-icons.md`](06-icons.md) (Solar Linear with the ember; owner, 2026-12-07).
-- States were not drawn in phase 5: pressed, focused, disabled, loading and error are Claude's proposals inside the components.
+- States were not drawn in phase 5: pressed, focused, disabled, loading and error are Claude's proposals inside the components. Those of the buttons are approved ([`06-components.md`](06-components.md)).
 - Elevation and motion have no tokens yet; no approved screen uses them.
