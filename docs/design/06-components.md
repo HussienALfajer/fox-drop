@@ -4,6 +4,8 @@
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md); only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours. Every set lists its variant options in one order: sizes from small to large, then the states `default`, `pressed`, `focused`, `disabled`, then the set's own (`selected`, `filled`, `error`, `min`, `max`).
 
+The first full run of the Figma lint (`scripts/figma/lint.js`, 2026-12-07) is zero outside its allowlist on both files, but for the two points waiting on the owner in [`rules.md`](rules.md). Its fixes changed nothing that is seen: bindings of sizes and strokes, stale fallback colours, layer names, dead hidden layers, and descriptions that now say the meaning only. The library was published again after them, and every component is listed in [`registry.json`](registry.json).
+
 The phase 6 audit (2026-12-07) was fixed in both files: stale descriptions rewritten, raw values bound, outlines drawn inside the layout box so a button keeps its width in every state, and the points below. This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
 ## Buttons

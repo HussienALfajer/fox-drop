@@ -1,0 +1,89 @@
+# Design rules: the decision log
+
+One sentence per rule, with its reason and its date. Every correction the owner makes lands here in the same session, gets a check in `scripts/figma/lint.js` when a machine can check it, and is applied to everything already drawn. The pages of each phase explain a rule at length; this log is what a session reads before it draws. A rule is the owner's unless it says otherwise, and the owner changes it when a flow needs it.
+
+## Method
+
+- Design work made before 2026-12-01, and the phase 5 to 7 work removed on 2026-12-06, is never read, restored or reused: the design starts from nothing (2026-12-01, 2026-12-06).
+- Values and components are extracted from approved screens, never predicted: a pilot flow first, then one flow at a time, each starting with a study of its ideas (2026-12-06).
+- Each wave is approved in Figma before any of it is coded: a correction costs minutes in Figma and hours in code (2026-12-07).
+- The grey wireframes are a checklist of states and texts, read after the direction is chosen, never a layout to follow (2026-12-06).
+- If a part exists in the library it is an instance; the three exceptions are a leaf shape of an atom, a part unique to one component and a free content area (a slot): a copy drawn by hand drifts from its source (2026-12-07).
+- Icons, buttons, links, badges and fields are never an exception to the rule above (2026-12-07).
+- A part becomes a component at its second appearance, or at its first when it is interactive and has states: earlier is a guess, later is a copy (2026-12-07).
+- The registry is generated from Figma and the same component, property and option names are used in Figma, Dart and React: one name removes the mapping (2026-12-07).
+- Nothing is generated ahead of need: an icon, a token or a component is made when a flow first asks for it (2026-12-07).
+
+## Tokens
+
+- A design uses a role (`color/*`), never a raw colour (`palette/*`): the roles are what changes between light and dark (2026-12-07).
+- Every role is an alias of a palette colour in both modes, never a copied value: one edit of the palette reaches every role (2026-12-07).
+- Every paint, stroke weight, corner radius, padding, gap and fixed size is bound to a variable; only the text carets and the fox heads' colours stay raw, as drawing details (2026-12-07).
+- One family variable, `font/family/base`, feeds every text style: the switch to CoFo Sans Pro Arabic is one value (2026-12-07).
+- The type has three weights only, Medium, Bold and Black: CoFo Sans Pro Arabic has no SemiBold (2026-12-07).
+- Every text node carries a text style, with no local override: the styles are the type scale (2026-12-07).
+- Elevation and motion have no tokens: no approved screen uses a shadow or an opacity (2026-12-07).
+- The dark theme stays black, ivory and orange; blue is not brought into it as a general rule (2026-12-07).
+- Every variable carries explicit scopes and its code name for the web, Android and iOS: the pickers stay clean and the export needs no mapping (2026-12-07).
+
+## Shape
+
+- A box has `radius/sm` on three corners and a square bottom end corner (`radius/none`; the bottom left in Arabic): the square corner is the system's one signature (2026-12-07).
+- A pressed box tightens its round corners to `radius/xs` with no colour change; a kind without a fill shows a `bg/track` fill instead (2026-12-07).
+- The focus ring is 2 px of `border/selected`, 4 px outside the shape, with `radius/md` on its round corners; a link's ring hugs its label (2026-12-07).
+- A pill and a circle are `radius/full` on four corners: what is read or chosen is round, what acts or says «you are here» carries the square corner (2026-12-07).
+- A field keeps one shape and one size in every state; its state shows in the outline and the fill only: a shape that changes while the user types reads as a fault (2026-12-07).
+- A component keeps its size in every state: outlines are drawn inside the layout box, and a loading button hides its label by opacity (2026-12-07).
+- Every card carries the square corner and an orange ember of `size/20` in it; nothing else sits in that corner, and a thumb carries none (2026-12-07).
+- A thing is a box with the square corner and a person is a circle, so a dish and a captain never look alike (2026-12-07).
+- The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07).
+
+## Icons
+
+- Every icon in the interface is an instance of `Icon/<name>`: Solar Linear on a 24 grid with the ember, one short segment of its outline in a second colour (2026-12-07).
+- An icon is two stroked layers, `glyph` and `ember`, with no fills, both bound to `stroke/medium`: the shape scales, the stroke does not (2026-12-07).
+- The colours of the two layers come as a pair chosen by the place, from the table of [`06-icons.md`](06-icons.md); the component's default is the quiet pair (2026-12-07).
+- The ember never takes a status colour, an icon on an orange surface is white only, and a disabled icon is one colour: the ember is decoration and the glyph alone must read (2026-12-07).
+- The ember sits nearest the top right of the grid in both reading directions; it is not mirrored (2026-12-07).
+- A missing icon is named to the owner first, then redrawn by hand as strokes; a generated image never stands beside the line icons (2026-12-07).
+
+## Components
+
+- Variant options are listed in one order: sizes from small to large, then `default`, `pressed`, `focused`, `disabled`, then the set's own states (2026-12-07).
+- An interactive component has the four states `default`, `pressed`, `focused` and `disabled`; a field has no pressed state, because a press focuses it (2026-12-07).
+- Disabled is one look for every kind: a `bg/track` fill, a `text/secondary` label and no outline (2026-12-07).
+- A control smaller than 48 px gets a 48 px touch area in code, not in the drawing (2026-12-07).
+- A link always goes somewhere; an action done in place is a button (2026-12-07).
+- A chip chooses and never runs an action; a badge is read and never pressed (2026-12-07).
+- A destructive action takes two steps, `danger` then `danger-solid`, and a red fill never stands beside the orange one (2026-12-07).
+- A status always says its state in words, and an error state always shows its message: the colour never stands alone (2026-12-07).
+- A bar never stands alone: the meter has its sentence, the timer its digits, the step bar its step names (2026-12-07).
+- The fox rides the meter only for the customer and only where the goal is good news; the fox never turns angry or red (2026-12-07).
+- A selected card takes an outline and a check, never a fill; a choice of one or two words is a chip (2026-12-07).
+- A description says what a component means and when it is used, never a pixel, a hex, a token value, a date or a note to self: the drawing holds the values (2026-12-07).
+- Every hidden layer is wired to a boolean property and no layer keeps a default name: a dead layer is deleted (2026-12-07).
+- Every board shows every variant, with a dark copy (2026-12-07).
+
+## Contrast
+
+Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.5 for text, 3 for large text, icons and outlines) fails unless it is listed here.
+
+- White on orange (2.79) is accepted for a bold label of 16 px or larger, for a white icon on an orange fill, and for a number of one or two digits in a count or a step badge; an amount sits in its own light capsule (2026-12-07).
+- The orange never stands alone as the only cue: it always carries a label or an icon (2026-12-07).
+- Card and field outlines (1.4 to 1.6) are decorative: the fill separates the surface, and selection and focus use `border/selected` at 2 px (2026-12-07).
+- The meter's fill is `bg/selected` and the orange is only its marker, because orange on the track is 2.11 (2026-12-07).
+
+## Figma craft
+
+Found by Claude while building; each is a check of the lint or a line of `.claude/rules/design.md`.
+
+- A size variable is never bound on the root of a component whose instances are resized (an icon): the binding overrides the size of every instance. The instance is bound instead (2026-12-07).
+- The fallback colour stored in a bound paint equals the variable's value in the mode of its board: a stale fallback shows a wrong colour wherever the variable fails to load (2026-12-07).
+- The specimen page of «Fox Drop · Tokens» is documentation: its captions and frames have a neutral style of their own, outside the rules above (2026-12-07).
+
+## Waiting on the owner
+
+Found by the first full lint (2026-12-07); each fix would change what is seen, so nothing was touched.
+
+- In dark, a pressed `text` or `outline` button and the price of a pressed option chip show `text/accent` (orange) on `bg/track`: 4.33, under 4.5.
+- The amount capsule of the price button has a fixed width of 80, which is not a step of the size scale: it either hugs its amount or the scale gains a step.
