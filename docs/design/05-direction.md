@@ -33,7 +33,7 @@ Five colour directions were drawn on the «أ2» flow; the owner picked «الج
 | Item            | A full page, not a sheet: the photo on top, option groups as cards with the price in large numerals, the note field, and the quantity and «أضف — {المبلغ}» pinned at the bottom                                                                                                                      |
 | Cart            | The cart and the checkout as one scrolling page of five numbered cards: 1 «ماذا ستأكل؟» (lines, free-delivery meter with the fox), 2 «إلى أين؟», 3 «بماذا ستدفع؟», 4 «هل معك كود؟», 5 «الحساب» (money lines and the total in very large numerals). «إرسال الطلب — {المجموع}» is pinned at the bottom |
 
-Shared devices: large numerals for time, fees, prices and totals; a drop-derived card shape (three round corners and one nearly square, the bottom start corner in the drawings); white cards with a thin outline.
+Shared devices: large numerals for time, fees, prices and totals; a drop-derived card shape (three round corners and one nearly square, the bottom end corner, which is the bottom left in Arabic; owner, 2026-12-07); white cards with a thin outline.
 
 ## The direction «الجمر»
 
@@ -55,7 +55,7 @@ Rules (owner, 2026-12-06, unless marked as Claude's):
 
 - **Primary is the brand orange, secondary the royal blue.** The orange is always the brand's own `#FF6E31`, never a tint or a shade of it.
 - **Orange marks actions.** The primary button, «+», the progress bar and the fox; the orange is not a header or a background block.
-- **Exception: white on orange.** White text on the brand orange is allowed although it measures about 2.9 : 1, below WCAG AA. Claude's proposal, not yet confirmed by the owner: keep it to button labels in bold at 15 or larger, never small text.
+- **Exception: white on orange.** White text on the brand orange is allowed although it measures about 2.9 : 1, below WCAG AA. It is kept to button labels in bold at 16 or larger, never small text (Claude's proposal, approved by the owner on 2026-12-07; measured at 2.79 : 1 in [`06-tokens.md`](06-tokens.md)).
 - **No blue in the dark theme.** The royal blue on black is about 2 : 1, so ivory takes its role there. The dark theme is black, orange and ivory.
 - **Orange is never text in the light theme** (Claude's): it fails on ivory and on white.
 
@@ -117,5 +117,5 @@ They apply when the styled flow is built (phase 9); the built app keeps its curr
 - **Typeface:** the drawings use Noto Sans Arabic because the Figma connector cannot load CoFo Sans Pro Arabic.
 - **Icons:** the bottom bar and the back buttons are empty shapes.
 - **Review sheet:** «راجع طلبك قبل الإرسال» (phase 4) stays, and is not drawn in this direction yet.
-- **Dark theme of the other surfaces:** not drawn; the status colours have no dark values yet.
+- **Dark theme of the other surfaces:** not drawn. The status colours got their dark values in phase 6 ([`06-tokens.md`](06-tokens.md)).
 - **Cart length:** about two and a half screens at 360 × 640 for a first order; the total is always on the pinned button.
