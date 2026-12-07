@@ -2,7 +2,9 @@
 
 **Status:** every family of wave 1 is approved by the owner (2026-12-07): buttons, chips, badges, fields, the quantity stepper, cards, progress and basics. Nothing is in code yet.
 
-The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
+The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md); only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours. Every set lists its variant options in one order: sizes from small to large, then the states `default`, `pressed`, `focused`, `disabled`, then the set's own (`selected`, `filled`, `error`, `min`, `max`).
+
+The phase 6 audit (2026-12-07) was fixed in both files: stale descriptions rewritten, raw values bound, outlines drawn inside the layout box so a button keeps its width in every state, and the points below. This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
 ## Buttons
 
@@ -12,7 +14,7 @@ Page «Button»: the four sets with the name of every variant above it, and the 
 
 - **Shape:** `radius/sm` (12) on three corners and a square bottom end corner (`radius/none`; the bottom left in Arabic), at every size. The square corner is the family's signature (owner, 2026-12-07; it replaces the pill with a 3 px corner).
 - **Pressed:** the round corners tighten to `radius/xs` (8), with no colour change. A kind without a fill shows a `bg/track` fill instead.
-- **Focused:** a 2 px `border/selected` ring, 4 px outside the shape.
+- **Focused:** a 2 px `border/selected` ring, 4 px outside the shape. A link's ring sits 4 px outside its label.
 - **Disabled:** one look for every kind: a `bg/track` fill, a `text/secondary` label, no outline. A kind without a fill stays unfilled with a `text/secondary` label.
 - **Loading:** three dots in the label's colour; the button keeps its width.
 - **Icon inside a button:** its glyph takes the label's colour and its ember follows [`06-icons.md`](06-icons.md).
@@ -56,7 +58,7 @@ Sizes `md` 40 and `sm` 32. Three tones:
 | `standalone` | Bold label in `text/accent`, with an optional arrow  | «عرض الكل», «تغيير», «نسيت كلمة المرور؟»   |
 | `inline`     | The size of the text around it, underlined, `accent` | A link inside a sentence: «شروط الاستخدام» |
 
-The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that it clears the dots of the Arabic letters.
+The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that it clears the dots of the Arabic letters: the text style `body/md-underline` of [`06-tokens.md`](06-tokens.md).
 
 ## Chips
 
@@ -77,13 +79,13 @@ Page «Badge»: the five sets with the name of every variant above it, and the b
 
 **A badge is read, never pressed.** So the square corner stays the sign of an action or of «you are here» (owner, 2026-12-07, from six options): the current step and the status strip take it, and every other badge is a pill or a circle.
 
-| Badge          | Look                                                                                       | Used for                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `Count badge`  | A circle, 24 or 20. Tones `brand`, `dark`, `light`                                         | A count on an icon or a tab. `light` only on a selected or a coloured surface                               |
-| `Step badge`   | 40 or 28. The current step has the buttons' shape in orange; done and upcoming are circles | The steps of an order or of a task. A done step shows a check                                               |
-| `Status badge` | A pill, 24, with a dot. `subtle` or `solid`; danger, warning, success, neutral             | The state of an order, a restaurant or a captain. `solid` only for the one state that needs action now      |
-| `Tag`          | A pill, 28, with an optional icon. `outline` or `filled`                                   | A fact about an item: «توصيل 25 دقيقة». `filled` is an inset on a white card; `outline` goes on any surface |
-| `Status strip` | Full width, the buttons' shape, with an icon and an optional action                        | A message about the whole screen or order. The success tone shows a check; the others the alert icon        |
+| Badge          | Look                                                                                                                             | Used for                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Count badge`  | 24 or 20 high, as wide as its number and never narrower than high. Tones `brand`, `dark`, `light`                                | A count on an icon or a tab. `light` only on a selected or a coloured surface                                                         |
+| `Step badge`   | 28 or 40. The current step has the buttons' shape in orange; done and upcoming are circles, an upcoming number in `text/primary` | The steps of an order or of a task. A done step shows a check                                                                         |
+| `Status badge` | A pill, 24, with a dot. `subtle` or `solid`; danger, warning, success, neutral                                                   | The state of an order, a restaurant or a captain. `solid` exists for danger and neutral only, for the one state that needs action now |
+| `Tag`          | A pill, 28, with an optional icon. `outline` or `filled`                                                                         | A fact about an item: «توصيل 25 دقيقة». `filled` is an inset on a white card; `outline` goes on any surface                           |
+| `Status strip` | Full width, the buttons' shape, with an icon and an optional action                                                              | A message about the whole screen or order. The success tone shows a check; the others the alert icon                                  |
 
 A status always says its state in words: the colour and the dot only support them.
 
@@ -97,16 +99,16 @@ Page «Field»: the three sets with the name of every variant above it, and the 
 
 - **Default and filled:** a `bg/surface` fill and a thin `border/default` outline. A placeholder is `text/secondary`; a typed value is bold `text/primary`.
 - **Focused:** a 2 px `border/selected` outline and an orange caret.
-- **Error:** a 2 px `border/danger` outline and a message under the field that says what to do. The colour never stands alone.
+- **Error:** a 2 px `border/danger` outline and a message under the field that says what to do, always shown (the property `Error` holds its text). The colour never stands alone.
 - **Disabled:** the buttons' look, a `bg/track` fill with no outline.
 
 A field keeps its size in every state: the thicker outline is drawn inside.
 
-| Field          | Look                                                            | Used for                                                                      |
-| -------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `Search field` | 44 high, `radius/sm`, a search icon and a clear button          | Search only. No label: the placeholder says what is searched                  |
-| `Text field`   | A label above a 52 high box, `radius/sm`; one line or several   | Any typed text: a name, an address, a note. The label is always shown         |
-| `Amount field` | A card, `radius/md`, with a caption, a large numeral and a hint | Money typed by hand, one per screen: the cash a captain takes from a customer |
+| Field          | Look                                                                                                      | Used for                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Search field` | 44 high, `radius/sm`, a search icon and a clear button                                                    | Search only. No label: the placeholder says what is searched                  |
+| `Text field`   | A label above a 52 high box, `radius/sm`; one line or several                                             | Any typed text: a name, an address, a note. The label is always shown         |
+| `Amount field` | A card in the buttons' shape (`radius/sm`, the square corner), with a caption, a large numeral and a hint | Money typed by hand, one per screen: the cash a captain takes from a customer |
 
 A field differs from the `outline` button by its thin sand outline, its label above and its text at the start; a button has a blue outline and a centred bold label.
 
@@ -114,7 +116,7 @@ A field differs from the `outline` button by its thin sand outline, its label ab
 
 Page «Stepper»: the set with the name of every variant above it, and the board «Stepper · dark».
 
-**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button, the quantity and a plus button. The plus is the `brand` icon button itself, square corner included; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
+**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button, the quantity and a plus button. The plus has the `brand` icon button's shape and colours, square corner included, drawn in the stepper rather than nested as an instance; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
 
 - **At one:** the minus becomes a red bin on a `bg/danger-subtle` fill: one more press removes the item.
 - **At the limit:** the plus turns to `bg/track` and does nothing.
@@ -136,7 +138,7 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 | `dark`     | A `bg/selected` fill (ivory in dark)                    | The one card that matters most now: the running order, the amount due |
 | `danger`   | A `bg/danger-subtle` fill, a thin `border/danger`       | A card about a fault that needs action: a late order                  |
 
-- **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end. Sizes `md` and `lg` differ in padding and title size.
+- **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end, which is a `standalone` link with no arrow (exposed, so its label is set on the card). Sizes `md` and `lg` differ in padding and title size.
 - **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list.
 - **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header.
 
@@ -162,20 +164,18 @@ Page «Basics»: the three sets with the name of every variant above it, and the
 
 **A thing is a box with the square corner; a person is a circle** (owner, 2026-12-07, from four and three options). So a photo of a dish and a captain's picture never look alike, even side by side in one row.
 
-| Basic     | Look                                                                                   | Used for                                                                          |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Thumb`   | A square, 48, 64 or 96, in the cards' shape with no ember; a bag icon when no photo    | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
-| `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=brand` is 2 px accent | A person: a captain, a customer, a cashier. The ring marks the one active now     |
-| `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                      | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
+| Basic     | Look                                                                                    | Used for                                                                          |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Thumb`   | A square, 48, 64 or 96, in the cards' shape with no ember; a bag icon when no photo     | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
+| `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent | A person: a captain, a customer, a cashier. The ring marks the one active now     |
+| `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                       | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 
 ## Open
 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
-- The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
-- No component uses `radius/drop` (3) any more; it leaves «Tokens» with the next publish of the library, which also brings the size of the card's ember (20, not bound to a variable yet).
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
-- The bars' thickness (8) is not bound to a variable yet, and the two fox heads on the page «Progress» are local copies of the approved SVG files; both are settled with the next publish of the libraries.
+- The two fox heads on the page «Progress» are local copies of the approved SVG files, hidden from publishing (`_Fox head`); their colours stay raw.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.

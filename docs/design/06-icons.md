@@ -22,7 +22,7 @@ Solar is by 480 Design, licence CC BY 4.0: the apps name the source on their «�
 
 The recipe, the same for every icon:
 
-- **Grid and stroke:** 24 × 24, stroke 1.5, round caps and joins, no fills. The stroke is 1.5 px at every size (16, 20, 24 and larger): the shape scales, the stroke does not.
+- **Grid and stroke:** 24 × 24, stroke 1.5, round caps and joins, no fills. The stroke is 1.5 px at every size (16, 20, 24 and larger): the shape scales, the stroke does not. In Figma both layers bind it to `stroke/medium`.
 - **Where:** on the point of the outline nearest the top right corner of the grid. The place is the same in both reading directions; it is not mirrored.
 - **How it is cut:** the outline is split into real paths, a glyph part and an ember part. No dashes, no masks, so the icon survives every export.
 - **By hand, when needed:** if the automatic place lands badly (on a detail, at the bottom), the ember is moved to the nearest good stretch of the main outline, or the icon takes the joined form.
