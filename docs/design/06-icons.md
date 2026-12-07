@@ -1,6 +1,6 @@
 # Phase 6: Icons
 
-**Status:** approved by the owner on 2026-12-07, after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in this style, and the page «Icons» of «Fox Drop · Components» holds them with two boards that show the whole system, in light and in dark. Nothing is in code yet.
+**Status:** approved by the owner on 2026-12-07, after a comparison of seven library styles, four generated sets and a hand-drawn one. The 18 icons the core components use are in Figma in this style, and the page «Icons» of «Fox Drop · Components» holds them with two boards that show the whole system, in light and in dark. In code since slice DS.2: `FoxIcon` and `FoxIcons` in `packages/core_ui`, generated from the Figma components (`docs/code/packages/core_ui.md`).
 
 Every batch of icons, now and later, follows this page, so that the icons stay one family.
 
@@ -107,4 +107,4 @@ All 18 were found in Solar; none was generated. The eight joined ones are redraw
 - The ember's place on the seven cut icons was set by the script and looked at on the board; one may still move when it is seen inside real screens.
 - The dark theme stays black, ivory and orange: blue is not brought into it as a general rule (owner, 2026-12-07). A place that would gain from it is shown to the owner with a real example in its flow.
 - The attribution line for Solar and its place in each app are not written yet.
-- How the fixed 1.5 px stroke is kept in Flutter and on the web is decided when the icons enter the code.
+- The fixed 1.5 px stroke: in Flutter (DS.2) the paths are scaled and the stroke is drawn at `stroke/medium` (`docs/code/packages/core_ui.md`); on the web it is decided when the icons enter the web apps.

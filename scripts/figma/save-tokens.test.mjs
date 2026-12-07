@@ -221,3 +221,53 @@ describe('save-tokens', () => {
     }
   });
 });
+
+// A result of fox.exportIcons() (scripts/figma/export-icons.js).
+const icons = (problems = []) =>
+  pack({
+    icons: [
+      { name: 'plus', glyph: 'M 4 12 L 20 12 M 12 20 L 12 11', ember: 'M 12 11 L 12 4' },
+      {
+        name: 'chevron-left',
+        glyph: 'M 15 19 L 9 12 L 10.44 10.31',
+        ember: 'M 10.44 10.31 L 15 5',
+      },
+    ],
+    problems,
+  });
+
+describe('save-tokens with the icons', () => {
+  it('writes icons.json, by name, with the glyph and the ember of each', async () => {
+    const files = parsed(await tokenFiles([...results(), icons()]));
+    assert.deepEqual(files['icons.json'], {
+      icons: {
+        'chevron-left': { ember: 'M 10.44 10.31 L 15 5', glyph: 'M 15 19 L 9 12 L 10.44 10.31' },
+        plus: { ember: 'M 12 11 L 12 4', glyph: 'M 4 12 L 20 12 M 12 20 L 12 11' },
+      },
+    });
+  });
+
+  it('writes only icons.json from an export of the icons alone', async () => {
+    assert.deepEqual(Object.keys(await tokenFiles([icons()])), ['icons.json']);
+  });
+
+  it('writes no icons.json from an export of the tokens alone', async () => {
+    assert.ok(!('icons.json' in (await tokenFiles(results()))));
+  });
+
+  it('refuses an icons result that reports a problem', async () => {
+    await assert.rejects(
+      tokenFiles([icons(['plus/glyph: has a fill'])]),
+      /plus\/glyph: has a fill/,
+    );
+  });
+
+  it('refuses an icon without its ember or with a name twice', async () => {
+    const missing = icons();
+    delete missing.data.icons[0].ember;
+    await assert.rejects(tokenFiles([pack(missing.data)]), /plus: no ember/);
+    const twice = icons();
+    twice.data.icons.push({ ...twice.data.icons[0] });
+    await assert.rejects(tokenFiles([pack(twice.data)]), /plus: two icons/);
+  });
+});

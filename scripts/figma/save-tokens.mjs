@@ -1,5 +1,5 @@
 // Writes packages/design-tokens/tokens/*.json (DTCG 2025.10) from the results of
-// scripts/figma/export-tokens.js.
+// scripts/figma/export-tokens.js, and tokens/icons.json from the result of export-icons.js.
 //
 //   node scripts/figma/save-tokens.mjs <folder of saved results>
 //
@@ -131,17 +131,49 @@ function sorted(value) {
   );
 }
 
-/** The DTCG files of an export: file name -> formatted JSON text. */
+// icons.json from the result of fox.exportIcons(): each icon's glyph and ember, by name.
+function iconsTree({ icons, problems }) {
+  if (problems.length > 0) throw new Error(`fox.exportIcons(): ${problems.join('; ')}`);
+  const tree = {};
+  for (const icon of icons) {
+    for (const layer of ['glyph', 'ember'])
+      if (typeof icon[layer] !== 'string' || !icon[layer])
+        throw new Error(`${icon.name}: no ${layer}`);
+    if (icon.name in tree) throw new Error(`${icon.name}: two icons of the same name`);
+    tree[icon.name] = { glyph: icon.glyph, ember: icon.ember };
+  }
+  return { icons: tree };
+}
+
+/**
+ * The files of an export: file name -> formatted JSON text. The DTCG files when it holds the
+ * tokens (fox.exportTokens), icons.json when it holds the icons (fox.exportIcons), or both.
+ */
 export async function tokenFiles(results) {
   for (const result of results) {
     if (result?.collectionNotFound)
       throw new Error(`fox.exportTokens('${result.collectionNotFound}'): no such collection`);
+    if (result?.pageNotFound) throw new Error(`fox.exportIcons(): no page ${result.pageNotFound}`);
     if (typeof result?.sum !== 'number' || !result.data)
       throw new Error('a file that holds no result of fox.exportTokens() ({ sum, data })');
     if (checksum(result.data) !== result.sum)
       throw new Error('a result whose checksum does not match its data: copy it again, whole');
   }
 
+  const icons = results.filter((result) => result.data.icons);
+  if (icons.length > 1) throw new Error('two results of fox.exportIcons() in the export');
+  const tokens = results.filter((result) => !result.data.icons);
+  const trees = tokens.length > 0 ? tokenTrees(tokens) : {};
+  if (icons.length === 1) trees['icons.json'] = iconsTree(icons[0].data);
+
+  const files = {};
+  for (const [file, tree] of Object.entries(trees))
+    files[file] = await format(JSON.stringify(sorted(tree)), { parser: 'json', printWidth: 100 });
+  return files;
+}
+
+// The DTCG trees of the results of fox.exportTokens(): file name -> tree.
+function tokenTrees(results) {
   const index = results.find((result) => result.data.textStyles)?.data;
   if (!index) throw new Error('no result of fox.exportTokens() (the text styles) in the export');
   const collections = new Map();
@@ -181,11 +213,7 @@ export async function tokenFiles(results) {
   trees['text-styles.json'] = {};
   for (const style of index.textStyles)
     place(trees['text-styles.json'], `text/${style.name}`, textStyle(style));
-
-  const files = {};
-  for (const [file, tree] of Object.entries(trees))
-    files[file] = await format(JSON.stringify(sorted(tree)), { parser: 'json', printWidth: 100 });
-  return files;
+  return trees;
 }
 
 /** Writes the DTCG files of an export into `target`; returns the files it changed. */

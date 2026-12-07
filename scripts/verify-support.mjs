@@ -377,7 +377,8 @@ export const ROOT_FILES = [':(glob)*', ':(exclude,glob)*.md', 'scripts'];
  */
 export function dartInputs(workspace) {
   return {
-    paths: [...workspace.map((each) => each.dir), ...ROOT_FILES],
+    // core_theme's and core_ui's tests read the token JSON.
+    paths: [...workspace.map((each) => each.dir), 'packages/design-tokens/tokens', ...ROOT_FILES],
     ignored: [],
     // The Flutter version goes into the key too (verify.mjs).
     flutter: true,

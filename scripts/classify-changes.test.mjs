@@ -72,6 +72,14 @@ describe('the change classifier', () => {
       'packages/design-tokens/package.json',
     ])
       assert.match(flags([file]), /\btokens\b/, file);
+    // A generated output alone, such as a merge that resolved one by hand.
+    for (const file of [
+      'packages/core_theme/lib/src/generated/fox_tokens.dart',
+      'packages/core_theme/test/generated/fox_tokens_by_name.dart',
+      'packages/core_ui/lib/src/generated/fox_icons.dart',
+    ])
+      assert.match(flags([file]), /\btokens\b/, file);
+    assert.doesNotMatch(flags(['packages/core_ui/lib/src/fox_icon.dart']), /tokens/);
     assert.doesNotMatch(flags(['packages/design-tokens/CLAUDE.md']), /tokens/);
     assert.doesNotMatch(flags(['apps/admin/src/styles.css']), /tokens/);
   });

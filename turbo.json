@@ -64,6 +64,24 @@
       ],
       "outputs": ["dist/**"]
     },
+    "@fox-drop/design-tokens#test": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/core_theme/lib/src/generated/**",
+        "$TURBO_ROOT$/packages/core_theme/test/generated/**",
+        "$TURBO_ROOT$/packages/core_ui/lib/src/generated/**",
+        "$TURBO_ROOT$/packages/core_ui/lib/src/fox_icon.dart"
+      ],
+      "outputs": [],
+      "passThroughEnv": [
+        "DOCKER_HOST",
+        "DOCKER_TLS_VERIFY",
+        "DOCKER_CERT_PATH",
+        "DOCKER_CONTEXT",
+        "TESTCONTAINERS_*"
+      ]
+    },
     "@fox-drop/infra#test": {
       "dependsOn": ["^transit"],
       "inputs": [
