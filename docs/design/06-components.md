@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chip, badge and field families and the quantity stepper are approved too (2026-12-07). The cards: the owner chose their shape (2026-12-07) and they are rebuilt and checked; they wait for his last look. The other families of wave 1 (progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip, badge, field and card families and the quantity stepper are approved too (2026-12-07). The other families of wave 1 (progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -145,5 +145,5 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
 - No component uses `radius/drop` (3) any more; it leaves «Tokens» with the next publish of the library, which also brings the size of the card's ember (20, not bound to a variable yet).
-- The `selected` card is Claude's proposal: no approved screen uses it yet. It stays or goes with the first flow that chooses between cards.
+- No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - The usage rules of the other families are written here as each is approved.
