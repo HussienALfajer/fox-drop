@@ -1,6 +1,6 @@
 # Phase 6: Tokens and core components
 
-**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button, chip, badge and field families and the quantity stepper are approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
+**Status:** part one, the variables, approved by the owner on 2026-12-07, open to change when a flow needs it. Part two, the core components, is built in Figma: the button, chip, badge, field and card families and the quantity stepper are approved, the others wait for the owner's approval ([`06-components.md`](06-components.md)); nothing is in code yet (Figma first, then code).
 
 The variables were extracted from the approved pilot screens of phase 5 ([`05-direction.md`](05-direction.md)), never predicted. The screens are flat drawings without auto layout, so the spacing was derived from their geometry. A drawn value was adjusted where it was a near-duplicate; no role and no drawn colour was changed.
 
