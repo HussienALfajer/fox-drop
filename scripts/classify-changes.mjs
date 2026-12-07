@@ -61,6 +61,7 @@ const DART_ONLY =
 const CONTRACT =
   /^(scripts\/generate-api\.mjs|openapitools\.json|apps\/server\/scripts\/write-openapi\.mjs|apps\/server\/src\/http\/|packages\/(api-schema|core_api)\/)|^apps\/server\/src\/.*\.controller\.ts$/;
 const SERVER_SOURCE = /^apps\/server\/src\/.*\.ts$/;
+const TOKENS = 'packages/design-tokens/';
 // The check engine: CI's workflow, Turborepo's task graph, verify.mjs and the
 // scripts it runs or imports. A change to one runs every CI job (ciJobs).
 export const CHECK_ENGINE =
@@ -102,6 +103,7 @@ export const NOT_HAND_WRITTEN = [
   /\.freezed\.dart$/i,
   /\.mocks\.dart$/i,
   /(^|\/)migrations\/meta\/[^/]+\.json$/i,
+  /^packages\/design-tokens\/tokens\//i,
   /\.(png|jpe?g|gif|webp|ico|svg|ttf|otf|woff2?)$/i,
   /(^|\/)__snapshots__\/|\.snap$/i,
 ];
@@ -147,6 +149,8 @@ export function classify(files, read = readText) {
       CONTRACT.test(file) ||
       (SERVER_SOURCE.test(file) && !file.endsWith('.test.ts') && declaresSchema(read(file))),
   );
+  // What the design tokens' CSS is generated from: the package's tokens, build and pins.
+  const tokens = files.some((file) => file.startsWith(TOKENS) && !DOCS.test(file));
   return {
     code,
     dart,
@@ -155,6 +159,7 @@ export function classify(files, read = readText) {
     typescript,
     server,
     contract,
+    tokens,
     dartScope: dartScope(files),
   };
 }

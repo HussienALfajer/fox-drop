@@ -78,3 +78,7 @@ It calls the `merchant` route group, serves on port 5174 in development and prev
   a report's order is picked from the live board only (RA §15);
   the statement's PDF layout (the design);
   «تحددها FOX DROP» lacks the contract dates and RA §14.3's restaurant info (name, logo, address, phone, category), as the app's: no route answers them yet (to ask the owner).
+
+## Slice DS.1
+
+- `src/styles.css` loads the design tokens and their Tailwind theme as in the admin panel (`docs/code/apps/admin.md`, «Slice DS.1»): no preflight, no source scanned, no class generated, no screen changed.

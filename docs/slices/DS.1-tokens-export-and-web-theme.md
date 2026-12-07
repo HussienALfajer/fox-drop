@@ -1,6 +1,6 @@
 # DS.1 Tokens export and web theme
 
-Status: Planned · Tier: T1 · Branch: `feat/design-tokens`
+Status: Done · Tier: T1 · Branch: `feat/design-tokens`
 Spec: [`docs/design/README.md`](../design/README.md) "Method" (the four carriers), [`docs/design/rules.md`](../design/rules.md) "Tokens", [`docs/design/06-tokens.md`](../design/06-tokens.md) · Definition of done: the variables of «Fox Drop · Tokens» are in git as DTCG JSON; both web apps load the generated theme with no visible change; `verify` fails on a stale generated file.
 
 Rollout step 2 of the design method, part 1 of 4 (DS.1 → DS.2 → DS.4; DS.3 beside DS.2). The owner put the web theme in this slice (2026-12-08); the Flutter output is DS.2 so that this one stays near the size limit.
@@ -47,13 +47,27 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Not started.
+Done: every layer built, checked and reviewed; the pull request is open.
+
+## Changes from the plan
+
+- **The export is split** (`fox.exportTokens()` for the collections' names and the text styles, `fox.exportTokens('<collection>')` per collection): one result of 53 KB was refused by the connector (48 KB). `save-tokens.mjs` takes a folder of results, one or a list per file.
+- **The package's script is `generate`**, not `build`: a `build` script makes a package one of CI's build and smoke test jobs (`classify-changes.test.mjs`), and this output is committed.
+- **The cycle is real, inside Tailwind's theme layer:** a theme variable named like its token (`--radius-sm: var(--radius-sm)`) is emitted as itself on `:root, :host`; the unlayered `tokens.css` would hide it by the cascade (not under a shadow root's `:host`), so it is avoided rather than relied on (review finding). Rather than moving the light values out of `tokens.css`, `theme.css` has two blocks: colours, radii and weights valued as in `:root` (no `inline`, so the dark roles still win), and spacing, the family and the text styles under `@theme inline`, pointing at their tokens. `tokens.css` keeps every token.
+- **Spacing classes keep the token's group:** `p-space-16`, `size-size-24`; the palette and the strokes have no class. Everything is in `docs/code/packages/design-tokens.md`.
+- `@source` is `none` in both apps: Tailwind's automatic scan would have generated classes for words already in the screens (`hidden`, `table`), a restyle.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Full check (the slice touches `verify.mjs`): <summary line>
-- Review: <reviewer findings fixed; deferred to the backlog>
+- Red phase: the four test files failed for the right reason (modules missing, the `tokens` flag absent, `packages/design-tokens/tokens/` not guarded), then were locked.
+- First export: `node scripts/figma/save-tokens.mjs <folder>` → `changed: palette.json, color.light.json, color.dark.json, scale.json, type.json, text-styles.json`; a second run → `no change`. 23 palette colours, 28 roles in two modes, 34 scale tokens, 30 type tokens, 21 text styles, as `06-tokens.md`.
+- `node --test scripts/figma/save-tokens.test.mjs`: 10 pass; `packages/design-tokens` `node --test`: 7 pass (the theme compiled by Tailwind 4.3.5: every token class present, the defaults gone, no variable defined as itself).
+- The admin panel's build: its CSS gains the token variables only (4.6 KB, `:root` and `[data-theme=dark]`), no utility and no preflight.
+- `node scripts/verify.mjs --changed` (final tree): `verify: the checks of the change passed` (tokens generated and current, hooks and scripts, Prettier, Turborepo lint, type check, build and smoke tests of both web apps, server tests).
+- Full check (`pnpm verify`, the slice touches `verify.mjs`): every step passed (the design tokens, hooks and scripts, Prettier, Turborepo, server tests, localizations, Dart analyze) but two, both from `pnpm generate:api` on Windows: `dart format` could not overwrite some generated `core_api` files (error 1224, a file mapped by another process), so the contract and Dart format steps saw unformatted files. Reproduced alone (`verify.mjs contract`); `openapi.json` unchanged; the files restored from git; in the backlog. CI regenerates on Linux.
+- Review (T1, `reviewer`, two rounds): no blocking finding; three minor fixed (the cycle note, stale files kept by save-tokens, a crash on an unpacked result); one deferred to the backlog (tests for the new refusals: the test file was locked).
+
+What the owner can try (after the merge): open the admin panel and the owner portal; they look exactly as before.
 
 ## Before deploying
 
@@ -67,3 +81,5 @@ Nothing new: the admin panel and the owner portal look as before.
 
 - The theme choice on the web (an attribute `data-theme`, no system rule) stays until a web flow of phase 7 decides it.
 - Out of scope: the raw-value checks and the ratchet (rollout step 3), any web component, any change in Figma.
+- `font/family/base` holds **Noto Sans Arabic** on 2026-12-08 (the stand-in; CoFo Sans Pro Arabic is switched in the Figma desktop app). DS.4 needs it.
+- DTCG's typography wants `lineHeight` as a ratio; ours references the px line-height variable it is bound to in Figma. DS.2's Flutter format reads it as px.

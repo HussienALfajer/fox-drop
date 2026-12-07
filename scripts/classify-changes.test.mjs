@@ -64,6 +64,18 @@ describe('the change classifier', () => {
     assert.equal(flags(['infra/centrifugo/config.yaml']), 'code build typescript server');
   });
 
+  it('regenerates the design tokens after a change to their package only', () => {
+    for (const file of [
+      'packages/design-tokens/tokens/color.light.json',
+      'packages/design-tokens/build.mjs',
+      'packages/design-tokens/formats/css.mjs',
+      'packages/design-tokens/package.json',
+    ])
+      assert.match(flags([file]), /\btokens\b/, file);
+    assert.doesNotMatch(flags(['packages/design-tokens/CLAUDE.md']), /tokens/);
+    assert.doesNotMatch(flags(['apps/admin/src/styles.css']), /tokens/);
+  });
+
   it('regenerates the contract only after a route or schema change', () => {
     const service = 'apps/server/src/modules/ordering/orders.service.ts';
     assert.doesNotMatch(flags([service]), /contract/);

@@ -1,0 +1,338 @@
+{
+  "palette": {
+    "amber": {
+      "50": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteAmber50",
+              "WEB": "var(--palette-amber-50)",
+              "iOS": "paletteAmber50"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 0.9451, 0.8157], "hex": "#fff1d0" }
+      },
+      "300": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteAmber300",
+              "WEB": "var(--palette-amber-300)",
+              "iOS": "paletteAmber300"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.949, 0.7059, 0.2549], "hex": "#f2b441" }
+      },
+      "700": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteAmber700",
+              "WEB": "var(--palette-amber-700)",
+              "iOS": "paletteAmber700"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.6039, 0.3569, 0], "hex": "#9a5b00" }
+      },
+      "950": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteAmber950",
+              "WEB": "var(--palette-amber-950)",
+              "iOS": "paletteAmber950"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2, 0.1451, 0.0392], "hex": "#33250a" }
+      }
+    },
+    "black": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "paletteBlack",
+            "WEB": "var(--palette-black)",
+            "iOS": "paletteBlack"
+          },
+          "scopes": []
+        }
+      },
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [0.0549, 0.0549, 0.0549], "hex": "#0e0e0e" }
+    },
+    "blue": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "paletteBlue",
+            "WEB": "var(--palette-blue)",
+            "iOS": "paletteBlue"
+          },
+          "scopes": []
+        }
+      },
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [0.0118, 0.2588, 0.5569], "hex": "#03428e" }
+    },
+    "green": {
+      "50": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGreen50",
+              "WEB": "var(--palette-green-50)",
+              "iOS": "paletteGreen50"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.898, 0.9569, 0.9176], "hex": "#e5f4ea" }
+      },
+      "300": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGreen300",
+              "WEB": "var(--palette-green-300)",
+              "iOS": "paletteGreen300"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.3608, 0.7882, 0.5412], "hex": "#5cc98a" }
+      },
+      "700": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGreen700",
+              "WEB": "var(--palette-green-700)",
+              "iOS": "paletteGreen700"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.4824, 0.2353], "hex": "#1e7b3c" }
+      },
+      "950": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGreen950",
+              "WEB": "var(--palette-green-950)",
+              "iOS": "paletteGreen950"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0588, 0.1647, 0.102], "hex": "#0f2a1a" }
+      }
+    },
+    "grey": {
+      "700": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGrey700",
+              "WEB": "var(--palette-grey-700)",
+              "iOS": "paletteGrey700"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2118, 0.2118, 0.2118], "hex": "#363636" }
+      },
+      "900": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteGrey900",
+              "WEB": "var(--palette-grey-900)",
+              "iOS": "paletteGrey900"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1098, 0.1098], "hex": "#1c1c1c" }
+      }
+    },
+    "ivory": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "paletteIvory",
+            "WEB": "var(--palette-ivory)",
+            "iOS": "paletteIvory"
+          },
+          "scopes": []
+        }
+      },
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [1, 0.9804, 0.9294], "hex": "#fffaed" }
+    },
+    "orange": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "paletteOrange",
+            "WEB": "var(--palette-orange)",
+            "iOS": "paletteOrange"
+          },
+          "scopes": []
+        }
+      },
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [1, 0.4314, 0.1922], "hex": "#ff6e31" }
+    },
+    "red": {
+      "50": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteRed50",
+              "WEB": "var(--palette-red-50)",
+              "iOS": "paletteRed50"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.9922, 0.9255, 0.9176], "hex": "#fdecea" }
+      },
+      "300": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteRed300",
+              "WEB": "var(--palette-red-300)",
+              "iOS": "paletteRed300"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 0.502, 0.5333], "hex": "#ff8088" }
+      },
+      "600": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteRed600",
+              "WEB": "var(--palette-red-600)",
+              "iOS": "paletteRed600"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.7686, 0.1569, 0.1098], "hex": "#c4281c" }
+      },
+      "950": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteRed950",
+              "WEB": "var(--palette-red-950)",
+              "iOS": "paletteRed950"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2275, 0.0706, 0.0863], "hex": "#3a1216" }
+      }
+    },
+    "sand": {
+      "200": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteSand200",
+              "WEB": "var(--palette-sand-200)",
+              "iOS": "paletteSand200"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.9176, 0.8745, 0.7882], "hex": "#eadfc9" }
+      },
+      "300": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteSand300",
+              "WEB": "var(--palette-sand-300)",
+              "iOS": "paletteSand300"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8784, 0.8235, 0.7059], "hex": "#e0d2b4" }
+      },
+      "500": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteSand500",
+              "WEB": "var(--palette-sand-500)",
+              "iOS": "paletteSand500"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.7216, 0.698, 0.651], "hex": "#b8b2a6" }
+      }
+    },
+    "slate": {
+      "500": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "paletteSlate500",
+              "WEB": "var(--palette-slate-500)",
+              "iOS": "paletteSlate500"
+            },
+            "scopes": []
+          }
+        },
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.3569, 0.4196, 0.549], "hex": "#5b6b8c" }
+      }
+    },
+    "white": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": {
+            "ANDROID": "paletteWhite",
+            "WEB": "var(--palette-white)",
+            "iOS": "paletteWhite"
+          },
+          "scopes": []
+        }
+      },
+      "$type": "color",
+      "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+    }
+  }
+}

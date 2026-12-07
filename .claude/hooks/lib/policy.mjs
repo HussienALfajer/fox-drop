@@ -41,6 +41,8 @@ const GENERATED = [
   /\.mocks\.dart$/i,
   // drizzle-kit's snapshots and journal
   /(^|\/)migrations\/meta\/[^/]+\.json$/i,
+  // the design tokens, written by scripts/figma/save-tokens.mjs from «Fox Drop · Tokens»
+  /^packages\/design-tokens\/tokens\//i,
 ];
 
 /**

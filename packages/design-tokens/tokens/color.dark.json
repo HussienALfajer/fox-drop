@@ -1,0 +1,404 @@
+{
+  "color": {
+    "bg": {
+      "brand": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgBrand",
+              "WEB": "var(--color-bg-brand)",
+              "iOS": "colorBgBrand"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.orange}"
+      },
+      "canvas": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgCanvas",
+              "WEB": "var(--color-bg-canvas)",
+              "iOS": "colorBgCanvas"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.black}"
+      },
+      "danger": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgDanger",
+              "WEB": "var(--color-bg-danger)",
+              "iOS": "colorBgDanger"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.red.600}"
+      },
+      "danger-subtle": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgDangerSubtle",
+              "WEB": "var(--color-bg-danger-subtle)",
+              "iOS": "colorBgDangerSubtle"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.red.950}"
+      },
+      "inset": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgInset",
+              "WEB": "var(--color-bg-inset)",
+              "iOS": "colorBgInset"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.black}"
+      },
+      "on-selected": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgOnSelected",
+              "WEB": "var(--color-bg-on-selected)",
+              "iOS": "colorBgOnSelected"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.black}"
+      },
+      "selected": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgSelected",
+              "WEB": "var(--color-bg-selected)",
+              "iOS": "colorBgSelected"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.ivory}"
+      },
+      "success-subtle": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgSuccessSubtle",
+              "WEB": "var(--color-bg-success-subtle)",
+              "iOS": "colorBgSuccessSubtle"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.green.950}"
+      },
+      "surface": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgSurface",
+              "WEB": "var(--color-bg-surface)",
+              "iOS": "colorBgSurface"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.grey.900}"
+      },
+      "track": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgTrack",
+              "WEB": "var(--color-bg-track)",
+              "iOS": "colorBgTrack"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.grey.700}"
+      },
+      "warning-subtle": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBgWarningSubtle",
+              "WEB": "var(--color-bg-warning-subtle)",
+              "iOS": "colorBgWarningSubtle"
+            },
+            "scopes": ["FRAME_FILL", "SHAPE_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.amber.950}"
+      }
+    },
+    "border": {
+      "accent": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderAccent",
+              "WEB": "var(--color-border-accent)",
+              "iOS": "colorBorderAccent"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.orange}"
+      },
+      "danger": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderDanger",
+              "WEB": "var(--color-border-danger)",
+              "iOS": "colorBorderDanger"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.red.300}"
+      },
+      "default": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderDefault",
+              "WEB": "var(--color-border-default)",
+              "iOS": "colorBorderDefault"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.grey.700}"
+      },
+      "divider": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderDivider",
+              "WEB": "var(--color-border-divider)",
+              "iOS": "colorBorderDivider"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.grey.700}"
+      },
+      "selected": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderSelected",
+              "WEB": "var(--color-border-selected)",
+              "iOS": "colorBorderSelected"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.ivory}"
+      },
+      "strong": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorBorderStrong",
+              "WEB": "var(--color-border-strong)",
+              "iOS": "colorBorderStrong"
+            },
+            "scopes": ["STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.sand.500}"
+      }
+    },
+    "icon": {
+      "brand": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorIconBrand",
+              "WEB": "var(--color-icon-brand)",
+              "iOS": "colorIconBrand"
+            },
+            "scopes": ["SHAPE_FILL", "STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.orange}"
+      },
+      "default": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorIconDefault",
+              "WEB": "var(--color-icon-default)",
+              "iOS": "colorIconDefault"
+            },
+            "scopes": ["SHAPE_FILL", "STROKE_COLOR"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.sand.500}"
+      }
+    },
+    "text": {
+      "accent": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextAccent",
+              "WEB": "var(--color-text-accent)",
+              "iOS": "colorTextAccent"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.orange}"
+      },
+      "danger": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextDanger",
+              "WEB": "var(--color-text-danger)",
+              "iOS": "colorTextDanger"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.red.300}"
+      },
+      "on-brand": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextOnBrand",
+              "WEB": "var(--color-text-on-brand)",
+              "iOS": "colorTextOnBrand"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.white}"
+      },
+      "on-danger": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextOnDanger",
+              "WEB": "var(--color-text-on-danger)",
+              "iOS": "colorTextOnDanger"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.white}"
+      },
+      "on-selected": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextOnSelected",
+              "WEB": "var(--color-text-on-selected)",
+              "iOS": "colorTextOnSelected"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.black}"
+      },
+      "primary": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextPrimary",
+              "WEB": "var(--color-text-primary)",
+              "iOS": "colorTextPrimary"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.ivory}"
+      },
+      "secondary": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextSecondary",
+              "WEB": "var(--color-text-secondary)",
+              "iOS": "colorTextSecondary"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.sand.500}"
+      },
+      "success": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextSuccess",
+              "WEB": "var(--color-text-success)",
+              "iOS": "colorTextSuccess"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.green.300}"
+      },
+      "warning": {
+        "$extensions": {
+          "com.figma": {
+            "codeSyntax": {
+              "ANDROID": "colorTextWarning",
+              "WEB": "var(--color-text-warning)",
+              "iOS": "colorTextWarning"
+            },
+            "scopes": ["TEXT_FILL"]
+          }
+        },
+        "$type": "color",
+        "$value": "{palette.amber.300}"
+      }
+    }
+  }
+}

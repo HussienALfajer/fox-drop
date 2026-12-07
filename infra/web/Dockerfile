@@ -10,8 +10,11 @@ RUN npm install --global "$(node -p "require('./package.json').packageManager")"
 COPY apps/admin/package.json apps/admin/
 COPY apps/merchant-portal/package.json apps/merchant-portal/
 COPY packages/api-schema/package.json packages/api-schema/
+COPY packages/design-tokens/package.json packages/design-tokens/
 RUN pnpm install --frozen-lockfile --filter @fox-drop/admin... --filter @fox-drop/merchant-portal...
 COPY packages/api-schema packages/api-schema
+# Its committed CSS (generated/), which both apps' styles.css import.
+COPY packages/design-tokens packages/design-tokens
 COPY apps/admin apps/admin
 COPY apps/merchant-portal apps/merchant-portal
 RUN pnpm --filter @fox-drop/admin --filter @fox-drop/merchant-portal build

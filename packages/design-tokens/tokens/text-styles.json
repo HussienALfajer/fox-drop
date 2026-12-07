@@ -1,0 +1,255 @@
+{
+  "text": {
+    "body": {
+      "lg": {
+        "$description": "Money line labels, search placeholder (drawn 14 Regular and 14 Medium).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.medium}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.14}"
+        }
+      },
+      "md": {
+        "$description": "Descriptions, note placeholder, dish names under a small photo (drawn 13 Regular and 13 Medium).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.13}",
+          "fontWeight": "{font.weight.medium}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.13}"
+        }
+      },
+      "md-underline": {
+        "$description": "The inline link: body/md with an underline 4 px below the baseline, 1.5 px thick, no skip-ink, so it clears the dots of the Arabic letters.",
+        "$extensions": {
+          "com.figma": {
+            "textDecoration": {
+              "line": "underline",
+              "offset": { "unit": "px", "value": 4 },
+              "skipInk": false,
+              "thickness": { "unit": "px", "value": 1.5 }
+            }
+          }
+        },
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.13}",
+          "fontWeight": "{font.weight.medium}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.13}"
+        }
+      },
+      "sm": {
+        "$description": "Secondary lines: cuisine, rating, distance, time since.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.medium}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.12}"
+        }
+      },
+      "xs": {
+        "$description": "Captions (drawn 10 and 11, Regular and Medium).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.11}",
+          "fontWeight": "{font.weight.medium}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.11}"
+        }
+      }
+    },
+    "heading": {
+      "lg": {
+        "$description": "Section and card titles, column titles, order numbers; prices and times in number cards.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.20}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.20}"
+        }
+      },
+      "md": {
+        "$description": "Sub-section titles; labels of large buttons; prices on menu tiles (drawn 17 and 18).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.18}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.18}"
+        }
+      },
+      "sm": {
+        "$description": "Option group titles, column titles on web, small prices, the send button (drawn 15 and 16).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.16}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.16}"
+        }
+      },
+      "xl": {
+        "$description": "Restaurant and item name; page title on web (drawn 22 and 24).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.24}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.24}"
+        }
+      },
+      "xs": {
+        "$description": "Prices in a cart line, quantities on the board, compact buttons on web.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.14}"
+        }
+      }
+    },
+    "label": {
+      "lg": {
+        "$description": "Chips, step numbers, count badges, status lines (drawn 13 SemiBold and 13 Bold).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.13}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.13}"
+        }
+      },
+      "md": {
+        "$description": "Small buttons, tab labels, links, compact rows on web (drawn 12 SemiBold and 12 Bold).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.12}"
+        }
+      },
+      "sm": {
+        "$description": "Badges and hints (drawn 11 SemiBold and 11 Bold).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.11}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.11}"
+        }
+      }
+    },
+    "numeral": {
+      "2xl": {
+        "$description": "The amount due in the captain app.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.60}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.60}"
+        }
+      },
+      "lg": {
+        "$description": "The change for the customer in the captain app.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.40}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.40}"
+        }
+      },
+      "md": {
+        "$description": "Counts in the admin panel, amounts typed in the captain app (drawn 30 and 32).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.32}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.32}"
+        }
+      },
+      "sm": {
+        "$description": "Timers on the restaurant board and in the admin queue (drawn 26 and 28).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.28}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.28}"
+        }
+      },
+      "xl": {
+        "$description": "The cart total.",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.48}",
+          "fontWeight": "{font.weight.black}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.48}"
+        }
+      }
+    },
+    "title": {
+      "lg": {
+        "$description": "Screen title in a top bar (drawn 17).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.18}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.18}"
+        }
+      },
+      "md": {
+        "$description": "Address, primary button label, field label, the stepper (drawn 15 and 16).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.16}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.16}"
+        }
+      },
+      "sm": {
+        "$description": "Dish names, list rows, navigation rows (drawn 14 Bold and 14 SemiBold).",
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.bold}",
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": "{font.line-height.14}"
+        }
+      }
+    }
+  }
+}

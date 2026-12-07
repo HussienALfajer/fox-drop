@@ -1,0 +1,8 @@
+/* The design tokens (packages/design-tokens) and Tailwind's utilities of them, without preflight,
+   which would restyle every screen. No source is scanned yet (source(none)), so no class is
+   generated until a screen is built on the tokens. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '@fox-drop/design-tokens/tokens.css';
+@import '@fox-drop/design-tokens/theme.css';

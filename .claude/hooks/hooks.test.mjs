@@ -99,8 +99,12 @@ describe('checkEdit', () => {
       'pubspec.lock',
       'apps/server/migrations/meta/_journal.json',
       'apps/server/migrations/meta/0150_snapshot.json',
+      // written by scripts/figma/save-tokens.mjs from the export of «Fox Drop · Tokens»
+      'packages/design-tokens/tokens/color.light.json',
+      'packages/design-tokens/generated/tokens.css',
     ])
       assert.match(checkEdit(p, branchOnly) ?? '', /generated/, p);
+    assert.equal(checkEdit('packages/design-tokens/build.mjs', merged), null);
   });
 
   it('protects merged migrations but not ones still on the branch', () => {
