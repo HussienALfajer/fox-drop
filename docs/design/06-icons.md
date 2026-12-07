@@ -34,7 +34,7 @@ The recipe, the same for every icon:
 | Cut ember    | An icon with one long outline, at least 42 units: search, heart, clock, pin, bag, phone, alert                 | 10 units long, so never more than about a quarter of its outline; a gap of 3.1 units between the centre of each end and the rest, which leaves about 0.6 px clear at size 16, 1.6 at 24 |
 | Joined ember | An icon of one or two strokes, or one built from several short parts where no outline is long enough for a cut | No gap. On a stroke: its last 7 units, at the end nearest the top right; on an arrow or a chevron that is the upper arm of the head. On a built icon: one whole part, chosen by hand    |
 
-The whole part of a built icon is the one that says something and sits high in the drawing: the lid of the bin, the head of the pen, the front wheel of the scooter (the owner's choice, 2026-12-07). It is 7 to 19 units long. A base line or an inner detail never carries the ember.
+The whole part of a built icon is the one that says most about the object: the lid of the bin, the head of the pen, the front wheel of the scooter (the owner's choice, 2026-12-07). It is 7 to 19 units long. A base line or an inner detail never carries the ember.
 
 **Layers and colour.** Each icon is two layers, `glyph` and `ember`. Their colours come as a pair chosen by the place (owner, 2026-12-07):
 
