@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** the button family is approved by the owner (2026-12-07). The chips: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (badges, fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
+**Status:** the button family is approved by the owner (2026-12-07). The chip family is approved too (2026-12-07). The badges: the owner chose their shape (2026-12-07) and the family is rebuilt and checked; it waits for his last look. The other families of wave 1 (fields, stepper, cards, progress, basics) are built in Figma and wait for his approval. Nothing is in code yet.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md). This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
@@ -71,8 +71,25 @@ Page «Chip»: the two sets with the name of every variant above it, and the boa
 
 States, the same for both: **pressed** is a `bg/track` fill; **focused** is the buttons' ring; **disabled** is the buttons' look (`bg/track`, `text/secondary`, no outline). A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule.
 
+## Badges
+
+Page «Badge»: the five sets with the name of every variant above it, and the board «Badges · dark».
+
+**A badge is read, never pressed.** So the square corner stays the sign of an action or of «you are here» (owner, 2026-12-07, from six options): the current step and the status strip take it, and every other badge is a pill or a circle.
+
+| Badge          | Look                                                                                       | Used for                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `Count badge`  | A circle, 24 or 20. Tones `brand`, `dark`, `light`                                         | A count on an icon or a tab. `light` only on a selected or a coloured surface                               |
+| `Step badge`   | 40 or 28. The current step has the buttons' shape in orange; done and upcoming are circles | The steps of an order or of a task. A done step shows a check                                               |
+| `Status badge` | A pill, 24, with a dot. `subtle` or `solid`; danger, warning, success, neutral             | The state of an order, a restaurant or a captain. `solid` only for the one state that needs action now      |
+| `Tag`          | A pill, 28, with an optional icon. `outline` or `filled`                                   | A fact about an item: «توصيل 25 دقيقة». `filled` is an inset on a white card; `outline` goes on any surface |
+| `Status strip` | Full width, the buttons' shape, with an icon and an optional action                        | A message about the whole screen or order. The success tone shows a check; the others the alert icon        |
+
+A status always says its state in words: the colour and the dot only support them.
+
 ## Open
 
+- White on orange at 11 to 14 px (2.79): the `brand` count and the small current step fall outside the accepted exception (bold labels of 16 px or larger). The owner decides.
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - The inline link has no text style yet: a text style overrides the underline, so «Tokens» needs an underlined body style. It goes with the next publish of the library.
 - `radius/drop` (3) stays in «Tokens» for the cards only; whether they take the square corner too is decided with that family.
