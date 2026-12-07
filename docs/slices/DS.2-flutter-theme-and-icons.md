@@ -41,7 +41,15 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Not started.
+Built and tested; `verify --changed`, review and the pull request next.
+
+## Deviations from the plan
+
+- `icons.json` lives at `packages/design-tokens/tokens/icons.json`, not beside `tokens/`: the edit guard and the size count already treat `tokens/` as generated.
+- The build does not run `dart format`: CI's format job, where the tokens step runs, has no Dart SDK. `formats/dart.mjs` writes the text as the formatter does (`fits`), and the workspace's `dart format` check is the backstop.
+- `packages/core_theme/test/generated/fox_tokens_by_name.dart` is generated too, so that the Dart test can compare every value with the JSON (Dart has no reflection).
+- The underline of `body/md-underline`: Flutter's `TextStyle` has no offset and its thickness is a factor of the font's; the style is underlined and the 4 px offset and 1.5 px thickness are constants for the Link widget (DS.4).
+- The locked `fox_icon_test.dart` was corrected (2026-12-08): colours are compared by their 8-bit value, because `Paint` stores float32 (owner's approval); then, in the same harness, the test app's theme animation was set to zero, so that a theme changed between two pumps applies at once (reported to the owner in the slice's report), and its helper became private for a lint. No assertion was removed or loosened.
 
 ## Evidence
 

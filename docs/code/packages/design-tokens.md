@@ -1,19 +1,22 @@
 # packages/design-tokens
 
-The design tokens approved in Figma («Fox Drop · Tokens», [`docs/design/06-tokens.md`](../../design/06-tokens.md)) as DTCG 2025.10 JSON, and the themes generated from them. Built in slice DS.1 ([`docs/slices/DS.1-tokens-export-and-web-theme.md`](../../slices/DS.1-tokens-export-and-web-theme.md)); the Flutter theme comes in DS.2.
+The design tokens approved in Figma («Fox Drop · Tokens», [`docs/design/06-tokens.md`](../../design/06-tokens.md)) as DTCG 2025.10 JSON, and the themes generated from them. Built in slice DS.1 ([`docs/slices/DS.1-tokens-export-and-web-theme.md`](../../slices/DS.1-tokens-export-and-web-theme.md)); the Flutter theme and the icons in DS.2 ([`docs/slices/DS.2-flutter-theme-and-icons.md`](../../slices/DS.2-flutter-theme-and-icons.md)).
 
 ## Layout
 
-- `tokens/`: `palette.json`, `color.light.json`, `color.dark.json`, `scale.json`, `type.json`, `text-styles.json`. Written only by `scripts/figma/save-tokens.mjs` (the edit guard refuses a hand edit).
-- `build.mjs` (`pnpm --filter @fox-drop/design-tokens generate`; not `build`, which would make it one of CI's build jobs): Style Dictionary 5 reads and resolves the JSON, one colour mode at a time; the formats are the package's own (`formats/css.mjs`, `formats/tailwind.mjs`), no built-in one.
+- `tokens/`: `palette.json`, `color.light.json`, `color.dark.json`, `scale.json`, `type.json`, `text-styles.json`, and `icons.json` (the path data of each icon's `glyph` and `ember`, from «Fox Drop · Components»; under `tokens/` rather than beside it, so the edit guard and the pull request size count treat it as generated). Written only by `scripts/figma/save-tokens.mjs` (the edit guard refuses a hand edit).
+- `build.mjs` (`pnpm --filter @fox-drop/design-tokens generate`; not `build`, which would make it one of CI's build jobs): Style Dictionary 5 reads and resolves the JSON, one colour mode at a time; the formats are the package's own (`formats/css.mjs`, `formats/tailwind.mjs`, `formats/dart.mjs`, `formats/icons.mjs`), no built-in one. `build(repository)` writes every output at its place under the repository (the test passes a temporary folder).
 - `generated/tokens.css` and `generated/theme.css`, exported as `@fox-drop/design-tokens/tokens.css` and `/theme.css`. `verify` regenerates them and fails when the committed ones are stale (`tokensSteps` in `scripts/verify.mjs`: with `--changed` after a change under the package, in CI with the format job).
-- `test/build.test.mjs`: the CSS against the JSON, and the theme compiled by Tailwind.
+- The Dart of `packages/core_theme` (`lib/src/generated/`, `test/generated/`) and `packages/core_ui/lib/src/generated/fox_icons.dart`: see `docs/code/packages/core_theme.md` and `core_ui.md`. The same `tokensSteps` checks them; no Dart SDK is needed.
+- `test/build.test.mjs`: the CSS against the JSON, the theme compiled by Tailwind, and the Dart text against the JSON (every role in both modes, every scale and text style, every icon; a missing or colliding name fails).
 
 ## Updating the tokens
 
 1. In «Fox Drop · Tokens», one `use_figma` call: `prelude.js`, `export-tokens.js`, then `return await fox.exportTokens();` for the collections' names and the text styles, and `fox.exportTokens('<collection>')` for each collection (one result over 48 KB is refused by the connector; a list of all five fit on 2026-12-08, 35 KB).
 2. Save each result as it came back into one folder outside the repository (a file may hold one result or a list).
-3. `node scripts/figma/save-tokens.mjs <folder>`, then the build; commit the JSON and the CSS together.
+3. `node scripts/figma/save-tokens.mjs <folder>`, then the build; commit the JSON, the CSS and the Dart together.
+
+The icons: in «Fox Drop · Components», one `use_figma` call of `prelude.js`, `export-icons.js` and `return await fox.exportIcons();` (18 icons, 9 KB). Save the result in the same way; save-tokens writes `icons.json` from it, alone or with the token results, and refuses a result that reports a problem (a layer that is not a vector, a fill, a layer missing).
 
 ## What was decided
 

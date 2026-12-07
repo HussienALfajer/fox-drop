@@ -18,7 +18,9 @@ workspace:
   - packages/core_push
   - packages/core_realtime
   - packages/core_storage
+  - packages/core_theme
   - packages/core_time
+  - packages/core_ui
 
 dev_dependencies:
   lints: 6.1.0
