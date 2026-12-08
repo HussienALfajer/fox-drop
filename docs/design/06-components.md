@@ -20,7 +20,7 @@ Page «Button»: the four sets with the name of every variant above it, and the 
 - **Disabled:** one look for every kind: a `bg/track` fill, a `text/secondary` label, no outline. A kind without a fill stays unfilled with a `text/secondary` label.
 - **Loading:** three dots in the label's colour; the button keeps its width.
 - **Icon inside a button:** its glyph takes the label's colour and its ember follows [`06-icons.md`](06-icons.md).
-- **Touch:** a button smaller than 48 px still gets a 48 px touch area in code.
+- **Touch:** a button smaller than 48 px still gets a 48 px touch area in code; an inline link keeps the height of its line ([`rules.md`](rules.md), "Components").
 
 ### Button
 
