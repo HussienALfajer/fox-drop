@@ -44,7 +44,6 @@ import {
   turboScope,
 } from './classify-changes.mjs';
 import { recordGreen, treeState } from './green-tree.mjs';
-import { run as checkRawValues } from './raw-values.mjs';
 import { serverTestScope } from './server-test-readers.mjs';
 import {
   changedDartPackages,
@@ -555,8 +554,9 @@ const SCRIPT_TESTS = {
 function formatSteps(files) {
   const steps = [
     { name: 'Instruction file sizes', check: checkInstructionSizes },
-    // A new raw colour, size or text style in the apps' code (docs/design/rules.md "Code").
-    { name: 'Raw design values', check: () => checkRawValues().errors.join('\n') || null },
+    // A new raw colour, size or text style in the apps' code (docs/design/rules.md "Code"):
+    // a check, run as a command, not part of the check engine (classify-changes).
+    { name: 'Raw design values', command: 'node scripts/raw-values.mjs' },
     SCRIPT_TESTS,
   ];
   if (!files) return [...steps, { name: 'Prettier', command: 'pnpm exec prettier --check .' }];

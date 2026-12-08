@@ -58,6 +58,11 @@ describe('scanSource, Dart', () => {
     assert.deepEqual(kinds(DART, text), ['1 type', '3 type', '4 type']);
   });
 
+  it('finds a theme read through a variable (DS.5 review)', () => {
+    const text = 'final theme = Theme.of(context);\ntheme.colorScheme.primary;\ntheme.textTheme;';
+    assert.deepEqual(kinds(DART, text), ['2 material', '3 material']);
+  });
+
   it('finds the Material defaults that bypass the tokens', () => {
     const text = [
       'Icon(Icons.add)',
@@ -103,6 +108,16 @@ describe('scanSource, web', () => {
       "const d = '#not-a-colour';",
     ].join('\n');
     assert.deepEqual(kinds(TSX, text), ['1 colour', '2 colour', '3 colour']);
+  });
+
+  it('finds lengths and colours inside a style string (DS.5 review)', () => {
+    const text = [
+      "<div style={{ padding: '8px 16px' }} />",
+      "<div style={{ border: '1px solid #ccc' }} />",
+      "<div style={{ width: 'calc(100% - 12px)', height: '100%' }} />",
+      "<div style={{ margin: 'var(--space-4)' }} />",
+    ].join('\n');
+    assert.deepEqual(kinds(TSX, text), ['1 size', '2 size', '2 colour', '3 size']);
   });
 
   it('finds Tailwind arbitrary values and style numbers', () => {
@@ -256,6 +271,10 @@ describe('run, on a git repository', () => {
     assert.match(run({ cwd: repo }).errors.join('\n'), /core_ui/);
     rmSync(path.join(repo, 'packages/core_ui'), { recursive: true });
     writeFileSync(path.join(repo, ALLOWLIST), JSON.stringify({ [A]: 1 }, null, 2) + '\n');
+  });
+
+  it('fails when the base ref is required and missing', () => {
+    assert.throws(() => run({ cwd: repo, base: 'origin/gone', requireBase: true }), /missing/);
   });
 
   it('carries the entry of a file renamed by git to its new path', () => {

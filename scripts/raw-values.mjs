@@ -102,6 +102,8 @@ const DART_RULES = [
   { kind: 'type', re: /\bfontFamily\s*:/g },
   { kind: 'material', re: /\bIcons\.\w+/g },
   { kind: 'material', re: /\bTheme\.of\([^()]*\)\s*\.\s*(?:colorScheme|textTheme)\b/g },
+  // the same read through a variable: `final theme = Theme.of(context); theme.colorScheme`
+  { kind: 'material', re: /(?<!\bTheme\.of\([^()]*\)\s*)\.\s*(?:colorScheme|textTheme)\b/g },
   { kind: 'material', re: /\bThemeData\s*\(/g },
 ];
 
@@ -111,10 +113,10 @@ const LENGTH = new RegExp(String.raw`(?<![\w.#-])(${NUMBER})(?:px|rem|em)\b`, 'g
 // `p-[13px]`; not `w-[var(--x)]` and not a variant such as `data-[state=open]:`
 const ARBITRARY = /(?<![\w-])-?[a-z][\w-]*-\[(?!var\(|--)[^\]\s]+\](?!:)/g;
 const STYLE_OBJECT = /\bstyle\s*=\s*\{\{([\s\S]*?)\}\}/g;
-const STYLE_VALUE = new RegExp(
-  String.raw`\w\s*:\s*(?:(${NUMBER})(?=\s*[,}\n]|\s*$)|['"\`](${NUMBER})(?:px|rem|em|vh|vw|%)['"\`])`,
-  'g',
-);
+const STYLE_NUMBER = new RegExp(String.raw`\w\s*:\s*(${NUMBER})(?=\s*[,}\n]|\s*$)`, 'g');
+const STYLE_STRING = /\w\s*:\s*(['"`])([^'"`]*)\1/g;
+const STYLE_LENGTH = new RegExp(String.raw`(?<![\w.#-])(${NUMBER})(?:px|rem|em|vh|vw)(?!\w)`, 'g');
+const EMBEDDED_HEX = /#[0-9a-f]{3,8}\b/i;
 
 const withoutVariables = (value) => {
   let text = value;
@@ -147,9 +149,18 @@ function scanScript(code, strings) {
     for (const { m, index } of matches(ARBITRARY, value, start + 1))
       found.push({ kind: 'size', index, text: m[0] });
   }
-  for (const { m, index } of matches(STYLE_OBJECT, code))
-    for (const { m: value } of matches(STYLE_VALUE, m[1]))
-      if (nonZero(value[1] ?? value[2])) found.push({ kind: 'size', index, text: value[0] });
+  for (const { m, index } of matches(STYLE_OBJECT, code)) {
+    for (const { m: value } of matches(STYLE_NUMBER, m[1]))
+      if (nonZero(value[1])) found.push({ kind: 'size', index, text: value[0] });
+    // A whole hex colour is counted with the strings above; '1px solid #ccc' is not.
+    for (const { m: value } of matches(STYLE_STRING, m[1])) {
+      const inner = withoutVariables(value[2]);
+      if ([...inner.matchAll(STYLE_LENGTH)].some((length) => nonZero(length[1])))
+        found.push({ kind: 'size', index, text: value[0] });
+      if (!HEX.test(value[2].trim()) && EMBEDDED_HEX.test(inner))
+        found.push({ kind: 'colour', index, text: value[0] });
+    }
+  }
   return found;
 }
 
@@ -189,11 +200,16 @@ export function scanSource(file, text) {
 
 // ---------------------------------------------------------------- the allowlist
 
-const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+const git = (cwd, ...args) =>
+  spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 function trackedFiles(cwd) {
-  return git(cwd, 'ls-files', '--cached', '--others', '--exclude-standard')
-    .stdout.split(/\r?\n/)
+  // -z: unquoted paths, so a non-ASCII name is scanned too.
+  const listed = git(cwd, 'ls-files', '-z', '--cached', '--others', '--exclude-standard');
+  if (listed.error || listed.status !== 0)
+    throw new Error(`git ls-files failed: ${listed.error?.message ?? listed.stderr}`);
+  return listed.stdout
+    .split('\0')
     .filter((file) => file && inScope(file) && existsSync(path.join(cwd, file)));
 }
 
@@ -212,8 +228,13 @@ export function scanTree(cwd) {
 }
 
 // The allowlist on the base branch, with the entries of the files renamed since carried to
-// their new paths; null when the base has none (the first list).
-function baseAllowlist(cwd, base) {
+// their new paths; null when the base has none (the first list). With `requireBase` (CI) a
+// missing base ref fails, so a clone without it cannot let the list grow.
+function baseAllowlist(cwd, base, requireBase) {
+  if (git(cwd, 'rev-parse', '--verify', '--quiet', base).status !== 0) {
+    if (requireBase) throw new Error(`${base} is missing: fetch it to compare the allowlist.`);
+    return null;
+  }
   const shown = git(cwd, 'show', `${base}:${ALLOWLIST}`);
   if (shown.status !== 0) return null;
   const entries = JSON.parse(shown.stdout);
@@ -232,11 +253,11 @@ const sorted = (entries) =>
  * Checks the tree against the allowlist, or with `write` lowers the allowlist to the tree.
  * @returns {{ ok: boolean, errors: string[] }}
  */
-export function run({ cwd = '.', write = false, base = BASE } = {}) {
+export function run({ cwd = '.', write = false, base = BASE, requireBase = false } = {}) {
   const { counts, found } = scanTree(cwd);
   const listFile = path.join(cwd, ALLOWLIST);
   const allowlist = existsSync(listFile) ? JSON.parse(readFileSync(listFile, 'utf8')) : {};
-  const onBase = baseAllowlist(cwd, base);
+  const onBase = baseAllowlist(cwd, base, requireBase);
   const errors = [];
 
   // What no allowlist may hold, written or not.
@@ -281,7 +302,14 @@ export function run({ cwd = '.', write = false, base = BASE } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const write = process.argv.includes('--write');
-  const { ok, errors } = run({ write });
+  let result;
+  try {
+    result = run({ write, requireBase: Boolean(process.env.CI) });
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  const { ok, errors } = result;
   if (!ok) {
     console.error(errors.join('\n'));
     process.exit(1);
