@@ -44,6 +44,7 @@ import {
   turboScope,
 } from './classify-changes.mjs';
 import { recordGreen, treeState } from './green-tree.mjs';
+import { run as checkRawValues } from './raw-values.mjs';
 import { serverTestScope } from './server-test-readers.mjs';
 import {
   changedDartPackages,
@@ -548,11 +549,16 @@ function checkInstructionSizes() {
 const SCRIPT_TESTS = {
   name: 'Claude Code hooks and scripts',
   command:
-    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/figma/save-tokens.test.mjs scripts/fonts.test.mjs',
+    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/figma/save-tokens.test.mjs scripts/figma/registry.test.mjs scripts/raw-values.test.mjs scripts/fonts.test.mjs',
 };
 
 function formatSteps(files) {
-  const steps = [{ name: 'Instruction file sizes', check: checkInstructionSizes }, SCRIPT_TESTS];
+  const steps = [
+    { name: 'Instruction file sizes', check: checkInstructionSizes },
+    // A new raw colour, size or text style in the apps' code (docs/design/rules.md "Code").
+    { name: 'Raw design values', check: () => checkRawValues().errors.join('\n') || null },
+    SCRIPT_TESTS,
+  ];
   if (!files) return [...steps, { name: 'Prettier', command: 'pnpm exec prettier --check .' }];
   const present = files.filter((file) => existsSync(file)).map((file) => `"${file}"`);
   const prettierConfig = files.some((file) => /^\.prettier|^package\.json$/.test(file));

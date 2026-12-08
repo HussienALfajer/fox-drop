@@ -10,8 +10,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/minus",
@@ -22,8 +22,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/close",
@@ -34,8 +34,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/check",
@@ -46,8 +46,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/chevron-left",
@@ -58,8 +58,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/chevron-right",
@@ -70,8 +70,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/chevron-down",
@@ -82,8 +82,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/arrow-right",
@@ -94,8 +94,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/search",
@@ -106,8 +106,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/heart",
@@ -118,8 +118,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/trash",
@@ -130,8 +130,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/clock",
@@ -142,8 +142,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/pin",
@@ -154,8 +154,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/bag",
@@ -166,8 +166,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/phone",
@@ -178,8 +178,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/alert",
@@ -190,8 +190,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/edit",
@@ -202,8 +202,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Icon/scooter",
@@ -214,8 +214,8 @@
       "variants": 1,
       "properties": {},
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" }
     },
     {
       "name": "Button",

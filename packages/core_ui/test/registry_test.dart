@@ -35,9 +35,13 @@ void main() {
             File('${root.path}/docs/design/registry.json').readAsStringSync(),
           )
           as Map<String, dynamic>;
+  // The icons are coded by FoxIcon and have no variants: the Node test
+  // scripts/figma/registry.test.mjs matches them with icons.json.
   final coded = [
     for (final entry in registry['components'] as List<dynamic>)
-      if ((entry as Map<String, dynamic>)['status'] == 'coded') entry,
+      if ((entry as Map<String, dynamic>)['status'] == 'coded' &&
+          !(entry['name'] as String).startsWith('Icon/'))
+        entry,
   ];
 
   test('the button family is coded', () {
