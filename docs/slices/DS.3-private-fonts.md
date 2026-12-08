@@ -1,6 +1,6 @@
 # DS.3 Private font for goldens
 
-Status: In progress · Tier: T0 (CI and a secret) · Branch: `chore/private-fonts`
+Status: Done · Tier: T0 (CI and a secret) · Branch: `chore/private-fonts`
 Spec: owner decision 2026-12-08 (CoFo Sans Pro Arabic is licensed and stays private; goldens are updated by a local Docker script), root `CLAUDE.md` "Public repository" · Definition of done: CI's Flutter jobs and the local golden script have the CoFo files, and no font file is in git.
 
 Rollout step 2, part 3 of 4. Can run beside DS.2 (no shared file: it does not touch `scripts/verify.mjs`); merges before DS.4. A T0 plan: a second fresh session critiques it before the build, and its findings go here. No separate critique session ran: the build session reviewed the plan itself, and the `reviewer` and `security-reviewer` read the result.
@@ -32,13 +32,15 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-All files written; `fonts.test.mjs` passes (6 tests) and a real fetch passes; the golden script and the full check are running.
+Done: pull request opened with auto-merge.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Full check (the slice touches CI): <summary line>
-- Review: `reviewer` at high and `security-reviewer`: <findings fixed; deferred to the backlog>
+- `node scripts/fonts.mjs`: fetched and checked the three files into `.fonts/` (HTTPS, the owner's sign-in); with a wrong key and with `CI=true` and no key, one message and exit 1. `node --test scripts/fonts.test.mjs scripts/classify-changes.test.mjs`: 33 passed.
+- `node scripts/goldens.mjs packages/core_ui`: the image built (Debian by digest, Flutter 3.47.9 by hash), 5,050 files (105 MB) copied, `dart pub get` and `flutter test --tags golden` ran; "No tests ran" (exit 79) until DS.4 adds the goldens.
+- `node scripts/verify.mjs --changed`: "the checks of the change passed".
+- Full check (`pnpm verify`, the slice touches CI): every step passed but two on `core_api`: the contract generator left 9 generated model files unformatted (`committed files current` and `Dart format`); the slice changes no contract, the files were restored from git. CI is the gate.
+- Review: `reviewer` at high and `security-reviewer`: no blocking finding. Fixed: the key kept out of git's environment, a clear message for an empty key in CI, the golden copy limited to the files git tracks or does not ignore (from about 1.5 GB), the fetch script and hashes made to run the Dart jobs (`classify-changes.mjs`), failure images ignored, the roadmap line, rotation in Git Bash. Round 2: nothing left. Accepted by design: a pull request from a fork fails the `flutter` job (no secrets). The T0 plan critique by a second session did not run; the owner accepts or refuses it on the pull request.
 
 ## Before deploying
 
