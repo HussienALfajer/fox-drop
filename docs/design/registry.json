@@ -233,8 +233,8 @@
         "State": ["default", "pressed", "focused", "disabled", "loading"]
       },
       "nested": ["Icon/plus"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxButton", "path": "packages/core_ui/lib/src/button.dart" }
     },
     {
       "name": "Price button",
@@ -252,8 +252,8 @@
         "State": ["default", "pressed", "focused", "disabled", "loading"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxPriceButton", "path": "packages/core_ui/lib/src/price_button.dart" }
     },
     {
       "name": "Icon button",
@@ -269,8 +269,8 @@
         "State": ["default", "pressed", "focused", "disabled"]
       },
       "nested": ["Icon/plus"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxIconButton", "path": "packages/core_ui/lib/src/icon_button.dart" }
     },
     {
       "name": "Link",
@@ -286,8 +286,8 @@
         "State": ["default", "pressed", "focused", "disabled"]
       },
       "nested": ["Icon/chevron-left"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxLink", "path": "packages/core_ui/lib/src/link.dart" }
     },
     {
       "name": "Chip",

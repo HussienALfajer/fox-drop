@@ -1,0 +1,4 @@
+# The goldens run on Linux only (CI, and `node scripts/goldens.mjs packages/core_ui`
+# locally): text renders differently on each system.
+tags:
+  golden:

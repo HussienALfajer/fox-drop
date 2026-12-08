@@ -32,7 +32,15 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Not started.
+The four components, their tests, the goldens and the docs are built; the goldens wait for the owner's comparison with the Figma boards before they are locked.
+
+## Build notes
+
+- **The font name.** `font/family/base` still holds the stand-in «Noto Sans Arabic» on 2026-12-08: the connector refused the switch (it cannot load CoFo), so the owner switches it in the Figma desktop app. The goldens do not wait for it: `flutter_test_config.dart` registers the CoFo files under the family the text styles name, so the images already render with CoFo and stay the same after the switch and the token export.
+- **The lira sign.** CoFo Sans Pro Arabic has no `₺` (docs/brand/README.md), so the price button's amount shows a missing glyph in the goldens, as it would in the apps. How the apps show the sign (a fallback font or another sign) is the owner's decision.
+- **Off Linux** the goldens are skipped by Alchemist's platform list (`PlatformGoldensConfig(platforms: {HostPlatform.linux})`), not by a tag filter in `scripts/verify.mjs`: the melos script runs a plain `flutter test`, and the platform list keeps it so. `verify.mjs` only adds `scripts/fonts.test.mjs` to `SCRIPT_TESTS`.
+- **The locked test was corrected once** (owner, 2026-12-08): `containsSemantics` is deprecated in Flutter 3.47 and failed `dart analyze --fatal-infos`; it was renamed `isSemantics`, which checks the same fields.
+- **The link's pressed label** follows the spec's rule (`text/primary` on the track), where the Figma board draws `text/accent`; the board is to be corrected.
 
 ## Evidence
 

@@ -1,6 +1,6 @@
 # Phase 6: Core components
 
-**Status:** every family of wave 1 is approved by the owner (2026-12-07): buttons, chips, badges, fields, the quantity stepper, cards, progress and basics. Nothing is in code yet.
+**Status:** every family of wave 1 is approved by the owner (2026-12-07): buttons, chips, badges, fields, the quantity stepper, cards, progress and basics. In code: the button family in Flutter (`packages/core_ui`, slice DS.4, 2026-12-08); the other families and the web components follow.
 
 The components live in [«Fox Drop · Components»](https://www.figma.com/design/vKMlX1o9BY9AF6Rc4AKvKT), one page per family; every value is bound to a variable of [`06-tokens.md`](06-tokens.md); only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours. Every set lists its variant options in one order: sizes from small to large, then the states `default`, `pressed`, `focused`, `disabled`, then the set's own (`selected`, `filled`, `error`, `min`, `max`).
 

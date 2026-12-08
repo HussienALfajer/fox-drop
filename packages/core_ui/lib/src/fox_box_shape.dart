@@ -1,0 +1,268 @@
+import 'package:core_theme/core_theme.dart';
+import 'package:flutter/material.dart';
+
+/// The theme's [FoxColors]; light when the theme has none.
+FoxColors foxColorsOf(BuildContext context) =>
+    Theme.of(context).extension<FoxColors>() ?? FoxColors.light;
+
+/// The family's corners (docs/design/rules.md, "Shape"): [radius] on three
+/// corners and a square bottom end corner, the bottom left in right to left.
+BorderRadius foxBoxRadius(double radius, TextDirection direction) =>
+    BorderRadiusDirectional.only(
+      topStart: Radius.circular(radius),
+      topEnd: Radius.circular(radius),
+      bottomStart: Radius.circular(radius),
+      bottomEnd: const Radius.circular(FoxRadius.radiusNone),
+    ).resolve(direction);
+
+/// Draws a box of the family: its [fill], its [outline] drawn inside the box
+/// (so the size never changes), and the focus [ring] outside it.
+class FoxBoxPainter extends CustomPainter {
+  FoxBoxPainter({
+    required this.borderRadius,
+    required this.ringRadius,
+    this.fill,
+    this.fillOutset = EdgeInsets.zero,
+    this.outline,
+    this.outlineWidth = FoxStroke.strokeMedium,
+    this.ring,
+    this.ringOutset = const EdgeInsets.all(FoxSpace.space4),
+  });
+
+  /// The box's corners, resolved for the text direction.
+  final BorderRadius borderRadius;
+
+  final Color? fill;
+
+  /// How far the fill reaches outside the box: a link's pressed highlight.
+  final EdgeInsets fillOutset;
+  final Color? outline;
+  final double outlineWidth;
+
+  /// The focus ring's colour; null when the box is not focused.
+  final Color? ring;
+
+  /// The ring's corners, the square one included.
+  final BorderRadius ringRadius;
+
+  /// How far the ring's outer edge sits outside the box.
+  final EdgeInsets ringOutset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = borderRadius.toRRect(Offset.zero & size);
+    if (fill case final fill?) {
+      canvas.drawRRect(
+        borderRadius.toRRect(fillOutset.inflateRect(Offset.zero & size)),
+        Paint()..color = fill,
+      );
+    }
+    if (outline case final outline?) {
+      canvas.drawRRect(
+        box.deflate(outlineWidth / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = outlineWidth
+          ..color = outline,
+      );
+    }
+    if (ring case final ring?) {
+      canvas.drawRRect(
+        ringRadius
+            .toRRect(ringOutset.inflateRect(Offset.zero & size))
+            .deflate(FoxStroke.strokeThick / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = FoxStroke.strokeThick
+          ..color = ring,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(FoxBoxPainter old) =>
+      old.borderRadius != borderRadius ||
+      old.fill != fill ||
+      old.fillOutset != fillOutset ||
+      old.outline != outline ||
+      old.outlineWidth != outlineWidth ||
+      old.ring != ring ||
+      old.ringRadius != ringRadius ||
+      old.ringOutset != ringOutset;
+}
+
+/// The three dots of a loading control, in its label's colour.
+class FoxLoadingDots extends StatelessWidget {
+  const FoxLoadingDots({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot(double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: FoxSpace.space6,
+      children: [dot(FoxSize.size6), dot(FoxSize.size8), dot(FoxSize.size6)],
+    );
+  }
+}
+
+/// Shows [content], or the loading dots over it with the content hidden by
+/// opacity: the control keeps its size and its label is still read.
+class FoxLoadingSwap extends StatelessWidget {
+  const FoxLoadingSwap({
+    super.key,
+    required this.loading,
+    required this.color,
+    required this.content,
+  });
+
+  final bool loading;
+  final Color color;
+  final Widget content;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Opacity(
+        opacity: loading ? 0 : 1,
+        alwaysIncludeSemantics: true,
+        child: content,
+      ),
+      if (loading) FoxLoadingDots(color: color),
+    ],
+  );
+}
+
+/// The interaction shared by the family: taps, the keyboard, focus, the
+/// states and the semantics. [builder] draws the control for the current
+/// [WidgetState]s: `disabled` when [onPressed] is null, `pressed` while a
+/// finger is down, `focused` while the keyboard focus is shown. A given
+/// [statesController] can force a state (the goldens do).
+///
+/// A control smaller than [minTouch] is laid out at that size with the drawn
+/// control centred in it, so its touch area is at least 48 (rules.md,
+/// "Components"); null leaves the size alone.
+class FoxPressable extends StatefulWidget {
+  const FoxPressable({
+    super.key,
+    required this.onPressed,
+    required this.builder,
+    this.blocked = false,
+    this.statesController,
+    this.focusNode,
+    this.autofocus = false,
+    this.link = false,
+    this.semanticLabel,
+    this.minTouch = FoxSize.size48,
+  });
+
+  final VoidCallback? onPressed;
+
+  /// Looks enabled but takes no tap: a loading control.
+  final bool blocked;
+
+  final Widget Function(BuildContext context, Set<WidgetState> states) builder;
+  final WidgetStatesController? statesController;
+  final FocusNode? focusNode;
+  final bool autofocus;
+
+  /// Read as a link instead of a button.
+  final bool link;
+
+  /// The label read for a control without text, such as an icon button.
+  final String? semanticLabel;
+  final double? minTouch;
+
+  @override
+  State<FoxPressable> createState() => _FoxPressableState();
+}
+
+class _FoxPressableState extends State<FoxPressable> {
+  WidgetStatesController? _owned;
+
+  WidgetStatesController get _states =>
+      widget.statesController ?? (_owned ??= WidgetStatesController());
+
+  bool get _active => widget.onPressed != null && !widget.blocked;
+
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_changed);
+    _states.update(WidgetState.disabled, widget.onPressed == null);
+  }
+
+  @override
+  void didUpdateWidget(FoxPressable old) {
+    super.didUpdateWidget(old);
+    if (old.statesController != widget.statesController) {
+      (old.statesController ?? _owned)?.removeListener(_changed);
+      _states.addListener(_changed);
+    }
+    _states.update(WidgetState.disabled, widget.onPressed == null);
+    if (!_active) _states.update(WidgetState.pressed, false);
+  }
+
+  @override
+  void dispose() {
+    _states.removeListener(_changed);
+    _owned?.dispose();
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _press(bool down) => _states.update(WidgetState.pressed, down);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget child = widget.builder(context, _states.value);
+    if (widget.minTouch case final min?) {
+      child = ConstrainedBox(
+        constraints: BoxConstraints(minWidth: min, minHeight: min),
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
+      );
+    }
+    final enabled = widget.onPressed != null;
+    return Semantics(
+      container: true,
+      button: !widget.link,
+      link: widget.link,
+      enabled: enabled,
+      label: widget.semanticLabel,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        mouseCursor: _active
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onShowFocusHighlight: (shown) =>
+            _states.update(WidgetState.focused, shown),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              if (_active) widget.onPressed!();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: _active ? (_) => _press(true) : null,
+          onTapUp: _active ? (_) => _press(false) : null,
+          onTapCancel: _active ? () => _press(false) : null,
+          onTap: _active ? widget.onPressed : null,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
