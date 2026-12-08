@@ -14,3 +14,25 @@ The shared widgets of the Flutter apps, built on `core_theme`. Created in slice 
 - **Path data:** `scripts/figma/export-icons.js` applies each layer's transform, so the data is absolute in the 24 grid and holds only `M`, `L`, `C`, `Q` and `Z`; the painter parses those five commands once per icon and keeps the `Path`. No SVG package.
 - Icons carry no semantics: a button or a field that holds one gives the label.
 - **Tests:** `Paint` keeps a colour in float32, so the test compares the 8-bit value (`toARGB32`) of the colour drawn (owner, 2026-12-08, when the locked test was corrected).
+
+## The button family (DS.4)
+
+[`docs/slices/DS.4-button-family-in-flutter.md`](../../slices/DS.4-button-family-in-flutter.md); the spec is [`06-components.md`](../../design/06-components.md) "Buttons" and [`rules.md`](../../design/rules.md) "Shape" and "Components". The registry entries `Button`, `Price button`, `Icon button` and `Link` are `coded`.
+
+- `FoxButton(label:, onPressed:, tone:, size:, icon:, loading:)`: tones `FoxButtonTone` (`primary`, `secondary`, `outline`, `danger`, `dangerSolid`, `text`), sizes `FoxButtonSize` (`sm` 36, `md` 44, `lg` 52; `sm` is the default, as in Figma). The icon leads the label in the label's colour; its ember follows 06-icons.md (one colour on an orange or red fill, blue beside a danger label).
+- `FoxPriceButton(label:, amount:, onPressed:, count:, tone:, loading:)`: 56 high and as wide as its parent; the label (and the count's circle) at the start, the amount (already formatted by the caller) at the end in a capsule that hugs it. A long label gives way with an ellipsis.
+- `FoxIconButton(icon:, semanticLabel:, onPressed:, tone:, size:)`: tones `brand`, `surface`, `ghost`; sizes `sm` 32 and `md` 40. `semanticLabel` is required: the icon carries none.
+- `FoxLink(label:, onPressed:, kind:, chevron:)`: `standalone` (bold, with `FoxIcons.chevronLeft` after the label unless `chevron` is null) or `inline` (`body/md-underline`, no chevron). Read as a link, not a button.
+- `lib/src/fox_box_shape.dart`, not exported: `foxBoxRadius` (three round corners and the square bottom end corner, resolved by the text direction), `FoxBoxPainter` (fill, outline drawn inside so the size never changes, the 2 px focus ring 4 px outside), the loading dots and `FoxPressable`, the interaction they share.
+
+## What was decided (DS.4)
+
+- **States are not a parameter:** disabled is a null `onPressed`; loading is `loading: true` (it looks enabled but takes no tap, and the label is hidden by opacity so the width stays and the label is still read); pressed and focused come from a `WidgetStatesController`, which the caller may pass to force them (the goldens do). Focus shows only in keyboard highlight mode (`FocusableActionDetector`); Enter and Space activate.
+- **Touch area:** a control under 48 is laid out at 48 (by 48 for the icon button) with the drawn box centred, like Material's padded tap target; the drawn box keeps the Figma size. The inline link is the exception: it sits in a line of text, which a 48 box would open (owner, 2026-12-08; rules.md "Components").
+- **Pressed without a fill** (the `text` tone, the `ghost` icon button, the link) shows a `bg/track` fill and the label turns `text/primary`, as the spec says. The link's Figma board drew its pressed label in `text/accent`; it was corrected to `text/primary` (label and chevron) on 2026-12-08, with the Button page's lint at zero.
+- **The lira sign:** CoFo has no `₺`, so a price shows a missing glyph until the theme gets a fallback font for it (owner, 2026-12-08: a fallback font for the missing signs only; `docs/backlog.md`). The goldens will change with that slice.
+- **The link's ring and highlight** use `radius/xs` with the square corner and hug the label's box (its 4 px top and bottom padding included): the ring sits 4 px outside it at the sides, the pressed highlight 6 px, as drawn.
+- **The inline underline** is painted by the link, `FoxTextStyles.bodyMdUnderlineOffset` below the baseline and `bodyMdUnderlineThickness` thick, without gaps: `TextStyle` has no offset.
+- **The loading dots are still** (6, 8, 6 with 6 between), as drawn: no motion is specified yet.
+- **Goldens** (`test/buttons_golden_test.dart`, Alchemist): one image per component per theme with every variant, right to left, Arabic labels. `test/flutter_test_config.dart` registers the files of `.fonts/` under the family the text styles name and runs the platform goldens on Linux only (elsewhere they are skipped, so `verify` stays green on Windows); CI fetches the font, and `node scripts/goldens.mjs packages/core_ui [--update]` makes them locally in Docker. On Linux without the font the tests fail with the command to run.
+- **The registry test** (`test/registry_test.dart`) reads `docs/design/registry.json` and proves every `coded` entry's class name, path and variant options equal its Dart enums (`danger-solid` → `dangerSolid`). A newly coded component is added to its `_enums` table.

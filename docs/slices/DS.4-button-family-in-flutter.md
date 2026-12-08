@@ -1,6 +1,6 @@
 # DS.4 Button family in Flutter with goldens
 
-Status: Planned · Tier: T1 · Branch: `feat/core-ui-buttons`
+Status: Done · Tier: T1 · Branch: `feat/core-ui-buttons`
 Spec: [`docs/design/06-components.md`](../design/06-components.md) "Buttons", [`docs/design/rules.md`](../design/rules.md) "Shape" and "Components", [`docs/design/registry.json`](../design/registry.json) entries `Button`, `Price button`, `Icon button`, `Link` · Definition of done: the four components exist with the registry's names and options; goldens of every variant pass on Linux CI in light and dark, right to left; the four registry entries are `coded`.
 
 Rollout step 2, part 4 of 4: the proof of the whole path from Figma to code. Needs DS.2 (theme and icons) and DS.3 (the font) merged.
@@ -32,14 +32,26 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Not started.
+Done: pull request ready with auto-merge. The owner compared the goldens with the Figma boards and approved them (2026-12-08).
+
+## Build notes
+
+- **The font name.** `font/family/base` still holds the stand-in «Noto Sans Arabic» on 2026-12-08: the connector refused the switch (it cannot load CoFo), so the owner switches it in the Figma desktop app. The goldens do not wait for it: `flutter_test_config.dart` registers the CoFo files under the family the text styles name, so the images already render with CoFo and stay the same after the switch and the token export.
+- **The lira sign.** CoFo Sans Pro Arabic has no `₺` (docs/brand/README.md), so the price button's amount shows a missing glyph in the goldens, as it would in the apps. How the apps show the sign (a fallback font or another sign) is the owner's decision.
+- **Off Linux** the goldens are skipped by Alchemist's platform list (`PlatformGoldensConfig(platforms: {HostPlatform.linux})`), not by a tag filter in `scripts/verify.mjs`: the melos script runs a plain `flutter test`, and the platform list keeps it so. `verify.mjs` only adds `scripts/fonts.test.mjs` to `SCRIPT_TESTS`.
+- **The locked test was corrected once** (owner, 2026-12-08): `containsSemantics` is deprecated in Flutter 3.47 and failed `dart analyze --fatal-infos`; it was renamed `isSemantics`, which checks the same fields.
+- **The link's pressed label** follows the spec's rule (`text/primary` on the track). The Figma board drew `text/accent`; with the owner's approval of the goldens it was corrected in «Fox Drop · Components» (label and chevron of both pressed variants, bound to `color/text/primary`), and the Button page's lint is zero outside its allowlist. The library is published again by the owner in the browser.
+- **After the review** (`reviewer`, medium, no blocking finding): a long label in a bounded width now gives way with an ellipsis (in a `Row` it keeps its width), and `test/buttons_layout_test.dart`, beside the locked file, covers it with loading under the keyboard and the disabled price button. To the backlog: a loading button's semantics.
+- **Owner decisions (2026-12-08):** the goldens match the boards and are kept; an inline link keeps the height of its line, an exception now written in `rules.md` "Components"; the lira sign gets a fallback font for the missing signs only, in a later slice (`docs/backlog.md`).
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Full check (the slice touches `verify.mjs`): <summary line>
-- Goldens beside the Figma boards (outside the repository): <where>
-- Review: <reviewer findings fixed; deferred to the backlog>
+- `flutter test` in `packages/core_ui` (Windows): 35 passed, the 8 goldens skipped there by design; `flutter analyze`: no issues.
+- `node scripts/goldens.mjs packages/core_ui --update` (Linux in Docker, CoFo): 8 goldens made (`test/goldens/linux/`: Button, Price button, Icon button, Link × light and dark); after the review fixes, `node scripts/goldens.mjs packages/core_ui`: 8 passed, no image changed.
+- `node scripts/verify.mjs --changed`: "the checks of the change passed" (Dart analyze, format and tests of all packages, Flutter tests of all packages, the hooks and scripts with `fonts.test.mjs`).
+- Full check (the slice touches `verify.mjs`, one line: a test file added to `SCRIPT_TESTS`): not run locally; CI runs everything on the pull request.
+- Goldens beside the Figma boards: sent to the owner in the session (2026-12-08), to compare with the «Button» page of «Fox Drop · Components».
+- Review: `reviewer` at medium, three rounds, no blocking finding. Fixed: a long label now gives way with an ellipsis (round 1), the icon keeps its size at every text scale (round 2); new tests in `test/buttons_layout_test.dart`. To the backlog: a loading button's semantics. To the owner: the inline link's touch area.
 
 ## Before deploying
 
