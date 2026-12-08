@@ -304,8 +304,8 @@
         "State": ["default", "pressed", "focused", "disabled", "selected"]
       },
       "nested": ["Icon/heart"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxChip", "path": "packages/core_ui/lib/src/chip.dart" }
     },
     {
       "name": "Option chip",
@@ -321,8 +321,8 @@
         "State": ["default", "pressed", "focused", "disabled", "selected"]
       },
       "nested": ["Icon/check"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxOptionChip", "path": "packages/core_ui/lib/src/option_chip.dart" }
     },
     {
       "name": "Count badge",
@@ -333,8 +333,8 @@
       "variants": 6,
       "properties": { "Count": "text", "Tone": ["brand", "dark", "light"], "Size": ["sm", "md"] },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxCountBadge", "path": "packages/core_ui/lib/src/count_badge.dart" }
     },
     {
       "name": "Step badge",
@@ -349,8 +349,8 @@
         "State": ["current", "done", "upcoming"]
       },
       "nested": ["Icon/check"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxStepBadge", "path": "packages/core_ui/lib/src/step_badge.dart" }
     },
     {
       "name": "Status badge",
@@ -366,8 +366,8 @@
         "Tone": ["danger", "warning", "success", "neutral"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxStatusBadge", "path": "packages/core_ui/lib/src/status_badge.dart" }
     },
     {
       "name": "Tag",
@@ -383,8 +383,8 @@
         "Tone": ["outline", "filled"]
       },
       "nested": ["Icon/clock"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxTag", "path": "packages/core_ui/lib/src/tag.dart" }
     },
     {
       "name": "Status strip",
@@ -401,8 +401,8 @@
         "Tone": ["danger", "warning", "success", "neutral"]
       },
       "nested": ["Icon/alert", "Icon/check"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxStatusStrip", "path": "packages/core_ui/lib/src/status_strip.dart" }
     },
     {
       "name": "Search field",
@@ -417,8 +417,8 @@
         "State": ["default", "focused", "disabled", "filled"]
       },
       "nested": ["Icon/close", "Icon/search"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxSearchField", "path": "packages/core_ui/lib/src/search_field.dart" }
     },
     {
       "name": "Text field",
@@ -437,8 +437,8 @@
         "State": ["default", "focused", "disabled", "filled", "error"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxTextField", "path": "packages/core_ui/lib/src/text_field.dart" }
     },
     {
       "name": "Amount field",
@@ -455,8 +455,8 @@
         "State": ["default", "focused", "disabled", "filled", "error"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxAmountField", "path": "packages/core_ui/lib/src/amount_field.dart" }
     },
     {
       "name": "Quantity stepper",
@@ -471,8 +471,11 @@
         "State": ["default", "pressed", "focused", "disabled", "min", "max"]
       },
       "nested": ["Icon/minus", "Icon/plus", "Icon/trash"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": {
+        "name": "FoxQuantityStepper",
+        "path": "packages/core_ui/lib/src/quantity_stepper.dart"
+      }
     },
     {
       "name": "_Slot",
@@ -503,8 +506,8 @@
         "Tone": ["surface", "selected", "dark", "danger"]
       },
       "nested": ["Icon/check", "Link", "Step badge", "_Slot"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxCard", "path": "packages/core_ui/lib/src/card.dart" }
     },
     {
       "name": "Number card",
@@ -524,8 +527,8 @@
         "Tone": ["surface", "dark", "danger"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxNumberCard", "path": "packages/core_ui/lib/src/number_card.dart" }
     },
     {
       "name": "Meter",
@@ -596,8 +599,8 @@
       "variants": 2,
       "properties": { "Kind": ["solid", "dashed"] },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxDivider", "path": "packages/core_ui/lib/src/divider.dart" }
     },
     {
       "name": "Thumb",
@@ -608,8 +611,8 @@
       "variants": 3,
       "properties": { "Size": ["sm", "md", "lg"] },
       "nested": ["Icon/bag"],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxThumb", "path": "packages/core_ui/lib/src/thumb.dart" }
     },
     {
       "name": "Avatar",
@@ -624,8 +627,8 @@
         "Ring": ["default", "active"]
       },
       "nested": [],
-      "status": "approved",
-      "code": null
+      "status": "coded",
+      "code": { "name": "FoxAvatar", "path": "packages/core_ui/lib/src/avatar.dart" }
     }
   ],
   "tokens": {
