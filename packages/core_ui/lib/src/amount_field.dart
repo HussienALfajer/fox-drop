@@ -89,8 +89,8 @@ class FoxAmountField extends StatelessWidget {
                     color: colors.textSecondary,
                   ),
                 ),
-                SizedBox(
-                  height: FoxSize.size52,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: FoxSize.size52),
                   child: Row(
                     spacing: FoxSpace.space8,
                     children: [

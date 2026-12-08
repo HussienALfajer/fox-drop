@@ -82,16 +82,22 @@ class FoxNumberCard extends StatelessWidget {
         spacing: FoxSpace.space2,
         children: [
           Text(caption, style: captionStyle.copyWith(color: quiet)),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            spacing: FoxSpace.space6,
-            children: [
-              Text(value, style: valueStyle.copyWith(color: ink)),
-              if (unit case final unit?)
-                Text(unit, style: unitStyle.copyWith(color: quiet)),
-            ],
+          // A long value in a narrow card shrinks with its unit rather than
+          // overflowing; the two stay on one baseline.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: FoxSpace.space6,
+              children: [
+                Text(value, style: valueStyle.copyWith(color: ink)),
+                if (unit case final unit?)
+                  Text(unit, style: unitStyle.copyWith(color: quiet)),
+              ],
+            ),
           ),
           if (note case final note?)
             Text(note, style: FoxTextStyles.bodySm.copyWith(color: quiet)),

@@ -94,15 +94,25 @@ class FoxCard extends StatelessWidget {
             ),
           ),
           if (action case final action?)
-            // On the dark card the link reads in the card's ink.
-            Theme(
-              data: Theme.of(context).copyWith(
-                extensions: [
-                  if (dark) colors.copyWith(textAccent: ink) else colors,
-                ],
-              ),
-              child: FoxLink(label: action, onPressed: onAction, chevron: null),
-            ),
+            dark
+                // On the dark card the link reads in the card's ink; the
+                // theme's other extensions are kept.
+                ? Theme(
+                    data: Theme.of(context).copyWith(
+                      extensions: [
+                        ...Theme.of(context).extensions.values.where(
+                          (extension) => extension is! FoxColors,
+                        ),
+                        colors.copyWith(textAccent: ink),
+                      ],
+                    ),
+                    child: FoxLink(
+                      label: action,
+                      onPressed: onAction,
+                      chevron: null,
+                    ),
+                  )
+                : FoxLink(label: action, onPressed: onAction, chevron: null),
         ],
       ),
       null => null,

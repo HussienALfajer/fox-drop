@@ -94,8 +94,8 @@ class FoxSearchField extends StatelessWidget {
   }
 }
 
-// The clear button: the close icon 12 from the field's end, in a 44 square
-// touch area as high as the field (a 48 one would make the field taller).
+// The clear button: the close icon 12 from the field's end, in a touch area
+// 48 wide and as high as the field, 44 (a 48 one would make it taller).
 class _Clear extends StatelessWidget {
   const _Clear({required this.label, required this.onPressed});
 
@@ -113,25 +113,31 @@ class _Clear extends StatelessWidget {
         FoxRadius.radiusXs,
         Directionality.of(context),
       );
-      return SizedBox.square(
-        dimension: FoxSize.size44,
-        child: Center(
-          child: CustomPaint(
-            painter: FoxBoxPainter(
-              borderRadius: radius,
-              ringRadius: radius,
-              fill: states.contains(WidgetState.pressed)
-                  ? colors.bgTrack
-                  : null,
-              ring: states.contains(WidgetState.focused)
-                  ? colors.borderSelected
-                  : null,
-              ringOutset: EdgeInsets.zero,
-            ),
-            child: const SizedBox.square(
-              dimension: FoxSize.size32,
-              child: Center(
-                child: FoxIcon(FoxIcons.close, size: FoxSize.size20),
+      return SizedBox(
+        width: FoxSize.size48,
+        height: FoxSize.size44,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Padding(
+            // The 32 highlight centred on the icon, 12 from the end.
+            padding: const EdgeInsetsDirectional.only(end: FoxSpace.space6),
+            child: CustomPaint(
+              painter: FoxBoxPainter(
+                borderRadius: radius,
+                ringRadius: radius,
+                fill: states.contains(WidgetState.pressed)
+                    ? colors.bgTrack
+                    : null,
+                ring: states.contains(WidgetState.focused)
+                    ? colors.borderSelected
+                    : null,
+                ringOutset: EdgeInsets.zero,
+              ),
+              child: const SizedBox.square(
+                dimension: FoxSize.size32,
+                child: Center(
+                  child: FoxIcon(FoxIcons.close, size: FoxSize.size20),
+                ),
               ),
             ),
           ),

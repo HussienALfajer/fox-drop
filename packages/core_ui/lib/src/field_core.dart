@@ -1,4 +1,6 @@
 import 'package:core_theme/core_theme.dart';
+import 'package:flutter/cupertino.dart'
+    show cupertinoTextSelectionHandleControls;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -77,13 +79,29 @@ class FoxFieldCore extends StatefulWidget {
   State<FoxFieldCore> createState() => _FoxFieldCoreState();
 }
 
-class _FoxFieldCoreState extends State<FoxFieldCore> {
+class _FoxFieldCoreState extends State<FoxFieldCore>
+    implements TextSelectionGestureDetectorBuilderDelegate {
   TextEditingController? _ownedController;
   FocusNode? _ownedFocus;
 
   TextEditingController get _controller =>
       widget.controller ?? (_ownedController ??= TextEditingController());
   FocusNode get _focus => widget.focusNode ?? (_ownedFocus ??= FocusNode());
+
+  // The selection gestures of a text field (tap to place the caret, long
+  // press and double tap to select, the copy and paste menu), as Material's
+  // TextField has them.
+  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
+
+  @override
+  final GlobalKey<EditableTextState> editableTextKey =
+      GlobalKey<EditableTextState>();
+
+  @override
+  bool get forcePressEnabled => false;
+
+  @override
+  bool get selectionEnabled => widget.enabled;
 
   @override
   void initState() {
@@ -135,7 +153,11 @@ class _FoxFieldCoreState extends State<FoxFieldCore> {
       enabled: widget.enabled,
       hasText: _controller.text.isNotEmpty,
     );
+    final platform = Theme.of(context).platform;
+    final cupertino =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     final editable = EditableText(
+      key: editableTextKey,
       controller: _controller,
       focusNode: _focus,
       readOnly: !widget.enabled,
@@ -146,6 +168,14 @@ class _FoxFieldCoreState extends State<FoxFieldCore> {
       cursorHeight: widget.cursorHeight,
       cursorRadius: const Radius.circular(FoxStroke.strokeThin),
       selectionColor: colors.bgTrack,
+      selectionControls: widget.enabled
+          ? (cupertino
+                ? cupertinoTextSelectionHandleControls
+                : materialTextSelectionHandleControls)
+          : null,
+      contextMenuBuilder: (context, state) =>
+          AdaptiveTextSelectionToolbar.editableText(editableTextState: state),
+      rendererIgnoresPointer: true,
       minLines: widget.minLines,
       maxLines: widget.maxLines,
       forceLine: widget.forceLine,
@@ -169,7 +199,13 @@ class _FoxFieldCoreState extends State<FoxFieldCore> {
             style: widget.placeholderStyle,
           ),
         // A disabled field takes no focus, so no input.
-        ExcludeFocus(excluding: !widget.enabled, child: editable),
+        ExcludeFocus(
+          excluding: !widget.enabled,
+          child: _gestures.buildGestureDetector(
+            behavior: HitTestBehavior.translucent,
+            child: editable,
+          ),
+        ),
       ],
     );
     return GestureDetector(
@@ -179,7 +215,11 @@ class _FoxFieldCoreState extends State<FoxFieldCore> {
         cursor: widget.enabled
             ? SystemMouseCursors.text
             : SystemMouseCursors.basic,
-        child: widget.builder(context, state, typing, _controller),
+        // The selection handles in the brand colour.
+        child: TextSelectionTheme(
+          data: TextSelectionThemeData(selectionHandleColor: colors.bgBrand),
+          child: widget.builder(context, state, typing, _controller),
+        ),
       ),
     );
   }

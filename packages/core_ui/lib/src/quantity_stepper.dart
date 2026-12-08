@@ -129,7 +129,10 @@ class FoxQuantityStepper extends StatelessWidget {
       },
     );
 
-    final minus = disabled
+    final onMinus = atOne ? onRemove : onDecrement;
+    // A button without its callback takes the disabled look, so it never
+    // looks active while it does nothing.
+    final minus = disabled || onMinus == null
         ? _Inner(
             icon: atOne ? FoxIcons.trash : FoxIcons.minus,
             glyph: colors.textSecondary,
@@ -148,7 +151,7 @@ class FoxQuantityStepper extends StatelessWidget {
             glyph: colors.textPrimary,
             ember: colors.iconBrand,
           );
-    final plus = disabled
+    final plus = disabled || (onIncrement == null && !atMax)
         ? _Inner(
             icon: FoxIcons.plus,
             glyph: colors.textSecondary,
@@ -193,15 +196,20 @@ class FoxQuantityStepper extends StatelessWidget {
             ),
           ),
           Center(
+            // A large text or a long quantity shrinks to the box rather
+            // than being cut.
             child: SizedBox(
               width: quantityWidth,
-              child: Text(
-                '$quantity',
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.center,
-                style: style.copyWith(
-                  color: disabled ? colors.textSecondary : colors.textPrimary,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$quantity',
+                  maxLines: 1,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  style: style.copyWith(
+                    color: disabled ? colors.textSecondary : colors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -211,7 +219,7 @@ class FoxQuantityStepper extends StatelessWidget {
             top: 0,
             child: inner(
               label: atOne ? removeLabel : decrementLabel,
-              onPressed: atOne ? onRemove : onDecrement,
+              onPressed: onMinus,
               states: decrementStatesController,
               look: minus,
             ),
