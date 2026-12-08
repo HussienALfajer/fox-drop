@@ -13,6 +13,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A part becomes a component at its second appearance, or at its first when it is interactive and has states: earlier is a guess, later is a copy (2026-12-07).
 - The registry is generated from Figma and the same component, property and option names are used in Figma, Dart and React: one name removes the mapping (2026-12-07).
 - Nothing is generated ahead of need: an icon, a token or a component is made when a flow first asks for it (2026-12-07).
+- The layout of the phase 5 pilot screens does not bind phase 7: the pilot was there to extract the colours and the tokens. The customer order flow studies its layout again with the whole kit (tokens, rules, components, the fox), as new directions beside the pilot's layout rebuilt from the library as a baseline; the pilot's two structural choices (the cart and the checkout as one screen, the item as a full page) are open in that study. The kit itself stays (2026-12-08). Of the four new directions and the baseline drawn that day, the owner chose the baseline, to be developed and improved in the flow; the other four were deleted.
 
 ## Tokens
 
@@ -70,6 +71,7 @@ Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.
 
 - White on orange (2.79) is accepted for a bold label of 16 px or larger, for a white icon on an orange fill, and for a number of one or two digits in a count or a step badge; an amount sits in its own light capsule (2026-12-07).
 - The orange never stands alone as the only cue: it always carries a label or an icon (2026-12-07).
+- Orange stays the colour of actions and may also be a brand surface: one per screen at most, in a brand moment, each use approved by the owner in its flow. The first is the top block of the customer home. On it: only white bold text of 16 px or larger, smaller text in a light capsule, the drop logo white, and no orange button. It is never a status, never the ground of a list or a form, and never a tint (owner, 2026-12-08; replaces "the orange is not a header or a background block" of 2026-12-06).
 - Card and field outlines (1.4 to 1.6) are decorative: the fill separates the surface, and selection and focus use `border/selected` at 2 px (2026-12-07).
 - The meter's fill is `bg/selected` and the orange is only its marker, because orange on the track is 2.11 (2026-12-07).
 
