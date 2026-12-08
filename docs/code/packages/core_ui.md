@@ -50,7 +50,7 @@ The shared widgets of the Flutter apps, built on `core_theme`. Created in slice 
 
 ## What was decided (DS.6)
 
-- **The search field's clear button** is drawn in the field, not as a nested `FoxIconButton`: the Figma board draws the close icon 12 from the end, and the icon button's 48 touch area would make the 44 field taller. Its touch area is 48 wide and 44 high, the field's height; whether that is an accepted exception to the 48 rule is the owner's call (rules.md names only the inline link).
+- **The search field's clear button** is drawn in the field, not as a nested `FoxIconButton`: the Figma board draws the close icon 12 from the end, and the icon button's 48 touch area would make the 44 field taller. Its touch area is 48 wide and 44 high, the field's height; the owner accepted it as the second exception to the 48 rule, beside the inline link (rules.md "Components", 2026-12-08).
 - **`Show shortcut`** of the search field is a keyboard hint of the web panel; it is not built in Flutter.
 - **A forced `focused` field** in the goldens shows its outline but no caret: the caret needs the real focus.
 - **The registry test** checks `State` only when the class gives it an enum (`FoxStepBadgeState`), and a `_flags` table maps a `[default, x]` property to the boolean `x` (`Avatar`'s `Ring` → `active`), since `default` is reserved in Dart.

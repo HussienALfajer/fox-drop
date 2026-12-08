@@ -52,7 +52,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - Variant options are listed in one order: sizes from small to large, then `default`, `pressed`, `focused`, `disabled`, then the set's own states (2026-12-07).
 - An interactive component has the four states `default`, `pressed`, `focused` and `disabled`; a field has no pressed state, because a press focuses it (2026-12-07).
 - Disabled is one look for every kind: a `bg/track` fill, a `text/secondary` label and no outline (2026-12-07).
-- A control smaller than 48 px gets a 48 px touch area in code, not in the drawing (2026-12-07). The one exception is a link inside a sentence: a 48 box would open the line, so it keeps the height of its text (owner, 2026-12-08).
+- A control smaller than 48 px gets a 48 px touch area in code, not in the drawing (2026-12-07). Two exceptions keep the size of what holds them: a link inside a sentence, where a 48 box would open the line, keeps the height of its text (owner, 2026-12-08); and a button inside a field, such as the search field's clear button, is 48 wide and as high as the field (44), since the field's approved height stays (owner, 2026-12-08).
 - A link always goes somewhere; an action done in place is a button (2026-12-07).
 - A chip chooses and never runs an action; a badge is read and never pressed (2026-12-07).
 - A destructive action takes two steps, `danger` then `danger-solid`, and a red fill never stands beside the orange one (2026-12-07).
