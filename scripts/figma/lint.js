@@ -13,6 +13,11 @@
 // Adding a line is a design decision: it goes through docs/design/rules.md.
 fox.allow = [
   [/./, /_Fox head/, 'the fox heads are artwork: raw colours and free shapes'],
+  [
+    /^(paint-unbound|paint-not-solid|loose-vector|size-unbound|no-auto-layout|board-missing-dark)$/,
+    /(^|> )Fox \/ /,
+    'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
+  ],
   [/./, /_Slot/, 'a slot is a free content area'],
   [/^(radius-unbound|size-unbound)$/, /> caret$/, 'the text caret is a drawing detail'],
   [
@@ -318,7 +323,9 @@ fox.lint = async function (pageId) {
         if (!ctx.comp && !ctx.inst && next.dark) darkSeen.add(main.id);
         next.icon = main.name.startsWith('Icon/');
         if (!next.icon)
-          next.owner = main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name;
+          // A remote main outside a set (a library illustration) has no parent here.
+          next.owner =
+            main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name;
         if (/State=disabled/.test(main.name)) next.disabled = true;
         const touched = report || node.children.some((c) => ctx.over.has(c.id));
         if (next.icon && touched) await iconPair(node, path);
