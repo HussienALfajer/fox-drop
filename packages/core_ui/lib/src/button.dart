@@ -120,6 +120,10 @@ class FoxButton extends StatelessWidget {
           child: FoxLoadingSwap(
             loading: loading,
             color: look.label,
+            // A loose Flexible in a min-sized Row: in a narrow width a long
+            // label gives way with an ellipsis, in an unbounded one (a button
+            // in a Row) it takes its own width. The icon keeps its size at
+            // every text scale (a WidgetSpan would scale it).
             content: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: FoxSpace.space8,
@@ -131,11 +135,14 @@ class FoxButton extends StatelessWidget {
                     glyph: look.label,
                     ember: look.ember,
                   ),
-                Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: textStyle.copyWith(color: look.label),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle.copyWith(color: look.label),
+                  ),
                 ),
               ],
             ),

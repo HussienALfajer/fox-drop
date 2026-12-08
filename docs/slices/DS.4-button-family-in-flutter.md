@@ -1,6 +1,6 @@
 # DS.4 Button family in Flutter with goldens
 
-Status: Planned · Tier: T1 · Branch: `feat/core-ui-buttons`
+Status: In progress · Tier: T1 · Branch: `feat/core-ui-buttons`
 Spec: [`docs/design/06-components.md`](../design/06-components.md) "Buttons", [`docs/design/rules.md`](../design/rules.md) "Shape" and "Components", [`docs/design/registry.json`](../design/registry.json) entries `Button`, `Price button`, `Icon button`, `Link` · Definition of done: the four components exist with the registry's names and options; goldens of every variant pass on Linux CI in light and dark, right to left; the four registry entries are `coded`.
 
 Rollout step 2, part 4 of 4: the proof of the whole path from Figma to code. Needs DS.2 (theme and icons) and DS.3 (the font) merged.
@@ -41,13 +41,16 @@ The four components, their tests, the goldens and the docs are built; the golden
 - **Off Linux** the goldens are skipped by Alchemist's platform list (`PlatformGoldensConfig(platforms: {HostPlatform.linux})`), not by a tag filter in `scripts/verify.mjs`: the melos script runs a plain `flutter test`, and the platform list keeps it so. `verify.mjs` only adds `scripts/fonts.test.mjs` to `SCRIPT_TESTS`.
 - **The locked test was corrected once** (owner, 2026-12-08): `containsSemantics` is deprecated in Flutter 3.47 and failed `dart analyze --fatal-infos`; it was renamed `isSemantics`, which checks the same fields.
 - **The link's pressed label** follows the spec's rule (`text/primary` on the track), where the Figma board draws `text/accent`; the board is to be corrected.
+- **After the review** (`reviewer`, medium, no blocking finding): a long label in a bounded width now gives way with an ellipsis (in a `Row` it keeps its width), and `test/buttons_layout_test.dart`, beside the locked file, covers it with loading under the keyboard and the disabled price button. Open: the inline link's 48 touch area (the rule allows no exception: the owner decides); to the backlog: a loading button's semantics.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Full check (the slice touches `verify.mjs`): <summary line>
-- Goldens beside the Figma boards (outside the repository): <where>
-- Review: <reviewer findings fixed; deferred to the backlog>
+- `flutter test` in `packages/core_ui` (Windows): 35 passed, the 8 goldens skipped there by design; `flutter analyze`: no issues.
+- `node scripts/goldens.mjs packages/core_ui --update` (Linux in Docker, CoFo): 8 goldens made (`test/goldens/linux/`: Button, Price button, Icon button, Link × light and dark); after the review fixes, `node scripts/goldens.mjs packages/core_ui`: 8 passed, no image changed.
+- `node scripts/verify.mjs --changed`: "the checks of the change passed" (Dart analyze, format and tests of all packages, Flutter tests of all packages, the hooks and scripts with `fonts.test.mjs`).
+- Full check (the slice touches `verify.mjs`, one line: a test file added to `SCRIPT_TESTS`): not run locally; CI runs everything on the pull request.
+- Goldens beside the Figma boards: sent to the owner in the session (2026-12-08), to compare with the «Button» page of «Fox Drop · Components».
+- Review: `reviewer` at medium, three rounds, no blocking finding. Fixed: a long label now gives way with an ellipsis (round 1), the icon keeps its size at every text scale (round 2); new tests in `test/buttons_layout_test.dart`. To the backlog: a loading button's semantics. To the owner: the inline link's touch area.
 
 ## Before deploying
 
