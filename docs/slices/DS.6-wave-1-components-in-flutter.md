@@ -65,12 +65,15 @@ Tests written first (locked in the red phase, per checkpoint):
 
 ## Stopped at
 
-Planned (owner approval 2026-12-08). Next: `/build-slice DS.6` in a fresh session.
+Built (2026-12-08): the sixteen components, their unit tests and the 12 goldens; the registry entries `coded`; the docs. The four checkpoints landed as one commit: the locked tests of checkpoints 3 and 4 did not compile before their widgets, so no earlier checkpoint could be green. Next: the review, then the pull request.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line, per checkpoint>
-- Goldens beside the Figma boards: <when sent to the owner>
+- `flutter test` in `packages/core_ui`: 121 tests pass; `flutter analyze`: no issues.
+- `node --test scripts/figma/`: 22 pass (the registry matches `core_ui`).
+- `node scripts/goldens.mjs packages/core_ui --update`: 12 images in `test/goldens/linux/` (basics, badges, cards, chips, stepper, fields; light and dark), one per Figma page and theme rather than one per component: the owner compares a page with a page.
+- `node scripts/verify.mjs --changed`: "verify: the checks of the change passed" (raw design values, Prettier, Dart analyze, format and the Flutter tests of `core_ui`; 40 s).
+- Goldens beside the Figma boards: sent to the owner with the pull request.
 - Review: <reviewer at medium, findings fixed; deferred to the backlog>
 
 ## Before deploying
@@ -82,6 +85,8 @@ Nothing: no app uses `core_ui` yet.
 Nothing new. The owner compares the golden images with the pages «Basics», «Badge», «Card», «Chip», «Stepper» and «Field» of «Fox Drop · Components».
 
 ## Notes for the next session
+
+- Deviations, written in `docs/code/packages/core_ui.md` "What was decided (DS.6)": the search field draws its clear button (a 44 touch area, the field's height) instead of nesting `FoxIconButton`; a card header with an action is 48 high (the link keeps its touch area); a forced `focused` field shows no caret in the goldens.
 
 - Progress (`Meter`, `Timer bar`, `Step bar`) is out on purpose until the owner calls it final; the fox mark will then need an SVG renderer and the two head files as assets.
 - The search field's `Show shortcut` is not built in Flutter; if the registry test or the owner needs it, ask first.

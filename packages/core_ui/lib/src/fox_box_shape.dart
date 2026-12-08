@@ -1,6 +1,9 @@
 import 'package:core_theme/core_theme.dart';
 import 'package:flutter/material.dart';
 
+import 'fox_icon.dart';
+import 'generated/fox_icons.dart';
+
 /// The theme's [FoxColors]; light when the theme has none.
 FoxColors foxColorsOf(BuildContext context) =>
     Theme.of(context).extension<FoxColors>() ?? FoxColors.light;
@@ -8,12 +11,189 @@ FoxColors foxColorsOf(BuildContext context) =>
 /// The family's corners (docs/design/rules.md, "Shape"): [radius] on three
 /// corners and a square bottom end corner, the bottom left in right to left.
 BorderRadius foxBoxRadius(double radius, TextDirection direction) =>
+    foxBoxRadiusDirectional(radius).resolve(direction);
+
+/// [foxBoxRadius] before the direction is known: for a decoration.
+BorderRadiusDirectional foxBoxRadiusDirectional(double radius) =>
     BorderRadiusDirectional.only(
       topStart: Radius.circular(radius),
       topEnd: Radius.circular(radius),
       bottomStart: Radius.circular(radius),
       bottomEnd: const Radius.circular(FoxRadius.radiusNone),
-    ).resolve(direction);
+    );
+
+/// The cards' mark (06-components.md, "Cards"): a filled orange quarter
+/// circle of 20 whose round corner points into the card. Placed by the card
+/// in its square bottom end corner, so it flips with the direction.
+class FoxEmber extends StatelessWidget {
+  const FoxEmber({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: FoxSize.size20,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: foxColorsOf(context).bgBrand,
+        borderRadius: const BorderRadiusDirectional.only(
+          topStart: Radius.circular(FoxSize.size20),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The frame of the cards (06-components.md, "Cards"): the family's shape
+/// with [fill] and an [outline] drawn inside, the ember in the square corner
+/// and, when [selected], the check at the top end.
+class FoxCardFrame extends StatelessWidget {
+  const FoxCardFrame({
+    super.key,
+    required this.fill,
+    required this.padding,
+    required this.child,
+    this.outline,
+    this.outlineWidth = FoxStroke.strokeThin,
+    this.selected = false,
+    double? sides,
+  }) : sides = sides ?? padding;
+
+  final Color fill;
+  final Color? outline;
+  final double outlineWidth;
+  final bool selected;
+
+  /// The padding at the top and the bottom.
+  final double padding;
+
+  /// The padding at the start and the end; [padding] when null.
+  final double sides;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = foxColorsOf(context);
+    final radius = foxBoxRadius(FoxRadius.radiusSm, Directionality.of(context));
+    return CustomPaint(
+      painter: FoxBoxPainter(
+        borderRadius: radius,
+        ringRadius: radius,
+        fill: fill,
+        outline: outline,
+        outlineWidth: outlineWidth,
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: padding, horizontal: sides),
+            child: child,
+          ),
+          const PositionedDirectional(end: 0, bottom: 0, child: FoxEmber()),
+          if (selected)
+            PositionedDirectional(
+              top: padding,
+              end: sides,
+              child: SizedBox.square(
+                dimension: FoxSize.size20,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.bgBrand,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: FoxIcon(
+                      FoxIcons.check,
+                      size: FoxSize.size16,
+                      glyph: colors.textOnBrand,
+                      ember: colors.textOnBrand,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How a chip of either kind looks in [states] (06-components.md, "Chips").
+FoxChipLook foxChipLook(
+  FoxColors colors,
+  Set<WidgetState> states, {
+  required bool selected,
+}) {
+  final disabled = states.contains(WidgetState.disabled);
+  final pressed = !disabled && states.contains(WidgetState.pressed);
+  final focused = states.contains(WidgetState.focused);
+  final ring = focused ? colors.borderSelected : null;
+  if (disabled) {
+    return FoxChipLook(
+      selected: selected,
+      fill: colors.bgTrack,
+      label: colors.textSecondary,
+      ember: colors.textSecondary,
+      ring: ring,
+    );
+  }
+  // A selected chip has no pressed drawing of its own (06 "Open").
+  if (selected) {
+    return FoxChipLook(
+      selected: true,
+      fill: colors.bgSelected,
+      label: colors.textOnSelected,
+      ember: colors.iconBrand,
+      ring: ring,
+    );
+  }
+  return FoxChipLook(
+    selected: false,
+    fill: pressed ? colors.bgTrack : colors.bgSurface,
+    outline: colors.borderDefault,
+    label: colors.textPrimary,
+    ember: colors.iconBrand,
+    pressed: pressed,
+    ring: ring,
+  );
+}
+
+/// The colours and shape of a chip, from [foxChipLook].
+class FoxChipLook {
+  const FoxChipLook({
+    required this.selected,
+    required this.fill,
+    required this.label,
+    required this.ember,
+    this.outline,
+    this.pressed = false,
+    this.ring,
+  });
+
+  /// The buttons' shape when selected, a pill otherwise.
+  final bool selected;
+  final Color fill;
+  final Color? outline;
+  final Color label;
+  final Color ember;
+  final bool pressed;
+  final Color? ring;
+
+  FoxBoxPainter painter(TextDirection direction) {
+    final BorderRadius shape = selected
+        ? foxBoxRadius(FoxRadius.radiusSm, direction)
+        : const BorderRadius.all(Radius.circular(FoxRadius.radiusFull));
+    final BorderRadius ringShape = selected
+        ? foxBoxRadius(FoxRadius.radiusMd, direction)
+        : const BorderRadius.all(Radius.circular(FoxRadius.radiusFull));
+    return FoxBoxPainter(
+      borderRadius: shape,
+      ringRadius: ringShape,
+      fill: fill,
+      outline: outline,
+      outlineWidth: FoxStroke.strokeThin,
+      ring: ring,
+    );
+  }
+}
 
 /// Draws a box of the family: its [fill], its [outline] drawn inside the box
 /// (so the size never changes), and the focus [ring] outside it.
@@ -160,6 +340,7 @@ class FoxPressable extends StatefulWidget {
     this.autofocus = false,
     this.link = false,
     this.semanticLabel,
+    this.selected,
     this.minTouch = FoxSize.size48,
   });
 
@@ -178,6 +359,9 @@ class FoxPressable extends StatefulWidget {
 
   /// The label read for a control without text, such as an icon button.
   final String? semanticLabel;
+
+  /// Read as selected or not: a chip. Null for a control without selection.
+  final bool? selected;
   final double? minTouch;
 
   @override
@@ -237,6 +421,7 @@ class _FoxPressableState extends State<FoxPressable> {
       link: widget.link,
       enabled: enabled,
       label: widget.semanticLabel,
+      selected: widget.selected,
       child: FocusableActionDetector(
         enabled: enabled,
         focusNode: widget.focusNode,

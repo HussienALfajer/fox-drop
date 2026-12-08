@@ -5,8 +5,10 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Every coded component's variant properties, as its Dart enums give them.
-// `State` is not a parameter (disabled is a null onPressed, loading a flag,
-// pressed and focused come from a WidgetStatesController).
+// `State` is not a parameter (disabled is a null callback, loading a flag,
+// pressed and focused come from a WidgetStatesController, selected, filled,
+// error, min and max from the data) unless the class gives it an enum: then
+// it is the component's content and is checked like the others.
 final _enums = <String, Map<String, List<Enum>>>{
   'FoxButton': {'Tone': FoxButtonTone.values, 'Size': FoxButtonSize.values},
   'FoxPriceButton': {'Tone': FoxPriceButtonTone.values},
@@ -15,6 +17,40 @@ final _enums = <String, Map<String, List<Enum>>>{
     'Size': FoxIconButtonSize.values,
   },
   'FoxLink': {'Kind': FoxLinkKind.values},
+  'FoxDivider': {'Kind': FoxDividerKind.values},
+  'FoxThumb': {'Size': FoxThumbSize.values},
+  'FoxAvatar': {'Size': FoxAvatarSize.values},
+  'FoxCountBadge': {
+    'Tone': FoxCountBadgeTone.values,
+    'Size': FoxCountBadgeSize.values,
+  },
+  'FoxStepBadge': {
+    'Size': FoxStepBadgeSize.values,
+    'State': FoxStepBadgeState.values,
+  },
+  'FoxStatusBadge': {
+    'Emphasis': FoxStatusBadgeEmphasis.values,
+    'Tone': FoxStatusBadgeTone.values,
+  },
+  'FoxTag': {'Tone': FoxTagTone.values},
+  'FoxStatusStrip': {'Tone': FoxStatusStripTone.values},
+  'FoxCard': {'Size': FoxCardSize.values, 'Tone': FoxCardTone.values},
+  'FoxNumberCard': {
+    'Size': FoxNumberCardSize.values,
+    'Tone': FoxNumberCardTone.values,
+  },
+  'FoxChip': {'Size': FoxChipSize.values},
+  'FoxOptionChip': {},
+  'FoxQuantityStepper': {'Size': FoxQuantityStepperSize.values},
+  'FoxSearchField': {},
+  'FoxTextField': {'Lines': FoxTextFieldLines.values},
+  'FoxAmountField': {},
+};
+
+// A two-option property whose first option is `default`, a reserved word in
+// Dart: the class gives it a boolean named after the other option.
+const _flags = <String, Map<String, String>>{
+  'FoxAvatar': {'Ring': 'active'},
 };
 
 // `danger-solid` → `dangerSolid`.
@@ -51,6 +87,30 @@ void main() {
     );
   });
 
+  test('the rest of wave 1 is coded', () {
+    expect(
+      coded.map((entry) => entry['name']),
+      containsAll([
+        'Divider',
+        'Thumb',
+        'Avatar',
+        'Count badge',
+        'Step badge',
+        'Status badge',
+        'Tag',
+        'Status strip',
+        'Card',
+        'Number card',
+        'Chip',
+        'Option chip',
+        'Quantity stepper',
+        'Search field',
+        'Text field',
+        'Amount field',
+      ]),
+    );
+  });
+
   for (final entry in coded) {
     final name = entry['name'] as String;
     test('$name matches its Dart class and enums', () {
@@ -63,11 +123,21 @@ void main() {
       );
       final enums = _enums[code['name']];
       expect(enums, isNotNull, reason: 'add ${code['name']} to _enums');
+      final flags = _flags[code['name']] ?? const {};
       final variants = {
         for (final MapEntry(:key, :value)
             in (entry['properties'] as Map<String, dynamic>).entries)
-          if (value is List && key != 'State') key: value.cast<String>(),
+          if (value is List &&
+              (key != 'State' || enums!.containsKey('State')) &&
+              !flags.containsKey(key))
+            key: value.cast<String>(),
       };
+      for (final MapEntry(:key, :value) in flags.entries) {
+        expect((entry['properties'] as Map<String, dynamic>)[key], [
+          'default',
+          value,
+        ], reason: '$name $key is the flag $value');
+      }
       expect(enums!.keys, unorderedEquals(variants.keys));
       for (final MapEntry(:key, :value) in variants.entries) {
         expect(
