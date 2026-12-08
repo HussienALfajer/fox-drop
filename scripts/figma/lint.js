@@ -515,6 +515,13 @@ fox.lint = async function (pageId) {
       }
     }
 
+    // The stepper's plus sits at the end, the left in the drawing, where the add button sits
+    // (rules.md, "Components").
+    if (owner.name === 'Quantity stepper')
+      for (const c of owner.children)
+        if (c.children[0] && c.children[0].name !== 'increase')
+          hit('stepper-order', c, c.children[0].name, path + ' > ' + c.name);
+
     const small = [];
     const undrawn = [];
     for (const c of owner.children) {

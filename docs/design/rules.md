@@ -36,7 +36,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A component keeps its size in every state: outlines are drawn inside the layout box, and a loading button hides its label by opacity (2026-12-07).
 - Every card carries the square corner and an orange ember of `size/20` in it; nothing else sits in that corner, and a thumb carries none (2026-12-07).
 - A thing is a box with the square corner and a person is a circle, so a dish and a captain never look alike (2026-12-07).
-- The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07).
+- The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07). The plus sits at the end (the left in Arabic), where the add button it opens from sits, so a second press lands on it without moving; the minus or the bin sits at the start (owner, 2026-12-08).
 
 ## Icons
 

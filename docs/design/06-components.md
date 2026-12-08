@@ -118,7 +118,7 @@ A field differs from the `outline` button by its thin sand outline, its label ab
 
 Page «Stepper»: the set with the name of every variant above it, and the board «Stepper · dark».
 
-**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button, the quantity and a plus button. The plus has the `brand` icon button's shape and colours, square corner included, drawn in the stepper rather than nested as an instance; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
+**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button at the start, the quantity and a plus button at the end, where the add button sits, so the next press lands on the plus without moving (owner, 2026-12-08). The plus has the `brand` icon button's shape and colours, square corner included, drawn in the stepper rather than nested as an instance; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
 
 - **At one:** the minus becomes a red bin on a `bg/danger-subtle` fill: one more press removes the item.
 - **At the limit:** the plus turns to `bg/track` and does nothing.
