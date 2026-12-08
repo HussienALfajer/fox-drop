@@ -56,6 +56,9 @@ export function checkEdit(repoPath, { onMain, lockedTests }) {
   if (GENERATED.some((re) => re.test(repoPath))) {
     return `${repoPath} is generated; change its source and re-run the generator instead.`;
   }
+  if (/^scripts\/raw-values\.allowlist\.json$/i.test(repoPath)) {
+    return `${repoPath} is written by \`node scripts/raw-values.mjs --write\` only, and it only shrinks: read a token instead of the raw value.`;
+  }
   if (onMain && /(^|\/)migrations\/[^/]+\.sql$/i.test(repoPath)) {
     return `${repoPath} is a merged migration; add a new migration instead (expand, then contract).`;
   }

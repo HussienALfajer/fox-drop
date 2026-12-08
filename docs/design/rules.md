@@ -73,6 +73,15 @@ Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.
 - Card and field outlines (1.4 to 1.6) are decorative: the fill separates the surface, and selection and focus use `border/selected` at 2 px (2026-12-07).
 - The meter's fill is `bg/selected` and the orange is only its marker, because orange on the track is 2.11 (2026-12-07).
 
+## Code
+
+Checked by `scripts/raw-values.mjs` in `verify` (DS.5; how it works: [`docs/code/packages/design-tokens.md`](../code/packages/design-tokens.md)).
+
+- No raw design value in the apps' and shared packages' code: a colour, a size or spacing number, or a hand-made text style is read from a token (`core_theme`, the Tailwind theme), so a change in Figma reaches every screen (2026-12-08).
+- The Material defaults that bypass the tokens count as raw values too: `Icons.*`, a `colorScheme` or `textTheme` read (`Theme.of(…).colorScheme`, or through a variable) and `ThemeData(`. No new Material icon or theme read is added (owner, 2026-12-08).
+- The values already in the code are counted per file in `scripts/raw-values.allowlist.json`, which only shrinks: never above `origin/main`'s, no new entry, no inline escape, and none for a design package (`core_ui`). Each flow's code slice of phase 7 lowers it for the screens it rebuilds. A genuine new exception becomes a scope rule here, by the owner's decision (owner, 2026-12-08).
+- Out of scope by rule: tests, generated files, the packages that define the values (`core_theme`, `design-tokens`), and print units (`mm`, `cm`, `pt`; `receipt-print.css`): paper, not design (2026-12-08).
+
 ## Figma craft
 
 Found by Claude while building; each is a check of the lint or a line of `.claude/rules/design.md`.

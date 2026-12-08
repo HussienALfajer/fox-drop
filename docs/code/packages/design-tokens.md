@@ -18,6 +18,18 @@ The design tokens approved in Figma («Fox Drop · Tokens», [`docs/design/06-to
 
 The icons: in «Fox Drop · Components», one `use_figma` call of `prelude.js`, `export-icons.js` and `return await fox.exportIcons();` (18 icons, 9 KB). Save the result in the same way; save-tokens writes `icons.json` from it, alone or with the token results, and refuses a result that reports a problem (a layer that is not a vector, a fill, a layer missing).
 
+## The code checks (DS.5)
+
+[`docs/slices/DS.5-raw-value-checks.md`](../../slices/DS.5-raw-value-checks.md); the rules: [`docs/design/rules.md`](../../design/rules.md) "Code".
+
+- `scripts/raw-values.mjs` scans the Dart under `apps/{customer,captain,merchant}/lib/` and `packages/*/lib/`, and the TS, TSX and CSS under `apps/{admin,merchant-portal}/src/`, from `git ls-files` (tracked and new), with comments blanked first. Out of scope: tests, `e2e/`, generated files, `core_api`, `core_theme`, `design-tokens`, `receipt-print.css`. It reports `file:line kind text`; the kinds are `colour`, `size`, `type` and `material` (the regular expressions at the top of the script say what each matches). A `var(--…)`, a zero, `Colors.transparent` and a token class are never raw.
+- Known breadth: a size is a non-zero literal under a named argument such as `width:` or `maxWidth:`, whatever the call, so the image picker's `maxWidth: 1600` counts. It stays in the allowlist rather than adding an exception (owner, 2026-12-08: no inline escape).
+- `scripts/raw-values.allowlist.json` (`{ path: count }`, sorted) is written only by `node scripts/raw-values.mjs --write` (the edit guard refuses a hand edit). The check fails when a file has more raw values than its entry, fewer (the hint to run `--write`), an entry under `packages/core_ui/`, or an entry new or above `origin/main`'s. The comparison with main takes `git diff --find-renames origin/main`, so a renamed file keeps its entry. `--write` refuses, and writes nothing, when any entry would break those rules. When main has lowered an entry the branch still needs, merge main and fix the file.
+- The first list (2026-12-08): 315 values in 80 files (215 sizes, 97 Material uses, 2 text styles, 1 colour), all in the three apps, `core_platform`, `core_maps` and the admin's `pin-map.css`.
+- A flow's code slice lowers it: rebuild the screens on `core_ui` and `core_theme`, run `--write`, commit the smaller list.
+- `verify` runs the check as the "Raw design values" format step (every run, whole tree; CI's format job has the whole history for `origin/main`).
+- `scripts/figma/registry-check.mjs`, tested by `scripts/figma/registry.test.mjs` on the real repository and on fixtures: every `coded` registry entry names a class its file declares; no private entry is coded; every `Fox…` widget exported by `core_ui` is coded in the registry; the variables equal the token files collection by collection (`Palette`, `Color` in both modes, `Scale`, `Type`), the text styles equal `text-styles.json` without its `text/` prefix, and the `Icon/*` entries equal `icons.json`, coded by `FoxIcon`. The Dart `packages/core_ui/test/registry_test.dart` still checks the enum options and skips the icons.
+
 ## What was decided
 
 - **Token paths are the Figma names** (`color/bg/canvas` → `color.bg.canvas`); a role stays an alias of its palette colour (`{palette.ivory}`). Each token carries its code names (WEB, ANDROID, iOS) and scopes under `$extensions["com.figma"]`; save-tokens refuses a variable without its three code names and a text style whose family, size, weight or line height is not bound to a variable.

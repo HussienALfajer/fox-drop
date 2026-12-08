@@ -107,6 +107,14 @@ describe('checkEdit', () => {
     assert.equal(checkEdit('packages/design-tokens/build.mjs', merged), null);
   });
 
+  it('refuses the raw-values allowlist, written by its script only', () => {
+    assert.match(
+      checkEdit('scripts/raw-values.allowlist.json', branchOnly) ?? '',
+      /raw-values\.mjs --write/,
+    );
+    assert.equal(checkEdit('scripts/raw-values.mjs', merged), null);
+  });
+
   it('protects merged migrations but not ones still on the branch', () => {
     assert.match(checkEdit('apps/server/migrations/0001_audit_events.sql', merged), /merged/);
     assert.equal(checkEdit('apps/server/migrations/0001_audit_events.sql', branchOnly), null);

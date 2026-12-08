@@ -1,6 +1,6 @@
 # DS.5 Raw-value checks and the registry match
 
-Status: Planned · Tier: T1 · Branch: `chore/design-raw-value-checks`
+Status: Done · Tier: T1 · Branch: `chore/design-raw-value-checks`
 Spec: [`docs/design/README.md`](../design/README.md) "Method" (checks as wide as possible; the four carriers), [`docs/design/rules.md`](../design/rules.md) "Tokens" (every value bound to a variable) and "Method" (one name in Figma, Dart and React) · Definition of done: `verify` fails on a raw colour, size or type value in the apps' and shared packages' code outside an allowlist that can only shrink; `verify` fails when `registry.json` and the code or the exported tokens disagree.
 
 Rollout step 3 of the design method ("Enforcement"), one slice. Needs DS.1 to DS.4 merged (done). Out of scope (DS.1, DS.4): the web components, the other wave 1 families, any change in Figma, and paying down the existing raw values: each flow's code slice of phase 7 lowers the allowlist for the screens it rebuilds.
@@ -48,12 +48,16 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Planned; open items answered by the owner (2026-12-08); waiting for the plan's approval.
+Built (2026-12-08): scanner, allowlist (315 values in 80 files), registry match, wiring, edit guard and docs; two review rounds. Pull request next.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: <summary line>
-- Review: <reviewer findings fixed; deferred to the backlog>
+- `node scripts/verify.mjs --changed`: "verify: the checks of the change passed" (Raw design values, Claude Code hooks and scripts, Prettier, Dart analyze, format and Flutter tests of `core_ui`; server tests skipped, no change they read).
+- Full `pnpm verify` (the slice touches `verify.mjs`): every step passed except three environment failures: the server tests (Docker not running on the machine), and the `core_api` contract and Dart format (the Windows generator difference known since DS.1; the regenerated files were discarded). CI runs them on Linux. The one real failure, `classify-changes.test.mjs` refusing a script imported by `verify.mjs` outside `CHECK_ENGINE`, was fixed by running the scanner as a command step.
+- `node --test scripts/raw-values.test.mjs scripts/figma/registry.test.mjs .claude/hooks/hooks.test.mjs`: all pass (22, 7 and the hooks' 207).
+- `node scripts/raw-values.mjs --write`: the first list, 315 values in 80 files (215 sizes, 97 Material uses, 2 text styles, 1 colour).
+- The acceptance step, tried: `const _probe = SizedBox(height: 13);` appended to `apps/customer/lib/src/app.dart` → `apps/customer/lib/src/app.dart:51 size height: 13`, exit 1; reverted.
+- Review (T1, two rounds): fixed: style-object strings with a length or an embedded colour, a `colorScheme`/`textTheme` read through a variable, a missing `origin/main` in CI, `git ls-files -z` with its status checked, the slice file and roadmap. Deferred to `docs/backlog.md`: the scanner's known rare misses and false positives.
 
 ## Before deploying
 
