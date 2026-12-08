@@ -32,7 +32,10 @@ build/
 *.keystore
 google-services.json
 GoogleService-Info.plist
-# Font files stay out of this public repository.
+# Font files stay out of this public repository (scripts/fonts.mjs fetches them into .fonts/).
+.fonts/
+# The diff images of a failed golden test.
+**/test/**/failures/
 *.ttf
 *.otf
 *.ttc

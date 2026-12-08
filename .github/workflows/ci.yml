@@ -343,6 +343,13 @@ jobs:
 
       - run: dart pub get --enforce-lockfile
 
+      # The licensed font of the goldens, from the private repository (DS.3,
+      # docs/code/infra.md "Fonts"). The deploy key reaches this step only.
+      - name: Fetch the fonts
+        run: node scripts/fonts.mjs
+        env:
+          FONTS_DEPLOY_KEY: ${{ secrets.FONTS_DEPLOY_KEY }}
+
       - run: node scripts/verify.mjs flutter --shard=${{ matrix.shard }}/3
 
   # The check main requires: every part passed, or was skipped for a change
