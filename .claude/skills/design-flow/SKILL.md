@@ -53,4 +53,4 @@ It checks every file's checksum, so a result is never retyped. It keeps `status`
 
 ## Publishing
 
-Only with the owner's permission for the session. In the browser: «Tokens» first, then accept the updates in «Components», then «Components». Confirm with `getPublishStatusAsync` and report what was published.
+Standing permission (owner, 2026-12-09): publish any of the libraries («Tokens», «Components», «Character») whenever the work needs it, and create Figma folders, files and pages, through the connector or the Figma site in the browser, without asking. Report what was published or created. In the browser: «Tokens» first, then accept the updates in «Components», then «Components». Confirm with `getPublishStatusAsync` and report what was published.
