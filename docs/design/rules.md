@@ -12,6 +12,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - Icons, buttons, links, badges and fields are never an exception to the rule above (2026-12-07).
 - A part becomes a component at its second appearance, or at its first when it is interactive and has states: earlier is a guess, later is a copy (2026-12-07).
 - The registry is generated from Figma and the same component, property and option names are used in Figma, Dart and React: one name removes the mapping (2026-12-07).
+- Figma's Code Connect is not used: the registry already maps each component, property and option to its code name and path, and Code Connect has no official Flutter support (owner, 2026-12-09).
 - Nothing is generated ahead of need: an icon, a token or a component is made when a flow first asks for it (2026-12-07).
 - The layout of the phase 5 pilot screens does not bind phase 7: the pilot was there to extract the colours and the tokens. The customer order flow studies its layout again with the whole kit (tokens, rules, components, the fox), as new directions beside the pilot's layout rebuilt from the library as a baseline; the pilot's two structural choices (the cart and the checkout as one screen, the item as a full page) are open in that study. The kit itself stays (2026-12-08). Of the four new directions and the baseline drawn that day, the owner chose the baseline, to be developed and improved in the flow; the other four were deleted.
 
