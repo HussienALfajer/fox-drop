@@ -24,6 +24,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - The type has three weights only, Medium, Bold and Black: CoFo Sans Pro Arabic has no SemiBold (2026-12-07).
 - Every text node carries a text style, with no local override: the styles are the type scale (2026-12-07).
 - Elevation and motion have no tokens: no approved screen uses a shadow or an opacity (2026-12-07).
+- One opacity is allowed: `bg/scrim`, black with transparency in both modes, the dim behind an open sheet and nowhere else (owner, 2026-12-09).
 - The dark theme stays black, ivory and orange; blue is not brought into it as a general rule (2026-12-07).
 - Every variable carries explicit scopes and its code name for the web, Android and iOS: the pickers stay clean and the export needs no mapping (2026-12-07).
 
@@ -35,7 +36,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A pill and a circle are `radius/full` on four corners: what is read or chosen is round, what acts or says «you are here» carries the square corner (2026-12-07).
 - A field keeps one shape and one size in every state; its state shows in the outline and the fill only: a shape that changes while the user types reads as a fault (2026-12-07).
 - A component keeps its size in every state: outlines are drawn inside the layout box, and a loading button hides its label by opacity (2026-12-07).
-- Every card carries the square corner and an orange ember of `size/20` in it; nothing else sits in that corner, and a thumb carries none (2026-12-07).
+- Every card carries the square corner and nothing sits in it. The orange ember that filled it (2026-12-07) is removed: on a card full of content it distracts (owner, 2026-12-08). The ember stays in the icons.
 - A thing is a box with the square corner and a person is a circle, so a dish and a captain never look alike (2026-12-07).
 - The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07). The plus sits at the end (the left in Arabic), where the add button it opens from sits, so a second press lands on it without moving; the minus or the bin sits at the start (owner, 2026-12-08).
 
@@ -61,6 +62,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A bar never stands alone: the meter has its sentence, the timer its digits, the step bar its step names (2026-12-07).
 - The fox rides the meter only for the customer and only where the goal is good news; the fox never turns angry or red (2026-12-07).
 - A selected card takes an outline and a check, never a fill; a choice of one or two words is a chip (2026-12-07).
+- A selected checkbox is an orange fill with a white check, the same mark as the selected Option chip's check: one sign of «chosen» inside a choice, beside the blue of a selected surface (owner, 2026-12-09).
 - A description says what a component means and when it is used, never a pixel, a hex, a token value, a date or a note to self: the drawing holds the values (2026-12-07).
 - Every hidden layer is wired to a boolean property and no layer keeps a default name: a dead layer is deleted (2026-12-07).
 - Every board shows every variant, with a dark copy (2026-12-07).
@@ -72,7 +74,11 @@ Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.
 - White on orange (2.79) is accepted for a bold label of 16 px or larger, for a white icon on an orange fill, and for a number of one or two digits in a count or a step badge; an amount sits in its own light capsule (2026-12-07).
 - The orange never stands alone as the only cue: it always carries a label or an icon (2026-12-07).
 - Orange stays the colour of actions and may also be a brand surface: one per screen at most, in a brand moment, each use approved by the owner in its flow. The first is the top block of the customer home. On it: only white bold text of 16 px or larger, smaller text in a capsule of the mode's surface (light in light mode, dark in dark mode, as the search field; owner left the choice to Claude, 2026-12-08), the drop logo white, and no orange button. It is never a status, never the ground of a list or a form, and never a tint (owner, 2026-12-08; replaces "the orange is not a header or a background block" of 2026-12-06).
+- The second approved brand surface is the offer coupon of the customer restaurant page, shown only while a visible code covers the restaurant: white bold text of 16 px, the code in a light capsule (owner, 2026-12-09).
+- The third approved brand surface is the total block of the customer cart's money card, joined to the card's bottom and taking its square corner: «المجموع» in white bold, the amount in a capsule of the mode's surface; it is read, never pressed, and the owner accepted it above the orange send button (owner, 2026-12-09).
 - On the brand surface of the customer home (owner, 2026-12-08): the address capsule hugs its text up to the room left before the bell, and a long neighbourhood ends in an ellipsis; a status capsule (outside the zone, far from the phone) colours its icon's glyph with the status and its ember `text/primary`; the dots of several ads are a white pill for the shown ad and white rings for the others, never dimmed by opacity. Maintenance is the blocking screen CU-36 with the maintenance scene, never a strip on the home.
+- One section of the customer home, what suits the time of day, carries a soft colour of its time that fades down into the canvas: the only gradient and the only tint in the system, an exception to "never a tint" and to the flat surfaces, approved in its flow (owner, 2026-12-08). Text on it keeps its roles and its contrast is measured on the tint's strongest point.
+- The chosen tab of the customer app's bottom bar carries a thin full orange ring around its raised circle, with its name under it: the one place where orange marks «chosen», beside the blue (ivory in dark) bar, which stays the selected surface (owner, 2026-12-08).
 - Card and field outlines (1.4 to 1.6) are decorative: the fill separates the surface, and selection and focus use `border/selected` at 2 px (2026-12-07).
 - The meter's fill is `bg/selected` and the orange is only its marker, because orange on the track is 2.11 (2026-12-07).
 
