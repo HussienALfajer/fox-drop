@@ -6,7 +6,7 @@ paths:
 
 # Design work and the Figma scripts
 
-The method is in `docs/design/README.md` ("Method"); the rules already decided are in `docs/design/rules.md`. Read both before drawing. The skill `/design-flow` runs one flow.
+The method is in `docs/design/README.md` ("Method"); the rules already decided are in `docs/design/rules.md`. Read both before drawing. The skill `/design-flow` runs one screen, to Figma and then to code, before the next (owner, 2026-12-11).
 
 ## Before drawing
 
@@ -31,7 +31,7 @@ The method is in `docs/design/README.md` ("Method"); the rules already decided a
 - Never bind `width` or `height` on the root of a component whose instances are resized (an icon): the binding overrides the size of every instance. Bind the instance instead, and check the instances' sizes after any binding on a root.
 - Set a new variable's scopes and its three code names when it is created; the default scope is every picker.
 - Never guess a key or a node id: take it from `registry.json` or from a call's result. A new variable's key cannot be imported until its library is published.
-- Publishing a library («Tokens», «Components», «Character») and creating a Figma folder, file or page need no question: the owner gave a standing permission on 2026-12-09, through the connector or the Figma site in the browser. Report each in the reply.
+- Publishing a library («Tokens», «Components», «Brand») and creating a Figma folder, file or page need no question: the owner gave a standing permission on 2026-12-09, through the connector or the Figma site in the browser. Report each in the reply.
 - A change of «Fox Drop · Tokens» reaches «Fox Drop · Components» only after Tokens is published in the browser and the update is accepted in Components; then Components is published. `getPublishStatusAsync` confirms it.
 - An opacity set on a bound paint is lost in instances: use a role with the wanted colour instead.
 - Instance children have ids of the form `I<instance>;<node>`; change the main component, not the instance, unless the override is the point.

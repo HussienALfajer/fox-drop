@@ -6,6 +6,7 @@
 //   <prelude.js> <lint.js>      return await fox.lintVariables([<variable names used>]);
 //   <prelude.js> <registry.js>  return await fox.registry('<page id>');
 //   <prelude.js> <registry.js>  return await fox.registryTokens();
+//   <prelude.js> <registry.js>  return await fox.usage('<page id>', '<app>');   in an app's file
 //   <prelude.js> <export-tokens.js>  return await fox.exportTokens();   then each collection
 //
 // One page per call (the connector loads one page at a time). Every script only reads Figma.

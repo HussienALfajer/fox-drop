@@ -5,7 +5,9 @@
 // Each file of the folder is one result, saved as it came back: `{ "sum": …, "data": … }`. A
 // file whose checksum does not match its data was not copied whole, and stops the build.
 // `status` (draft, approved, coded) and `code` (the name and path in code) are the two fields
-// kept by hand: they are carried over from the registry already on disk.
+// kept by hand: they are carried over from the registry already on disk. The results of
+// `fox.usage()`, one per screen page of an app's file, give each component its `usedIn`: the
+// screens that place it directly, as `<app>/<page>`.
 
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,12 +34,16 @@ try {
 const kept = new Map(before.components.map((component) => [component.name, component]));
 
 const components = [];
+const usedIn = new Map();
 let tokens;
 for (const file of readdirSync(folder).sort()) {
   if (!file.endsWith('.json')) continue;
   const { sum, data } = JSON.parse(readFileSync(join(folder, file), 'utf8'));
   if (checksum(data) !== sum) throw new Error(`${file}: the checksum does not match the data`);
   if (data.collections) tokens = data;
+  for (const name of data.usage?.components ?? []) {
+    usedIn.set(name, [...(usedIn.get(name) ?? []), data.usage.screen]);
+  }
   for (const component of data.components ?? []) {
     const old = kept.get(component.name);
     components.push({ ...component, status: old?.status ?? 'draft', code: old?.code ?? null });
@@ -45,6 +51,7 @@ for (const file of readdirSync(folder).sort()) {
 }
 if (!tokens) throw new Error('no result of fox.registryTokens() in the folder');
 if (components.length === 0) throw new Error('no result of fox.registry() in the folder');
+for (const component of components) component.usedIn = (usedIn.get(component.name) ?? []).sort();
 
 const registry = {
   files: {

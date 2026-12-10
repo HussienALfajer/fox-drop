@@ -12,17 +12,28 @@
 // path ("Set > Variant > layer > layer") and the optional `note` against the finding's note.
 // Adding a line is a design decision: it goes through docs/design/rules.md.
 fox.allow = [
-  [/./, /_Fox head/, 'the fox heads are artwork: raw colours and free shapes'],
   [
     /^(paint-unbound|paint-not-solid|loose-vector|size-unbound|no-auto-layout|board-missing-dark)$/,
-    /(^|> )Fox \/ /,
+    /(^|> )(Fox|Sticker) \/ /,
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
+  [
+    /^paint-not-solid$/,
+    /> (photo[^>]*|placeholder image|cover|thumb|banner · [^>]+)$/,
+    'a photo slot holds the photo of a restaurant, a dish or an ad, set by the restaurant or the admins',
+    /^IMAGE$/,
+  ],
+  [
+    /^paint-not-solid$/,
+    /> \d+ · time-of-day section$/,
+    'the time-of-day section fades its soft colour down into the canvas: the one gradient (owner, 2026-12-08)',
+    /^GRADIENT_LINEAR$/,
+  ],
   [/^(radius-unbound|size-unbound)$/, /> caret$/, 'the text caret is a drawing detail'],
   [
     /^absolute$/,
-    /> (focus ring|ember|marker|loading dots|pressed highlight|selected mark)$/,
+    /> (focus ring|ember|marker|loading indicator|pressed highlight|selected mark)$/,
     'drawn over the layout by design',
   ],
   [
@@ -46,9 +57,163 @@ fox.allow = [
     /^Link > /,
     'the ring of a link hugs its line of text, as approved (owner)',
   ],
+  [
+    /^(no-auto-layout|loose-vector|size-unbound|opacity)$/,
+    /^Loading indicator > /,
+    'the drop is the logo artwork: the faded drop is its track and the level is clipped at a sample height, animated in code (owner, 2026-12-09)',
+  ],
+  [
+    /^(absolute|opacity|size-unbound)$/,
+    /^Stage bar > /,
+    'the current stage fills over time, its level and marker set in code; the stages to come are faint on the order card (owner, 2026-12-09)',
+  ],
+  [
+    /^(absolute|no-auto-layout|size-unbound)$/,
+    /^Countdown button > .* > level/,
+    'the level fills over five seconds, set in code; the drawing shows it at a sample level',
+  ],
+  [
+    /^radius-shape$/,
+    /(^|> )Ribbon$/,
+    'the ribbon takes the corner of its photo: square on the edges it meets, round on its one free corner (owner, 2026-12-09)',
+  ],
+  [
+    /^absolute$/,
+    /^Item (tile|row) > .* > (add button|quantity stepper)$/,
+    'the add control floats 8 px from the bottom and end edges of the card or its photo (owner, 2026-12-09)',
+  ],
+  [
+    /^opacity$/,
+    /^Item (tile|row) > State=disabled > .*thumb$/,
+    'an unavailable dish fades its photo (owner, 2026-12-09)',
+  ],
+  [
+    /^radius-shape$/,
+    /(^Cart layer > State=[^>]+|(^|> )Far pin sheet|^Bottom sheet > Kind=[^>]+)$/,
+    'a sheet rises from the bottom edge of the screen: round top corners, square bottom ones (owner, 2026-12-09)',
+  ],
+  [
+    /^size-unbound$/,
+    /((^|> )Far pin sheet|^Bottom sheet > Kind=[^>]+) > handle$/,
+    "the sheet's handle is a thin bar, as approved",
+  ],
+  [
+    /^opacity$/,
+    /(> scrim|(^|> )Scrim)$/,
+    'the dim behind an open sheet is bg/scrim, black with transparency in both modes (owner, 2026-12-09)',
+  ],
+  [
+    /^(loose-vector|no-auto-layout)$/,
+    /^Logo > /,
+    'the logo is artwork: the drop and its fox drawn as shapes, one colour per tone',
+  ],
+  [
+    /^absolute$/,
+    /> placeholder image$/,
+    'the two placeholder pictures of a thumb lie on top of each other, filling it',
+  ],
+  [
+    /^paint-not-solid$/,
+    /(^|> )Banner( > Kind=[^>]+)?$/,
+    'a banner is the picture the admins upload for the offer',
+    /^IMAGE$/,
+  ],
+  [
+    /^paint-not-solid$/,
+    /(^|> )Time-of-day section( > Time=[^>]+)?$/,
+    'the time-of-day section fades its soft colour down into the canvas: the one gradient (owner, 2026-12-08), its stops bound to bg/meal-* and bg/canvas so dark mode fades from a warm dark (owner, 2026-12-10)',
+    /^GRADIENT_LINEAR$/,
+  ],
+  [
+    /^(absolute|no-auto-layout|size-unbound)$/,
+    /^(Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
+  ],
+  [
+    /^radius-shape$/,
+    /^Restaurant card > State=[^>]+ > photo$/,
+    'the cover takes the top corners of its card and meets the info square (owner, 2026-12-08)',
+  ],
+  [
+    /^radius-shape$/,
+    /^Home header > State=[^>]+( > bar)?$/,
+    'the orange top of Home is square on the screen edges and rounds its bottom end corner, as approved (owner, 2026-12-08)',
+  ],
+  [
+    /^radius-shape$/,
+    /^Time-of-day section > Time=[^>]+$/,
+    'the section rounds its top and fades square into the canvas below, as approved (owner, 2026-12-08)',
+  ],
+  [
+    /^(radius-shape|size-unbound)$/,
+    /^Skeleton > Shape=[^>]+$/,
+    'a loading placeholder keeps the round corners it was drawn with, and each instance is resized to the part it stands for (owner, 2026-12-10)',
+  ],
+  [/^size-unbound$/, /^Scrim$/, 'the scrim is resized to the screen it dims'],
+  [
+    /^space-unbound$/,
+    /^Top status strip$/,
+    'the strip runs up under the phone status bar, which is 28 high',
+    /^paddingTop=28$/,
+  ],
+  [
+    /^space-unbound$/,
+    /^Restaurant card > State=[^>]+ > info > row 1 > name$/,
+    'the name keeps room for the logo tile that overlaps the info',
+    /^paddingRight=56$/,
+  ],
+  [
+    /^prop-unused$/,
+    /^Banner > Code$/,
+    'only the code banner shows a code; once copied it says «تم النسخ»',
+  ],
+  [
+    /^prop-unused$/,
+    /^Address capsule > Area$/,
+    'with no area chosen or outside the zone the capsule says so in place of the area',
+  ],
+  [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
+  [/^size-jump$/, /^Address capsule > /, 'the capsule hugs the area name, up to its widest'],
+  [
+    /^size-jump$/,
+    /^Home header > /,
+    'an offer grows the top of Home and the collapsed top keeps only the search and the categories',
+  ],
+  [
+    /^size-jump$/,
+    /^Category tile > /,
+    'the selected name is set one step larger on its ground, as approved (owner, 2026-12-08)',
+  ],
+  [
+    /^(loose-vector|board-loose-shape|no-auto-layout|size-unbound|stroke-unbound)$/,
+    /(Bottom bar > (halo|body) > shape|> underline)$/,
+    "drawn shapes of the approved study: the bottom bar's wave around each tab and the hand-drawn line under a time-of-day title (owner, 2026-12-10)",
+  ],
+  [/^size-jump$/, /^Cart layer > /, 'the meter shows only while a goal is open'],
+  [/^size-jump$/, /^Cart line > /, 'a problem adds its row under the line'],
+  [
+    /^states-missing$/,
+    /^Cart line/,
+    'a line is never disabled: an item that cannot be sent is the unavailable problem',
+  ],
+  [
+    /^prop-unused$/,
+    /^Item row > Description$/,
+    'an unavailable dish says so in place of its description (owner, 2026-12-09)',
+  ],
   [/^matrix-gap$/, /^Status badge$/, 'solid exists for danger and neutral only'],
   [/^prop-unused$/, /^Link > Show chevron$/, 'only a standalone link has an arrow'],
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
+  [
+    /^prop-unused$/,
+    /^Quantity stepper > Quantity$/,
+    'at the minimum the quantity is always 1: those states show it fixed (owner, 2026-12-09)',
+  ],
+  [
+    /^prop-unused$/,
+    /^Item tile > Price$/,
+    'an unavailable dish shows «غير متوفر حالياً» where the tile has its price line (owner, 2026-12-09)',
+  ],
   [
     /^prop-unused$/,
     /^Text field > (Error|Helper|Show helper)$/,
@@ -57,6 +222,11 @@ fox.allow = [
   [/^size-jump$/, /^Text field > /, 'the error message adds its line under the field'],
   [/^states-missing$/, /field$/, 'a press focuses a field: it has no pressed state', /^pressed$/],
   [/^name-left-right$/, /(chevron|arrow)-(left|right)/, 'the name of a directional glyph'],
+  [
+    /^(icon-anatomy|icon-pair)$/,
+    /Icon\/(star|heart)-filled$/,
+    'a signature icon is two filled layers in the drop style, not strokes (06-icons.md)',
+  ],
   [/^paint-not-role$/, /^0\d /, 'the specimen shows the palette itself'],
   [
     /^(paint-unbound|text-no-style|stroke-unbound)$/,
@@ -65,6 +235,11 @@ fox.allow = [
   ],
   [/^prop-unused$/, /^Step badge > Number$/, 'a done step shows a check, not its number'],
   [/^var-orphan$/, /^space\/0$/, 'the zero of the scale, kept so that no gap is a named step'],
+  [
+    /^var-orphan$/,
+    /^color\/bg\/scrim$/,
+    'the dim behind an open sheet is the Scrim component, laid by the screens behind the sheet (owner, 2026-12-10)',
+  ],
   [
     /^radius-shape$/,
     /^Quantity stepper > .* > (decrease|remove)$/,
@@ -82,6 +257,12 @@ fox.allow = [
 // against the name of the component the layer belongs to.
 fox.contrastAllow = [
   [
+    /^outline color\/bg\/brand$/,
+    /^/,
+    /^Countdown button$/,
+    'the orange outline carries a label that reads: it marks the action, as approved (owner, 2026-12-09)',
+  ],
+  [
     /^(text-bold|text-large|icon) color\/text\/on-brand$/,
     /bg\/brand$/,
     /^/,
@@ -95,12 +276,36 @@ fox.contrastAllow = [
   ],
   [/^icon color\/icon\/brand$/, /^/, /^/, 'the ember is decoration: the glyph alone reads'],
   [
+    /^text color\/text\/on-selected$/,
+    /bg\/canvas$/,
+    /^$/,
+    "a state's name written over the Stage bar's own bg/selected ground, which the lint does not see under page text",
+  ],
+  [
     /^outline color\/border\/(default|divider)$/,
     /^/,
     /^/,
     'card and field outlines are decorative: the fill separates the surface',
   ],
   [/^/, /^/, /^_Slot$/, 'a slot shows placeholder content'],
+  [
+    /^outline color\/bg\/surface$/,
+    /bg\/brand$/,
+    /^Home header$/,
+    'the white ring of an ad dot to come on the orange top, as approved (rules.md, "Components")',
+  ],
+  [
+    /color\/text\/on-selected$/,
+    /^/,
+    /^Bottom bar$/,
+    "the tab's name sits on the bar's blue body, a vector the lint does not see under it",
+  ],
+  [
+    /^outline color\/bg\/(surface|canvas)$/,
+    /bg\/(surface|canvas)$/,
+    /^/,
+    'a ring in the colour of its ground cuts a logo out of the photo it overlaps',
+  ],
 ];
 
 fox.lint = async function (pageId) {
@@ -287,18 +492,22 @@ fox.lint = async function (pageId) {
     if (/^text\/(danger|warning|success)$/.test(glyph)) want = 'text/primary';
     else if (glyph === 'text/on-brand' || glyph === 'text/secondary') want = glyph;
     if (ember !== want) hit('icon-pair', node, glyph + ' + ' + ember, path);
+    // In a screen the quiet pair is not used: a swapped icon keeps it by mistake (owner, 2026-12-10).
+    if (fox.screens && glyph === 'icon/default') hit('icon-quiet', node, '', path);
   };
 
   const walk = async (node, ctx) => {
     const path = ctx.path ? ctx.path + ' > ' + node.name : node.name;
     const refs = node.componentPropertyReferences || {};
     if (!node.visible) {
-      if (ctx.comp && !ctx.inst && !refs.visible) hit('hidden-unwired', node, '', path);
+      // A layer may also show by a variable (color/is-dark), not only by a property.
+      const wired = refs.visible || (node.boundVariables && node.boundVariables.visible);
+      if (ctx.comp && !ctx.inst && !wired) hit('hidden-unwired', node, '', path);
       return;
     }
     const next = { ...ctx, path };
     const modes = Object.values(node.explicitVariableModes || {});
-    if (modes.includes(fox.modes.dark)) next.dark = true;
+    if (modes.includes(fox.modes.dark)) next.dark = next.onDark = true;
     else if (modes.includes(fox.modes.light)) next.dark = false;
 
     const root = node.type === 'COMPONENT';
@@ -319,8 +528,14 @@ fox.lint = async function (pageId) {
       const main = await node.getMainComponentAsync();
       if (!main) hit('instance-no-main', node, '', path);
       else {
-        if (main.remote) hit('instance-foreign', node, main.name, path);
-        if (!ctx.comp && !ctx.inst && next.dark) darkSeen.add(main.id);
+        // A screen file builds from the published libraries, so its instances are remote.
+        // «Fox Drop · Brand» is the one library a component may take from: the fox, the
+        // stickers, the logo, the app icon and the placeholders (docs/design/rules.md).
+        const brand = /^(Fox|Sticker|Logo|App icon|Placeholder) \/ /.test(main.name);
+        if (main.remote && !fox.screens && !brand) hit('instance-foreign', node, main.name, path);
+        // A copy pinned to the light mode inside the dark board (the `light` button tone)
+        // still counts as drawn there.
+        if (!ctx.comp && !ctx.inst && next.onDark) darkSeen.add(main.id);
         next.icon = main.name.startsWith('Icon/');
         if (!next.icon)
           // A remote main outside a set (a library illustration) has no parent here.
@@ -370,6 +585,13 @@ fox.lint = async function (pageId) {
       next.outer = ctx.ground;
       next.ground = fill;
     }
+
+    // A price never wraps away from its currency: a no-break space joins the amount and «ل.س».
+    if (fox.screens && node.type === 'TEXT' && /\d[ \t]ل\.س/.test(node.characters))
+      hit('price-wrap', node, node.characters, path);
+    // Nor a section code from its number («CU §8.1», a note card's source).
+    if (fox.screens && node.type === 'TEXT' && /[A-Z]{2,}[ \t]§/.test(node.characters))
+      hit('code-wrap', node, node.characters.slice(0, 40), path);
 
     if (!ctx.inst) {
       if (node.type === 'TEXT') {
@@ -429,6 +651,24 @@ fox.lint = async function (pageId) {
   };
 
   for (const child of page.children) await walk(child, { path: '', dark: false });
+
+  // A state's note card sits above its screen with room for the screen's name between them,
+  // and never overlaps another board (owner, 2026-12-10).
+  const boards = page.children.filter((n) => n.type === 'FRAME');
+  const meets = (a, b) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  for (const note of boards.filter((n) => n.name.startsWith('note · '))) {
+    const path = note.name;
+    const screen = boards.find(
+      (s) =>
+        s !== note && !s.name.startsWith('note · ') && Math.abs(s.x - note.x) < 1 && s.y > note.y,
+    );
+    if (!screen) hit('note-no-screen', note, '', path);
+    else if (screen.y - (note.y + note.height) < 40)
+      hit('note-gap', note, 'gap=' + round(screen.y - note.y - note.height), path);
+    for (const other of boards)
+      if (other !== note && meets(note, other)) hit('note-overlap', note, other.id, path);
+  }
 
   // Meaning only: no pixel, hex, token value, date, TODO or PROPOSAL. A token's name, a quoted
   // label and the licence's name are not values.

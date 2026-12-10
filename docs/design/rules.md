@@ -5,12 +5,16 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 ## Method
 
 - Design work made before 2026-12-01, and the phase 5 to 7 work removed on 2026-12-06, is never read, restored or reused: the design starts from nothing (2026-12-01, 2026-12-06).
-- Values and components are extracted from approved screens, never predicted: a pilot flow first, then one flow at a time, each starting with a study of its ideas (2026-12-06).
+- Values and components are extracted from approved screens, never predicted: a pilot flow first, then one flow at a time, each starting with a study of its ideas (2026-12-06); one screen at a time from 2026-12-11, below.
 - Each wave is approved in Figma before any of it is coded: a correction costs minutes in Figma and hours in code (2026-12-07).
-- The grey wireframes are a checklist of states and texts, read after the direction is chosen, never a layout to follow (2026-12-06).
+- The grey wireframes are never a layout to follow (2026-12-06). From 2026-12-11 they and the phase 3 flows are not the source of a screen's states either: the code as it is and the spec are (owner, 2026-12-11).
+- Phase 7 works one screen at a time, finished in Figma and in code before the next: a flow of several screens let states and components slip (owner, 2026-12-11).
+- A screen's final page in the app's file holds instances of the published libraries only; every new component or block is built in «Components» first (owner, 2026-12-11).
+- Blocks are grouped on their pages by role, never by screen, and where each is used is generated (`usedIn` in the registry), never written by hand (owner, 2026-12-11).
 - If a part exists in the library it is an instance; the three exceptions are a leaf shape of an atom, a part unique to one component and a free content area (a slot): a copy drawn by hand drifts from its source (2026-12-07).
 - Icons, buttons, links, badges and fields are never an exception to the rule above (2026-12-07).
-- A part becomes a component at its second appearance, or at its first when it is interactive and has states: earlier is a guess, later is a copy (2026-12-07).
+- A part becomes a component or a block at its first appearance: the screen goes to code next and the code needs it either way. Replaces "at its second appearance" of 2026-12-07 (owner, 2026-12-11).
+- An approved component is never redrawn, only extended; changing how an approved one looks is the owner's decision, as it reaches every screen already drawn (owner, 2026-12-11).
 - The registry is generated from Figma and the same component, property and option names are used in Figma, Dart and React: one name removes the mapping (2026-12-07).
 - Figma's Code Connect is not used: the registry already maps each component, property and option to its code name and path, and Code Connect has no official Flutter support (owner, 2026-12-09).
 - Nothing is generated ahead of need: an icon, a token or a component is made when a flow first asks for it (2026-12-07).
@@ -24,8 +28,9 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - One family variable, `font/family/base`, feeds every text style: the switch to CoFo Sans Pro Arabic is one value (2026-12-07).
 - The type has three weights only, Medium, Bold and Black: CoFo Sans Pro Arabic has no SemiBold (2026-12-07).
 - Every text node carries a text style, with no local override: the styles are the type scale (2026-12-07).
-- Elevation and motion have no tokens: no approved screen uses a shadow or an opacity (2026-12-07).
-- One opacity is allowed: `bg/scrim`, black with transparency in both modes, the dim behind an open sheet and nowhere else (owner, 2026-12-09).
+- Elevation and motion have no tokens: no approved screen uses a shadow, and the opacities below are drawing details (2026-12-07).
+- One opacity is allowed: `bg/scrim`, black with transparency in both modes, the dim behind an open sheet and nowhere else (owner, 2026-12-09). The scrim is the `Scrim` component, laid by the screen behind its sheet and resized to it (owner, 2026-12-10).
+- Three layer opacities are drawing details, not tokens, each approved in the customer order flow: the faded drop that is the track of the loading indicator, the faint stages to come on the order card's stage bar, and the faded photo of an unavailable dish (owner, 2026-12-09).
 - The dark theme stays black, ivory and orange; blue is not brought into it as a general rule (2026-12-07).
 - Every variable carries explicit scopes and its code name for the web, Android and iOS: the pickers stay clean and the export needs no mapping (2026-12-07).
 
@@ -40,12 +45,18 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - Every card carries the square corner and nothing sits in it. The orange ember that filled it (2026-12-07) is removed: on a card full of content it distracts (owner, 2026-12-08). The ember stays in the icons.
 - A thing is a box with the square corner and a person is a circle, so a dish and a captain never look alike (2026-12-07).
 - The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07). The plus sits at the end (the left in Arabic), where the add button it opens from sits, so a second press lands on it without moving; the minus or the bin sits at the start (owner, 2026-12-08).
+- The add control of a dish card floats 8 px from the bottom and end edges of the card or its photo (owner, 2026-12-09).
+- A ribbon takes the corner of its photo: square on the edges it meets, round on its one free corner (owner, 2026-12-09).
+- A sheet rises from the bottom edge of the screen: round top corners, square bottom ones; the cart layer is drawn the same way (owner, 2026-12-09).
+- A checkbox is a small box with the system's corner: three round corners and a square bottom end one (2026-12-09).
 
 ## Icons
 
 - Every icon in the interface is an instance of `Icon/<name>`: Solar Linear on a 24 grid with the ember, one short segment of its outline in a second colour (2026-12-07).
 - An icon is two stroked layers, `glyph` and `ember`, with no fills, both bound to `stroke/medium`: the shape scales, the stroke does not (2026-12-07).
 - The colours of the two layers come as a pair chosen by the place, from the table of [`06-icons.md`](06-icons.md); the component's default is the quiet pair (2026-12-07).
+- In a screen, an icon on the canvas, a card or a field is blue with the orange ember (`text/primary` and `icon/brand`), the small icon beside a fact (a time, a count, a code) too. An icon swapped into an instance keeps its component's quiet pair, so the pair is set again on every swap (owner, 2026-12-10).
+- A count of dishes takes `Icon/cutlery`; `Icon/bag` stays for the cart and an order (owner, 2026-12-10).
 - The ember never takes a status colour, an icon on an orange surface is white only, and a disabled icon is one colour: the ember is decoration and the glyph alone must read (2026-12-07).
 - The ember sits nearest the top right of the grid in both reading directions; it is not mirrored (2026-12-07).
 - A missing icon is named to the owner first, then redrawn by hand as strokes; a generated image never stands beside the line icons (2026-12-07).
@@ -60,13 +71,41 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A chip chooses and never runs an action; a badge is read and never pressed (2026-12-07).
 - A destructive action takes two steps, `danger` then `danger-solid`, and a red fill never stands beside the orange one (2026-12-07).
 - A status always says its state in words, and an error state always shows its message: the colour never stands alone (2026-12-07).
-- A bar never stands alone: the meter has its sentence, the timer its digits, the step bar its step names (2026-12-07).
+- A bar never stands alone: the meter has its sentence, the timer its digits, the stage bar the order card's stage name (2026-12-07).
 - The fox rides the meter only for the customer and only where the goal is good news; the fox never turns angry or red (2026-12-07).
 - A selected card takes an outline and a check, never a fill; a choice of one or two words is a chip (2026-12-07).
 - A selected checkbox is an orange fill with a white check, the same mark as the selected Option chip's check: one sign of «chosen» inside a choice, beside the blue of a selected surface (owner, 2026-12-09).
 - A description says what a component means and when it is used, never a pixel, a hex, a token value, a date or a note to self: the drawing holds the values (2026-12-07).
 - Every hidden layer is wired to a boolean property and no layer keeps a default name: a dead layer is deleted (2026-12-07).
 - Every board shows every variant, with a dark copy (2026-12-07).
+- The order's stages are their own component, `Stage bar` (the current stage fills over time). The `Step bar` is removed: the stage bar took its place (owner, 2026-12-09).
+- The meter's only mark is the fox's head, an instance of `Fox / head / …` from «Fox Drop · Brand»; the meter with an orange marker is removed, and no fox artwork is copied locally into «Components» (owner, 2026-12-09).
+- Every drawing of the identity lives in «Fox Drop · Brand» (the former «Fox Drop · Character», same file): the fox, the stickers, the logo's marks and lockups, the app icon, the missing-photo placeholders and, as a private reference, the brand pack's guideline boards. «Tokens» holds only values and «Components» only interface parts; a screen or a component takes an identity drawing as an instance from «Brand», never a local copy (owner, 2026-12-09).
+- A missing photo shows the brand's placeholder (`Placeholder / light`, and `Placeholder / dark` over it, shown by the boolean `color/is-dark`), never an icon on a flat fill (owner, 2026-12-09).
+- The quantity stepper shows 2 by default; its `min` and `min-locked` states show a fixed 1, since the quantity is always 1 there (2026-12-09).
+- Every set on a component page is shown with the name of each state above it, on the canvas ground, in light and on the page's one dark board; a sample that needs another ground (an orange surface, a photo) sits on its own canvas board beside its set (owner, 2026-12-09).
+- An unavailable dish says «غير متوفر حالياً» in place of its description, fades its photo and disables its add control (owner, 2026-12-09).
+- A cart line is never disabled: an item that cannot be sent is its unavailable problem, with its fix in the line (2026-12-09).
+- The filled star and heart are signature icons: two filled layers in the drop style, not strokes ([`06-icons.md`](06-icons.md)) (2026-12-09). Their orange is a large part cut from the body by a curve, never a straight chord: the star's whole right arm, the heart's whole right lobe (owner, 2026-12-09).
+- In an option group, a choice of several is a list of `Checkbox row`, a choice of one is `Option chip`; there is no radio row (owner, 2026-12-09).
+- A button over a photo is the `light` tone, pinned to the light mode so that it reads over any picture in both modes; «اطلب الآن» alone stays orange (owner, 2026-12-09).
+- The countdown button carries an orange outline around its label while it counts: the label says the action, so the orange is not alone (owner, 2026-12-09).
+- The logo is a `Logo / …` component of «Fox Drop · Brand» (`Logo / mark / ivory` on the orange surface); a screen places it and never draws the drop and its fox again (owner, 2026-12-09; it left «Components» the same day).
+- An unavailable dish says «غير متوفر حالياً» in its second line (the description of a row, the price of a tile, which has no description), fades its photo and shows its add control disabled (owner, 2026-12-09).
+- The active-order card shows the fox of its stage, `Fox / order / <stage>` from «Brand» (on the way: `Fox / order / riding`, the orange scooter); the `Fox / pose / …` drawings are not used there (owner, 2026-12-10).
+- A block is built exactly as its approved study in the flow's working file (07 flow): no shape is simplified on the way. The bottom bar keeps its wave around each tab and the time-of-day title its hand-drawn underline, both vector shapes; a later owner decision is the only change (owner, 2026-12-10).
+- A Home screen holds only instances, layout frames and text: its loading placeholders are `Skeleton`, a failed section is `Section error`, the no-connection and account strips are `Top status strip`, and its sheets are `Bottom sheet` over a `Scrim` (owner, 2026-12-10).
+- The time-of-day section's gradient is bound, never raw: its top stop is the meal's `color/bg/meal-*` role and its bottom stop `color/bg/canvas`, so in dark mode it fades from a warm dark tint into the dark canvas (owner, 2026-12-10).
+- Restaurant cards are one height: the first line of the info keeps the height of its tallest content (the «جديد» tag), so a new restaurant beside a rated one does not stand taller (owner, 2026-12-10).
+- Wherever the stage bar is shown, it sits on its `bg/selected` ground with the stage named above it, as on the order card (owner, 2026-12-09).
+- The order card follows the study's stages: waiting is stage 1, cooking 2, on the way and late 3, at the door 4; delivered and the two ratings show every stage done (`Stage bar` `Step=done`). The card keeps one height in every stage: its footer is 40 high, with or without a button (owner, 2026-12-10).
+- A component whose look depends on its ground is shown on that ground beside its set: the filled `Tag` on a card, the `light` button tone in all its states over a photo (owner, 2026-12-09).
+- A sample price in the libraries and the screens is in «ل.س», with a no-break space (owner, 2026-12-09).
+- A place that cannot take an order now still shows what it sells: the menu stays, every add control is disabled, and a status strip at the top says why in words (2026-12-09).
+- While an order is being sent the cart is locked: its steppers and links are disabled and the send button is in its loading state (2026-12-09).
+- A total is never shown when it cannot be trusted: offline or after a failed quote the money card and the equivalents are hidden and the send button is disabled; while a new quote is on its way the old numbers turn `text/secondary` (2026-12-09).
+- A question that stops a step (another restaurant's cart, the notification permission, the far pin) rises as a sheet over the screen and its scrim, with the spec's sentence and its two answers; the far pin is the `Far pin sheet` component (2026-12-09).
+- A price never wraps away from «ل.س»: a no-break space joins the amount and the currency (lint `price-wrap`, 2026-12-09).
 
 ## Contrast
 
@@ -98,6 +137,7 @@ Found by Claude while building; each is a check of the lint or a line of `.claud
 
 - A size variable is never bound on the root of a component whose instances are resized (an icon): the binding overrides the size of every instance. The instance is bound instead (2026-12-07).
 - The fallback colour stored in a bound paint equals the variable's value in the mode of its board: a stale fallback shows a wrong colour wherever the variable fails to load (2026-12-07).
+- A state's note card sits above its screen, never touching it: at least 40 px between them, room for the screen's name, which Figma draws above the frame. A section code is joined to its number with a no-break space («CU §8.1»), so a line never splits it (owner, 2026-12-10).
 - The specimen page of «Fox Drop · Tokens» is documentation: its captions and frames have a neutral style of their own, outside the rules above (2026-12-07).
 
 ## Fixed by the first full lint

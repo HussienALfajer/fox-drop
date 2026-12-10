@@ -3,6 +3,7 @@
 //
 //   return await fox.registry('<page id>');   in «Fox Drop · Components», one page per call
 //   return await fox.registryTokens();        in «Fox Drop · Tokens»
+//   return await fox.usage('<page id>', '<app>');  in an app's file, one screen page per call
 //
 // Save each result as it is in one JSON file of a folder outside the repository, then run
 // `node scripts/figma/build-registry.mjs <folder>`: it checks every file's checksum and writes
@@ -54,6 +55,28 @@ fox.registry = async function (pageId) {
     });
   }
   return fox.pack({ components });
+};
+
+// The library components placed directly on one screen page of an app's file (the customer
+// app's file, one page per screen): the source of each component's `usedIn` in the registry.
+// A component nested inside another counts for its owner only.
+fox.usage = async function (pageId, app) {
+  figma.skipInvisibleInstanceChildren = false;
+  const page = await figma.getNodeByIdAsync(pageId);
+  if (!page || page.type !== 'PAGE') return { pageNotFound: pageId };
+  await figma.setCurrentPageAsync(page);
+
+  const used = new Set();
+  const visit = async (layer) => {
+    if (layer.type === 'INSTANCE') {
+      const main = await layer.getMainComponentAsync();
+      if (main) used.add(main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name);
+      return;
+    }
+    if ('children' in layer) for (const child of layer.children) await visit(child);
+  };
+  for (const child of page.children) await visit(child);
+  return fox.pack({ usage: { screen: `${app}/${page.name}`, components: [...used].sort() } });
 };
 
 fox.registryTokens = async function () {

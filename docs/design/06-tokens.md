@@ -15,8 +15,8 @@ The variables were extracted from the approved pilot screens of phase 5 ([`05-di
 
 | Collection | Count | Holds                                                                                                                                    |
 | ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `Palette`  | 23    | The raw colours. Hidden from the pickers: a design never uses one directly                                                               |
-| `Color`    | 28    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                             |
+| `Palette`  | 33    | The raw colours. Hidden from the pickers: a design never uses one directly                                                               |
+| `Color`    | 33    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                             |
 | `Scale`    | 34    | `space` 0, 2, 4, 6, 8, 12, 16, 20, 24, 32; `radius`; `stroke` thin 1, medium 1.5, thick 2; `size` 6, 8, 16, 20 to 56 in steps, 64 and 96 |
 | `Type`     | 30    | `font/family/base`, three weights (Medium 500, Bold 700, Black 900), 13 sizes and their line heights (1.3 × the size, rounded)           |
 
@@ -24,28 +24,31 @@ Each variable carries its code name for the web (`var(--color-bg-canvas)`), Andr
 
 ### Palette
 
-Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black `#0E0E0E`. Neutrals: grey 900 `#1C1C1C`, grey 700 `#363636`, sand 200 `#EADFC9`, sand 300 `#E0D2B4`, sand 500 `#B8B2A6`, slate 500 `#5B6B8C`. Status, four steps each (50, the main step, 300, 950): red `#FDECEA` `#C4281C` `#FF8088` `#3A1216`; amber `#FFF1D0` `#9A5B00` `#F2B441` `#33250A`; green `#E5F4EA` `#1E7B3C` `#5CC98A` `#0F2A1A`.
+Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black `#0E0E0E`. Neutrals: grey 900 `#1C1C1C`, grey 700 `#363636`, sand 200 `#EADFC9`, sand 300 `#E0D2B4`, sand 500 `#B8B2A6`, slate 500 `#5B6B8C`. Status, four steps each (50, the main step, 300, 950): red `#FDECEA` `#C4281C` `#FF8088` `#3A1216`; amber `#FFF1D0` `#9A5B00` `#F2B441` `#33250A`; green `#E5F4EA` `#1E7B3C` `#5CC98A` `#0F2A1A`. Meal times, the top of the time-of-day section (100 light, 900 dark): yellow `#FFEDB0` `#3A2E10`; peach `#FFDDBF` `#3D2617`; ember `#FFC09C` `#46200F`; sky `#C9D9F6` `#15233A` (owner, 2026-12-10).
 
 ### Colour roles
 
-| Role (`color/…`)                                             | Light                      | Dark                          |
-| ------------------------------------------------------------ | -------------------------- | ----------------------------- |
-| `bg/canvas`, `bg/inset`                                      | ivory                      | black                         |
-| `bg/surface`                                                 | white                      | grey 900                      |
-| `bg/brand`, `icon/brand`                                     | orange                     | orange                        |
-| `bg/selected`, `border/selected`                             | blue                       | ivory                         |
-| `bg/on-selected`, `text/on-selected`                         | white                      | black                         |
-| `bg/track`                                                   | sand 200                   | grey 700                      |
-| `bg/danger`                                                  | red 600                    | red 600                       |
-| `bg/danger-subtle`, `bg/warning-subtle`, `bg/success-subtle` | red 50, amber 50, green 50 | red 950, amber 950, green 950 |
-| `text/primary`                                               | blue                       | ivory                         |
-| `text/secondary`, `border/strong`, `icon/default`            | slate 500                  | sand 500                      |
-| `text/accent`, `border/accent`                               | blue                       | orange                        |
-| `text/on-brand`, `text/on-danger`                            | white                      | white                         |
-| `text/danger`, `border/danger`                               | red 600                    | red 300                       |
-| `text/warning`, `text/success`                               | amber 700, green 700       | amber 300, green 300          |
-| `border/default`                                             | sand 300                   | grey 700                      |
-| `border/divider`                                             | sand 200                   | grey 700                      |
+| Role (`color/…`)                                             | Light                         | Dark                          |
+| ------------------------------------------------------------ | ----------------------------- | ----------------------------- |
+| `bg/canvas`, `bg/inset`                                      | ivory                         | black                         |
+| `bg/surface`                                                 | white                         | grey 900                      |
+| `bg/brand`, `icon/brand`                                     | orange                        | orange                        |
+| `bg/selected`, `border/selected`                             | blue                          | ivory                         |
+| `bg/on-selected`, `text/on-selected`                         | white                         | black                         |
+| `bg/track`                                                   | sand 200                      | grey 700                      |
+| `bg/danger`                                                  | red 600                       | red 600                       |
+| `bg/danger-subtle`, `bg/warning-subtle`, `bg/success-subtle` | red 50, amber 50, green 50    | red 950, amber 950, green 950 |
+| `text/primary`                                               | blue                          | ivory                         |
+| `text/secondary`, `border/strong`, `icon/default`            | slate 500                     | sand 500                      |
+| `text/accent`, `border/accent`                               | blue                          | orange                        |
+| `text/on-brand`, `text/on-danger`                            | white                         | white                         |
+| `text/danger`, `border/danger`                               | red 600                       | red 300                       |
+| `text/warning`, `text/success`                               | amber 700, green 700          | amber 300, green 300          |
+| `border/default`                                             | sand 300                      | grey 700                      |
+| `border/divider`                                             | sand 200                      | grey 700                      |
+| `bg/meal-breakfast`, `-lunch`, `-dinner`, `-night`           | yellow, peach, ember, sky 100 | yellow, peach, ember, sky 900 |
+
+One role is a boolean, not a colour: `color/is-dark`, false in Light and true in Dark. It shows or hides a picture drawn for one mode, such as the dark missing-photo placeholder inside `Thumb`, where a colour cannot switch it (owner, 2026-12-09).
 
 The dark status values (the 300 and 950 steps) were not drawn in phase 5: Claude proposed them and the owner approved them on 2026-12-07.
 

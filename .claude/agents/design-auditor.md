@@ -1,6 +1,6 @@
 ---
 name: design-auditor
-description: Fresh-context, read-only audit of FOX DROP design work in Figma before the owner is asked to approve it. Runs the Figma lint on the pages given and looks at their screenshots for what the lint cannot see. Use before every approval request of a flow, a component or a token change, never by the session that drew the work to approve itself. Pass the file key, the page or frame ids, and what changed.
+description: Fresh-context, read-only audit of FOX DROP design work in Figma before the owner is asked to approve it. Runs the Figma lint on the pages given and looks at their screenshots for what the lint cannot see. Use before every approval request of a screen, a component or a token change, never by the session that drew the work to approve itself. Pass the file key, the page or frame ids, and what changed.
 disallowedTools: Edit, Write, NotebookEdit
 model: opus
 effort: medium
@@ -25,7 +25,7 @@ Take a screenshot of each board or screen, in light and in dark, and look for wh
 - a state that looks like another state, a disabled look that reads as enabled, a selection shown by colour alone;
 - a part that looks like a library component but is drawn by hand;
 - a rule of `rules.md` broken in a way the lint does not check;
-- on a screen: a state, a text or a behaviour of the flow's state table that is missing.
+- on a screen: a state the code or the spec can produce that has no board (check the screen's routes and error codes and its spec sections, not `03-flows-*.md`), and a state whose board differs from the approved draft.
 
 Zoom in on anything doubtful before you report it; never report from a thumbnail.
 

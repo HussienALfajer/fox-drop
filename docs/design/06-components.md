@@ -18,22 +18,23 @@ Page «Button»: the four sets with the name of every variant above it, and the 
 - **Pressed:** the round corners tighten to `radius/xs` (8), with no colour change. A kind without a fill shows a `bg/track` fill instead, and its label takes `text/primary` there: the same blue in light, ivory instead of orange in dark, where orange on the track is under 4.5.
 - **Focused:** a 2 px `border/selected` ring, 4 px outside the shape. A link's ring sits 4 px outside its label.
 - **Disabled:** one look for every kind: a `bg/track` fill, a `text/secondary` label, no outline. A kind without a fill stays unfilled with a `text/secondary` label.
-- **Loading:** three dots in the label's colour; the button keeps its width.
+- **Loading:** the `Loading indicator` (the drop) in place of the label, in the label's colour; the button keeps its width.
 - **Icon inside a button:** its glyph takes the label's colour and its ember follows [`06-icons.md`](06-icons.md).
 - **Touch:** a button smaller than 48 px still gets a 48 px touch area in code; an inline link keeps the height of its line ([`rules.md`](rules.md), "Components").
 
 ### Button
 
-Sizes `lg` 52, `md` 44, `sm` 36. Six tones:
+Sizes `lg` 52, `md` 44, `sm` 36. Seven tones:
 
-| Tone           | Look                              | Used for                                                                   |
-| -------------- | --------------------------------- | -------------------------------------------------------------------------- |
-| `primary`      | Orange fill, white label          | The one main action of a screen. Its label is 16 px bold at every size     |
-| `secondary`    | Blue fill (ivory in dark)         | A strong action that is not the main one                                   |
-| `outline`      | White fill, blue outline          | A neutral action beside a filled one, and the way back in a dialog         |
-| `danger`       | White fill, red outline and label | A destructive action as it first appears in a screen                       |
-| `danger-solid` | Red fill, white label             | Only the final confirmation of a destructive action, in a dialog           |
-| `text`         | Label only, in `text/accent`      | A light action done in place: «إعادة إرسال الرمز», «تخطّي». Never the main |
+| Tone           | Look                                  | Used for                                                                                                                                         |
+| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `primary`      | Orange fill, white label              | The one main action of a screen. Its label is 16 px bold at every size                                                                           |
+| `secondary`    | Blue fill (ivory in dark)             | A strong action that is not the main one                                                                                                         |
+| `outline`      | White fill, blue outline              | A neutral action beside a filled one, and the way back in a dialog                                                                               |
+| `danger`       | White fill, red outline and label     | A destructive action as it first appears in a screen                                                                                             |
+| `danger-solid` | Red fill, white label                 | Only the final confirmation of a destructive action, in a dialog                                                                                 |
+| `text`         | Label only, in `text/accent`          | A light action done in place: «إعادة إرسال الرمز», «تخطّي». Never the main                                                                       |
+| `light`        | Ivory fill, blue label, in both modes | An action over a photo: «تصفّح» on a banner. Pinned to the light mode so that it reads over any picture, by day and by night (owner, 2026-12-09) |
 
 A destructive action takes two steps: `danger` opens the question, `danger-solid` confirms it. A red fill never stands beside the orange one.
 
@@ -146,19 +147,20 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 
 ## Progress
 
-Page «Progress»: the three sets with the name of every variant above it, and the board «Progress · dark».
+Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, each with the name of every variant above it, and the board «Progress · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the stage bars sit on their `bg/selected` ground.
 
-**A bar is a pill, 8 px thick; the part that says «you are here» carries the square bottom end corner** (owner, 2026-12-07: the simplest form, in the shape of the other families). So a track and a finished part are round, and the meter's marker and the current step are orange with the square corner, like the current step badge.
+**A bar is a pill, 8 px thick; the part that says «you are here» carries the square bottom end corner** (owner, 2026-12-07: the simplest form, in the shape of the other families). So a track and a finished part are round, and the meter's fox and the current stage's marker carry the «you are here».
 
-| Bar         | Look                                                                                   | Used for                                                                  |
-| ----------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `Meter`     | A `bg/selected` fill on a track, from the start; an orange marker at its head          | An amount that nears a goal: the cart's free-delivery meter               |
-| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+» | Time that runs out: a restaurant's or a captain's deadline                |
-| `Step bar`  | Four parts: done in `bg/selected`, the current one orange, the rest in `bg/track`      | Where a task stands among a few steps, when the steps are named beside it |
+| Bar         | Look                                                                                                        | Used for                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `Meter`     | A `bg/selected` fill on a track, from the start; the fox's head riding its head                             | An amount that nears a goal: the cart's free-delivery meter       |
+| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+»                      | Time that runs out: a restaurant's or a captain's deadline        |
+| `Stage bar` | Five stages on `bg/selected`: done orange, the current one filling with a marker at its tip, the rest faint | The stages of an active order on its card, from sent to delivered |
 
-- **The fox on the meter** (owner, 2026-12-07, from six options): the variant `Mark=fox` replaces the marker with the fox's head, 32 px, riding the head of the fill: «smile» on the way and «celebrate» at the goal. Only for the customer, and only where reaching the goal is good news; `Mark=ember` is the default everywhere else.
-- **No fox on the timer or the step bar.** A late timer is red with its digits; the fox never turns angry or red ([`05-direction.md`](05-direction.md)).
-- A bar never stands alone: the meter has its sentence, the timer its digits, the step bar its step names.
+- **The fox on the meter** (owner, 2026-12-07, from six options): the fox's head, 32 px, rides the head of the fill: «smile» on the way and «celebrate» at the goal. The heads are instances of `Fox / head / …` from «Fox Drop · Brand». The meter with an orange marker (`Mark=ember`) was removed: the fox is the meter's only mark (owner, 2026-12-09).
+- **No fox on the timer or the stage bar.** A late timer is red with its digits; the fox never turns angry or red ([`05-direction.md`](05-direction.md)).
+- A bar never stands alone: the meter has its sentence, the timer its digits, the stage bar the order card's stage name.
+- The `Step bar` (four steps, done or not) was removed: the `Stage bar` took its place, and no screen named its steps beside it (owner, 2026-12-09).
 
 ## Basics
 
@@ -166,11 +168,11 @@ Page «Basics»: the three sets with the name of every variant above it, and the
 
 **A thing is a box with the square corner; a person is a circle** (owner, 2026-12-07, from four and three options). So a photo of a dish and a captain's picture never look alike, even side by side in one row.
 
-| Basic     | Look                                                                                    | Used for                                                                          |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Thumb`   | A square, 48, 64 or 96, in the cards' shape with no ember; a bag icon when no photo     | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
-| `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent | A person: a captain, a customer, a cashier. The ring marks the one active now     |
-| `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                       | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
+| Basic     | Look                                                                                           | Used for                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Thumb`   | A square, 48, 64 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
+| `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent        | A person: a captain, a customer, a cashier. The ring marks the one active now     |
+| `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 
@@ -179,5 +181,4 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
-- The two fox heads on the page «Progress» are local copies of the approved SVG files, hidden from publishing (`_Fox head`); their colours stay raw.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.
