@@ -54,7 +54,7 @@ The values below are the drawn ones. Phase 6 extracts the tokens from the approv
 Rules (owner, 2026-12-06, unless marked as Claude's):
 
 - **Primary is the brand orange, secondary the royal blue.** The orange is always the brand's own `#FF6E31`, never a tint or a shade of it.
-- **Orange marks actions.** The primary button, «+», the progress bar and the fox; the orange is not a header or a background block.
+- **Orange marks actions.** The primary button, «+», the progress bar and the fox; the orange is not a header or a background block. Since 2026-12-08 it may also be one brand surface per screen, under the limits of [`rules.md`](rules.md) ("Contrast").
 - **Exception: white on orange.** White text on the brand orange is allowed although it measures about 2.9 : 1, below WCAG AA. It is kept to button labels in bold at 16 or larger, never small text (Claude's proposal, approved by the owner on 2026-12-07; measured at 2.79 : 1 in [`06-tokens.md`](06-tokens.md)).
 - **No blue in the dark theme.** The royal blue on black is about 2 : 1, so ivory takes its role there. The dark theme is black, orange and ivory.
 - **Orange is never text in the light theme** (Claude's): it fails on ivory and on white.
@@ -79,7 +79,9 @@ Known weaknesses: the compact admin cards lose the drop shape and the large nume
 
 ## The fox character (owner approval 2026-12-07)
 
-The owner rejected four flat styles and chose a drawn mascot with a full outfit. The character sheet on the Figma page «06 Fox character» is the reference for every later drawing.
+The owner rejected four flat styles and chose a drawn mascot with a full outfit. The character sheet is the reference for every later drawing.
+
+**Where he lives (2026-12-08):** the Figma library «Fox Drop · Brand» (named «Fox Drop · Character» until 2026-12-09, same file), its own published file in the design-system folder, so a flow file takes him as instances and a new drawing reaches every screen with one publish. Its pages: «01 Character sheet» (the traced sheet, private, and the generated image), «02 Heads», «03 Poses and scenes», «04 Not approved yet», «05 Stickers» (the full-colour stickers as image components, `Sticker / <group> / <name>`; owner, 2026-12-09). Every drawing is a component named `Fox / head / <name>` (happy, smile, wink, sorry, asleep, celebrate, cooking, riding, delivering), `Fox / pose / <name>` (cooking, riding, at-door) or `Fox / scene / <name>` (morning, noon, evening, night, asleep, maintenance: the scene slot of the customer home), each with a description of its meaning and use. Scenes are traced from their images with Figma's Vectorize, never redrawn; a scene still holding its image until it is traced says so in its layer name. The page «06 Fox character» of the earlier Brand file holds the originals only; the meter in «Fox Drop · Components» takes its heads from the library, with no local copy (2026-12-09).
 
 - **Who he is:** the clever, helpful local who knows every restaurant and brings the order: quick, warm, confident and trustworthy, never sly. Playful in small moments (an order sent, free delivery, the welcome); calm when something goes wrong, where he apologises and offers the fix. He has no name yet (owner).
 - **Look:** a young fox with a large head and a compact body, large upright ears with ivory inside, round navy eyes, a tuft of fur and a fluffy tail with an ivory tip. A clean outline and flat colours with soft shading.
@@ -89,7 +91,7 @@ The owner rejected four flat styles and chose a drawn mascot with a full outfit.
 Where he appears, and where not (Claude's proposal, discussed with the owner; each flow confirms its own uses in phase 7):
 
 - **Appears:** the order's stages (waiting at the restaurant, cooking, carrying, riding, at the door, celebrating), empty screens and errors, the free-delivery meter, loading and success moments, the welcome and the permission requests, and marketing.
-- **Does not appear:** next to money (the cart's total, the captain's payment, settlements), on the restaurant board while it has orders, and in the admin panel outside empty screens. At most one fox on a screen, and he never moves while the user reads or types.
+- **Does not appear:** next to money (the cart's total, the captain's payment, settlements), on the restaurant board while it has orders, and in the admin panel outside empty screens. At most one fox on a screen, and he never moves while the user reads or types. The slides of the customer home's top block are the one exception (owner, 2026-12-08): the block changes slide by itself, the drawing inside a slide stays still, and the motion stops at the user's first touch or scroll. The second exception is the active-order card (owner, 2026-12-08): its fox is a full-body pose per order stage and the whole figure moves in a short, simple loop; the loop stops when the card leaves the screen and when the phone asks for reduced motion.
 
 How he is made:
 
@@ -99,7 +101,7 @@ How he is made:
 - **The poses are vectors too (owner, 2026-12-07).** The three test poses and the character sheet were traced the same way and stand as vectors on the Figma page, with the generated images kept in a row below them. A pose is 420 to 460 paths in 41 to 53 colours, the sheet 1,769 paths in 81: faithful to the image, with the soft shading turned into flat bands, so their colours are not snapped to the brand's three. A new pose is still generated as an image from the sheet and then traced. Whether a pose ships as SVG or as an image exported from the vector is decided when a flow first uses one (phase 7).
 - **Drawn images** are generated with ChatGPT's image generation through the owner's subscription, one pose per request, with the character sheet attached as the reference and a fixed description of the face, the outfit and the three colours in every prompt. Each image is compared with the sheet before it is used.
 - **Consistency test:** three new poses from three separate requests (cooking, on the scooter, at the door) kept the face, the outfit, the colours and the line. The white of the eyes and one jacket pocket differed slightly; the prompt now fixes both in words.
-- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07), with the nine heads beside it. It stays an image there because it is the reference attached to every generation request. The traced sheet and poses stay in Figma.
+- **In the repository:** the character sheet is [`../brand/character/fox-character-sheet.png`](../brand/character/fox-character-sheet.png) (owner, 2026-12-07), with the nine heads beside it. It stays an image there because it is the reference attached to every generation request. The traced sheet, poses and scenes stay in «Fox Drop · Brand»; how scenes ship in the apps (proposed: WebP at three densities, heads as SVG) is decided when the first screen using them is built.
 
 ## Changes this makes to the specs
 

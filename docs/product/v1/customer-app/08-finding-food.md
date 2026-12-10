@@ -33,6 +33,7 @@
   1. open restaurants, in the section's own order
   2. then busy and paused restaurants
   3. then closed ones, faded, at the end (U6)
+- **When every restaurant is closed** (owner, 2026-12-08): the lists stay as they are, and one line above «كل المطاعم» says «كل المطاعم مغلقة الآن · أقرب فتح {الساعة}», with the earliest opening among them.
 - **Category page:** every restaurant of that category, in the same order.
 
 ## 8.3 Search
