@@ -60,6 +60,8 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - The ember never takes a status colour, an icon on an orange surface is white only, and a disabled icon is one colour: the ember is decoration and the glyph alone must read (2026-12-07).
 - The ember sits nearest the top right of the grid in both reading directions; it is not mirrored (2026-12-07).
 - A missing icon is named to the owner first, then redrawn by hand as strokes; a generated image never stands beside the line icons (2026-12-07).
+- Every icon layer has round caps and joins, checked by the lint: square ends broke the family and hid a dot drawn as a short stroke (owner, 2026-12-11).
+- An icon says what it means, not a neighbour of it: «report» is a flag, «cash» a banknote, «distance» a route, the expected time a stopwatch beside the clock (owner's review of the icons, 2026-12-11).
 
 ## Components
 

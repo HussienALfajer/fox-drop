@@ -115,6 +115,27 @@ The 18 the core components use. Names are ours; the source is the Solar Linear n
 
 All 18 were found in Solar; none was generated. The eight joined ones are redrawn as straight strokes on the same grid, so that the stroke can be split at an exact point.
 
+The customer order flow added 14 line icons and the two signature icons (`star-filled`, `heart-filled`). They are in Figma; they enter the registry and the code with the screens that use them. The review of 2026-12-11 (owner's choice) gave seven of them a better Solar source, for meaning or for reading at 16, and set round caps and joins on all 14, which had been drawn with square ends (a dot drawn as a short stroke, the coin of the wallet, did not show).
+
+| Icon          | Means                                    | Solar source     | Ember  | Replaced (2026-12-11)                               |
+| ------------- | ---------------------------------------- | ---------------- | ------ | --------------------------------------------------- |
+| `wallet`      | Cash payment, «نقداً عند الاستلام»       | `banknote-2`     | cut    | `wallet-money`: read as an e-wallet                 |
+| `ticket`      | A promo code                             | `ticket-sale`    | cut    |                                                     |
+| `notes`       | Notes for the restaurant or the captain  | `document-text`  | cut    | `notes`: two tilted sheets, lost at 16              |
+| `receipt`     | The total of an order                    | `bill-list`      | cut    |                                                     |
+| `gps`         | The phone's current location             | `gps`            | cut    |                                                     |
+| `shop`        | A restaurant                             | `shop`           | joined | `shop-2`: crowded awning and ground line at 16      |
+| `cutlery`     | «أرسلوا أدوات طعام»                      | `fork-knife`     | cut    |                                                     |
+| `price-match` | The promise: prices as in the restaurant | `verified-check` | cut    | `banknote-check`: read as «IOI» at 16, beside cash  |
+| `report`      | Report a problem                         | `flag`           | cut    | `megaphone`: says «announcement», not «report»      |
+| `alarm`       | The expected time of an order            | `stopwatch`      | cut    | `alarm`: a second clock beside `clock`, says «wake» |
+| `distance`    | A distance from the customer             | `routing-2`      | joined | `point-on-map`: said «place», looked like `pin`     |
+| `star`        | A rating, not chosen                     | `star`           | cut    |                                                     |
+| `bell`        | Notifications                            | `bell`           | cut    |                                                     |
+| `copy`        | Copy a code or a number                  | `copy`           | cut    |                                                     |
+
+Two embers placed by hand: on `distance` the joined ember is the route's top end, on `shop` the top of the right awning panel. The flag's outline is 39 units, just under the 42 of a cut, and takes the cut ember: it stays about a quarter of its outline.
+
 ## What was compared (2026-12-07)
 
 - **Libraries:** Solar (Linear, Bold Duotone, Broken), Phosphor Duotone, Hugeicons, MingCute and Tabler. Solar was chosen for its character and its six matching styles.

@@ -475,6 +475,8 @@ fox.lint = async function (pageId) {
       }
       const weight = await variable((c.boundVariables || {}).strokeWeight);
       if (!weight || weight.name !== 'stroke/medium') bad.push(c.name + ' stroke');
+      // Round caps and joins: a butt cap squares the ends and hides a dot drawn as a short stroke.
+      if (c.strokeCap !== 'ROUND' || c.strokeJoin !== 'ROUND') bad.push(c.name + ' caps');
       const want = c.name === 'glyph' ? 'icon/default' : 'icon/brand';
       if ((await strokeRole(c)) !== want) bad.push(c.name + ' colour');
       if (c.fills !== figma.mixed && c.fills.some((f) => f.visible !== false))
