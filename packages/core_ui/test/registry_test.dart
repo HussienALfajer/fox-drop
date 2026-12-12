@@ -119,11 +119,31 @@ void main() {
     );
   });
 
+  // The classes that several sets share: `Outline button` is drawn apart in
+  // Figma and coded as `FoxButton` with its outline tones. Such a set lists
+  // some of the class's options, in the class's order.
+  final classes = [
+    for (final entry in coded)
+      (entry['code'] as Map<String, dynamic>)['name'] as String,
+  ];
+  final shared = {
+    for (final name in classes)
+      if (classes.where((other) => other == name).length > 1) name,
+  };
+
   for (final entry in coded) {
     final name = entry['name'] as String;
     test('$name matches its Dart class and enums', () {
       final code = entry['code'] as Map<String, dynamic>;
-      expect(code['name'], _className(name));
+      if (shared.contains(code['name'])) {
+        expect(
+          coded.map((other) => _className(other['name'] as String)),
+          contains(code['name']),
+          reason: 'a shared class is named after one of its sets',
+        );
+      } else {
+        expect(code['name'], _className(name));
+      }
       expect(
         File('${root.path}/${code['path']}').existsSync(),
         isTrue,
@@ -160,9 +180,13 @@ void main() {
       }
       expect(enums!.keys, unorderedEquals(variants.keys));
       for (final MapEntry(:key, :value) in variants.entries) {
+        final options = enums[key]!.map((option) => option.name).toList();
+        final drawn = value.map(_camel).toList();
         expect(
-          enums[key]!.map((option) => option.name).toList(),
-          value.map(_camel).toList(),
+          shared.contains(code['name'])
+              ? options.where(drawn.contains).toList()
+              : options,
+          drawn,
           reason: '$name $key',
         );
       }
