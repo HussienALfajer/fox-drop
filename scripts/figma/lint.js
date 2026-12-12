@@ -18,6 +18,13 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (265 on
+  // 2026-12-13). The Blocks review turns each into an instance and removes this entry.
+  [
+    /^block-drawn$/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet) > /,
+    'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
+  ],
   [
     /^paint-not-solid$/,
     /> (photo[^>]*|placeholder image|cover|thumb|banner · [^>]+)$/,
@@ -336,6 +343,8 @@ fox.lint = async function (pageId) {
   await figma.setCurrentPageAsync(page);
 
   const specimen = figma.fileKey === fox.files.tokens;
+  // Blocks live on their own pages, named «Blocks» or «Blocks · <role>».
+  const blockPage = !specimen && /^Blocks( · |$)/.test(page.name);
   const found = {};
   const allowed = {};
   const used = new Set();
@@ -636,6 +645,17 @@ fox.lint = async function (pageId) {
         hit('frame-shadows-component', node, node.name, path);
       if (!next.comp && !specimen && !BOARD.includes(node.type))
         hit('board-loose-shape', node, node.type, path);
+    }
+
+    // A block draws nothing of its own: every layer it shows is an instance; a part unique to it
+    // is a private `_` component, a free area the slot (owner, 2026-12-13). Its frames only lay
+    // the instances out, so a painted frame is a drawing too; the root is the block itself.
+    if (blockPage && own && !root && node.type !== 'INSTANCE' && !next.owner.startsWith('_')) {
+      const painted = (k) =>
+        k in node && (node[k] === figma.mixed || node[k].some((p) => p.visible !== false));
+      if (!('children' in node)) hit('block-drawn', node, node.type, path);
+      else if (painted('fills') || painted('strokes'))
+        hit('block-drawn', node, node.type + ' paint', path);
     }
 
     if (own && !next.iconComp) {
