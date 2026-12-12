@@ -46,7 +46,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A thing is a box with the square corner and a person is a circle, so a dish and a captain never look alike (2026-12-07).
 - The minus and the bin of the quantity stepper are round on four corners and its plus is drawn in place, not nested: the stepper is the add button, opened (2026-12-07). The plus sits at the end (the left in Arabic), where the add button it opens from sits, so a second press lands on it without moving; the minus or the bin sits at the start (owner, 2026-12-08).
 - The add control of a dish card floats 8 px from the bottom and end edges of the card or its photo (owner, 2026-12-09).
-- A ribbon takes the corner of its photo: square on the edges it meets, round on its one free corner (owner, 2026-12-09).
+- A ribbon takes the corner of its photo: square on the edges it meets, round on its one free corner (owner, 2026-12-09). Any badge on a photo sits flush in that corner, whatever its kind or word (owner, 2026-12-12).
 - A sheet rises from the bottom edge of the screen: round top corners, square bottom ones; the cart layer is drawn the same way (owner, 2026-12-09).
 - A checkbox is a small box with the system's corner: three round corners and a square bottom end one (2026-12-09).
 
@@ -116,7 +116,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 
 Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.5 for text, 3 for large text, icons and outlines) fails unless it is listed here.
 
-- White on orange (2.79) is accepted for a bold label of 16 px or larger, for a white icon on an orange fill, and for a number of one or two digits in a count or a step badge; an amount sits in its own light capsule (2026-12-07).
+- White on orange (2.79) is accepted for a bold label of 16 px or larger, for a white icon on an orange fill, and for a number of one or two digits in a count or a step badge, and «99+» in a count badge (owner, 2026-12-12); an amount sits in its own light capsule (2026-12-07).
 - The orange never stands alone as the only cue: it always carries a label or an icon (2026-12-07).
 - Orange stays the colour of actions and may also be a brand surface: one per screen at most, in a brand moment, each use approved by the owner in its flow. The first is the top block of the customer home. On it: only white bold text of 16 px or larger, smaller text in a capsule of the mode's surface (light in light mode, dark in dark mode, as the search field; owner left the choice to Claude, 2026-12-08), the drop logo white, and no orange button. It is never a status, never the ground of a list or a form, and never a tint (owner, 2026-12-08; replaces "the orange is not a header or a background block" of 2026-12-06).
 - The second approved brand surface is the offer coupon of the customer restaurant page, shown only while a visible code covers the restaurant: white bold text of 16 px, the code in a light capsule (owner, 2026-12-09).

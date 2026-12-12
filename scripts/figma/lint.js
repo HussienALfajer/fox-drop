@@ -283,7 +283,7 @@ fox.contrastAllow = [
     /^text color\/text\/on-brand$/,
     /bg\/brand$/,
     /^(Count badge|Step badge)$/,
-    'white on orange: a number of one or two digits',
+    'white on orange: a number of one or two digits, or «99+» (owner, 2026-12-12)',
   ],
   [/^icon color\/icon\/brand$/, /^/, /^/, 'the ember is decoration: the glyph alone reads'],
   [
