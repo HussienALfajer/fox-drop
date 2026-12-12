@@ -67,7 +67,7 @@ The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that 
 
 ### Countdown button
 
-The last step of a send that can still be stopped: an outlined button, full width and 52 high, that fills with orange from its start over five seconds, its label turning white where it is filled, and sends when full; a press sends at once. The level is set in code: `filling` shows it at a sample level, `full` is the moment it sends. It has no fill of its own, so pressed shows `bg/track` with a `text/primary` label, as every unfilled button (owner, 2026-12-12).
+The last step of a send that can still be stopped: an outlined button, full width and 52 high, that fills with orange from its start over five seconds, its label turning white where it is filled, and sends when full; a press sends at once. The level is set in code: `filling` shows it at a sample level, `full` is the moment it sends. It has no fill of its own, so pressed shows `bg/track` with a `text/primary` label, as every unfilled button. Disabled keeps the `bg/track` fill of the filled buttons, so that the bar of a send that cannot start reads as off (owner, 2026-12-12).
 
 ## Chips
 
@@ -187,5 +187,4 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 - A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
-- The countdown button's disabled state keeps the `bg/track` fill of a filled button, though it has no fill of its own: the owner decides whether it stays unfilled like the `text` tone.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.
