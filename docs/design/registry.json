@@ -223,16 +223,16 @@
       "page": "Button",
       "id": "93:436",
       "key": "bc985e76900d42b718883b6d0176a659ff73a2fd",
-      "variants": 90,
+      "variants": 45,
       "properties": {
         "Label": "text",
         "Show icon": "boolean",
         "Icon": "instance_swap",
-        "Tone": ["primary", "secondary", "outline", "danger", "danger-solid", "text"],
+        "Tone": ["primary", "secondary", "danger-solid"],
         "Size": ["sm", "md", "lg"],
         "State": ["default", "pressed", "focused", "disabled", "loading"]
       },
-      "nested": ["Icon/plus"],
+      "nested": ["Icon/plus", "Loading indicator"],
       "status": "coded",
       "code": { "name": "FoxButton", "path": "packages/core_ui/lib/src/button.dart" }
     },
@@ -251,7 +251,7 @@
         "Tone": ["primary", "secondary"],
         "State": ["default", "pressed", "focused", "disabled", "loading"]
       },
-      "nested": [],
+      "nested": ["Loading indicator"],
       "status": "coded",
       "code": { "name": "FoxPriceButton", "path": "packages/core_ui/lib/src/price_button.dart" }
     },
@@ -288,6 +288,59 @@
       "nested": ["Icon/chevron-left"],
       "status": "coded",
       "code": { "name": "FoxLink", "path": "packages/core_ui/lib/src/link.dart" }
+    },
+    {
+      "name": "Countdown button",
+      "kind": "core",
+      "page": "Button",
+      "id": "266:1348",
+      "key": "d8c5003306d593557e745cad1e4d1e01423ab264",
+      "variants": 6,
+      "properties": {
+        "Label": "text",
+        "State": ["default", "pressed", "focused", "disabled", "filling", "full"]
+      },
+      "nested": [],
+      "status": "approved",
+      "code": null
+    },
+    {
+      "name": "Outline button",
+      "kind": "core",
+      "page": "Button",
+      "id": "437:1991",
+      "key": "136b0620a5054d4c502d40bd4f88e9620905b0c4",
+      "variants": 30,
+      "properties": {
+        "Label": "text",
+        "Show icon": "boolean",
+        "Icon": "instance_swap",
+        "Tone": ["outline", "danger"],
+        "Size": ["sm", "md", "lg"],
+        "State": ["default", "pressed", "focused", "disabled", "loading"]
+      },
+      "nested": ["Icon/plus", "Loading indicator"],
+      "status": "coded",
+      "code": { "name": "FoxButton", "path": "packages/core_ui/lib/src/button.dart" }
+    },
+    {
+      "name": "Text button",
+      "kind": "core",
+      "page": "Button",
+      "id": "437:1992",
+      "key": "06b888e4c2eeba60c0926526e4a7d66ce1b5427d",
+      "variants": 30,
+      "properties": {
+        "Label": "text",
+        "Show icon": "boolean",
+        "Icon": "instance_swap",
+        "Tone": ["text", "light"],
+        "Size": ["sm", "md", "lg"],
+        "State": ["default", "pressed", "focused", "disabled", "loading"]
+      },
+      "nested": ["Icon/plus", "Loading indicator"],
+      "status": "approved",
+      "code": null
     },
     {
       "name": "Chip",

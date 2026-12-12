@@ -33,7 +33,7 @@ fox.registry = async function (pageId) {
       if (layer.type === 'INSTANCE') {
         const main = await layer.getMainComponentAsync();
         if (!main) return;
-        const owner = main.parent.type === 'COMPONENT_SET' ? main.parent : main;
+        const owner = main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent : main;
         if (owner.id !== node.id) nested.add(owner.name);
         return;
       }
@@ -70,7 +70,10 @@ fox.usage = async function (pageId, app) {
   const visit = async (layer) => {
     if (layer.type === 'INSTANCE') {
       const main = await layer.getMainComponentAsync();
-      if (main) used.add(main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name);
+      if (main)
+        used.add(
+          main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name,
+        );
       return;
     }
     if ('children' in layer) for (const child of layer.children) await visit(child);

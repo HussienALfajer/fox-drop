@@ -10,9 +10,9 @@ The phase 6 audit (2026-12-07) was fixed in both files: stale descriptions rewri
 
 ## Buttons
 
-Page «Button»: the four sets with the name of every variant above it, and the board «Buttons · dark» with the same variants in the dark theme.
+Page «Button»: seven sets, `Button`, `Outline button`, `Text button`, `Price button`, `Icon button`, `Link` and `Countdown button`, with the name of every variant above it; beside the first three, a board of each with its icon shown in every size and state, the `light` tone over a photo; and the board «Buttons · dark» with all of them in the dark theme.
 
-### Shape and states, shared by all four
+### Shape and states, shared by every button
 
 - **Shape:** `radius/sm` (12) on three corners and a square bottom end corner (`radius/none`; the bottom left in Arabic), at every size. The square corner is the family's signature (owner, 2026-12-07; it replaces the pill with a 3 px corner).
 - **Pressed:** the round corners tighten to `radius/xs` (8), with no colour change. A kind without a fill shows a `bg/track` fill instead, and its label takes `text/primary` there: the same blue in light, ivory instead of orange in dark, where orange on the track is under 4.5.
@@ -24,19 +24,21 @@ Page «Button»: the four sets with the name of every variant above it, and the 
 
 ### Button
 
-Sizes `lg` 52, `md` 44, `sm` 36. Seven tones:
+Sizes `lg` 52, `md` 44, `sm` 36. Seven tones, drawn in three sets by family, since one set had passed 30 variants (owner, 2026-12-12): `Button` holds the filled tones, `Outline button` the outlined ones and `Text button` the quiet one and the one over a photo. In code they stay one `FoxButton`, whose tones lack `light` until a code slice adds it.
 
-| Tone           | Look                                  | Used for                                                                                                                                         |
-| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `primary`      | Orange fill, white label              | The one main action of a screen. Its label is 16 px bold at every size                                                                           |
-| `secondary`    | Blue fill (ivory in dark)             | A strong action that is not the main one                                                                                                         |
-| `outline`      | White fill, blue outline              | A neutral action beside a filled one, and the way back in a dialog                                                                               |
-| `danger`       | White fill, red outline and label     | A destructive action as it first appears in a screen                                                                                             |
-| `danger-solid` | Red fill, white label                 | Only the final confirmation of a destructive action, in a dialog                                                                                 |
-| `text`         | Label only, in `text/accent`          | A light action done in place: «إعادة إرسال الرمز», «تخطّي». Never the main                                                                       |
-| `light`        | Ivory fill, blue label, in both modes | An action over a photo: «تصفّح» on a banner. Pinned to the light mode so that it reads over any picture, by day and by night (owner, 2026-12-09) |
+| Tone           | Set              | Look                                  | Used for                                                                                                                                         |
+| -------------- | ---------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `primary`      | `Button`         | Orange fill, white label              | The one main action of a screen. Its label is 16 px bold at every size                                                                           |
+| `secondary`    | `Button`         | Blue fill (ivory in dark)             | A strong action that is not the main one                                                                                                         |
+| `outline`      | `Outline button` | White fill, blue outline              | A neutral action beside a filled one, and the way back in a dialog                                                                               |
+| `danger`       | `Outline button` | White fill, red outline and label     | A destructive action as it first appears in a screen                                                                                             |
+| `danger-solid` | `Button`         | Red fill, white label                 | Only the final confirmation of a destructive action, in a dialog                                                                                 |
+| `text`         | `Text button`    | Label only, in `text/accent`          | A light action done in place: «إعادة إرسال الرمز», «تخطّي». Never the main                                                                       |
+| `light`        | `Text button`    | Ivory fill, blue label, in both modes | An action over a photo: «تصفّح» on a banner. Pinned to the light mode so that it reads over any picture, by day and by night (owner, 2026-12-09) |
 
 A destructive action takes two steps: `danger` opens the question, `danger-solid` confirms it. A red fill never stands beside the orange one.
+
+A kind without a fill (`text`, the `ghost` icon button, a link) shows the pressed `bg/track` fill and stays unfilled when disabled (owner, 2026-12-12). The `light` tone is shown on its own photo tiles beside its set, since on the canvas it hardly shows.
 
 ### Price button
 
@@ -54,7 +56,7 @@ Sizes `md` 40 and `sm` 32. Three tones:
 
 ### Link
 
-**A link always goes somewhere; an action done in place is a button** (the `text` tone). Two kinds:
+**A link always goes somewhere; an action done in place is a button** (a `Text button`). Two kinds:
 
 | Kind         | Look                                                 | Used for                                   |
 | ------------ | ---------------------------------------------------- | ------------------------------------------ |
@@ -62,6 +64,10 @@ Sizes `md` 40 and `sm` 32. Three tones:
 | `inline`     | The size of the text around it, underlined, `accent` | A link inside a sentence: «شروط الاستخدام» |
 
 The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that it clears the dots of the Arabic letters: the text style `body/md-underline` of [`06-tokens.md`](06-tokens.md).
+
+### Countdown button
+
+The last step of a send that can still be stopped: an outlined button, full width and 52 high, that fills with orange from its start over five seconds, its label turning white where it is filled, and sends when full; a press sends at once. The level is set in code: `filling` shows it at a sample level, `full` is the moment it sends. It has no fill of its own, so pressed shows `bg/track` with a `text/primary` label, as every unfilled button. Disabled keeps the `bg/track` fill of the filled buttons (owner, 2026-12-12).
 
 ## Chips
 

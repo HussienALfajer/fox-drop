@@ -247,7 +247,7 @@ fox.allow = [
   ],
   [
     /^target-small$/,
-    /^(Button|Icon button|Link|Chip|Quantity stepper)$/,
+    /^(Button|Outline button|Text button|Icon button|Link|Chip|Quantity stepper)$/,
     'a control under 48 gets a 48 touch area in code',
   ],
 ];
@@ -256,6 +256,12 @@ fox.allow = [
 // (docs/design/06-tokens.md, "Contrast"). `what` is tested against "<kind> <role>", `where`
 // against the name of the component the layer belongs to.
 fox.contrastAllow = [
+  [
+    /^outline color\/border\/selected$/,
+    /bg\/canvas$/,
+    /^Text button$/,
+    'the light tone sits on a photo, which the lint does not see, so its ring is measured on the dark canvas of the dark board',
+  ],
   [
     /^outline color\/bg\/brand$/,
     /^/,
