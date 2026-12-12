@@ -67,7 +67,9 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 
 - Variant options are listed in one order: sizes from small to large, then `default`, `pressed`, `focused`, `disabled`, then the set's own states (2026-12-07).
 - An interactive component has the four states `default`, `pressed`, `focused` and `disabled`; a field has no pressed state, because a press focuses it (2026-12-07).
-- Disabled is one look for every kind: a `bg/track` fill, a `text/secondary` label and no outline (2026-12-07).
+- Disabled is one look for every kind: a `bg/track` fill, a `text/secondary` label and no outline (2026-12-07); a kind without a fill of its own (the `text` tone, the `ghost` icon button, a link) stays unfilled with a `text/secondary` label (owner, 2026-12-12).
+- The loading drop takes the colour of the label it replaces, and an icon's glyph in a button takes the label's colour, in every tone, the `light` one included (owner, 2026-12-12).
+- The button tones are drawn in three sets by family, `Button` (filled), `Outline button` and `Text button` (the `text` and `light` tones), since one set had passed 30 variants; each set has a board that shows its icon in every size and state (owner, 2026-12-12).
 - A control smaller than 48 px gets a 48 px touch area in code, not in the drawing (2026-12-07). Two exceptions keep the size of what holds them: a link inside a sentence, where a 48 box would open the line, keeps the height of its text (owner, 2026-12-08); and a button inside a field, such as the search field's clear button, is 48 wide and as high as the field (44), since the field's approved height stays (owner, 2026-12-08).
 - A link always goes somewhere; an action done in place is a button (2026-12-07).
 - A chip chooses and never runs an action; a badge is read and never pressed (2026-12-07).
