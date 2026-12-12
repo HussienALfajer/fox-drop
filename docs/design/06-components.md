@@ -160,9 +160,9 @@ Used wherever a quantity changes: `lg` on the item screen, `sm` in a cart row an
 
 ## Cards
 
-Page «Card»: the sets `Card` and `Number card` with the name of every variant above it, and the board «Cards · dark».
+Page «Card»: the sets `Card` and `Number card` with the name of every variant above it, the board «Cards · dark», and the board «Cards · combinations» with its dark copy, which shows the header's options together (title only, with the step, with the link, both, no header), a long title that wraps, the selected card with a long title, and the number card without its unit, without its note and with the figure alone (owner, 2026-12-12).
 
-**Every card carries the square corner and an ember in it** (owner, 2026-12-07, after two rounds of options): `radius/sm` (12) on three corners, a square bottom end corner, and in that corner a filled orange quarter circle, 20 px, in every tone. The ember is the card's mark, as it is the icons' ([`06-icons.md`](06-icons.md)); nothing else in a card sits in that corner.
+**Every card carries the square corner and nothing sits in it**: `radius/sm` on three corners and a square bottom end corner, in every tone. The orange ember that sat in that corner is removed (owner, 2026-12-08).
 
 | Tone       | Look                                                    | Used for                                                              |
 | ---------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -171,9 +171,9 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 | `dark`     | A `bg/selected` fill (ivory in dark)                    | The one card that matters most now: the running order, the amount due |
 | `danger`   | A `bg/danger-subtle` fill, a thin `border/danger`       | A card about a fault that needs action: a late order                  |
 
-- **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end, which is a `standalone` link with no arrow (exposed, so its label is set on the card). Sizes `md` and `lg` differ in padding and title size.
-- **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list.
-- **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header.
+- **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end, which is a `standalone` link with no arrow (exposed, so its label is set on the card). Sizes `md` and `lg` differ in padding and title size. A long title wraps onto more lines and the step badge stays beside its start; it never runs under the action or the check (owner, 2026-12-12).
+- **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list. A long figure shrinks to fit the card rather than wrapping. The set's sample unit is «طلب» in every tone, since Figma keeps one sample per text property for the whole set; the boards show the dark tone with an amount in «ل.س».
+- **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header: the `selected` variants carry no action layer, and their header keeps the room of `space/32` at its end, so that the title never runs under the check (owner, 2026-12-12).
 
 ## Progress
 
@@ -211,6 +211,7 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 - The badges in code follow the drawing of 2026-12-12 in a later code slice, and the registry follows with them: the status badge's `Leading` (dot, icon, none) and its `Icon`, the tag's `sm` size and its sides (12 on the icon side, 8 on the other), the strip's height that grows with its message, its action filling the height, and its icon by meaning, the count badge's `md` default, the strip's action drawn as the underlined link, and the `Ribbon` at 24, which is not coded yet.
 - The chips in code follow the drawing of 2026-12-12 in a later code slice: a pressed selected chip tightens its corners, a disabled selected `Option chip` shows a quiet mark (in code it is still orange), the `Option chip` padding is 12 on the mark side and 16 on the other (in code it is reversed), and the `Checkbox row` is not coded yet.
 - The fields in code follow the drawing of 2026-12-12 in a later code slice: the clear button as the library's icon button (in code it is its own 32 box), the filled search field's padding of 6 on the clear side, a disabled field's value in `text/secondary` (in code it stays `text/primary`), the one-line ellipsis, and the amount field's own error message apart from its hint.
+- The cards in code follow the drawing of 2026-12-12 in a later code slice: the room for the check in a selected card's header, the step badge before the title, the dark tone's slot placeholder, and the ember that `FoxCardFrame` still draws ([`backlog.md`](../backlog.md)).
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.
