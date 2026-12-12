@@ -67,7 +67,7 @@ The underline sits 4 px below the baseline, 1.5 px thick, with no gaps, so that 
 
 ### Countdown button
 
-The last step of a send that can still be stopped: an outlined button, full width and 52 high, that fills with orange from its start over five seconds, its label turning white where it is filled, and sends when full; a press sends at once. The level is set in code: `filling` shows it at a sample level, `full` is the moment it sends. It has no fill of its own, so pressed shows `bg/track` with a `text/primary` label, as every unfilled button. Disabled keeps the `bg/track` fill of the filled buttons, so that the bar of a send that cannot start reads as off (owner, 2026-12-12).
+The last step of a send that can still be stopped: an outlined button, full width and 52 high, that fills with orange from its start over five seconds, its label turning white where it is filled, and sends when full; a press sends at once. The level is set in code: `filling` shows it at a sample level, `full` is the moment it sends. It has no fill of its own, so pressed shows `bg/track` with a `text/primary` label, as every unfilled button. Disabled keeps the `bg/track` fill of the filled buttons (owner, 2026-12-12).
 
 ## Chips
 
