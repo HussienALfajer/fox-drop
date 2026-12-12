@@ -348,13 +348,14 @@
       "page": "Chip",
       "id": "97:26",
       "key": "ad1aac37b06d2b0141f7207fb7e1eed402bbe214",
-      "variants": 10,
+      "variants": 16,
       "properties": {
         "Label": "text",
         "Show icon": "boolean",
         "Icon": "instance_swap",
         "Size": ["sm", "md"],
-        "State": ["default", "pressed", "focused", "disabled", "selected"]
+        "State": ["default", "pressed", "focused", "disabled"],
+        "Selected": ["false", "true"]
       },
       "nested": ["Icon/heart"],
       "status": "coded",
@@ -366,16 +367,35 @@
       "page": "Chip",
       "id": "97:41",
       "key": "a8b173b2bc4ad51dbe2d0656085e66ec916f464a",
-      "variants": 5,
+      "variants": 8,
       "properties": {
         "Label": "text",
         "Price": "text",
         "Show price": "boolean",
-        "State": ["default", "pressed", "focused", "disabled", "selected"]
+        "State": ["default", "pressed", "focused", "disabled"],
+        "Selected": ["false", "true"]
       },
       "nested": ["Icon/check"],
       "status": "coded",
       "code": { "name": "FoxOptionChip", "path": "packages/core_ui/lib/src/option_chip.dart" }
+    },
+    {
+      "name": "Checkbox row",
+      "kind": "core",
+      "page": "Chip",
+      "id": "266:595",
+      "key": "f1dff785e0da08d726ee4c7b5025479d2233d481",
+      "variants": 8,
+      "properties": {
+        "Label": "text",
+        "Price": "text",
+        "Show price": "boolean",
+        "State": ["default", "pressed", "focused", "disabled"],
+        "Selected": ["false", "true"]
+      },
+      "nested": ["Icon/check"],
+      "status": "approved",
+      "code": null
     },
     {
       "name": "Count badge",

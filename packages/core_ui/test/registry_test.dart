@@ -53,6 +53,14 @@ const _flags = <String, Map<String, String>>{
   'FoxAvatar': {'Ring': 'active'},
 };
 
+// A property whose options are `false` and `true` is a boolean parameter of
+// the class, named after the property: `Selected` is `selected`.
+bool _isBoolean(Object? value) =>
+    value is List &&
+    value.length == 2 &&
+    value[0] == 'false' &&
+    value[1] == 'true';
+
 // `danger-solid` → `dangerSolid`.
 String _camel(String option) => option.replaceAllMapped(
   RegExp('-([a-z0-9])'),
@@ -111,11 +119,31 @@ void main() {
     );
   });
 
+  // The classes that several sets share: `Outline button` is drawn apart in
+  // Figma and coded as `FoxButton` with its outline tones. Such a set lists
+  // some of the class's options, in the class's order.
+  final classes = [
+    for (final entry in coded)
+      (entry['code'] as Map<String, dynamic>)['name'] as String,
+  ];
+  final shared = {
+    for (final name in classes)
+      if (classes.where((other) => other == name).length > 1) name,
+  };
+
   for (final entry in coded) {
     final name = entry['name'] as String;
     test('$name matches its Dart class and enums', () {
       final code = entry['code'] as Map<String, dynamic>;
-      expect(code['name'], _className(name));
+      if (shared.contains(code['name'])) {
+        expect(
+          coded.map((other) => _className(other['name'] as String)),
+          contains(code['name']),
+          reason: 'a shared class is named after one of its sets',
+        );
+      } else {
+        expect(code['name'], _className(name));
+      }
       expect(
         File('${root.path}/${code['path']}').existsSync(),
         isTrue,
@@ -128,10 +156,22 @@ void main() {
         for (final MapEntry(:key, :value)
             in (entry['properties'] as Map<String, dynamic>).entries)
           if (value is List &&
+              !_isBoolean(value) &&
               (key != 'State' || enums!.containsKey('State')) &&
               !flags.containsKey(key))
             key: value.cast<String>(),
       };
+      final source = File('${root.path}/${code['path']}').readAsStringSync();
+      for (final MapEntry(:key, :value)
+          in (entry['properties'] as Map<String, dynamic>).entries) {
+        if (!_isBoolean(value)) continue;
+        final field = key[0].toLowerCase() + key.substring(1);
+        expect(
+          source,
+          contains('final bool $field;'),
+          reason: '$name $key is the boolean $field',
+        );
+      }
       for (final MapEntry(:key, :value) in flags.entries) {
         expect((entry['properties'] as Map<String, dynamic>)[key], [
           'default',
@@ -140,9 +180,13 @@ void main() {
       }
       expect(enums!.keys, unorderedEquals(variants.keys));
       for (final MapEntry(:key, :value) in variants.entries) {
+        final options = enums[key]!.map((option) => option.name).toList();
+        final drawn = value.map(_camel).toList();
         expect(
-          enums[key]!.map((option) => option.name).toList(),
-          value.map(_camel).toList(),
+          shared.contains(code['name'])
+              ? options.where(drawn.contains).toList()
+              : options,
+          drawn,
           reason: '$name $key',
         );
       }
