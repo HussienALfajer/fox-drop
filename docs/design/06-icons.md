@@ -45,10 +45,11 @@ The whole part of a built icon is the one that says most about the object: the l
 | A quiet, secondary icon                  | `icon/default` (slate; sand in dark)          | `icon/brand`                          |
 | A selected surface (blue; ivory in dark) | `text/on-selected` (white; black in dark)     | `icon/brand`                          |
 | An orange surface (the primary button)   | `text/on-brand` (white)                       | `text/on-brand`: one colour, no ember |
+| A solid danger surface (a status badge)  | `text/on-danger` (white)                      | `text/on-danger`: one colour          |
 | A status (danger, warning, success)      | `text/danger`, `text/warning`, `text/success` | `text/primary` (blue; ivory in dark)  |
 | Disabled                                 | `text/secondary`                              | `text/secondary`: one colour          |
 
-The component's default is the quiet pair; in the screens it is not used: a secondary icon on the canvas, a card or a field takes the first row too (owner, 2026-12-10). The limits: the ember never takes a status colour; an icon on an orange surface is white only, because the surface is the ember there and a darker piece reads as a break in the icon (owner, 2026-12-07); a disabled icon is one colour; and the ember is decoration, so the glyph alone must still read as the icon.
+The component's default is the quiet pair; in the screens it is not used: a secondary icon on the canvas, a card or a field takes the first row too (owner, 2026-12-10). The limits: the ember never takes a status colour; an icon on an orange or a solid danger surface is white only, because the surface is the ember there and a darker piece reads as a break in the icon (owner, 2026-12-07); a disabled icon is one colour; and the ember is decoration, so the glyph alone must still read as the icon.
 
 ## Signature icons: generated in the drop style
 

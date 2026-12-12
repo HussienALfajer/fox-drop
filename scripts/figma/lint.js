@@ -206,6 +206,11 @@ fox.allow = [
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
   [
     /^prop-unused$/,
+    /^Status badge > Icon$/,
+    'only the icon leading shows an icon: the dot and none have none',
+  ],
+  [
+    /^prop-unused$/,
     /^Quantity stepper > Quantity$/,
     'at the minimum the quantity is always 1: those states show it fixed (owner, 2026-12-09)',
   ],
@@ -492,13 +497,13 @@ fox.lint = async function (pageId) {
   };
 
   // The pair of an icon instance (docs/design/06-icons.md): the ember is `icon/brand`, the
-  // glyph's own colour on an orange surface or when disabled, `text/primary` beside a status.
+  // glyph's own colour on an orange or a danger surface or when disabled, `text/primary` beside a status.
   const iconPair = async (node, path) => {
     const glyph = await strokeRole(node.children.find((c) => c.name === 'glyph'));
     const ember = await strokeRole(node.children.find((c) => c.name === 'ember'));
     let want = 'icon/brand';
     if (/^text\/(danger|warning|success)$/.test(glyph)) want = 'text/primary';
-    else if (glyph === 'text/on-brand' || glyph === 'text/secondary') want = glyph;
+    else if (/^text\/(on-brand|on-danger|secondary)$/.test(glyph)) want = glyph;
     if (ember !== want) hit('icon-pair', node, glyph + ' + ' + ember, path);
     // In a screen the quiet pair is not used: a swapped icon keeps it by mistake (owner, 2026-12-10).
     if (fox.screens && glyph === 'icon/default') hit('icon-quiet', node, '', path);

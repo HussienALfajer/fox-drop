@@ -57,7 +57,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - The colours of the two layers come as a pair chosen by the place, from the table of [`06-icons.md`](06-icons.md); the component's default is the quiet pair (2026-12-07).
 - In a screen, an icon on the canvas, a card or a field is blue with the orange ember (`text/primary` and `icon/brand`), the small icon beside a fact (a time, a count, a code) too. An icon swapped into an instance keeps its component's quiet pair, so the pair is set again on every swap (owner, 2026-12-10).
 - A count of dishes takes `Icon/cutlery`; `Icon/bag` stays for the cart and an order (owner, 2026-12-10).
-- The ember never takes a status colour, an icon on an orange surface is white only, and a disabled icon is one colour: the ember is decoration and the glyph alone must read (2026-12-07).
+- The ember never takes a status colour, an icon on an orange or a solid danger surface is white only, and a disabled icon is one colour: the ember is decoration and the glyph alone must read (2026-12-07; the danger surface added 2026-12-12).
 - The ember sits nearest the top right of the grid in both reading directions; it is not mirrored (2026-12-07).
 - A missing icon is named to the owner first, then redrawn by hand as strokes; a generated image never stands beside the line icons (2026-12-07).
 - Every icon layer has round caps and joins, checked by the lint: square ends broke the family and hid a dot drawn as a short stroke (owner, 2026-12-11).
