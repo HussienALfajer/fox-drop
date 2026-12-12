@@ -675,7 +675,7 @@
       "key": "0794782861907e31010ef7929aeab02399dd99da",
       "variants": 3,
       "properties": { "Size": ["sm", "md", "lg"] },
-      "nested": ["Icon/bag"],
+      "nested": ["Placeholder / dark", "Placeholder / light"],
       "status": "coded",
       "code": { "name": "FoxThumb", "path": "packages/core_ui/lib/src/thumb.dart" }
     },

@@ -26,7 +26,8 @@ fox.registry = async function (pageId) {
     }
 
     // The components nested directly in this one, and whether it draws anything of its own:
-    // a block is made of other components' instances only (an icon alone does not make one).
+    // a block is made of other components' instances only (an icon or a placeholder alone does not
+    // make one).
     const nested = new Set();
     let drawn = false;
     const visit = async (layer) => {
@@ -42,7 +43,10 @@ fox.registry = async function (pageId) {
     };
     await visit(node);
 
-    const composed = [...nested].some((n) => !n.startsWith('Icon/') && !n.startsWith('_'));
+    // An icon or a brand placeholder picture is artwork, not a component the block is made of.
+    const composed = [...nested].some(
+      (n) => !n.startsWith('Icon/') && !n.startsWith('Placeholder / ') && !n.startsWith('_'),
+    );
     components.push({
       name: node.name,
       kind: node.name.startsWith('_') ? 'private' : composed && !drawn ? 'block' : 'core',

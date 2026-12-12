@@ -197,20 +197,25 @@ Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, ea
 
 ## Basics
 
-Page «Basics»: the three sets with the name of every variant above it, and the board «Basics · dark».
+Page «Basics»: the three sets with the name of every variant above it, the board «Basics · dark», and the board «Basics · in use» with its dark copy: the divider inside a receipt card, the thumbs on a surface (the cart line's 56 and an unavailable dish's faded photo among them), and avatars with dotted Arabic letters, «لا» and Latin capitals.
 
 **A thing is a box with the square corner; a person is a circle** (owner, 2026-12-07, from four and three options). So a photo of a dish and a captain's picture never look alike, even side by side in one row.
 
 | Basic     | Look                                                                                           | Used for                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Thumb`   | A square, 48, 64 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
+| `Thumb`   | A square, 48, 56 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
 | `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent        | A person: a captain, a customer, a cashier. The ring marks the one active now     |
 | `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 
+- **The middle thumb is 56** (owner, 2026-12-12): the size of the photo on an approved cart line, so the cart line uses `md` as it is.
+- **Inside a card's photo frame the thumb fills the frame** and the frame gives the shape: an item tile or an item row stretches it and squares its corners.
+- **The divider's line sits inside its 1 px box**, so it takes no more room than it shows.
+
 ## Open
 
+- The thumb in code follows the drawing of 2026-12-12 in a later code slice: `FoxThumb` shows the brand placeholder (light or dark by the theme) where it still shows the bag icon, and its `md` is 56 ([`backlog.md`](../backlog.md)).
 - The badges in code follow the drawing of 2026-12-12 in a later code slice, and the registry follows with them: the status badge's `Leading` (dot, icon, none) and its `Icon`, the tag's `sm` size and its sides (12 on the icon side, 8 on the other), the strip's height that grows with its message, its action filling the height, and its icon by meaning, the count badge's `md` default, the strip's action drawn as the underlined link, and the `Ribbon` at 24, which is not coded yet.
 - The chips in code follow the drawing of 2026-12-12 in a later code slice: a pressed selected chip tightens its corners, a disabled selected `Option chip` shows a quiet mark (in code it is still orange), the `Option chip` padding is 12 on the mark side and 16 on the other (in code it is reversed), and the `Checkbox row` is not coded yet.
 - The fields in code follow the drawing of 2026-12-12 in a later code slice: the clear button as the library's icon button (in code it is its own 32 box), the filled search field's padding of 6 on the clear side, a disabled field's value in `text/secondary` (in code it stays `text/primary`), the one-line ellipsis, and the amount field's own error message apart from its hint.
