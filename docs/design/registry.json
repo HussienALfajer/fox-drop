@@ -541,11 +541,11 @@
       "page": "Stepper",
       "id": "98:179",
       "key": "451957c3a2cb840fe025de8fe48234ffb7ec758d",
-      "variants": 12,
+      "variants": 14,
       "properties": {
         "Quantity": "text",
         "Size": ["sm", "lg"],
-        "State": ["default", "pressed", "focused", "disabled", "min", "max"]
+        "State": ["default", "pressed", "focused", "disabled", "min", "max", "min-locked"]
       },
       "nested": ["Icon/minus", "Icon/plus", "Icon/trash"],
       "status": "coded",

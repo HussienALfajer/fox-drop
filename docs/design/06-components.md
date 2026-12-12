@@ -145,14 +145,16 @@ Figma keeps one value per text property for the whole set, so a sample text cann
 
 ## Quantity stepper
 
-Page «Stepper»: the set with the name of every variant above it, and the board «Stepper · dark».
+Page «Stepper»: the set with the name of every variant above it, the board «Stepper · dark», and the board «Stepper · combinations» with its dark copy: the minus and the bin pressed and focused, disabled at one, the minimum and the limit together, and quantities of two and three digits (owner, 2026-12-12).
 
-**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button at the start, the quantity and a plus button at the end, where the add button sits, so the next press lands on the plus without moving (owner, 2026-12-08). The plus has the `brand` icon button's shape and colours, square corner included, drawn in the stepper rather than nested as an instance; the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
+**The stepper is the add button, opened** (owner, 2026-12-07, from two rounds of options): a frame in the buttons' shape that holds a minus button at the start, the quantity and a plus button at the end, where the add button sits, so the next press lands on the plus without moving (owner, 2026-12-08). The plus has the `brand` icon button's shape and colours, square corner included, drawn in the stepper rather than nested as an instance, because the `Icon button` comes in 32 and 40 and the stepper's inner buttons are 28 and 36 (owner, 2026-12-12); the minus has the same radius on four corners. Sizes `lg` 44 and `sm` 36.
 
 - **At one:** the minus becomes a red bin on a `bg/danger-subtle` fill: one more press removes the item.
+- **At one, with nothing to remove** (`min-locked`): where the item cannot be removed, as on the item screen, the minus stays, locked on `bg/track` with `text/secondary` signs.
 - **At the limit:** the plus turns to `bg/track` and does nothing.
-- **Pressed and focused:** the pressed inner button follows the buttons' rule; the focus ring sits around the inner button that has the focus.
-- **Disabled:** the buttons' look: a `bg/track` frame with no outline and `text/secondary` signs.
+- **Pressed and focused:** the pressed inner button tightens its corners to `radius/xs`; the plus keeps its orange and the bin its pink, and the minus takes `bg/track`, since its `bg/inset` is too close to the surface to show a press (owner, 2026-12-12). The focus ring sits around the inner button that has the focus. The set's `pressed` and `focused` variants show the plus; the minus and the bin are drawn on the combinations board.
+- **Disabled:** the buttons' look: a `bg/track` frame with no outline and `text/secondary` signs; at one it shows the bin, grey.
+- **Longer quantities:** the quantity stays on one line and widens from its minimum width, so «100» widens the stepper rather than wrapping.
 
 Used wherever a quantity changes: `lg` on the item screen, `sm` in a cart row and on a card.
 
