@@ -27,9 +27,12 @@ fox.registry = async function (pageId) {
 
     // The components nested directly in this one, and whether it draws anything of its own:
     // a block is made of other components' instances only (an icon or a placeholder alone does not
-    // make one).
+    // make one). A painted frame is a drawing too, the root's included: a block's surface is an
+    // instance of a card (rules.md, owner, 2026-12-12).
     const nested = new Set();
     let drawn = false;
+    const painted = (layer, k) =>
+      k in layer && (layer[k] === figma.mixed || layer[k].some((paint) => paint.visible !== false));
     const visit = async (layer) => {
       if (layer.type === 'INSTANCE') {
         const main = await layer.getMainComponentAsync();
@@ -39,7 +42,8 @@ fox.registry = async function (pageId) {
         return;
       }
       if (!('children' in layer)) drawn = true;
-      else for (const child of layer.children) await visit(child);
+      else if (painted(layer, 'fills') || painted(layer, 'strokes')) drawn = true;
+      if ('children' in layer) for (const child of layer.children) await visit(child);
     };
     await visit(node);
 
