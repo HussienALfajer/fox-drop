@@ -221,10 +221,15 @@ fox.allow = [
   ],
   [
     /^prop-unused$/,
-    /^Text field > (Error|Helper|Show helper)$/,
+    /^(Text|Amount) field > (Error|Helper|Show helper)$/,
     'the error message exists only in the error state, in the place of the helper',
   ],
   [/^size-jump$/, /^Text field > /, 'the error message adds its line under the field'],
+  [
+    /^prop-unused$/,
+    /^(Search|Text|Amount) field > (Text|Value|Amount|Placeholder)$/,
+    'an empty field shows its placeholder and a filled one its value: each state shows one of the two (owner, 2026-12-12)',
+  ],
   [/^states-missing$/, /field$/, 'a press focuses a field: it has no pressed state', /^pressed$/],
   [/^name-left-right$/, /(chevron|arrow)-(left|right)/, 'the name of a directional glyph'],
   [
