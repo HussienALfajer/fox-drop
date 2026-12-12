@@ -394,7 +394,7 @@
         "Selected": ["false", "true"]
       },
       "nested": ["Icon/check"],
-      "status": "draft",
+      "status": "approved",
       "code": null
     },
     {
