@@ -19,10 +19,11 @@ fox.allow = [
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
   // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (265 on
-  // 2026-12-13). The Blocks review turns each into an instance and removes this entry.
+  // 2026-12-13; 305 once a painted root counts too). The Blocks review turns each into
+  // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet) > /,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Skeleton|Scrim|Top status strip)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -209,6 +210,11 @@ fox.allow = [
     'an unavailable dish says so in place of its description (owner, 2026-12-09)',
   ],
   [/^matrix-gap$/, /^Status badge$/, 'solid exists for danger and neutral only'],
+  [
+    /^matrix-gap$/,
+    /^(Heading|Title)$/,
+    'on-brand starts at sixteen: white on orange is kept to bold text of sixteen or larger',
+  ],
   [/^prop-unused$/, /^Link > Show chevron$/, 'only a standalone link has an arrow'],
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
   [
@@ -295,6 +301,12 @@ fox.contrastAllow = [
     /bg\/brand$/,
     /^/,
     'white on orange: a bold label of 16 or larger, or an icon',
+  ],
+  [
+    /^(text|text-bold|text-large) color\/text\/on-(selected|brand)$/,
+    /bg\/canvas$/,
+    /^(Heading|Title|Label|Body|Numeral)$/,
+    'the on-colour tones of the text styles are made for the dark card and the orange ground a block gives; the boards show them on their own tiles',
   ],
   [
     /^text color\/text\/on-brand$/,
@@ -649,13 +661,14 @@ fox.lint = async function (pageId) {
 
     // A block draws nothing of its own: every layer it shows is an instance; a part unique to it
     // is a private `_` component, a free area the slot (owner, 2026-12-13). Its frames only lay
-    // the instances out, so a painted frame is a drawing too; the root is the block itself.
-    if (blockPage && own && !root && node.type !== 'INSTANCE' && !next.owner.startsWith('_')) {
+    // the instances out, so a painted frame is a drawing too. The root lays out as well: its
+    // surface comes from Card or Pressable card (owner, 2026-12-12).
+    if (blockPage && own && node.type !== 'INSTANCE' && !next.owner.startsWith('_')) {
       const painted = (k) =>
         k in node && (node[k] === figma.mixed || node[k].some((p) => p.visible !== false));
       if (!('children' in node)) hit('block-drawn', node, node.type, path);
       else if (painted('fills') || painted('strokes'))
-        hit('block-drawn', node, node.type + ' paint', path);
+        hit('block-drawn', node, node.type + (root ? ' root paint' : ' paint'), path);
     }
 
     if (own && !next.iconComp) {

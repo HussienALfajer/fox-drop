@@ -8,6 +8,24 @@ The first full run of the Figma lint (`scripts/figma/lint.js`, 2026-12-07) is ze
 
 The phase 6 audit (2026-12-07) was fixed in both files: stale descriptions rewritten, raw values bound, outlines drawn inside the layout box so a button keeps its width in every state, and the points below. This page holds only what the drawing cannot say: when each kind is used. A rule here describes a meaning, never a layout, and the owner changes it when a flow needs it.
 
+## Text
+
+Page «Text» (owner, 2026-12-12): the sets `Heading`, `Title`, `Label`, `Body` and `Numeral` with the name of every variant above it, the board «Text · dark», and the board «Text · in use» with its dark copy, which shows every on-colour tone on its own tile, a long title that wraps, a name cut to one line with an ellipsis, a price in «ل.س» and a long description.
+
+One set per family of text styles of [`06-tokens.md`](06-tokens.md); `Size` is the style's step, `Tone` its colour role, and `Text` the words. The text sits at the start (right) and hugs its words; where it sits in a frame that sets its width it wraps, or ends in an ellipsis when that instance is set to one line.
+
+| Set       | Weight | Sizes         | Tones                                                                           | Used for                                    |
+| --------- | ------ | ------------- | ------------------------------------------------------------------------------- | ------------------------------------------- |
+| `Heading` | Black  | `xs` to `xl`  | `primary`, `accent`, `on-selected`, `on-brand` (from `sm`)                      | The title of a section, a sheet or a screen |
+| `Title`   | Bold   | `sm` to `lg`  | `primary`, `secondary`, `accent`, `danger`, `on-selected`, `on-brand` (`md` up) | The name of a thing: a restaurant, a dish   |
+| `Label`   | Bold   | `sm` to `lg`  | `primary`, `secondary`, `accent`, `success`, `warning`, `danger`, `on-selected` | A short fact: a time, a fee, a count        |
+| `Body`    | Medium | `xs` to `lg`  | `primary`, `secondary`, `success`, `warning`, `danger`, `on-selected`           | A sentence or a description                 |
+| `Numeral` | Black  | `sm` to `2xl` | `primary`, `accent`, `on-selected`, `on-brand`                                  | A figure read at a glance: a price, a total |
+
+- **No text of its own in a block:** every text a block shows is one of these instances, so a style or a colour is never set by hand (`rules.md`, owner, 2026-12-12).
+- **White on orange from 16 up:** `on-brand` is offered only where the text is bold and 16 px or larger (`rules.md`, "Contrast").
+- The underlined body style is not a text component: an underlined line is the `Link`.
+
 ## Buttons
 
 Page «Button»: seven sets, `Button`, `Outline button`, `Text button`, `Price button`, `Icon button`, `Link` and `Countdown button`, with the name of every variant above it; beside the first three, a board of each with its icon shown in every size and state, the `light` tone over a photo; and the board «Buttons · dark» with all of them in the dark theme.
@@ -160,7 +178,7 @@ Used wherever a quantity changes: `lg` on the item screen, `sm` in a cart row an
 
 ## Cards
 
-Page «Card»: the sets `Card` and `Number card` with the name of every variant above it, the board «Cards · dark», and the board «Cards · combinations» with its dark copy, which shows the header's options together (title only, with the step, with the link, both, no header), a long title that wraps, the selected card with a long title, and the number card without its unit, without its note and with the figure alone (owner, 2026-12-12).
+Page «Card»: the sets `Card`, `Number card` and `Pressable card` with the name of every variant above it, the board «Cards · dark», and the board «Cards · combinations» with its dark copy, which shows the header's options together (title only, with the step, with the link, both, no header), a long title that wraps, the selected card with a long title, and the number card without its unit, without its note and with the figure alone (owner, 2026-12-12); and, for the pressable card, a photo that fills a flush card focused and pressed, a dark card with a heading, and a disabled card with its text in `text/secondary` (owner, 2026-12-12).
 
 **Every card carries the square corner and nothing sits in it**: `radius/sm` on three corners and a square bottom end corner, in every tone. The orange ember that sat in that corner is removed (owner, 2026-12-08).
 
@@ -173,6 +191,7 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 
 - **`Card`** holds any content under an optional header: a title at the start, an optional step badge beside it, an optional action at the end, which is a `standalone` link with no arrow (exposed, so its label is set on the card). Sizes `md` and `lg` differ in padding and title size. A long title wraps onto more lines and the step badge stays beside its start; it never runs under the action or the check (owner, 2026-12-12).
 - **`Number card`** is the card with fixed content: a caption, one large numeral with its unit, and a note. For one figure read at a glance; never for a list. A long figure shrinks to fit the card rather than wrapping. The set's sample unit is «طلب» in every tone, since Figma keeps one sample per text property for the whole set; the boards show the dark tone with an amount in «ل.س».
+- **`Pressable card`** is the card pressed as a whole: a restaurant, a dish, an order (owner, 2026-12-12). It is the bare card surface with the four states and its content in the `Content` slot; it draws nothing inside. `Inset` is `flush` for a photo that runs to the card's edge, which the card clips to its shape, or `md` with the card's padding; `Tone` is `surface` or `dark`. Pressed tightens the corners to `radius/xs`, focused adds the `box` focus ring outside the card, and disabled keeps the card as it is: its content shows that it cannot be pressed, with the photo faded and the text in `text/secondary`. A block whose surface is pressed is built on it; a block that is only read is built on `Card`.
 - **Selection:** a selected card keeps its fill and takes the outline and the check, never a fill: the filled card is the `dark` tone, and a fill would repaint everything inside. A choice of one or two words is a chip, not a card. A selectable card has no action in its header: the `selected` variants carry no action layer, and their header keeps the room of `space/32` at its end, so that the title never runs under the check (owner, 2026-12-12).
 
 ## Progress
@@ -197,15 +216,16 @@ Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, ea
 
 ## Basics
 
-Page «Basics»: the three sets with the name of every variant above it, the board «Basics · dark», and the board «Basics · in use» with its dark copy: the divider inside a receipt card, the thumbs on a surface (the cart line's 56 and an unavailable dish's faded photo among them), and avatars with dotted Arabic letters, «لا» and Latin capitals.
+Page «Basics»: the four sets with the name of every variant above it, the board «Basics · dark», and the board «Basics · in use» with its dark copy: the divider inside a receipt card, the thumbs on a surface (the cart line's 56 and an unavailable dish's faded photo among them), avatars with dotted Arabic letters, «لا» and Latin capitals, and the focus ring around a focused card and a focused chip.
 
 **A thing is a box with the square corner; a person is a circle** (owner, 2026-12-07, from four and three options). So a photo of a dish and a captain's picture never look alike, even side by side in one row.
 
-| Basic     | Look                                                                                           | Used for                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Thumb`   | A square, 48, 56 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list        |
-| `Avatar`  | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent        | A person: a captain, a customer, a cashier. The ring marks the one active now     |
-| `Divider` | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt |
+| Basic        | Look                                                                                           | Used for                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Thumb`      | A square, 48, 56 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list           |
+| `Avatar`     | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent        | A person: a captain, a customer, a cashier. The ring marks the one active now        |
+| `Divider`    | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt    |
+| `Focus ring` | 2 px of `border/selected`, no fill; `box` (`radius/md`, square bottom end corner) or `pill`    | The keyboard focus of anything pressed: placed 4 px outside it, in its focused state |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 
