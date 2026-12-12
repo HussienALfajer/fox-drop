@@ -92,6 +92,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - The stepper's quantity stays on one line and widens from its minimum width, so a long number widens the stepper rather than wrapping (owner, 2026-12-12).
 - Every set on a component page is shown with the name of each state above it, on the canvas ground, in light and on the page's one dark board; a sample that needs another ground (an orange surface, a photo) sits on its own canvas board beside its set (owner, 2026-12-09).
 - An unavailable dish says «غير متوفر حالياً» in place of its description, fades its photo and disables its add control (owner, 2026-12-09).
+- The middle thumb is 56, the size of the photo on an approved cart line; the thumb's three sizes are 48, 56 and 96 (owner, 2026-12-12). The Basics board «Basics · in use» shows an unavailable dish's faded photo on a thumb, the one faded thumb the lint lets through outside the item tile and row.
 - A cart line is never disabled: an item that cannot be sent is its unavailable problem, with its fix in the line (2026-12-09).
 - The filled star and heart are signature icons: two filled layers in the drop style, not strokes ([`06-icons.md`](06-icons.md)) (2026-12-09). Their orange is a large part cut from the body by a curve, never a straight chord: the star's whole right arm, the heart's whole right lobe (owner, 2026-12-09).
 - In an option group, a choice of several is a list of `Checkbox row`, a choice of one is `Option chip`; there is no radio row (owner, 2026-12-09).

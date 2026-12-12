@@ -84,8 +84,8 @@ fox.allow = [
   ],
   [
     /^opacity$/,
-    /^Item (tile|row) > State=disabled > .*thumb$/,
-    'an unavailable dish fades its photo (owner, 2026-12-09)',
+    /^(Item (tile|row) > State=disabled > .*thumb|Basics · in use( · dark)? > row · thumb > .* > Thumb)$/,
+    'an unavailable dish fades its photo (owner, 2026-12-09), as the Basics board shows it',
   ],
   [
     /^radius-shape$/,
