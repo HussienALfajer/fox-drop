@@ -78,6 +78,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A bar never stands alone: the meter has its sentence, the timer its digits, the stage bar the order card's stage name (2026-12-07).
 - The fox rides the meter only for the customer and only where the goal is good news; the fox never turns angry or red (2026-12-07).
 - A selected card takes an outline and a check, never a fill; a choice of one or two words is a chip (2026-12-07).
+- A card's title wraps onto more lines with the step badge beside its start, and the header of a selected card keeps room at its end for the check, which no title or action ever runs under (owner, 2026-12-12).
 - A selected checkbox is an orange fill with a white check, the same mark as the selected Option chip's check: one sign of «chosen» inside a choice, beside the blue of a selected surface (owner, 2026-12-09).
 - A description says what a component means and when it is used, never a pixel, a hex, a token value, a date or a note to self: the drawing holds the values (2026-12-07).
 - Every hidden layer is wired to a boolean property and no layer keeps a default name: a dead layer is deleted (2026-12-07).

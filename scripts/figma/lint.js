@@ -244,6 +244,11 @@ fox.allow = [
     'the specimen is documentation: its captions and frames have a neutral style of their own',
   ],
   [/^prop-unused$/, /^Step badge > Number$/, 'a done step shows a check, not its number'],
+  [
+    /^prop-unused$/,
+    /^Card > Show action$/,
+    'a selectable card has no action in its header (rules.md, owner, 2026-12-12)',
+  ],
   [/^var-orphan$/, /^space\/0$/, 'the zero of the scale, kept so that no gap is a named step'],
   [
     /^var-orphan$/,
