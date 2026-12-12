@@ -83,7 +83,8 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A description says what a component means and when it is used, never a pixel, a hex, a token value, a date or a note to self: the drawing holds the values (2026-12-07).
 - Every hidden layer is wired to a boolean property and no layer keeps a default name: a dead layer is deleted (2026-12-07).
 - Every board shows every variant, with a dark copy (2026-12-07).
-- The order's stages are their own component, `Stage bar` (the current stage fills over time). The `Step bar` is removed: the stage bar took its place (owner, 2026-12-09).
+- The order's stages are their own component, `Stage bar` (the current stage fills over time). The `Step bar` is removed: the stage bar took its place (owner, 2026-12-09). Its variants are the order's states only: `Step` 1 to 4 and `done`; `Step=5` matched no state and is removed (owner, 2026-12-12).
+- The timer's time keeps one width, wide enough for «+00:00», so its bar never jumps when it turns late (owner, 2026-12-12).
 - The meter's only mark is the fox's head, an instance of `Fox / head / …` from «Fox Drop · Brand»; the meter with an orange marker is removed, and no fox artwork is copied locally into «Components» (owner, 2026-12-09).
 - Every drawing of the identity lives in «Fox Drop · Brand» (the former «Fox Drop · Character», same file): the fox, the stickers, the logo's marks and lockups, the app icon, the missing-photo placeholders and, as a private reference, the brand pack's guideline boards. «Tokens» holds only values and «Components» only interface parts; a screen or a component takes an identity drawing as an instance from «Brand», never a local copy (owner, 2026-12-09).
 - A missing photo shows the brand's placeholder (`Placeholder / light`, and `Placeholder / dark` over it, shown by the boolean `color/is-dark`), never an icon on a flat fill (owner, 2026-12-09).
@@ -127,7 +128,8 @@ Measured (WCAG 2) from the bound roles in both modes. A pair under its floor (4.
 - One section of the customer home, what suits the time of day, carries a soft colour of its time that fades down into the canvas: the only gradient and the only tint in the system, an exception to "never a tint" and to the flat surfaces, approved in its flow (owner, 2026-12-08). Text on it keeps its roles and its contrast is measured on the tint's strongest point.
 - The chosen tab of the customer app's bottom bar carries a thin full orange ring around its raised circle, with its name under it: the one place where orange marks «chosen», beside the blue (ivory in dark) bar, which stays the selected surface (owner, 2026-12-08).
 - Card and field outlines (1.4 to 1.6) are decorative: the fill separates the surface, and selection and focus use `border/selected` at 2 px (2026-12-07).
-- The meter's fill is `bg/selected` and the orange is only its marker, because orange on the track is 2.11 (2026-12-07).
+- The meter's fill is `bg/selected` (7.31 on its track, 11.59 in dark), because orange on the track is 2.11 (2026-12-07). Its only mark is the fox's head, so no orange sits on the track (2026-12-09).
+- The orange loading drop on the ivory canvas measures 2.68: an accepted brand exception, since the drop is the mark of a wait and the screen or control around it says what is loading (owner, 2026-12-12).
 
 ## Code
 

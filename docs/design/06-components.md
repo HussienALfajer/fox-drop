@@ -179,18 +179,21 @@ Page «Card»: the sets `Card` and `Number card` with the name of every variant 
 
 Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, each with the name of every variant above it, and the board «Progress · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the stage bars sit on their `bg/selected` ground.
 
-**A bar is a pill, 8 px thick; the part that says «you are here» carries the square bottom end corner** (owner, 2026-12-07: the simplest form, in the shape of the other families). So a track and a finished part are round, and the meter's fox and the current stage's marker carry the «you are here».
+**A bar is a round pill: 8 px thick for the meter and the timer, 6 px for the stage bar** (owner, 2026-12-07: the simplest form). The «you are here» is a mark of its own: the fox's head on the meter, a round dot at the tip of the current stage. The square bottom end corner of the first drawing left with the meter's orange marker (2026-12-09; the text caught up in the progress review, 2026-12-12).
 
 | Bar         | Look                                                                                                        | Used for                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `Meter`     | A `bg/selected` fill on a track, from the start; the fox's head riding its head                             | An amount that nears a goal: the cart's free-delivery meter       |
-| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+»                      | Time that runs out: a restaurant's or a captain's deadline        |
+| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+»; one time width      | Time that runs out: a restaurant's or a captain's deadline        |
 | `Stage bar` | Five stages on `bg/selected`: done orange, the current one filling with a marker at its tip, the rest faint | The stages of an active order on its card, from sent to delivered |
 
 - **The fox on the meter** (owner, 2026-12-07, from six options): the fox's head, 32 px, rides the head of the fill: «smile» on the way and «celebrate» at the goal. The heads are instances of `Fox / head / …` from «Fox Drop · Brand». The meter with an orange marker (`Mark=ember`) was removed: the fox is the meter's only mark (owner, 2026-12-09).
 - **No fox on the timer or the stage bar.** A late timer is red with its digits; the fox never turns angry or red ([`05-direction.md`](05-direction.md)).
 - A bar never stands alone: the meter has its sentence, the timer its digits, the stage bar the order card's stage name.
 - The `Step bar` (four steps, done or not) was removed: the `Stage bar` took its place, and no screen named its steps beside it (owner, 2026-12-09).
+- **The stage bar's variants follow the order's states:** `Step` 1 to 4 is the current stage for waiting, cooking, on the way or late, and at the door; the fifth stage is the delivered order, which only `Step=done` fills. `Step=5` matched no state and was removed (owner, 2026-12-12). On both boards the stage bars sit on their ground with the same room: 24 above the first name, 40 below the last bar and on each side.
+- **The timer's time keeps one width**, wide enough for «+00:00», so the bar does not jump when the timer turns late or gains digits (owner, 2026-12-12). In code its digits are tabular and the time is a left-to-right run, so the «+» stays before the digits ([`backlog.md`](../backlog.md)).
+- **The loading indicator inside a control** takes the colour of the label it replaces (`rules.md`); on its own it is `brand` on a light or dark ground and `on-brand` on an orange surface. Its orange drop on ivory is the accepted brand contrast of [`06-tokens.md`](06-tokens.md).
 
 ## Basics
 
@@ -213,5 +216,6 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 - The fields in code follow the drawing of 2026-12-12 in a later code slice: the clear button as the library's icon button (in code it is its own 32 box), the filled search field's padding of 6 on the clear side, a disabled field's value in `text/secondary` (in code it stays `text/primary`), the one-line ellipsis, and the amount field's own error message apart from its hint.
 - The cards in code follow the drawing of 2026-12-12 in a later code slice: the room for the check in a selected card's header, the step badge before the title, the dark tone's slot placeholder, and the ember that `FoxCardFrame` still draws ([`backlog.md`](../backlog.md)).
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
+- The progress family is not coded yet (`Meter`, `Timer bar`, `Loading indicator`, `Stage bar`): with it come the timer's tabular digits in a left-to-right run, the loading indicator's tone taken from its control's label, and the stage bar's four current stages and `done` ([`backlog.md`](../backlog.md)).
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.
