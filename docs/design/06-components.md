@@ -102,13 +102,15 @@ Page «Badge»: the five sets and the `Ribbon`, each with the name of every vari
 | `Status badge` | A pill, 24. `Leading`: a dot, an icon (`Icon`, at 16, 4 from the label) or none. `subtle` or `solid`; danger, warning, success, neutral                 | The state of an order, a restaurant or a captain. `solid` exists for danger and neutral only, for the one state that needs action now |
 | `Tag`          | A pill, `md` 28 or `sm` 24, with an optional icon. `outline` or `filled`. 12 on the icon side, 8 on the other; without the icon the label stays centred | A fact about an item: «توصيل 25 دقيقة». `filled` is an inset on a white card; `outline` goes on any surface. `sm` in a dense row      |
 | `Status strip` | Full width, the buttons' shape, at least 48 high and taller when the message wraps. An icon by meaning and an optional action                           | A message about the whole screen or order. The success tone shows a check; the others the alert icon unless the meaning needs another |
-| `Ribbon`       | 24 high, on the corner of a photo, taking the photo's corner                                                                                            | One word over a dish's photo: «الأكثر طلباً», «جديد»                                                                                  |
+| `Ribbon`       | 24 high, flush in the top start corner of a photo whatever its word, taking the photo's corner                                                          | One word over a dish's photo: «الأكثر طلباً», «جديد»                                                                                  |
 
 A status always says its state in words: the colour, the dot and the icon only support them. A status badge with an icon takes the status pair of the icons: the glyph in the status colour and the ember in `text/primary`; on the `solid` danger badge it is white, one colour; on the `solid` neutral badge it is the label's colour with the orange ember (2026-12-12).
 
-The action of a status strip is not a link: it takes the colour of the message, fills the strip's full height as its touch area, and shows the pressed `bg/track` fill and the focused `border/selected` outline, both drawn on the board. The message wraps rather than shrinks (2026-12-12).
+The action of a status strip is drawn as the inline `Link`, underlined, whatever it does: «التفاصيل» opens a screen, «إعادة المحاولة» retries in place, and both read as something to press (owner, 2026-12-12). It is the strip's own text, styled as the link, so the strip keeps its `Action` property. It takes `text/accent` on the danger, warning and success tones and `text/primary` on the neutral tone, where the accent on `bg/track` in dark falls to 4.33. It fills the strip's full height as its touch area, and shows the pressed `bg/track` fill with a `text/primary` label and the focused `border/selected` outline, both drawn on the board. The message wraps rather than shrinks (2026-12-12).
 
-White on orange (2.79) is also accepted for a number of one or two digits, in the `brand` count and the current step (owner, 2026-12-07): the number is short, and the step is known by its shape too. «99+» on orange is drawn on the board and left open below.
+Any badge set on a photo sits flush in the photo's corner, with no gap from either edge, whatever its kind or word (owner, 2026-12-12).
+
+White on orange (2.79) is also accepted for a number of one or two digits, in the `brand` count and the current step (owner, 2026-12-07): the number is short, and the step is known by its shape too. «99+» on the `brand` count is accepted too, as the one count past two digits (owner, 2026-12-12).
 
 ## Fields
 
@@ -194,8 +196,7 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 
 ## Open
 
-- The badges in code follow the drawing of 2026-12-12 in a later code slice, and the registry follows with them: the status badge's `Leading` (dot, icon, none) and its `Icon`, the tag's `sm` size and its sides (12 on the icon side, 8 on the other), the strip's height that grows with its message, its action filling the height, and its icon by meaning, the count badge's `md` default, and the `Ribbon` at 24, which is not coded yet.
-- «99+» in white on the `brand` count badge: three characters go past the accepted «one or two digits». The owner decides whether it stays on orange or moves to `dark`.
+- The badges in code follow the drawing of 2026-12-12 in a later code slice, and the registry follows with them: the status badge's `Leading` (dot, icon, none) and its `Icon`, the tag's `sm` size and its sides (12 on the icon side, 8 on the other), the strip's height that grows with its message, its action filling the height, and its icon by meaning, the count badge's `md` default, the strip's action drawn as the underlined link, and the `Ribbon` at 24, which is not coded yet.
 - The chips in code follow the drawing of 2026-12-12 in a later code slice: a pressed selected chip tightens its corners, a disabled selected `Option chip` shows a quiet mark (in code it is still orange), the `Option chip` padding is 12 on the mark side and 16 on the other (in code it is reversed), and the `Checkbox row` is not coded yet.
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
