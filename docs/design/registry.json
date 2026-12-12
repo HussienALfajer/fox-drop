@@ -487,9 +487,10 @@
       "properties": {
         "Text": "text",
         "Show shortcut": "boolean",
+        "Value": "text",
         "State": ["default", "focused", "disabled", "filled"]
       },
-      "nested": ["Icon/close", "Icon/search"],
+      "nested": ["Icon button", "Icon/close", "Icon/search"],
       "status": "coded",
       "code": { "name": "FoxSearchField", "path": "packages/core_ui/lib/src/search_field.dart" }
     },
@@ -506,6 +507,7 @@
         "Helper": "text",
         "Show helper": "boolean",
         "Error": "text",
+        "Value": "text",
         "Lines": ["single", "multi"],
         "State": ["default", "focused", "disabled", "filled", "error"]
       },
@@ -525,6 +527,8 @@
         "Amount": "text",
         "Currency": "text",
         "Helper": "text",
+        "Placeholder": "text",
+        "Error": "text",
         "State": ["default", "focused", "disabled", "filled", "error"]
       },
       "nested": [],

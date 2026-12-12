@@ -133,6 +133,16 @@ A field keeps its size in every state: the thicker outline is drawn inside.
 
 A field differs from the `outline` button by its thin sand outline, its label above and its text at the start; a button has a blue outline and a centred bold label.
 
+**What a field shows** (owner, 2026-12-12, from the review of the page):
+
+- **Placeholder and value are two properties.** An empty state (default, focused, disabled, error) shows the placeholder, `Text` (or `Placeholder` on the amount field); the filled state shows the typed value, `Value` (or `Amount`). So setting a value never changes the placeholder, and the reverse. An error shows the field as the user left it, empty here, with the message that says what to do.
+- **The amount field has its own `Error`.** Its message replaces the hint in the error state, as on the text field, and the hint stays the hint.
+- **A one-line value never wraps:** a long value in the search field and the one-line text field ends in an ellipsis on one line. A field of several lines starts at 96 high and grows with its text.
+- **The clear button is the library's ghost `Icon button`** in its `sm` size, nested in the filled search field with the close icon, so it takes the icon button's pressed and focused states. In code it keeps a touch area as high as the field and 48 wide.
+- **The figures in a sample agree:** the filled amount is the amount the hint asks for, and every sample text is one story (an address, a search for a dish).
+
+Figma keeps one value per text property for the whole set, so a sample text cannot differ between the one-line and the multi-line field: both show the same address. The board «Fields · combinations», with its dark copy, shows what the variants alone cannot: the shortcut, the helper in each state, a field while the user types, a disabled field that holds a value, and the clear button pressed and focused.
+
 ## Quantity stepper
 
 Page «Stepper»: the set with the name of every variant above it, and the board «Stepper · dark».
@@ -198,6 +208,7 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 
 - The badges in code follow the drawing of 2026-12-12 in a later code slice, and the registry follows with them: the status badge's `Leading` (dot, icon, none) and its `Icon`, the tag's `sm` size and its sides (12 on the icon side, 8 on the other), the strip's height that grows with its message, its action filling the height, and its icon by meaning, the count badge's `md` default, the strip's action drawn as the underlined link, and the `Ribbon` at 24, which is not coded yet.
 - The chips in code follow the drawing of 2026-12-12 in a later code slice: a pressed selected chip tightens its corners, a disabled selected `Option chip` shows a quiet mark (in code it is still orange), the `Option chip` padding is 12 on the mark side and 16 on the other (in code it is reversed), and the `Checkbox row` is not coded yet.
+- The fields in code follow the drawing of 2026-12-12 in a later code slice: the clear button as the library's icon button (in code it is its own 32 box), the filled search field's padding of 6 on the clear side, a disabled field's value in `text/secondary` (in code it stays `text/primary`), the one-line ellipsis, and the amount field's own error message apart from its hint.
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.
