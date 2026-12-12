@@ -71,16 +71,23 @@ The last step of a send that can still be stopped: an outlined button, full widt
 
 ## Chips
 
-Page «Chip»: the two sets with the name of every variant above it, and the board «Chips · dark».
+Page «Chip»: the three sets with the name of every variant above it; beside each set, a board that shows its other face (`Chip` with its icon, `Option chip` and `Checkbox row` without a price); and the board «Chips · dark» with all of them.
 
 **A chip chooses; it never runs an action** (that is a button). Its shape says its state (owner, 2026-12-07, from eight options): an unselected chip is a pill (`radius/full`), and the selected one takes the buttons' shape, `radius/sm` (12) with the square bottom end corner, on a `bg/selected` fill. So the selection reads by shape and by colour, and the whole system has one signature corner.
 
-| Chip          | Size                   | Used for                                                                                           |
-| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `Chip`        | `md` 36, `sm` 32       | A filter or a category in a row: «الكل», «مشاوي». An optional icon before the label                |
-| `Option chip` | 44, a mark and a price | A choice inside an item: an add-on or a size. The mark fills with orange and a check when selected |
+| Chip           | Size                    | Used for                                                                                                                        |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Chip`         | `md` 36, `sm` 32        | A filter or a category in a row: «الكل», «مشاوي». An optional icon before the label                                             |
+| `Option chip`  | 44, a round mark, price | A choice of one inside an item: a size or a type. The mark fills with orange and a check when selected                          |
+| `Checkbox row` | A full-width row, a box | A choice of several inside an item: the add-ons. It has no fill of its own; the box fills with orange and a check when selected |
 
-States, the same for both: **pressed** is a `bg/track` fill, on which an option's price takes `text/primary`; **focused** is the buttons' ring; **disabled** is the buttons' look (`bg/track`, `text/secondary`, no outline). A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule.
+`Selected` is a property of its own, beside `State` (owner, 2026-12-12): every state is drawn twice, free and selected, so no state is left to code alone.
+
+- **Pressed:** a `bg/track` fill, on which a price takes `text/primary`. A selected chip keeps its fill and tightens its round corners to `radius/xs`, as a button does.
+- **Focused:** the buttons' ring, in the shape of the chip under it: a pill around a free chip, the box shape (`radius/md`, square bottom end corner) around a selected one.
+- **Disabled:** the buttons' look (`bg/track`, `text/secondary`, no outline). A selected chip keeps its box shape, so the choice still reads; its mark or box turns to a quiet `text/secondary` outline with its check, never orange. The `Checkbox row` has no fill of its own, so it stays unfilled, as every unfilled button (owner, 2026-12-12).
+
+A chip keeps its width in every state, so a row never shifts. An icon inside a chip follows the buttons' rule, and is drawn at `size/16`. A price keeps a no-break space before «ل.س».
 
 ## Badges
 
@@ -184,7 +191,7 @@ A thumb carries no ember: the photo is the content, and a list would repeat the 
 
 ## Open
 
-- A selected chip has no pressed drawing of its own: in code it keeps its shape and fill while pressed.
+- The chips in code follow the drawing of 2026-12-12 in a later code slice: a pressed selected chip tightens its corners, a disabled selected `Option chip` shows a quiet mark (in code it is still orange), the `Option chip` padding is 12 on the mark side and 16 on the other (in code it is reversed), and the `Checkbox row` is not coded yet.
 - No approved screen uses the `selected` card yet: the first flow that chooses between cards confirms it.
 - Left to the flows of phase 7, not decided here: the fox's head changing with the order's stage, an expression for a late order, a small running fox, a meter with two goals, and a «nearly out» state of the timer.
 - The thumb and the avatar are drawn without a photo; a photo fills the same shape, and its states (loading, failed) come with the first flow that loads one.

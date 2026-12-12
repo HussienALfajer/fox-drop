@@ -53,6 +53,14 @@ const _flags = <String, Map<String, String>>{
   'FoxAvatar': {'Ring': 'active'},
 };
 
+// A property whose options are `false` and `true` is a boolean parameter of
+// the class, named after the property: `Selected` is `selected`.
+bool _isBoolean(Object? value) =>
+    value is List &&
+    value.length == 2 &&
+    value[0] == 'false' &&
+    value[1] == 'true';
+
 // `danger-solid` → `dangerSolid`.
 String _camel(String option) => option.replaceAllMapped(
   RegExp('-([a-z0-9])'),
@@ -128,10 +136,22 @@ void main() {
         for (final MapEntry(:key, :value)
             in (entry['properties'] as Map<String, dynamic>).entries)
           if (value is List &&
+              !_isBoolean(value) &&
               (key != 'State' || enums!.containsKey('State')) &&
               !flags.containsKey(key))
             key: value.cast<String>(),
       };
+      final source = File('${root.path}/${code['path']}').readAsStringSync();
+      for (final MapEntry(:key, :value)
+          in (entry['properties'] as Map<String, dynamic>).entries) {
+        if (!_isBoolean(value)) continue;
+        final field = key[0].toLowerCase() + key.substring(1);
+        expect(
+          source,
+          contains('final bool $field;'),
+          reason: '$name $key is the boolean $field',
+        );
+      }
       for (final MapEntry(:key, :value) in flags.entries) {
         expect((entry['properties'] as Map<String, dynamic>)[key], [
           'default',

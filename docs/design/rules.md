@@ -92,6 +92,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A cart line is never disabled: an item that cannot be sent is its unavailable problem, with its fix in the line (2026-12-09).
 - The filled star and heart are signature icons: two filled layers in the drop style, not strokes ([`06-icons.md`](06-icons.md)) (2026-12-09). Their orange is a large part cut from the body by a curve, never a straight chord: the star's whole right arm, the heart's whole right lobe (owner, 2026-12-09).
 - In an option group, a choice of several is a list of `Checkbox row`, a choice of one is `Option chip`; there is no radio row (owner, 2026-12-09).
+- A choice component carries `Selected` as its own property beside `State`, so every state is drawn free and selected: a selected chip tightens its round corners when pressed, takes the ring in its own box shape when focused, and when disabled keeps its box shape with a quiet `text/secondary` mark, never an orange one (owner, 2026-12-12).
 - A button over a photo is the `light` tone, pinned to the light mode so that it reads over any picture in both modes; «اطلب الآن» alone stays orange (owner, 2026-12-09).
 - The countdown button carries an orange outline around its label while it counts: the label says the action, so the orange is not alone (owner, 2026-12-09).
 - The logo is a `Logo / …` component of «Fox Drop · Brand» (`Logo / mark / ivory` on the orange surface); a screen places it and never draws the drop and its fox again (owner, 2026-12-09; it left «Components» the same day).
