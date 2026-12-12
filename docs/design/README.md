@@ -59,17 +59,16 @@ Before anything is drawn, each element climbs this ladder and stops at the first
 
 Split instead of extending when the anatomy or the role differs, when a property would apply only under one value of another, or when a set would pass about 30 variants. Two kinds exist: a core component, and a block, which is a product composition made of instances only. There are no one-offs: a part is made a component or a block at its first appearance, since the screen goes to code next and the code needs it either way (owner, 2026-12-11). An approved component is never redrawn, only extended; a change to how an approved one looks is the owner's decision, as it reaches every screen already drawn.
 
-Blocks live on their own pages of «Fox Drop · Components», grouped by role (cards, bars, headers, sheets…), never by screen: a block is shared by every screen that needs it. Where each one is used is not written by hand: `fox.usage()` reads it from the app's file and the registry carries it as `usedIn`.
+Blocks live on their own pages of «Fox Drop · Components», named «Blocks» or «Blocks · <role>» and grouped by role (cards, bars, headers, sheets…), never by screen: a block is shared by every screen that needs it. The lint knows a block page by that name. Where each one is used is not written by hand: `fox.usage()` reads it from the app's file and the registry carries it as `usedIn`.
 
 ### Composition
 
-If a part exists in the library, it is an instance. Three exceptions only:
+If a part exists in the library, it is an instance. A block has no exception (owner, 2026-12-13): every layer it shows is an instance of a library component.
 
-- a leaf shape of an atom (a track, a mark);
-- a part unique to one component, drawn in place from variables or as a private `_Part`;
-- a free content area (a slot).
+- A part unique to one block becomes a private library component, named with `_` (the bottom bar's wave, the time-of-day title's line).
+- A free content area is the slot component, `_Slot`.
 
-Icons, buttons, links, badges and fields are never an exception. A part becomes a component or a block at its first appearance.
+A core component may draw the final shape of a small part in place (the track of a progress bar, the stepper's plus and minus); no block may. Icons, buttons, links, badges and fields are never drawn in either. A part becomes a component or a block at its first appearance. The lint enforces it on the block pages (`block-drawn`).
 
 ### Each screen of phase 7 (owner, 2026-12-11)
 
