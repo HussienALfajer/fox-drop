@@ -70,7 +70,7 @@ The food categories are full-colour stickers, drawn like the fox so that the hom
 - **To a file:** the sheet is cut into cells, each sticker is cropped to a square around its shape, the white ground is made transparent from the corners inward, and it is saved as a 256 px PNG beside the others in `docs/brand/category-stickers/`. A sticker stays an image: its colours and shading do not survive tracing.
 - **Size and place:** 72 px in the categories row, with no tile behind it and its name under it. Never smaller than 48, never inside a button, a tag or a line of text: a line icon is used there.
 - **«الكل»:** a plate with a fork, a knife and four small foods. It is full colour like the others and never drawn in the selection's blue, or it reads as chosen beside another chosen category.
-- **The chosen category** keeps its sticker unchanged; its name sits in a `bg/selected` capsule with the square corner.
+- **The chosen category** keeps its sticker unchanged; its name sits in a `bg/selected` capsule with the square corner: the small selected `Chip` of `Category tile` (`rules.md`).
 - **In dark:** the same images; the ivory border is what keeps them readable on black.
 
 The seven approved so far: all, shawarma, pizza, burger, grill, sweets, drinks.
