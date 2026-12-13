@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header|Bottom sheet|Top status strip)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header|Bottom sheet)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -160,8 +160,8 @@ fox.allow = [
   [/^size-unbound$/, /^Scrim$/, 'the scrim is resized to the screen it dims'],
   [
     /^space-unbound$/,
-    /^Top status strip$/,
-    'the strip runs up under the phone status bar, which is 28 high',
+    /^Status strip > [^>]*Placement=top[^>]*$/,
+    'at the top of the screen the strip runs up under the phone status bar, which is 28 high',
     /^paddingTop=28$/,
   ],
   [
@@ -222,6 +222,22 @@ fox.allow = [
   ],
   [/^prop-unused$/, /^Link > Show chevron$/, 'only a standalone link has an arrow'],
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
+  [
+    /^prop-unused$/,
+    /^Status strip > Show action$/,
+    'a pressed, focused or retrying link is always shown: those states exist only with the link',
+  ],
+  [
+    /^states-missing$/,
+    /^Status strip$/,
+    'the link is never disabled: a strip that cannot act shows no link',
+    /^disabled$/,
+  ],
+  [
+    /^opacity$/,
+    /^Status strip > [^>]*State=retrying > action > label$/,
+    'the hidden word keeps the width of the link while the drop turns in its place',
+  ],
   [
     /^prop-unused$/,
     /^Status badge > Icon$/,
