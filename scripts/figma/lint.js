@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Scrim|Top status strip)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Top status strip)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
