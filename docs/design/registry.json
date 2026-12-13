@@ -803,6 +803,23 @@
       "usedIn": []
     },
     {
+      "name": "Carousel dots",
+      "kind": "core",
+      "page": "Progress",
+      "id": "577:1174",
+      "key": "bd2916816055f47dfe1fc8db1ce77503a2c1d80e",
+      "variants": 40,
+      "properties": {
+        "Tone": ["default", "on-brand"],
+        "Count": ["2", "3", "4", "5", "6"],
+        "Active": ["1", "2", "3", "4", "5", "6"]
+      },
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
       "name": "Divider",
       "kind": "core",
       "page": "Basics",
