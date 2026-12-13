@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header|Bottom sheet)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -97,12 +97,12 @@ fox.allow = [
   ],
   [
     /^radius-shape$/,
-    /(^Cart layer > State=[^>]+|(^|> )Far pin sheet|^Bottom sheet > Kind=[^>]+)$/,
+    /(^Cart layer > State=[^>]+|(^|> )Far pin sheet|^Sheet > State=[^>]+)$/,
     'a sheet rises from the bottom edge of the screen: round top corners, square bottom ones (owner, 2026-12-09)',
   ],
   [
     /^size-unbound$/,
-    /((^|> )Far pin sheet|^Bottom sheet > Kind=[^>]+) > handle$/,
+    /((^|> )Far pin sheet|^Sheet > State=[^>]+) > handle$/,
     "the sheet's handle is a thin bar, as approved",
   ],
   [

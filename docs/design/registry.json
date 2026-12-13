@@ -705,6 +705,26 @@
       "usedIn": ["Section header"]
     },
     {
+      "name": "_Bottom sheet content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "623:15463",
+      "key": "48675b18e52a45694c1e379d39ae4c11a042fe8c",
+      "variants": 2,
+      "properties": { "Kind": ["sign-in", "account-status"] },
+      "nested": [
+        "Body",
+        "Button",
+        "Fox / scene / sign-in",
+        "Heading",
+        "Outline button",
+        "Text button"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Bottom sheet"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -915,6 +935,19 @@
       "status": "approved",
       "code": null,
       "usedIn": []
+    },
+    {
+      "name": "Sheet",
+      "kind": "core",
+      "page": "Basics",
+      "id": "623:3341",
+      "key": "092c14312ee0a69e89dfd1912c1849ea589c3f37",
+      "variants": 2,
+      "properties": { "Content": "instance_swap", "State": ["resting", "dragging"] },
+      "nested": ["_Slot"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Bottom sheet"]
     }
   ],
   "tokens": {

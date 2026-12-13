@@ -240,13 +240,15 @@ Page «Basics»: the four sets with the name of every variant above it and the `
 | `Divider`    | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt    |
 | `Focus ring` | 2 px of `border/selected`, no fill; `box` (`radius/md`, square bottom end corner) or `pill`    | The keyboard focus of anything pressed: placed 4 px outside it, in its focused state |
 | `Scrim`      | A full screen of `bg/scrim`: black at 50% in light mode, 70% in dark                           | The dim behind an open sheet or dialog, resized to the screen it covers              |
+| `Sheet`      | Canvas ground, round top corners, the handle, content in a slot; `resting` or `dragging`       | Every sheet that rises from the bottom over a `Scrim`; its content is swapped in     |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 
 - **The middle thumb is 56** (owner, 2026-12-12): the size of the photo on an approved cart line, so the cart line uses `md` as it is.
 - **Inside a card's photo frame the thumb fills the frame** and the frame gives the shape: an item tile or an item row stretches it and squares its corners.
 - **The divider's line sits inside its 1 px box**, so it takes no more room than it shows.
-- **Scrim** (Blocks review, owner, 2026-12-13): moved from the Blocks page to «Basics» as a component of its own, since it holds no other component and is not a block. It is one layer of `bg/scrim` and nothing else; the token carries the transparency, so no layer or paint opacity is added on top. The screen behind a sheet lays it under the sheet and resizes it to the screen (`rules.md`). Whether a tap on it closes the sheet is decided with the `Bottom sheet` block.
+- **Sheet** (Blocks review, owner, 2026-12-13): added to «Basics» from the `Bottom sheet` block, whose ground, corners and handle were drawn by hand. It draws only the surface and the handle; what a sheet says is its own content, swapped into `Content`, so the far-pin sheet and the cart can use it too. `dragging` shows the handle in `border/strong` while the finger holds the sheet. Its boards show each state on a `Scrim`, because the canvas sheet on the canvas board has no edge.
+- **Scrim** (Blocks review, owner, 2026-12-13): moved from the Blocks page to «Basics» as a component of its own, since it holds no other component and is not a block. It is one layer of `bg/scrim` and nothing else; the token carries the transparency, so no layer or paint opacity is added on top. The screen behind a sheet lays it under the sheet and resizes it to the screen (`rules.md`). A tap on it closes the sheet above it, as a drag down does (owner, 2026-12-13).
 
 ## Open
 
