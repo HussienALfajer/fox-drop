@@ -196,7 +196,7 @@ Page «Card»: the sets `Card`, `Number card` and `Pressable card` with the name
 
 ## Progress
 
-Page «Progress»: `Meter`, `Timer bar`, `Loading indicator`, `Stage bar` and `Carousel dots`, each with the name of every variant above it, and the board «Progress · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the stage bars sit on their `bg/selected` ground; the white `on-brand` carousel dots are shown again on orange below their set, and the boards «Carousel dots · in use» (light and dark) show them under the banners and on the orange top.
+Page «Progress»: `Meter`, `Timer bar`, `Stage bar` and `Carousel dots`, each with the name of every variant above it, and the board «Progress · dark». The stage bars sit on their `bg/selected` ground; the white `on-brand` carousel dots are shown again on orange below their set, and the boards «Carousel dots · in use» (light and dark) show them under the banners and on the orange top.
 
 **A bar is a round pill: 8 px thick for the meter and the timer, 6 px for the stage bar** (owner, 2026-12-07: the simplest form). The «you are here» is a mark of its own: the fox's head on the meter, a round dot at the tip of the current stage. The square bottom end corner of the first drawing left with the meter's orange marker (2026-12-09; the text caught up in the progress review, 2026-12-12).
 
@@ -214,7 +214,18 @@ Page «Progress»: `Meter`, `Timer bar`, `Loading indicator`, `Stage bar` and `C
 - **The stage bar's variants follow the order's states:** `Step` 1 to 4 is the current stage for waiting, cooking, on the way or late, and at the door; the fifth stage is the delivered order, which only `Step=done` fills. `Step=5` matched no state and was removed (owner, 2026-12-12). On both boards the stage bars sit on their ground with the same room: 24 above the first name, 40 below the last bar and on each side.
 - **The timer's time keeps one width**, wide enough for «+00:00», so the bar does not jump when the timer turns late or gains digits (owner, 2026-12-12). In code its digits are tabular and the time is a left-to-right run, so the «+» stays before the digits ([`backlog.md`](../backlog.md)).
 - **Carousel dots** (Blocks review, owner, 2026-12-13): moved from the Blocks page to Progress as a component of its own, `Tone` × `Count` 2 to 6 × `Active`, where `Active` never passes `Count`. The first slide is the rightmost dot, as the screen reads. A carousel holds six slides at most (`rules.md`). On the orange top the dots are white in light and dark alike, the owner's rule of 2026-12-08 (`rules.md`); the lint lists that ring under its accepted contrast.
+
+## Loading
+
+Page «Loading» (owner, 2026-12-13): `Loading indicator` and `Skeleton`, each with the name of every variant above it, and the board «Loading · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the boards «Skeleton · in use» (light and dark) show the home screen while it loads. Progress answers «where am I and how much is left»; this page answers «wait a moment», so the two live apart. `Loading indicator` moved here from «Progress» with every instance still linked (the loading state of `Button` and `Price button` among them).
+
+| Loading             | Look                                                                                                                  | Used for                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `Loading indicator` | The drop of the logo, faded, filling from the bottom; 16 to 72, `brand` or `on-brand`                                 | A wait with no shape to show: a button's loading state, pull to refresh    |
+| `Skeleton`          | A still `bg/track` shape: `block` in the card's box shape, `line` a `radius/full` pill, `circle` a circle (sample 72) | A screen loading its content: one shape for each part, at that part's size |
+
 - **The loading indicator inside a control** takes the colour of the label it replaces (`rules.md`); on its own it is `brand` on a light or dark ground and `on-brand` on an orange surface. Its orange drop on ivory is the accepted brand contrast of [`06-tokens.md`](06-tokens.md).
+- **Skeleton** (Blocks review, owner, 2026-12-13): moved from the Blocks page to «Loading» as a component of its own. `block` stands for a card, a banner or the order card and takes their box shape (`radius/sm`, square bottom end corner); `line` stands for a line of text; `circle` for a category sticker, drawn at the sticker's 72. Each instance is resized to the part it stands for. It stays still, with no shimmer and no pulse, and the orange top of the home screen never waits: it shows at once with the logo and the greeting, and skeletons stand only for the parts below it (`rules.md`).
 
 ## Basics
 
