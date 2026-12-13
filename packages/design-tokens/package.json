@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.5",
-    "prettier": "3.9.10",
+    "prettier": "3.10.2",
     "style-dictionary": "5.8.0",
     "tailwindcss": "4.3.5"
   }
