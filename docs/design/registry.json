@@ -726,6 +726,19 @@
       "usedIn": ["Bottom sheet"]
     },
     {
+      "name": "_Address capsule content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "647:23399",
+      "key": "c66c5dde00eb32f6aa38e2829a11741bea895a61",
+      "variants": 4,
+      "properties": { "Kind": ["chosen", "none", "outside", "far"] },
+      "nested": ["Body", "Icon/alert", "Icon/chevron-down", "Icon/pin", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Address capsule"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -949,6 +962,19 @@
       "status": "approved",
       "code": null,
       "usedIn": ["Bottom sheet"]
+    },
+    {
+      "name": "Capsule",
+      "kind": "core",
+      "page": "Basics",
+      "id": "647:3754",
+      "key": "a022fd5ee67c1424579627403c1db3d835de5739",
+      "variants": 3,
+      "properties": { "Content": "instance_swap", "State": ["default", "pressed", "focused"] },
+      "nested": ["Focus ring", "_Slot"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Address capsule"]
     }
   ],
   "tokens": {
