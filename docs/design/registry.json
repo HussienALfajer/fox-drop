@@ -703,6 +703,19 @@
       "usedIn": ["Section header"]
     },
     {
+      "name": "_Section error content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "604:14572",
+      "key": "d03b7c7d890c1c16be3b4593050e3be0002f603b",
+      "variants": 1,
+      "properties": {},
+      "nested": ["Body", "Text button"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Section error"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
