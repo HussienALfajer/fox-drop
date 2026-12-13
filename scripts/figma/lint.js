@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -134,7 +134,7 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Banner|Order-again card|Category tile|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -188,11 +188,6 @@ fox.allow = [
     'an offer grows the top of Home and the collapsed top keeps only the search and the categories',
   ],
   [
-    /^size-jump$/,
-    /^Category tile > /,
-    'the selected name is set one step larger on its ground, as approved (owner, 2026-12-08)',
-  ],
-  [
     /^(loose-vector|board-loose-shape|no-auto-layout|size-unbound|stroke-unbound)$/,
     /(Bottom bar > (halo|body) > shape|> underline)$/,
     "drawn shapes of the approved study: the bottom bar's wave around each tab and the hand-drawn line under a time-of-day title (owner, 2026-12-10)",
@@ -231,6 +226,12 @@ fox.allow = [
     /^states-missing$/,
     /^Status strip$/,
     'the link is never disabled: a strip that cannot act shows no link',
+    /^disabled$/,
+  ],
+  [
+    /^states-missing$/,
+    /^Category tile$/,
+    'a category tile has no disabled state: the row lists only the categories it offers',
     /^disabled$/,
   ],
   [
