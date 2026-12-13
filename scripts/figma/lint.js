@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Skeleton|Scrim|Top status strip)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Skeleton|Scrim|Top status strip)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -134,7 +134,7 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Banner|Carousel dots|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -212,6 +212,11 @@ fox.allow = [
   [/^matrix-gap$/, /^Status badge$/, 'solid exists for danger and neutral only'],
   [
     /^matrix-gap$/,
+    /^Carousel dots$/,
+    'the current dot is one of the dots: Active never passes Count',
+  ],
+  [
+    /^matrix-gap$/,
     /^(Heading|Title)$/,
     'on-brand starts at sixteen: white on orange is kept to bold text of sixteen or larger',
   ],
@@ -284,6 +289,18 @@ fox.allow = [
 // (docs/design/06-tokens.md, "Contrast"). `what` is tested against "<kind> <role>", `where`
 // against the name of the component the layer belongs to.
 fox.contrastAllow = [
+  [
+    /^outline color\/text\/on-brand$/,
+    /bg\/brand$/,
+    /^Carousel dots$/,
+    'on the orange top the dots are white, a pill and rings, in light and dark alike (owner, 2026-12-08)',
+  ],
+  [
+    /^outline color\/text\/on-brand$/,
+    /bg\/canvas$/,
+    /^Carousel dots$/,
+    'the white tone is made for the orange top: the set shows it on the canvas, and its board shows it on orange',
+  ],
   [
     /^outline color\/border\/selected$/,
     /bg\/canvas$/,

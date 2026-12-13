@@ -196,15 +196,16 @@ Page «Card»: the sets `Card`, `Number card` and `Pressable card` with the name
 
 ## Progress
 
-Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, each with the name of every variant above it, and the board «Progress · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the stage bars sit on their `bg/selected` ground.
+Page «Progress»: `Meter`, `Timer bar`, `Loading indicator`, `Stage bar` and `Carousel dots`, each with the name of every variant above it, and the board «Progress · dark». The `on-brand` loading indicator, white, is shown again on an orange surface beside its set, and the stage bars sit on their `bg/selected` ground; the white `on-brand` carousel dots are shown again on orange below their set, and the boards «Carousel dots · in use» (light and dark) show them under the banners and on the orange top.
 
 **A bar is a round pill: 8 px thick for the meter and the timer, 6 px for the stage bar** (owner, 2026-12-07: the simplest form). The «you are here» is a mark of its own: the fox's head on the meter, a round dot at the tip of the current stage. The square bottom end corner of the first drawing left with the meter's orange marker (2026-12-09; the text caught up in the progress review, 2026-12-12).
 
-| Bar         | Look                                                                                                        | Used for                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `Meter`     | A `bg/selected` fill on a track, from the start; the fox's head riding its head                             | An amount that nears a goal: the cart's free-delivery meter       |
-| `Timer bar` | The time in digits beside a bar; `late` turns both red and the time counts up with «+»; one time width      | Time that runs out: a restaurant's or a captain's deadline        |
-| `Stage bar` | Five stages on `bg/selected`: done orange, the current one filling with a marker at its tip, the rest faint | The stages of an active order on its card, from sent to delivered |
+| Bar             | Look                                                                                                                                                                     | Used for                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `Meter`         | A `bg/selected` fill on a track, from the start; the fox's head riding its head                                                                                          | An amount that nears a goal: the cart's free-delivery meter         |
+| `Timer bar`     | The time in digits beside a bar; `late` turns both red and the time counts up with «+»; one time width                                                                   | Time that runs out: a restaurant's or a captain's deadline          |
+| `Stage bar`     | Five stages on `bg/selected`: done orange, the current one filling with a marker at its tip, the rest faint                                                              | The stages of an active order on its card, from sent to delivered   |
+| `Carousel dots` | A dot per slide, two to six: `size/6` dots, the current one a `size/16` pill; `default` on `bg/track` with a `bg/selected` pill, `on-brand` white rings and a white pill | Which slide of a carousel shows: the banners and the home top block |
 
 - **The fox on the meter** (owner, 2026-12-07, from six options): the fox's head, 32 px, rides the head of the fill: «smile» on the way and «celebrate» at the goal. The heads are instances of `Fox / head / …` from «Fox Drop · Brand». The meter with an orange marker (`Mark=ember`) was removed: the fox is the meter's only mark (owner, 2026-12-09).
 - **No fox on the timer or the stage bar.** A late timer is red with its digits; the fox never turns angry or red ([`05-direction.md`](05-direction.md)).
@@ -212,6 +213,7 @@ Page «Progress»: `Meter`, `Timer bar`, `Loading indicator` and `Stage bar`, ea
 - The `Step bar` (four steps, done or not) was removed: the `Stage bar` took its place, and no screen named its steps beside it (owner, 2026-12-09).
 - **The stage bar's variants follow the order's states:** `Step` 1 to 4 is the current stage for waiting, cooking, on the way or late, and at the door; the fifth stage is the delivered order, which only `Step=done` fills. `Step=5` matched no state and was removed (owner, 2026-12-12). On both boards the stage bars sit on their ground with the same room: 24 above the first name, 40 below the last bar and on each side.
 - **The timer's time keeps one width**, wide enough for «+00:00», so the bar does not jump when the timer turns late or gains digits (owner, 2026-12-12). In code its digits are tabular and the time is a left-to-right run, so the «+» stays before the digits ([`backlog.md`](../backlog.md)).
+- **Carousel dots** (Blocks review, owner, 2026-12-13): moved from the Blocks page to Progress as a component of its own, `Tone` × `Count` 2 to 6 × `Active`, where `Active` never passes `Count`. The first slide is the rightmost dot, as the screen reads. A carousel holds six slides at most (`rules.md`). On the orange top the dots are white in light and dark alike, the owner's rule of 2026-12-08 (`rules.md`); the lint lists that ring under its accepted contrast.
 - **The loading indicator inside a control** takes the colour of the label it replaces (`rules.md`); on its own it is `brand` on a light or dark ground and `on-brand` on an orange surface. Its orange drop on ivory is the accepted brand contrast of [`06-tokens.md`](06-tokens.md).
 
 ## Basics
