@@ -887,6 +887,19 @@
       "status": "draft",
       "code": null,
       "usedIn": []
+    },
+    {
+      "name": "Scrim",
+      "kind": "core",
+      "page": "Basics",
+      "id": "402:13193",
+      "key": "f0f4b8988d5446b74d6267427c32e45b2bd5c3d9",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
     }
   ],
   "tokens": {
