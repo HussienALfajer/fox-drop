@@ -712,7 +712,14 @@
       "key": "48675b18e52a45694c1e379d39ae4c11a042fe8c",
       "variants": 2,
       "properties": { "Kind": ["sign-in", "account-status"] },
-      "nested": ["Body", "Button", "Fox / scene / sign-in", "Heading", "Outline button", "Text button"],
+      "nested": [
+        "Body",
+        "Button",
+        "Fox / scene / sign-in",
+        "Heading",
+        "Outline button",
+        "Text button"
+      ],
       "status": "approved",
       "code": null,
       "usedIn": ["Bottom sheet"]
