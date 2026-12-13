@@ -582,15 +582,17 @@
       "page": "Badge",
       "id": "97:128",
       "key": "3e44b3a317e9802307dcf7d350ca55a7bbcd5b51",
-      "variants": 4,
+      "variants": 32,
       "properties": {
         "Message": "text",
         "Action": "text",
         "Show action": "boolean",
         "Icon": "instance_swap",
-        "Tone": ["danger", "warning", "success", "neutral"]
+        "Tone": ["danger", "warning", "success", "neutral"],
+        "Placement": ["inline", "top"],
+        "State": ["default", "pressed", "focused", "retrying"]
       },
-      "nested": ["Icon/alert", "Icon/check"],
+      "nested": ["Icon/alert", "Icon/check", "Loading indicator"],
       "status": "coded",
       "code": { "name": "FoxStatusStrip", "path": "packages/core_ui/lib/src/status_strip.dart" },
       "usedIn": []
@@ -701,19 +703,6 @@
       "status": "approved",
       "code": null,
       "usedIn": ["Section header"]
-    },
-    {
-      "name": "_Section error content",
-      "kind": "private",
-      "page": "Blocks",
-      "id": "604:14572",
-      "key": "d03b7c7d890c1c16be3b4593050e3be0002f603b",
-      "variants": 1,
-      "properties": {},
-      "nested": ["Body", "Text button"],
-      "status": "approved",
-      "code": null,
-      "usedIn": ["Section error"]
     },
     {
       "name": "Card",
