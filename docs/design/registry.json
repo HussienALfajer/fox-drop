@@ -710,13 +710,14 @@
       "page": "Blocks",
       "id": "623:15463",
       "key": "48675b18e52a45694c1e379d39ae4c11a042fe8c",
-      "variants": 2,
-      "properties": { "Kind": ["sign-in", "account-status"] },
+      "variants": 3,
+      "properties": { "Kind": ["sign-in", "account-status", "far-pin"] },
       "nested": [
         "Body",
         "Button",
         "Fox / scene / sign-in",
         "Heading",
+        "Icon/pin",
         "Outline button",
         "Text button"
       ],
