@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Skeleton|Scrim|Top status strip)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Far pin sheet|Restaurant card|Active-order card|Banner|Order-again card|Category tile|Section header|Time-of-day section|Bottom bar|Address capsule|Home header|Section error|Bottom sheet|Scrim|Top status strip)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -153,9 +153,9 @@ fox.allow = [
     'the section rounds its top and fades square into the canvas below, as approved (owner, 2026-12-08)',
   ],
   [
-    /^(radius-shape|size-unbound)$/,
+    /^size-unbound$/,
     /^Skeleton > Shape=[^>]+$/,
-    'a loading placeholder keeps the round corners it was drawn with, and each instance is resized to the part it stands for (owner, 2026-12-10)',
+    'a loading placeholder takes the shape of the part it stands for and each instance is resized to that part: the set draws a sample size (owner, 2026-12-13)',
   ],
   [/^size-unbound$/, /^Scrim$/, 'the scrim is resized to the screen it dims'],
   [
