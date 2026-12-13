@@ -23,7 +23,7 @@ fox.allow = [
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart layer|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -134,7 +134,7 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Address capsule|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -175,13 +175,12 @@ fox.allow = [
     /^Banner > Code$/,
     'only the code banner shows a code; once copied it says «تم النسخ»',
   ],
-  [
-    /^prop-unused$/,
-    /^Address capsule > Area$/,
-    'with no area chosen or outside the zone the capsule says so in place of the area',
-  ],
   [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
-  [/^size-jump$/, /^Address capsule > /, 'the capsule hugs the area name, up to its widest'],
+  [
+    /^size-jump$/,
+    /^(Address capsule|_Address capsule content) > /,
+    'the capsule hugs what it says: each kind has its own width',
+  ],
   [
     /^size-jump$/,
     /^Home header > /,
@@ -232,6 +231,12 @@ fox.allow = [
     /^states-missing$/,
     /^Category tile$/,
     'a category tile has no disabled state: the row lists only the categories it offers',
+    /^disabled$/,
+  ],
+  [
+    /^states-missing$/,
+    /^(Capsule|Address capsule)$/,
+    'a capsule is never disabled: it always opens its picker (owner, Blocks review)',
     /^disabled$/,
   ],
   [
@@ -297,7 +302,7 @@ fox.allow = [
   ],
   [
     /^target-small$/,
-    /^(Button|Outline button|Text button|Icon button|Link|Chip|Quantity stepper)$/,
+    /^(Button|Outline button|Text button|Icon button|Link|Chip|Quantity stepper|Capsule|Address capsule)$/,
     'a control under 48 gets a 48 touch area in code',
   ],
 ];
