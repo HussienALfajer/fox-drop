@@ -690,6 +690,19 @@
       "usedIn": []
     },
     {
+      "name": "_Title underline",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "598:12769",
+      "key": "04a4aa079a1e3ec5bd2d354fc61efb6f2e88d056",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Section header"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
