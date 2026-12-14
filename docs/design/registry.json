@@ -880,6 +880,40 @@
       "usedIn": ["Bottom bar"]
     },
     {
+      "name": "_Active-order card content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "721:37689",
+      "key": "ec0467b46724df63157afad3b794b921602c46ad",
+      "variants": 8,
+      "properties": {
+        "Stage": [
+          "waiting",
+          "cooking",
+          "riding",
+          "at-door",
+          "late",
+          "delivered",
+          "rating-food",
+          "rating-delivery"
+        ]
+      },
+      "nested": [
+        "Title",
+        "Body",
+        "Label",
+        "Numeral",
+        "Stage bar",
+        "Button",
+        "Icon button",
+        "Text button",
+        "Icon/star"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Active-order card"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -898,7 +932,7 @@
       "nested": ["Icon/check", "Link", "Step badge", "_Slot"],
       "status": "coded",
       "code": { "name": "FoxCard", "path": "packages/core_ui/lib/src/card.dart" },
-      "usedIn": ["Cart line"]
+      "usedIn": ["Active-order card", "Cart line"]
     },
     {
       "name": "Number card",
@@ -938,7 +972,14 @@
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": ["Banner", "Cart line", "Item row", "Item tile", "Order-again card"]
+      "usedIn": [
+        "Active-order card",
+        "Banner",
+        "Cart line",
+        "Item row",
+        "Item tile",
+        "Order-again card"
+      ]
     },
     {
       "name": "Meter",
