@@ -825,6 +825,19 @@
       "usedIn": ["Order-again card"]
     },
     {
+      "name": "_Banner content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "697:31722",
+      "key": "91d5c924d5c397d11a4142e510faa0bd1ffef574",
+      "variants": 4,
+      "properties": { "Kind": ["restaurant", "list", "code", "code-copied"] },
+      "nested": ["Button", "Tag", "Text button", "Thumb"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Banner"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -883,7 +896,7 @@
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": ["Cart line", "Item row", "Item tile", "Order-again card"]
+      "usedIn": ["Banner", "Cart line", "Item row", "Item tile", "Order-again card"]
     },
     {
       "name": "Meter",
