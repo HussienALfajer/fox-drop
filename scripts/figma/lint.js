@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (98 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (28 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Restaurant card|Home header)( > |$)/,
+    /(^|> )(Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -133,7 +133,7 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Home header)( > |$)/,
+    /^(Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -143,13 +143,13 @@ fox.allow = [
   ],
   [
     /^absolute$/,
-    /^Bottom bar > Chosen=[^>]+ > wave$/,
-    'the wave lies under the five tabs and moves with none of them (owner, 2026-12-14)',
+    /^_Restaurant card content > Status=[^>]+ > (photo > (cover|favourite|tag|state)|logo)$/,
+    'the cover fills the photo, the heart and the one badge lie on its corners (closed and no-delivery centred, owner, 2026-12-14), and the logo tile sits across the photo edge at the start (owner, 2026-12-14)',
   ],
   [
-    /^radius-shape$/,
-    /^Restaurant card > State=[^>]+ > photo$/,
-    'the cover takes the top corners of its card and meets the info square (owner, 2026-12-08)',
+    /^absolute$/,
+    /^Bottom bar > Chosen=[^>]+ > wave$/,
+    'the wave lies under the five tabs and moves with none of them (owner, 2026-12-14)',
   ],
   [
     /^radius-shape$/,
@@ -173,13 +173,12 @@ fox.allow = [
     'at the top of the screen the strip runs up under the phone status bar, which is 28 high',
     /^paddingTop=28$/,
   ],
-  [
-    /^space-unbound$/,
-    /^Restaurant card > State=[^>]+ > info > row 1 > name$/,
-    'the name keeps room for the logo tile that overlaps the info',
-    /^paddingRight=56$/,
-  ],
   [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
+  [
+    /^prop-unused$/,
+    /^_Restaurant card content > Show tag$/,
+    'the discount or «جديد» tag shows only on an open restaurant: every other status shows its state badge instead (owner, 2026-12-14)',
+  ],
   [
     /^size-jump$/,
     /^(Address capsule|_Address capsule content) > /,
@@ -228,6 +227,12 @@ fox.allow = [
     /^prop-unused$/,
     /^Status strip > Show action$/,
     'a pressed, focused or retrying link is always shown: those states exist only with the link',
+  ],
+  [
+    /^states-missing$/,
+    /^Restaurant card$/,
+    'a restaurant card is never disabled: a press always opens the restaurant, closed or not, and its menu shows what can be ordered (owner, 2026-12-14)',
+    /^disabled$/,
   ],
   [
     /^states-missing$/,
