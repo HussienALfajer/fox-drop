@@ -739,6 +739,21 @@
       "usedIn": ["Address capsule"]
     },
     {
+      "name": "_Cart layer content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "654:27554",
+      "key": "22ee87dbccef609c636f9257578482c8fa29c8f8",
+      "variants": 6,
+      "properties": {
+        "State": ["minimum", "free-delivery", "free", "above-maximum", "closed", "updating"]
+      },
+      "nested": ["Label", "Meter", "Price button"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Cart layer"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -975,6 +990,19 @@
       "status": "approved",
       "code": null,
       "usedIn": ["Address capsule"]
+    },
+    {
+      "name": "Dock",
+      "kind": "core",
+      "page": "Basics",
+      "id": "654:3840",
+      "key": "255eb62e048b32c1cfd033c8ac76434a0f0fcf3f",
+      "variants": 1,
+      "properties": { "Content": "instance_swap" },
+      "nested": ["_Slot"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Cart layer"]
     }
   ],
   "tokens": {
