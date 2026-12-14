@@ -320,6 +320,16 @@ fox.allow = [
     'the dim behind an open sheet is the Scrim component, laid by the screens behind the sheet (owner, 2026-12-10)',
   ],
   [
+    /^opacity$/,
+    /^0\d .* > color\/bg\/scrim > swatch$/,
+    'the specimen shows the scrim role, whose own transparency Figma draws as the opacity of the paint (owner, 2026-12-09)',
+  ],
+  [
+    /^(var-copied-value|var-scope)$/,
+    /^color\/is-dark( Light| Dark)?$/,
+    'the one boolean role shows a picture drawn for one mode (owner, 2026-12-09): a boolean cannot alias a palette colour, and Figma takes no scopes on a boolean',
+  ],
+  [
     /^radius-shape$/,
     /^Quantity stepper > .* > (decrease|remove)$/,
     'the minus of the stepper is round on four corners (owner)',
