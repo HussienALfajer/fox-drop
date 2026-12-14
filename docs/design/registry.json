@@ -1,5 +1,8 @@
 {
-  "files": { "tokens": "LCy5hh5ij5U7tRqkfbOXRz", "components": "vKMlX1o9BY9AF6Rc4AKvKT" },
+  "files": {
+    "tokens": "LCy5hh5ij5U7tRqkfbOXRz",
+    "components": "vKMlX1o9BY9AF6Rc4AKvKT"
+  },
   "components": [
     {
       "name": "Icon/plus",
@@ -11,7 +14,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -24,7 +30,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -37,7 +46,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -50,7 +62,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -63,7 +78,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -76,7 +94,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -89,7 +110,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -102,7 +126,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -115,7 +142,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -128,7 +158,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -141,7 +174,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -154,7 +190,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -167,7 +206,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -180,7 +222,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -193,7 +238,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -206,7 +254,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -219,7 +270,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -232,7 +286,10 @@
       "properties": {},
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxIcon", "path": "packages/core_ui/lib/src/fox_icon.dart" },
+      "code": {
+        "name": "FoxIcon",
+        "path": "packages/core_ui/lib/src/fox_icon.dart"
+      },
       "usedIn": []
     },
     {
@@ -248,7 +305,7 @@
         "Tone": ["primary", "accent", "on-selected", "on-brand"]
       },
       "nested": [],
-      "status": "draft",
+      "status": "approved",
       "code": null,
       "usedIn": []
     },
@@ -299,7 +356,7 @@
         "Tone": ["primary", "secondary", "success", "warning", "danger", "on-selected"]
       },
       "nested": [],
-      "status": "draft",
+      "status": "approved",
       "code": null,
       "usedIn": []
     },
@@ -337,7 +394,10 @@
       },
       "nested": ["Icon/plus", "Loading indicator"],
       "status": "coded",
-      "code": { "name": "FoxButton", "path": "packages/core_ui/lib/src/button.dart" },
+      "code": {
+        "name": "FoxButton",
+        "path": "packages/core_ui/lib/src/button.dart"
+      },
       "usedIn": []
     },
     {
@@ -357,7 +417,10 @@
       },
       "nested": ["Loading indicator"],
       "status": "coded",
-      "code": { "name": "FoxPriceButton", "path": "packages/core_ui/lib/src/price_button.dart" },
+      "code": {
+        "name": "FoxPriceButton",
+        "path": "packages/core_ui/lib/src/price_button.dart"
+      },
       "usedIn": []
     },
     {
@@ -375,7 +438,10 @@
       },
       "nested": ["Icon/plus"],
       "status": "coded",
-      "code": { "name": "FoxIconButton", "path": "packages/core_ui/lib/src/icon_button.dart" },
+      "code": {
+        "name": "FoxIconButton",
+        "path": "packages/core_ui/lib/src/icon_button.dart"
+      },
       "usedIn": []
     },
     {
@@ -393,7 +459,10 @@
       },
       "nested": ["Icon/chevron-left"],
       "status": "coded",
-      "code": { "name": "FoxLink", "path": "packages/core_ui/lib/src/link.dart" },
+      "code": {
+        "name": "FoxLink",
+        "path": "packages/core_ui/lib/src/link.dart"
+      },
       "usedIn": []
     },
     {
@@ -429,7 +498,10 @@
       },
       "nested": ["Icon/plus", "Loading indicator"],
       "status": "coded",
-      "code": { "name": "FoxButton", "path": "packages/core_ui/lib/src/button.dart" },
+      "code": {
+        "name": "FoxButton",
+        "path": "packages/core_ui/lib/src/button.dart"
+      },
       "usedIn": []
     },
     {
@@ -469,8 +541,11 @@
       },
       "nested": ["Icon/heart"],
       "status": "coded",
-      "code": { "name": "FoxChip", "path": "packages/core_ui/lib/src/chip.dart" },
-      "usedIn": []
+      "code": {
+        "name": "FoxChip",
+        "path": "packages/core_ui/lib/src/chip.dart"
+      },
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Option chip",
@@ -488,7 +563,10 @@
       },
       "nested": ["Icon/check"],
       "status": "coded",
-      "code": { "name": "FoxOptionChip", "path": "packages/core_ui/lib/src/option_chip.dart" },
+      "code": {
+        "name": "FoxOptionChip",
+        "path": "packages/core_ui/lib/src/option_chip.dart"
+      },
       "usedIn": []
     },
     {
@@ -517,10 +595,17 @@
       "id": "97:54",
       "key": "ab860496132a35673aeeb3b808ff20224d01246a",
       "variants": 6,
-      "properties": { "Count": "text", "Tone": ["brand", "dark", "light"], "Size": ["sm", "md"] },
+      "properties": {
+        "Count": "text",
+        "Tone": ["brand", "dark", "light"],
+        "Size": ["sm", "md"]
+      },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxCountBadge", "path": "packages/core_ui/lib/src/count_badge.dart" },
+      "code": {
+        "name": "FoxCountBadge",
+        "path": "packages/core_ui/lib/src/count_badge.dart"
+      },
       "usedIn": []
     },
     {
@@ -537,7 +622,10 @@
       },
       "nested": ["Icon/check"],
       "status": "coded",
-      "code": { "name": "FoxStepBadge", "path": "packages/core_ui/lib/src/step_badge.dart" },
+      "code": {
+        "name": "FoxStepBadge",
+        "path": "packages/core_ui/lib/src/step_badge.dart"
+      },
       "usedIn": []
     },
     {
@@ -556,7 +644,10 @@
       },
       "nested": ["Icon/clock"],
       "status": "coded",
-      "code": { "name": "FoxStatusBadge", "path": "packages/core_ui/lib/src/status_badge.dart" },
+      "code": {
+        "name": "FoxStatusBadge",
+        "path": "packages/core_ui/lib/src/status_badge.dart"
+      },
       "usedIn": []
     },
     {
@@ -575,7 +666,10 @@
       },
       "nested": ["Icon/clock"],
       "status": "coded",
-      "code": { "name": "FoxTag", "path": "packages/core_ui/lib/src/tag.dart" },
+      "code": {
+        "name": "FoxTag",
+        "path": "packages/core_ui/lib/src/tag.dart"
+      },
       "usedIn": []
     },
     {
@@ -590,14 +684,18 @@
         "Action": "text",
         "Show action": "boolean",
         "Icon": "instance_swap",
+        "Show close": "boolean",
         "Tone": ["danger", "warning", "success", "neutral"],
         "Placement": ["inline", "top"],
         "State": ["default", "pressed", "focused", "retrying"]
       },
-      "nested": ["Icon/alert", "Icon/check", "Loading indicator"],
+      "nested": ["Icon button", "Icon/alert", "Icon/check", "Loading indicator"],
       "status": "coded",
-      "code": { "name": "FoxStatusStrip", "path": "packages/core_ui/lib/src/status_strip.dart" },
-      "usedIn": []
+      "code": {
+        "name": "FoxStatusStrip",
+        "path": "packages/core_ui/lib/src/status_strip.dart"
+      },
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Ribbon",
@@ -606,7 +704,9 @@
       "id": "266:735",
       "key": "02c1d3dad195d483b7c0f69ab27906f4cff775a5",
       "variants": 1,
-      "properties": { "Label": "text" },
+      "properties": {
+        "Label": "text"
+      },
       "nested": [],
       "status": "approved",
       "code": null,
@@ -627,8 +727,11 @@
       },
       "nested": ["Icon button", "Icon/search"],
       "status": "coded",
-      "code": { "name": "FoxSearchField", "path": "packages/core_ui/lib/src/search_field.dart" },
-      "usedIn": []
+      "code": {
+        "name": "FoxSearchField",
+        "path": "packages/core_ui/lib/src/search_field.dart"
+      },
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Text field",
@@ -649,7 +752,10 @@
       },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxTextField", "path": "packages/core_ui/lib/src/text_field.dart" },
+      "code": {
+        "name": "FoxTextField",
+        "path": "packages/core_ui/lib/src/text_field.dart"
+      },
       "usedIn": []
     },
     {
@@ -670,7 +776,10 @@
       },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxAmountField", "path": "packages/core_ui/lib/src/amount_field.dart" },
+      "code": {
+        "name": "FoxAmountField",
+        "path": "packages/core_ui/lib/src/amount_field.dart"
+      },
       "usedIn": []
     },
     {
@@ -724,7 +833,10 @@
       },
       "nested": ["Icon/check", "Link", "Step badge", "_Slot"],
       "status": "coded",
-      "code": { "name": "FoxCard", "path": "packages/core_ui/lib/src/card.dart" },
+      "code": {
+        "name": "FoxCard",
+        "path": "packages/core_ui/lib/src/card.dart"
+      },
       "usedIn": []
     },
     {
@@ -746,7 +858,10 @@
       },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxNumberCard", "path": "packages/core_ui/lib/src/number_card.dart" },
+      "code": {
+        "name": "FoxNumberCard",
+        "path": "packages/core_ui/lib/src/number_card.dart"
+      },
       "usedIn": []
     },
     {
@@ -774,7 +889,9 @@
       "id": "99:147",
       "key": "66fc87db1efc0246fad2620319292fd3cddd9e0c",
       "variants": 5,
-      "properties": { "Value": ["0", "25", "50", "75", "100"] },
+      "properties": {
+        "Value": ["0", "25", "50", "75", "100"]
+      },
       "nested": ["Fox / head / celebrate", "Fox / head / smile"],
       "status": "approved",
       "code": null,
@@ -787,7 +904,10 @@
       "id": "99:158",
       "key": "48321560b8395273bc1dff4f970770d5083173c7",
       "variants": 2,
-      "properties": { "Time": "text", "State": ["normal", "late"] },
+      "properties": {
+        "Time": "text",
+        "State": ["normal", "late"]
+      },
       "nested": [],
       "status": "approved",
       "code": null,
@@ -800,7 +920,9 @@
       "id": "265:841",
       "key": "b53ebd27d4a30c38db90b42ff651c0aa2bfd8cf4",
       "variants": 5,
-      "properties": { "Step": ["1", "2", "3", "4", "done"] },
+      "properties": {
+        "Step": ["1", "2", "3", "4", "done"]
+      },
       "nested": [],
       "status": "approved",
       "code": null,
@@ -830,11 +952,13 @@
       "id": "402:12123",
       "key": "a9c60233618a89f65ec9acb63ba43c295547bf06",
       "variants": 3,
-      "properties": { "Shape": ["block", "line", "circle"] },
+      "properties": {
+        "Shape": ["block", "line", "circle"]
+      },
       "nested": [],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Loading indicator",
@@ -843,11 +967,14 @@
       "id": "264:793",
       "key": "352dd8c33ad79305952b723862056124fb472cd1",
       "variants": 10,
-      "properties": { "Size": ["16", "24", "32", "48", "72"], "Tone": ["brand", "on-brand"] },
+      "properties": {
+        "Size": ["16", "24", "32", "48", "72"],
+        "Tone": ["brand", "on-brand"]
+      },
       "nested": [],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Divider",
@@ -856,10 +983,15 @@
       "id": "99:184",
       "key": "c85daf52552f1af4ab0237875c1f9888199bd1fe",
       "variants": 2,
-      "properties": { "Kind": ["solid", "dashed"] },
+      "properties": {
+        "Kind": ["solid", "dashed"]
+      },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxDivider", "path": "packages/core_ui/lib/src/divider.dart" },
+      "code": {
+        "name": "FoxDivider",
+        "path": "packages/core_ui/lib/src/divider.dart"
+      },
       "usedIn": []
     },
     {
@@ -869,10 +1001,15 @@
       "id": "99:194",
       "key": "0794782861907e31010ef7929aeab02399dd99da",
       "variants": 4,
-      "properties": { "Size": ["sm", "md", "lg", "xl"] },
+      "properties": {
+        "Size": ["sm", "md", "lg", "xl"]
+      },
       "nested": ["Placeholder / dark", "Placeholder / light"],
       "status": "coded",
-      "code": { "name": "FoxThumb", "path": "packages/core_ui/lib/src/thumb.dart" },
+      "code": {
+        "name": "FoxThumb",
+        "path": "packages/core_ui/lib/src/thumb.dart"
+      },
       "usedIn": []
     },
     {
@@ -889,7 +1026,10 @@
       },
       "nested": [],
       "status": "coded",
-      "code": { "name": "FoxAvatar", "path": "packages/core_ui/lib/src/avatar.dart" },
+      "code": {
+        "name": "FoxAvatar",
+        "path": "packages/core_ui/lib/src/avatar.dart"
+      },
       "usedIn": []
     },
     {
@@ -899,7 +1039,10 @@
       "id": "561:3387",
       "key": "10357341bd5894dbba9d6897117795ce89ebe000",
       "variants": 4,
-      "properties": { "Shape": ["box", "pill"], "Tone": ["default", "on-selected"] },
+      "properties": {
+        "Shape": ["box", "pill"],
+        "Tone": ["default", "on-selected"]
+      },
       "nested": [],
       "status": "draft",
       "code": null,
@@ -916,7 +1059,7 @@
       "nested": [],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Sheet",
@@ -925,7 +1068,10 @@
       "id": "623:3341",
       "key": "092c14312ee0a69e89dfd1912c1849ea589c3f37",
       "variants": 2,
-      "properties": { "Content": "instance_swap", "State": ["resting", "dragging"] },
+      "properties": {
+        "Content": "instance_swap",
+        "State": ["resting", "dragging"]
+      },
       "nested": ["_Slot"],
       "status": "approved",
       "code": null,
@@ -938,7 +1084,10 @@
       "id": "647:3754",
       "key": "a022fd5ee67c1424579627403c1db3d835de5739",
       "variants": 3,
-      "properties": { "Content": "instance_swap", "State": ["default", "pressed", "focused"] },
+      "properties": {
+        "Content": "instance_swap",
+        "State": ["default", "pressed", "focused"]
+      },
       "nested": ["Focus ring", "_Slot"],
       "status": "approved",
       "code": null,
@@ -951,7 +1100,9 @@
       "id": "654:3840",
       "key": "255eb62e048b32c1cfd033c8ac76434a0f0fcf3f",
       "variants": 1,
-      "properties": { "Content": "instance_swap" },
+      "properties": {
+        "Content": "instance_swap"
+      },
       "nested": ["_Slot"],
       "status": "approved",
       "code": null,
@@ -980,7 +1131,10 @@
       "id": "752:86165",
       "key": "41ef419be6bae0a7ed8e25f613ce0a1b1c3b0c95",
       "variants": 2,
-      "properties": { "Content": "instance_swap", "Top": ["status-bar", "below-strip"] },
+      "properties": {
+        "Content": "instance_swap",
+        "Top": ["status-bar", "below-strip"]
+      },
       "nested": ["_Slot"],
       "status": "approved",
       "code": null,
@@ -1008,7 +1162,7 @@
       ],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Title underline",
@@ -1030,11 +1184,13 @@
       "id": "376:9275",
       "key": "ebf0cbedc6cc3beb5611ec20d887205d9813a652",
       "variants": 4,
-      "properties": { "Time": ["dinner", "breakfast", "lunch", "night"] },
+      "properties": {
+        "Time": ["dinner", "breakfast", "lunch", "night"]
+      },
       "nested": ["Band"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Time-of-day section content",
@@ -1043,7 +1199,9 @@
       "id": "702:37047",
       "key": "bf64ba069cac0fef30228dafb158cc9eda6b167b",
       "variants": 4,
-      "properties": { "Time": ["breakfast", "lunch", "dinner", "night"] },
+      "properties": {
+        "Time": ["breakfast", "lunch", "dinner", "night"]
+      },
       "nested": ["Restaurant card", "Section header"],
       "status": "approved",
       "code": null,
@@ -1072,7 +1230,7 @@
       "nested": ["Chip", "Hero"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Home header content",
@@ -1118,6 +1276,41 @@
       "usedIn": []
     },
     {
+      "name": "Home section",
+      "kind": "block",
+      "page": "Blocks · Sections",
+      "id": "805:77126",
+      "key": "9566f1adbfc7916c881cf6ed61013698dc4f4ca5",
+      "variants": 6,
+      "properties": {
+        "Kind": ["categories", "restaurants", "order-again"],
+        "State": ["default", "failed"]
+      },
+      "nested": [
+        "Category tile",
+        "Order-again card",
+        "Restaurant card",
+        "Section header",
+        "Status strip"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Home"]
+    },
+    {
+      "name": "Banner carousel",
+      "kind": "block",
+      "page": "Blocks · Sections",
+      "id": "805:77127",
+      "key": "826935de8b46c9e5e56ac81ecf342e9fda940d0c",
+      "variants": 1,
+      "properties": {},
+      "nested": ["Banner", "Carousel dots"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Home"]
+    },
+    {
       "name": "Banner",
       "kind": "block",
       "page": "Blocks · Cards",
@@ -1140,7 +1333,9 @@
       "id": "697:31722",
       "key": "91d5c924d5c397d11a4142e510faa0bd1ffef574",
       "variants": 4,
-      "properties": { "Kind": ["restaurant", "list", "code", "code-copied"] },
+      "properties": {
+        "Kind": ["restaurant", "list", "code", "code-copied"]
+      },
       "nested": ["Button", "Tag", "Text button", "Thumb"],
       "status": "approved",
       "code": null,
@@ -1153,7 +1348,9 @@
       "id": "683:30599",
       "key": "f690b4954762e24d1da623a9436d7cc2b850cf04",
       "variants": 3,
-      "properties": { "Kind": ["default", "reordering", "closed"] },
+      "properties": {
+        "Kind": ["default", "reordering", "closed"]
+      },
       "nested": ["Button", "Divider", "Heading", "Label", "Status badge", "Tag", "Thumb"],
       "status": "approved",
       "code": null,
@@ -1166,7 +1363,9 @@
       "id": "683:30830",
       "key": "282c15b0e395f378ff3c066130b27962ce58416f",
       "variants": 5,
-      "properties": { "State": ["default", "pressed", "focused", "reordering", "closed"] },
+      "properties": {
+        "State": ["default", "pressed", "focused", "reordering", "closed"]
+      },
       "nested": ["Pressable card"],
       "status": "approved",
       "code": null,
@@ -1205,7 +1404,7 @@
       ],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Active-order card content",
@@ -1255,7 +1454,7 @@
       "nested": ["Pressable card"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Restaurant card content",
@@ -1315,7 +1514,9 @@
       "id": "272:1174",
       "key": "9739b3da375eeb67a6896190642bad4646df7e47",
       "variants": 5,
-      "properties": { "State": ["default", "pressed", "focused", "unavailable", "price-changed"] },
+      "properties": {
+        "State": ["default", "pressed", "focused", "unavailable", "price-changed"]
+      },
       "nested": ["Card", "Pressable card"],
       "status": "approved",
       "code": null,
@@ -1328,7 +1529,10 @@
       "id": "660:26761",
       "key": "cc75fa199eadd676e72dba5c33576f4466860443",
       "variants": 3,
-      "properties": { "Show options": "boolean", "Kind": ["line", "unavailable", "price-changed"] },
+      "properties": {
+        "Show options": "boolean",
+        "Kind": ["line", "unavailable", "price-changed"]
+      },
       "nested": [
         "Body",
         "Button",
@@ -1429,7 +1633,9 @@
       "id": "647:23399",
       "key": "c66c5dde00eb32f6aa38e2829a11741bea895a61",
       "variants": 4,
-      "properties": { "Kind": ["chosen", "none", "outside", "far"] },
+      "properties": {
+        "Kind": ["chosen", "none", "outside", "far"]
+      },
       "nested": ["Body", "Icon/alert", "Icon/chevron-down", "Icon/pin", "Title"],
       "status": "approved",
       "code": null,
@@ -1448,7 +1654,7 @@
       "nested": ["Dock"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Cart layer content",
@@ -1509,11 +1715,13 @@
       "id": "712:36216",
       "key": "56282f72eb299a70375bc9d94547368c1df3e3df",
       "variants": 5,
-      "properties": { "Chosen": ["home", "search", "orders", "favourites", "account"] },
+      "properties": {
+        "Chosen": ["home", "search", "orders", "favourites", "account"]
+      },
       "nested": ["_Bottom bar tab", "_Bottom bar wave"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "Bottom sheet",
@@ -1522,11 +1730,13 @@
       "id": "402:13190",
       "key": "bd40e59951d62a20525b6e72fc373ab5dadee9ed",
       "variants": 3,
-      "properties": { "Kind": ["sign-in", "account-status", "far-pin"] },
+      "properties": {
+        "Kind": ["sign-in", "account-status", "far-pin"]
+      },
       "nested": ["Sheet"],
       "status": "approved",
       "code": null,
-      "usedIn": []
+      "usedIn": ["customer/Home"]
     },
     {
       "name": "_Bottom sheet content",
@@ -1535,7 +1745,9 @@
       "id": "623:15463",
       "key": "48675b18e52a45694c1e379d39ae4c11a042fe8c",
       "variants": 3,
-      "properties": { "Kind": ["sign-in", "account-status", "far-pin"] },
+      "properties": {
+        "Kind": ["sign-in", "account-status", "far-pin"]
+      },
       "nested": [
         "Body",
         "Button",
@@ -1548,6 +1760,31 @@
       "status": "approved",
       "code": null,
       "usedIn": []
+    },
+    {
+      "name": "Full-page message",
+      "kind": "block",
+      "page": "Blocks · Messages",
+      "id": "804:1974",
+      "key": "3553a09fa0f35b95e2ffc47e0ee75219857e2f5e",
+      "variants": 4,
+      "properties": {
+        "Show button": "boolean",
+        "Show link": "boolean",
+        "Scene": "instance_swap",
+        "Kind": ["page", "loading", "blocking", "compact"]
+      },
+      "nested": [
+        "Body",
+        "Button",
+        "Fox / scene / locate",
+        "Heading",
+        "Loading indicator",
+        "Text button"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Home"]
     }
   ],
   "tokens": {

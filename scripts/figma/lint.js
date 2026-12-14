@@ -192,6 +192,12 @@ fox.allow = [
     'the meter shows only while a goal is open',
   ],
   [/^size-jump$/, /^(Cart line|_Cart line content) > /, 'a problem adds its row under the line'],
+  [/^size-jump$/, /^Home section > /, 'a failed section shows one strip in place of its row'],
+  [
+    /^prop-unused$/,
+    /^Full-page message > (Show button|Show link|Scene)$/,
+    'the loading message has only its scene and line, and the compact one only its text and link',
+  ],
   [
     /^states-missing$/,
     /^Cart line/,
