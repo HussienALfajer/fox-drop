@@ -838,6 +838,19 @@
       "usedIn": ["Banner"]
     },
     {
+      "name": "_Time-of-day section content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "702:37047",
+      "key": "bf64ba069cac0fef30228dafb158cc9eda6b167b",
+      "variants": 4,
+      "properties": { "Time": ["breakfast", "lunch", "dinner", "night"] },
+      "nested": ["Restaurant card", "Section header"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Time-of-day section"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -1087,6 +1100,22 @@
       "status": "approved",
       "code": null,
       "usedIn": ["Cart layer"]
+    },
+    {
+      "name": "Band",
+      "kind": "core",
+      "page": "Basics",
+      "id": "702:34651",
+      "key": "bc3463f3e25544cda56a0cbd854a176fa3d48807",
+      "variants": 4,
+      "properties": {
+        "Content": "instance_swap",
+        "Tone": ["breakfast", "lunch", "dinner", "night"]
+      },
+      "nested": ["_Slot"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Time-of-day section"]
     }
   ],
   "tokens": {
