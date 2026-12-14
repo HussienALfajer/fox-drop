@@ -34,4 +34,5 @@ The method is in `docs/design/README.md` ("Method"); the rules already decided a
 - Publishing a library («Tokens», «Components», «Brand») and creating a Figma folder, file or page need no question: the owner gave a standing permission on 2026-12-09, through the connector or the Figma site in the browser. Report each in the reply.
 - A change of «Fox Drop · Tokens» reaches «Fox Drop · Components» only after Tokens is published in the browser and the update is accepted in Components; then Components is published. `getPublishStatusAsync` confirms it.
 - An opacity set on a bound paint is lost in instances: use a role with the wanted colour instead.
+- Writing a property-bound text in one variant rewrites it in every variant: give a tone its own words on its board, by an instance.
 - Instance children have ids of the form `I<instance>;<node>`; change the main component, not the instance, unless the override is the point.
