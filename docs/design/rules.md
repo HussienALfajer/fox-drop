@@ -152,6 +152,12 @@ One sentence per rule, with its reason and its date. Every correction the owner 
 - A total is never shown when it cannot be trusted: offline or after a failed quote the money card and the equivalents are hidden and the send button is disabled; while a new quote is on its way the old numbers turn `text/secondary` (2026-12-09).
 - A question that stops a step (another restaurant's cart, the notification permission, the far pin) rises as a sheet over the screen and its scrim, with the spec's sentence and its two answers; the far pin is the `far-pin` kind of the `Bottom sheet` block (2026-12-09; a kind of that block, not a block of its own, since the Blocks review, owner, 2026-12-13). Closing it by the scrim or a drag down stays on checkout and sends nothing; the next «تأكيد الطلب» asks again.
 - A price never wraps away from «ل.س»: a no-break space joins the amount and the currency (lint `price-wrap`, 2026-12-09).
+- **The customer restaurant page, five decisions of its draft** (owner, 2026-12-15):
+  - A restaurant that cannot be ordered from now and will not be back soon (closed, holiday, no delivery to the chosen address, closed with items in the cart) shows its cover grey, by the same image filter as the closed `Restaurant card` (saturation −1, contrast −0.2), never by opacity; busy and paused keep the cover in colour, since they are back soon.
+  - The report is CU §9.5's price report and nothing wider: a sheet «أبلغ عن سعر مختلف» with the item picked from the menu, its price in the shop, a note of up to 300 characters and one photo, all optional, then «أرسل البلاغ». Other kinds of report (a wrong description, another problem) need a `/spec` first.
+  - The opening hours live in the restaurant's details screen, opened from «التفاصيل» beside the name; there is no hours sheet (the 2026-12-09 decision; CU §9.1 now says so).
+  - The page shows no maximum order until the maximum enters the specs (backlog, cart and checkout item (3)).
+  - An action is never one of a row of read-only facts: «أبلغ عن سعر مختلف» is a `Text button` with the report icon in the receipt, under the price-parity line, and the row under the receipt holds the rating and the distance only.
 
 ## Contrast
 

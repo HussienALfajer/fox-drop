@@ -12,7 +12,7 @@
   - the free-delivery threshold, when there is one: «توصيل مجاني للطلبات من {المبلغ} فأكثر» (AP §9.12.3)
   - the price-parity badge (§9.5)
   - the heart (§9.6)
-- **«أوقات العمل» (opening hours):** a sheet with the weekly schedule (RA §10).
+- **«أوقات العمل» (opening hours):** the weekly schedule (RA §10), in the restaurant's details screen opened from «التفاصيل» beside the name (owner, 2026-12-15).
 - **Menu:** categories in the restaurant's order, with a category bar that follows the scroll, and «ابحث في القائمة».
 
 ## 9.2 Restaurant states (U6, Q8)
