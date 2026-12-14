@@ -233,16 +233,16 @@ Page «Basics»: the four sets with the name of every variant above it and the `
 
 **A thing is a box with the square corner; a person is a circle** (owner, 2026-12-07, from four and three options). So a photo of a dish and a captain's picture never look alike, even side by side in one row.
 
-| Basic        | Look                                                                                           | Used for                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `Thumb`      | A square, 48, 56 or 96, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list           |
-| `Avatar`     | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent        | A person: a captain, a customer, a cashier. The ring marks the one active now        |
-| `Divider`    | A 1 px `border/divider` line, `solid` or `dashed`                                              | `solid` between rows of one group; `dashed` before a total, as on a paper receipt    |
-| `Focus ring` | 2 px of `border/selected`, no fill; `box` (`radius/md`, square bottom end corner) or `pill`    | The keyboard focus of anything pressed: placed 4 px outside it, in its focused state |
-| `Scrim`      | A full screen of `bg/scrim`: black at 50% in light mode, 70% in dark                           | The dim behind an open sheet or dialog, resized to the screen it covers              |
-| `Sheet`      | Canvas ground, round top corners, the handle, content in a slot; `resting` or `dragging`       | Every sheet that rises from the bottom over a `Scrim`; its content is swapped in     |
-| `Capsule`    | A `bg/surface` pill that hugs its content in a slot; `default`, `pressed` or `focused`         | A short tappable summary on a busy ground, such as the delivery address on the home  |
-| `Dock`       | A `bg/surface` panel, thin `border/default`, round top corners, content in a slot; no states   | What stays pinned to the bottom of a screen above the scroll, such as the cart layer |
+| Basic        | Look                                                                                                | Used for                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Thumb`      | A square, 48, 56, 96 or 108, in the cards' shape with no ember; the brand placeholder when no photo | The small picture of a thing: a dish in a cart row, a restaurant in a list           |
+| `Avatar`     | A circle, 32, 40 or 56, with the first letter of the name; `Ring=active` is 2 px accent             | A person: a captain, a customer, a cashier. The ring marks the one active now        |
+| `Divider`    | A 1 px `border/divider` line, `solid` or `dashed`                                                   | `solid` between rows of one group; `dashed` before a total, as on a paper receipt    |
+| `Focus ring` | 2 px of `border/selected`, no fill; `box` (`radius/md`, square bottom end corner) or `pill`         | The keyboard focus of anything pressed: placed 4 px outside it, in its focused state |
+| `Scrim`      | A full screen of `bg/scrim`: black at 50% in light mode, 70% in dark                                | The dim behind an open sheet or dialog, resized to the screen it covers              |
+| `Sheet`      | Canvas ground, round top corners, the handle, content in a slot; `resting` or `dragging`            | Every sheet that rises from the bottom over a `Scrim`; its content is swapped in     |
+| `Capsule`    | A `bg/surface` pill that hugs its content in a slot; `default`, `pressed` or `focused`              | A short tappable summary on a busy ground, such as the delivery address on the home  |
+| `Dock`       | A `bg/surface` panel, thin `border/default`, round top corners, content in a slot; no states        | What stays pinned to the bottom of a screen above the scroll, such as the cart layer |
 
 A thumb carries no ember: the photo is the content, and a list would repeat the mark on every row. A divider separates rows inside a card; groups are separated by space or by cards, never by a line.
 

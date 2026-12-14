@@ -219,6 +219,16 @@
       },
       "$type": "dimension",
       "$value": { "unit": "px", "value": 96 }
+    },
+    "108": {
+      "$extensions": {
+        "com.figma": {
+          "codeSyntax": { "ANDROID": "size108", "WEB": "var(--size-108)", "iOS": "size108" },
+          "scopes": ["WIDTH_HEIGHT"]
+        }
+      },
+      "$type": "dimension",
+      "$value": { "unit": "px", "value": 108 }
     }
   },
   "space": {

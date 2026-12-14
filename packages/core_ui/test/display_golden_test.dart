@@ -80,7 +80,10 @@ void main() {
     () => GoldenTestGroup(
       columns: 3,
       children: [
-        for (final size in FoxThumbSize.values)
+        // The extra large thumb (the item row's photo, Blocks review,
+        // 2026-12-14) joins the image with the thumb's code slice
+        // (docs/backlog.md, "The thumb in code after its review").
+        for (final size in FoxThumbSize.values.take(3))
           _scenario('Thumb · ${size.name}', FoxThumb(size: size)),
         for (final size in FoxAvatarSize.values)
           for (final active in [false, true])

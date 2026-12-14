@@ -159,6 +159,29 @@ void main() {
       expect(tester.getSize(find.byType(FoxStatusStrip)).height, 48);
     });
 
+    testWidgets('at the top it is square', (tester) async {
+      await pumpFox(
+        tester,
+        const SizedBox(
+          width: 360,
+          child: FoxStatusStrip(
+            message: 'لا يوجد اتصال',
+            tone: FoxStatusStripTone.neutral,
+            placement: FoxStatusStripPlacement.top,
+          ),
+        ),
+      );
+      final box = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(FoxStatusStrip),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .first;
+      expect((box.decoration as BoxDecoration).borderRadius, isNull);
+    });
+
     test('an action needs its callback', () {
       expect(
         () => FoxStatusStrip(

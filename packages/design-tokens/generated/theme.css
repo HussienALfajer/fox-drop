@@ -84,6 +84,7 @@
   --spacing-size-56: var(--size-56);
   --spacing-size-64: var(--size-64);
   --spacing-size-96: var(--size-96);
+  --spacing-size-108: var(--size-108);
   --font-base: var(--font-family-base);
   --text-body-lg: var(--font-size-14);
   --text-body-lg--line-height: var(--font-line-height-14);
