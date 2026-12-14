@@ -193,6 +193,7 @@ fox.allow = [
   ],
   [/^size-jump$/, /^(Cart line|_Cart line content) > /, 'a problem adds its row under the line'],
   [/^size-jump$/, /^Home section > /, 'a failed section shows one strip in place of its row'],
+  [/^size-jump$/, /^Restaurant list > /, 'an empty list shows one message in place of its cards'],
   [
     /^prop-unused$/,
     /^Full-page message > (Show button|Show link|Scene)$/,
@@ -368,6 +369,12 @@ fox.contrastAllow = [
     /bg\/canvas$/,
     /^Text button$/,
     'the light tone sits on a photo, which the lint does not see, so its ring is measured on the dark canvas of the dark board',
+  ],
+  [
+    /^outline color\/text\/on-selected$/,
+    /bg\/canvas$/,
+    /^Text button$/,
+    'the surface tone is made for a bg/selected card: the set shows it on the canvas, and its board shows its ring on the card',
   ],
   [
     /^outline color\/bg\/brand$/,
