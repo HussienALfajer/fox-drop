@@ -919,7 +919,7 @@
       "page": "Blocks",
       "id": "738:59776",
       "key": "9b75704ac562bab7ecb1d9373db744a7eb058ae5",
-      "variants": 6,
+      "variants": 7,
       "properties": {
         "Show photo": "boolean",
         "Show rating": "boolean",
@@ -929,7 +929,7 @@
         "Ordered before": "boolean",
         "Test": "boolean",
         "Show tag": "boolean",
-        "Status": ["open", "closing-soon", "busy", "paused", "closed", "no-delivery"]
+        "Status": ["open", "new", "closing-soon", "busy", "paused", "closed", "no-delivery"]
       },
       "nested": [
         "Thumb",

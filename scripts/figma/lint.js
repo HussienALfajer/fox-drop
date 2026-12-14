@@ -176,8 +176,8 @@ fox.allow = [
   [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
   [
     /^prop-unused$/,
-    /^_Restaurant card content > Show tag$/,
-    'the discount or «جديد» tag shows only on an open restaurant: every other status shows its state badge instead (owner, 2026-12-14)',
+    /^_Restaurant card content > (Show tag|Show rating|Few ratings)$/,
+    'the discount tag shows only on an open restaurant, since every other status shows its state badge; a new restaurant always shows «جديد» in the corner and in the rating place, so it has no rating to switch (owner, 2026-12-14)',
   ],
   [
     /^size-jump$/,
