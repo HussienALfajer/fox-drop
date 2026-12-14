@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (265 on
-  // 2026-12-13; 305 once a painted root counts too). The Blocks review turns each into
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (255 on
+  // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Item row|Cart layer|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /(^|> )(Item tile|Item row|Cart line|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -97,8 +97,8 @@ fox.allow = [
   ],
   [
     /^radius-shape$/,
-    /(^Cart layer > State=[^>]+|^Sheet > State=[^>]+)$/,
-    'a sheet rises from the bottom edge of the screen: round top corners, square bottom ones (owner, 2026-12-09)',
+    /^(Dock|Sheet > State=[^>]+)$/,
+    'a sheet and a dock rise from the bottom edge of the screen: round top corners, square bottom ones (owner, 2026-12-09)',
   ],
   [
     /^size-unbound$/,
@@ -191,7 +191,11 @@ fox.allow = [
     /(Bottom bar > (halo|body) > shape|> underline)$/,
     "drawn shapes of the approved study: the bottom bar's wave around each tab and the hand-drawn line under a time-of-day title (owner, 2026-12-10)",
   ],
-  [/^size-jump$/, /^Cart layer > /, 'the meter shows only while a goal is open'],
+  [
+    /^size-jump$/,
+    /^(Cart layer|_Cart layer content) > /,
+    'the meter shows only while a goal is open',
+  ],
   [/^size-jump$/, /^Cart line > /, 'a problem adds its row under the line'],
   [
     /^states-missing$/,
