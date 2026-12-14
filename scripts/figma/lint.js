@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (182 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (172 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Restaurant card|Active-order card|Banner|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /(^|> )(Restaurant card|Active-order card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -91,6 +91,11 @@ fox.allow = [
     'the add control floats 8 px from the bottom and end edges of the photo (owner, 2026-12-09)',
   ],
   [
+    /^absolute$/,
+    /^_Banner content > Kind=[^>]+ > photo > (tag|action)$/,
+    'the tag sits on the top end corner of the banner picture and the action on its bottom start corner, twelve in from the edges (owner, Blocks review)',
+  ],
+  [
     /^opacity$/,
     /^(_Item tile content > Kind=unavailable > .*thumb|_Item row content > Kind=unavailable > .*thumb|_Cart line content > Kind=unavailable > .*thumb|Basics · in use( · dark)? > row · thumb > .* > Thumb)$/,
     'an unavailable dish fades its photo (owner, 2026-12-09), in the menu and in the cart, as the Basics board shows it',
@@ -122,19 +127,13 @@ fox.allow = [
   ],
   [
     /^paint-not-solid$/,
-    /(^|> )Banner( > Kind=[^>]+)?$/,
-    'a banner is the picture the admins upload for the offer',
-    /^IMAGE$/,
-  ],
-  [
-    /^paint-not-solid$/,
     /(^|> )Time-of-day section( > Time=[^>]+)?$/,
     'the time-of-day section fades its soft colour down into the canvas: the one gradient (owner, 2026-12-08), its stops bound to bg/meal-* and bg/canvas so dark mode fades from a warm dark (owner, 2026-12-10)',
     /^GRADIENT_LINEAR$/,
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Banner|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -169,11 +168,6 @@ fox.allow = [
     /^Restaurant card > State=[^>]+ > info > row 1 > name$/,
     'the name keeps room for the logo tile that overlaps the info',
     /^paddingRight=56$/,
-  ],
-  [
-    /^prop-unused$/,
-    /^Banner > Code$/,
-    'only the code banner shows a code; once copied it says «تم النسخ»',
   ],
   [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
   [
@@ -236,6 +230,12 @@ fox.allow = [
     /^states-missing$/,
     /^Order-again card$/,
     'an order-again card is never disabled: a press always opens the past order (owner, 2026-12-14); a closed restaurant disables only its button',
+    /^disabled$/,
+  ],
+  [
+    /^states-missing$/,
+    /^Banner$/,
+    'a banner is never disabled: a press always opens its offer, and an ended offer is taken off the carousel',
     /^disabled$/,
   ],
   [
