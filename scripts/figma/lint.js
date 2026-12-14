@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (190 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (182 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /(^|> )(Restaurant card|Active-order card|Banner|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -134,7 +134,7 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Banner|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
   ],
   [
@@ -230,6 +230,12 @@ fox.allow = [
     /^states-missing$/,
     /^Category tile$/,
     'a category tile has no disabled state: the row lists only the categories it offers',
+    /^disabled$/,
+  ],
+  [
+    /^states-missing$/,
+    /^Order-again card$/,
+    'an order-again card is never disabled: a press always opens the past order (owner, 2026-12-14); a closed restaurant disables only its button',
     /^disabled$/,
   ],
   [
