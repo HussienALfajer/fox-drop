@@ -134,6 +134,7 @@ The customer order flow added 14 line icons and the two signature icons (`star-f
 | `star`        | A rating, not chosen                     | `star`           | cut    |                                                     |
 | `bell`        | Notifications                            | `bell`           | cut    |                                                     |
 | `copy`        | Copy a code or a number                  | `copy`           | cut    |                                                     |
+| `update`      | A new version of the app is ready        | `restart`        | joined |                                                     |
 
 One icon is drawn by hand, because Solar has no covered dish (owner, 2026-12-14). The owner found the bag wrong for a count of dishes, and the cutlery already means «أرسلوا أدوات طعام».
 
@@ -142,6 +143,8 @@ One icon is drawn by hand, because Solar has no covered dish (owner, 2026-12-14)
 | `dish` | The count of dishes in an order («12 صنفاً») | Drawn on the 24 grid: a dome of radius 9 on a line, a knob, a plate line | cut, 10 units on the dome, moved up off the plate corner |
 
 It follows every rule of a Solar icon: two layers, `stroke/medium`, round caps and joins, no fill. The idea step of ChatGPT was skipped, since the owner chose the covered dish among drawn candidates (bag, clipboard list, covered dish, two plates, burger) compared at 16, 20 and 24.
+
+`update` came with the customer home (2026-12-15), for the suggested-update strip, which had borrowed the triangle of `alert`. Solar has no icon named for an update; `restart`, one circular arrow, was chosen over `refresh` (two arrows, read as «reload» beside the retry links), `smartphone-update` (its small loop closes up at 16) and `download-minimalistic` (says «download a file»). Its ember is the arrow's head, which sits at the top right: the joined form of an arrow.
 
 Two embers placed by hand: on `distance` the joined ember is the route's top end, on `shop` the top of the right awning panel. The flag's outline is 39 units, just under the 42 of a cut, and takes the cut ember: it stays about a quarter of its outline.
 
