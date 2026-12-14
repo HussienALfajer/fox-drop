@@ -135,6 +135,14 @@ The customer order flow added 14 line icons and the two signature icons (`star-f
 | `bell`        | Notifications                            | `bell`           | cut    |                                                     |
 | `copy`        | Copy a code or a number                  | `copy`           | cut    |                                                     |
 
+One icon is drawn by hand, because Solar has no covered dish (owner, 2026-12-14). The owner found the bag wrong for a count of dishes, and the cutlery already means «أرسلوا أدوات طعام».
+
+| Icon   | Means                                        | Source                                                                   | Ember                                                    |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `dish` | The count of dishes in an order («12 صنفاً») | Drawn on the 24 grid: a dome of radius 9 on a line, a knob, a plate line | cut, 10 units on the dome, moved up off the plate corner |
+
+It follows every rule of a Solar icon: two layers, `stroke/medium`, round caps and joins, no fill. The idea step of ChatGPT was skipped, since the owner chose the covered dish among drawn candidates (bag, clipboard list, covered dish, two plates, burger) compared at 16, 20 and 24.
+
 Two embers placed by hand: on `distance` the joined ember is the route's top end, on `shop` the top of the right awning panel. The flag's outline is 39 units, just under the 42 of a cut, and takes the cut ember: it stays about a quarter of its outline.
 
 ## What was compared (2026-12-07)
