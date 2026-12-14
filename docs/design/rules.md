@@ -158,6 +158,7 @@ One sentence per rule, with its reason and its date. Every correction the owner 
   - The opening hours live in the restaurant's details screen, opened from «التفاصيل» beside the name; there is no hours sheet (the 2026-12-09 decision; CU §9.1 now says so).
   - The page shows no maximum order until the maximum enters the specs (backlog, cart and checkout item (3)).
   - An action is never one of a row of read-only facts: «أبلغ عن سعر مختلف» is a `Text button` with the report icon in the receipt, under the price-parity line, and the row under the receipt holds the rating and the distance only.
+  - **The coupon is the library `Coupon`** (owner, 2026-12-15: "نفس التصميم القديم… كمكون جديد"): the orange ticket of the card's shape, 56 high, the offer as `Title` large on-brand at the start, a dashed perforation in `text/on-brand` with two notches in the canvas colour, then the code as `Label` large in a surface capsule pinned to light mode, with the copy icon at the end; `copied` shows the check and «تم النسخ». It sits on the canvas only, since its notches take that colour.
 
 ## Contrast
 
