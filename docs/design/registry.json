@@ -951,6 +951,49 @@
       "usedIn": ["Restaurant card"]
     },
     {
+      "name": "_Home header content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "752:88685",
+      "key": "1a76b29e756565a895456bac27948b46f3e103c6",
+      "variants": 9,
+      "properties": {
+        "Show count": "boolean",
+        "State": [
+          "morning",
+          "noon",
+          "evening",
+          "night",
+          "all-closed",
+          "ad-photo",
+          "ad-single",
+          "guest",
+          "collapsed"
+        ]
+      },
+      "nested": [
+        "Icon button",
+        "Count badge",
+        "Address capsule",
+        "Logo / mark / ivory",
+        "Heading",
+        "Title",
+        "Thumb",
+        "Tag",
+        "Button",
+        "Carousel dots",
+        "Search field",
+        "Fox / scene / morning",
+        "Fox / scene / noon",
+        "Fox / scene / evening",
+        "Fox / scene / night",
+        "Fox / scene / asleep"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Home header"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -1224,6 +1267,22 @@
       "status": "approved",
       "code": null,
       "usedIn": ["Time-of-day section"]
+    },
+    {
+      "name": "Hero",
+      "kind": "core",
+      "page": "Basics",
+      "id": "752:86165",
+      "key": "41ef419be6bae0a7ed8e25f613ce0a1b1c3b0c95",
+      "variants": 2,
+      "properties": {
+        "Content": "instance_swap",
+        "Top": ["status-bar", "below-strip"]
+      },
+      "nested": ["_Slot"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Home header"]
     }
   ],
   "tokens": {
