@@ -60,6 +60,7 @@ const scales = <String, double>{
   'size.56': FoxSize.size56,
   'size.64': FoxSize.size64,
   'size.96': FoxSize.size96,
+  'size.108': FoxSize.size108,
   'space.0': FoxSpace.space0,
   'space.2': FoxSpace.space2,
   'space.4': FoxSpace.space4,

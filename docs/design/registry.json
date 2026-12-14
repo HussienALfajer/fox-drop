@@ -780,6 +780,22 @@
       "usedIn": ["Cart line"]
     },
     {
+      "name": "_Item row content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "671:30213",
+      "key": "f0679d7d6a547bbc635c23f468e89d8f80add8c5",
+      "variants": 4,
+      "properties": {
+        "Show ribbon": "boolean",
+        "Kind": ["default", "in-cart", "blocked", "unavailable"]
+      },
+      "nested": ["Body", "Icon button", "Quantity stepper", "Ribbon", "Thumb", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Item row"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -838,7 +854,7 @@
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": ["Cart line"]
+      "usedIn": ["Cart line", "Item row"]
     },
     {
       "name": "Meter",
@@ -941,8 +957,8 @@
       "page": "Basics",
       "id": "99:194",
       "key": "0794782861907e31010ef7929aeab02399dd99da",
-      "variants": 3,
-      "properties": { "Size": ["sm", "md", "lg"] },
+      "variants": 4,
+      "properties": { "Size": ["sm", "md", "lg", "xl"] },
       "nested": ["Placeholder / dark", "Placeholder / light"],
       "status": "coded",
       "code": { "name": "FoxThumb", "path": "packages/core_ui/lib/src/thumb.dart" },

@@ -13,12 +13,12 @@ The variables were extracted from the approved pilot screens of phase 5 ([`05-di
 
 ## Collections
 
-| Collection | Count | Holds                                                                                                                                    |
-| ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `Palette`  | 33    | The raw colours. Hidden from the pickers: a design never uses one directly                                                               |
-| `Color`    | 33    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                             |
-| `Scale`    | 34    | `space` 0, 2, 4, 6, 8, 12, 16, 20, 24, 32; `radius`; `stroke` thin 1, medium 1.5, thick 2; `size` 6, 8, 16, 20 to 56 in steps, 64 and 96 |
-| `Type`     | 30    | `font/family/base`, three weights (Medium 500, Bold 700, Black 900), 13 sizes and their line heights (1.3 × the size, rounded)           |
+| Collection | Count | Holds                                                                                                                                         |
+| ---------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Palette`  | 33    | The raw colours. Hidden from the pickers: a design never uses one directly                                                                    |
+| `Color`    | 33    | The roles, with a Light and a Dark mode, each an alias of a `Palette` colour                                                                  |
+| `Scale`    | 35    | `space` 0, 2, 4, 6, 8, 12, 16, 20, 24, 32; `radius`; `stroke` thin 1, medium 1.5, thick 2; `size` 6, 8, 16, 20 to 56 in steps, 64, 96 and 108 |
+| `Type`     | 30    | `font/family/base`, three weights (Medium 500, Bold 700, Black 900), 13 sizes and their line heights (1.3 × the size, rounded)                |
 
 Each variable carries its code name for the web (`var(--color-bg-canvas)`), Android and iOS (camelCase).
 
@@ -58,7 +58,7 @@ The dark status values (the 300 and 950 steps) were not drawn in phase 5: Claude
 
 The pilot screens draw a drop shape: three round corners and a small radius on the fourth, **the bottom end corner** (the bottom left in Arabic; owner, 2026-12-07). In the components that fourth corner became fully square (`radius/none`; owner, 2026-12-07): every box carries it (buttons, fields, the stepper, cards, the status strip, the selected chip, the current step), and every pill stays round ([`06-components.md`](06-components.md)). The small radius, `radius/drop` 3, and the unused role `bg/success` were removed after the phase 6 audit (2026-12-07).
 
-Sizes are one scale: `size/6` the status dot and the small loading dots, `size/8` bar thickness and the middle loading dot, `size/16` the small icon and the meter's fill, `size/20` the web icon and the card ember, 24 to 56 the controls, the icons and the small and middle thumbs, and `size/96` the large thumb. Only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours.
+Sizes are one scale: `size/6` the status dot and the small loading dots, `size/8` bar thickness and the middle loading dot, `size/16` the small icon and the meter's fill, `size/20` the web icon and the card ember, 24 to 56 the controls, the icons and the small and middle thumbs, `size/96` the large thumb and `size/108` the extra large thumb, the photo of the item row. Only drawing details stay raw: the text carets (2 × 20 and 3 × 40, radius 1) and the fox heads' colours.
 
 ### Type
 

@@ -394,6 +394,9 @@ abstract final class FoxSize {
 
   /// `size/96`
   static const double size96 = 96;
+
+  /// `size/108`
+  static const double size108 = 108;
 }
 
 /// The text styles of docs/design/06-tokens.md; `height` is the line height
