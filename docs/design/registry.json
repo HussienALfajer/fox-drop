@@ -914,6 +914,43 @@
       "usedIn": ["Active-order card"]
     },
     {
+      "name": "_Restaurant card content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "738:59776",
+      "key": "9b75704ac562bab7ecb1d9373db744a7eb058ae5",
+      "variants": 6,
+      "properties": {
+        "Show photo": "boolean",
+        "Show rating": "boolean",
+        "Few ratings": "boolean",
+        "Show fee": "boolean",
+        "Free delivery": "boolean",
+        "Ordered before": "boolean",
+        "Test": "boolean",
+        "Show tag": "boolean",
+        "Status": ["open", "closing-soon", "busy", "paused", "closed", "no-delivery"]
+      },
+      "nested": [
+        "Thumb",
+        "Icon button",
+        "Tag",
+        "Status badge",
+        "Title",
+        "Body",
+        "Label",
+        "Icon/heart",
+        "Icon/star-filled",
+        "Icon/clock",
+        "Icon/scooter",
+        "Icon/bag",
+        "Icon/alert"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Restaurant card"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -978,7 +1015,8 @@
         "Cart line",
         "Item row",
         "Item tile",
-        "Order-again card"
+        "Order-again card",
+        "Restaurant card"
       ]
     },
     {
