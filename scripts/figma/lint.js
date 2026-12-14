@@ -434,6 +434,9 @@ fox.lint = async function (pageId) {
   await figma.setCurrentPageAsync(page);
 
   const specimen = figma.fileKey === fox.files.tokens;
+  // An app's file (any file but the libraries) holds screens: it builds from the published
+  // libraries, and the checks of a screen's text and icons apply there.
+  fox.screens = !Object.values(fox.files).includes(figma.fileKey);
   // Blocks live on their own pages, named «Blocks» or «Blocks · <role>».
   const blockPage = !specimen && /^Blocks( · |$)/.test(page.name);
   const found = {};
@@ -709,8 +712,9 @@ fox.lint = async function (pageId) {
       next.ground = fill;
     }
 
-    // A price never wraps away from its currency: a no-break space joins the amount and «ل.س».
-    if (fox.screens && node.type === 'TEXT' && /\d[ \t]ل\.س/.test(node.characters))
+    // A price never wraps away from its currency: a no-break space joins the amount and «ل.س»,
+    // in the libraries' samples as on the screens (docs/design/rules.md). A time keeps its ص or م.
+    if (node.type === 'TEXT' && /\d[ \t]ل\.س|\d:\d\d[ \t][صم](?=$|[\s.،])/.test(node.characters))
       hit('price-wrap', node, node.characters, path);
     // Nor a section code from its number («CU §8.1», a note card's source).
     if (fox.screens && node.type === 'TEXT' && /[A-Z]{2,}[ \t]§/.test(node.characters))
