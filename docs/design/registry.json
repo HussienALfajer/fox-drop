@@ -796,6 +796,22 @@
       "usedIn": ["Item row"]
     },
     {
+      "name": "_Item tile content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "677:29326",
+      "key": "508e0840b91fd2f2c752a3bfc4d842113f053a57",
+      "variants": 4,
+      "properties": {
+        "Show ribbon": "boolean",
+        "Kind": ["default", "in-cart", "blocked", "unavailable"]
+      },
+      "nested": ["Icon button", "Quantity stepper", "Ribbon", "Thumb", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Item tile"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -854,7 +870,7 @@
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": ["Cart line", "Item row"]
+      "usedIn": ["Cart line", "Item row", "Item tile"]
     },
     {
       "name": "Meter",

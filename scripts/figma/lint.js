@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (209 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (190 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Item tile|Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
+    /(^|> )(Restaurant card|Active-order card|Banner|Order-again card|Time-of-day section|Bottom bar|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -87,12 +87,12 @@ fox.allow = [
   ],
   [
     /^absolute$/,
-    /^Item tile > .* > (add button|quantity stepper)$/,
+    /^_Item tile content > Kind=[^>]+ > photo > (add button|quantity stepper)$/,
     'the add control floats 8 px from the bottom and end edges of the photo (owner, 2026-12-09)',
   ],
   [
     /^opacity$/,
-    /^(Item tile > State=disabled > .*thumb|_Item row content > Kind=unavailable > .*thumb|_Cart line content > Kind=unavailable > .*thumb|Basics · in use( · dark)? > row · thumb > .* > Thumb)$/,
+    /^(_Item tile content > Kind=unavailable > .*thumb|_Item row content > Kind=unavailable > .*thumb|_Cart line content > Kind=unavailable > .*thumb|Basics · in use( · dark)? > row · thumb > .* > Thumb)$/,
     'an unavailable dish fades its photo (owner, 2026-12-09), in the menu and in the cart, as the Basics board shows it',
   ],
   [
@@ -252,11 +252,6 @@ fox.allow = [
     /^prop-unused$/,
     /^Quantity stepper > Quantity$/,
     'at the minimum the quantity is always 1: those states show it fixed (owner, 2026-12-09)',
-  ],
-  [
-    /^prop-unused$/,
-    /^Item tile > Price$/,
-    'an unavailable dish shows «غير متوفر حالياً» where the tile has its price line (owner, 2026-12-09)',
   ],
   [
     /^prop-unused$/,
