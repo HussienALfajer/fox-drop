@@ -41,15 +41,21 @@ fox.registry = async function (pageId) {
         if (owner.id !== node.id) nested.add(owner.name);
         return;
       }
+      // A component set's own frame is the canvas that holds its variants, not a drawing.
       if (!('children' in layer)) drawn = true;
-      else if (painted(layer, 'fills') || painted(layer, 'strokes')) drawn = true;
+      else if (
+        layer.type !== 'COMPONENT_SET' &&
+        (painted(layer, 'fills') || painted(layer, 'strokes'))
+      )
+        drawn = true;
       if ('children' in layer) for (const child of layer.children) await visit(child);
     };
     await visit(node);
 
     // An icon or a brand placeholder picture is artwork, not a component the block is made of.
+    // A block's own private parts count: a block may be made of them alone (Bottom bar).
     const composed = [...nested].some(
-      (n) => !n.startsWith('Icon/') && !n.startsWith('Placeholder / ') && !n.startsWith('_'),
+      (n) => !n.startsWith('Icon/') && !n.startsWith('Placeholder / '),
     );
     components.push({
       name: node.name,
