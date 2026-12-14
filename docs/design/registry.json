@@ -510,12 +510,12 @@
       "page": "Button",
       "id": "437:1992",
       "key": "06b888e4c2eeba60c0926526e4a7d66ce1b5427d",
-      "variants": 30,
+      "variants": 45,
       "properties": {
         "Label": "text",
         "Show icon": "boolean",
         "Icon": "instance_swap",
-        "Tone": ["text", "light"],
+        "Tone": ["text", "light", "surface"],
         "Size": ["sm", "md", "lg"],
         "State": ["default", "pressed", "focused", "disabled", "loading"]
       },
@@ -545,7 +545,7 @@
         "name": "FoxChip",
         "path": "packages/core_ui/lib/src/chip.dart"
       },
-      "usedIn": ["customer/Home"]
+      "usedIn": []
     },
     {
       "name": "Option chip",
@@ -1162,7 +1162,7 @@
       ],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": []
     },
     {
       "name": "_Title underline",
@@ -1311,6 +1311,22 @@
       "usedIn": ["customer/Home"]
     },
     {
+      "name": "Restaurant list",
+      "kind": "block",
+      "page": "Blocks · Sections",
+      "id": "827:8501",
+      "key": "ec35d34f72523124f49b7bab1f5dc769fb2abe83",
+      "variants": 2,
+      "properties": {
+        "Show strip": "boolean",
+        "State": ["default", "empty"]
+      },
+      "nested": ["Chip", "Full-page message", "Restaurant card", "Section header", "Status strip"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Home"]
+    },
+    {
       "name": "Banner",
       "kind": "block",
       "page": "Blocks · Cards",
@@ -1454,7 +1470,7 @@
       "nested": ["Pressable card"],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": []
     },
     {
       "name": "_Restaurant card content",
@@ -1777,7 +1793,7 @@
       "nested": [
         "Body",
         "Button",
-        "Fox / scene / locate",
+        "Fox / scene / update",
         "Heading",
         "Loading indicator",
         "Text button"
