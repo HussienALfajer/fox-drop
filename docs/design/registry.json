@@ -851,6 +851,35 @@
       "usedIn": ["Time-of-day section"]
     },
     {
+      "name": "_Bottom bar wave",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "712:36023",
+      "key": "9a37e29d4eb2eb1d3ddff3119fb59fda4dbf4121",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Bottom bar"]
+    },
+    {
+      "name": "_Bottom bar tab",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "712:36106",
+      "key": "1677eb5073407fb1869f925e9d069b5143691a4d",
+      "variants": 20,
+      "properties": {
+        "Tab": ["search", "orders", "home", "favourites", "account"],
+        "State": ["default", "pressed", "focused", "chosen"]
+      },
+      "nested": ["Focus ring", "Label"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Bottom bar"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -1042,12 +1071,12 @@
       "page": "Basics",
       "id": "561:3387",
       "key": "10357341bd5894dbba9d6897117795ce89ebe000",
-      "variants": 2,
-      "properties": { "Shape": ["box", "pill"] },
+      "variants": 4,
+      "properties": { "Shape": ["box", "pill"], "Tone": ["default", "on-selected"] },
       "nested": [],
       "status": "draft",
       "code": null,
-      "usedIn": []
+      "usedIn": ["_Bottom bar tab"]
     },
     {
       "name": "Scrim",

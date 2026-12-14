@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (156 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (147 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Restaurant card|Active-order card|Bottom bar|Home header)( > |$)/,
+    /(^|> )(Restaurant card|Active-order card|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -133,8 +133,13 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Bottom bar|Home header)( > |$)/,
+    /^(Restaurant card|Active-order card|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
+  ],
+  [
+    /^absolute$/,
+    /^Bottom bar > Chosen=[^>]+ > wave$/,
+    'the wave lies under the five tabs and moves with none of them (owner, 2026-12-14)',
   ],
   [
     /^radius-shape$/,
@@ -182,7 +187,7 @@ fox.allow = [
   ],
   [
     /^(loose-vector|board-loose-shape|no-auto-layout|size-unbound|stroke-unbound)$/,
-    /(Bottom bar > (halo|body) > shape|> underline)$/,
+    /(^_Bottom bar wave( > (halo|body))?|> underline)$/,
     "drawn shapes of the approved study: the bottom bar's wave around each tab and the hand-drawn line under a time-of-day title (owner, 2026-12-10)",
   ],
   [
@@ -213,6 +218,12 @@ fox.allow = [
     /^prop-unused$/,
     /^Status strip > Show action$/,
     'a pressed, focused or retrying link is always shown: those states exist only with the link',
+  ],
+  [
+    /^states-missing$/,
+    /^_Bottom bar tab$/,
+    'a tab of the bottom bar is always there to press',
+    /^disabled$/,
   ],
   [
     /^states-missing$/,
@@ -374,10 +385,16 @@ fox.contrastAllow = [
     'the white ring of an ad dot to come on the orange top, as approved (rules.md, "Components")',
   ],
   [
+    /^outline color\/text\/on-selected$/,
+    /bg\/canvas$/,
+    /^Focus ring$/,
+    'the on-selected ring is for a canvas circle that sits on the selected colour: it is read against the selected ground around it (owner, 2026-12-14)',
+  ],
+  [
     /color\/text\/on-selected$/,
     /^/,
-    /^Bottom bar$/,
-    "the tab's name sits on the bar's blue body, a vector the lint does not see under it",
+    /^(Bottom bar|_Bottom bar tab)$/,
+    "the chosen tab's name sits on the bar's blue body, drawn by the private wave the lint does not see under it",
   ],
   [
     /^outline color\/bg\/(surface|canvas)$/,
