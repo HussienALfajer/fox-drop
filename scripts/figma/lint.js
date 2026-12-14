@@ -18,14 +18,6 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (28 on
-  // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
-  // an instance and removes this entry.
-  [
-    /^block-drawn$/,
-    /(^|> )(Home header)( > |$)/,
-    'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
-  ],
   [
     /^paint-not-solid$/,
     /> (photo[^>]*|placeholder image|cover|thumb|banner · [^>]+)$/,
@@ -132,9 +124,9 @@ fox.allow = [
     /^GRADIENT_LINEAR$/,
   ],
   [
-    /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Home header)( > |$)/,
-    'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
+    /^(absolute|size-unbound)$/,
+    /^_Home header content > State=[^>]+ > ((header > bell|row > button) > Count badge|Fox \/ scene \/ [^>]+|scene > room for the fox)$/,
+    'the count sits on the bell corner, and the fox of the time of day stands at the start of the greeting and steps out of the orange below it, so the text keeps a fixed room beside it (owner, 2026-12-10)',
   ],
   [
     /^absolute$/,
@@ -153,8 +145,8 @@ fox.allow = [
   ],
   [
     /^radius-shape$/,
-    /^Home header > State=[^>]+( > bar)?$/,
-    'the orange top of Home is square on the screen edges and rounds its bottom end corner, as approved (owner, 2026-12-08)',
+    /^Hero > Top=[^>]+$/,
+    'the orange top of Home is square on the screen edges and rounds one bottom corner, as approved (owner, 2026-12-08)',
   ],
   [
     /^radius-shape$/,
@@ -173,7 +165,7 @@ fox.allow = [
     'at the top of the screen the strip runs up under the phone status bar, which is 28 high',
     /^paddingTop=28$/,
   ],
-  [/^prop-unused$/, /^Home header > Show count$/, 'a guest has no notifications to count'],
+  [/^prop-unused$/, /^_Home header content > Show count$/, 'a guest has no notifications to count'],
   [
     /^prop-unused$/,
     /^_Restaurant card content > (Show tag|Show rating|Few ratings)$/,
@@ -186,7 +178,7 @@ fox.allow = [
   ],
   [
     /^size-jump$/,
-    /^Home header > /,
+    /^(Home header|_Home header content) > /,
     'an offer grows the top of Home and the collapsed top keeps only the search and the categories',
   ],
   [
@@ -399,12 +391,6 @@ fox.contrastAllow = [
     'card and field outlines are decorative: the fill separates the surface',
   ],
   [/^/, /^/, /^_Slot$/, 'a slot shows placeholder content'],
-  [
-    /^outline color\/bg\/surface$/,
-    /bg\/brand$/,
-    /^Home header$/,
-    'the white ring of an ad dot to come on the orange top, as approved (rules.md, "Components")',
-  ],
   [
     /^outline color\/text\/on-selected$/,
     /bg\/canvas$/,
