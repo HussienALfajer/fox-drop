@@ -18,12 +18,12 @@ fox.allow = [
     'the fox library is traced artwork: raw colours and free shapes, one look in both modes',
   ],
   [/./, /_Slot/, 'a slot is a free content area'],
-  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (147 on
+  // TEMPORARY: the drawings in the blocks drawn before the zero-exception rule (98 on
   // 2026-12-14; 305 once a painted root counts too). The Blocks review turns each into
   // an instance and removes this entry.
   [
     /^block-drawn$/,
-    /(^|> )(Restaurant card|Active-order card|Home header)( > |$)/,
+    /(^|> )(Restaurant card|Home header)( > |$)/,
     'TEMPORARY known list: drawn before the zero-exception rule (owner, 2026-12-13); cleared by the Blocks review',
   ],
   [
@@ -133,8 +133,13 @@ fox.allow = [
   ],
   [
     /^(absolute|no-auto-layout|size-unbound)$/,
-    /^(Restaurant card|Active-order card|Home header)( > |$)/,
+    /^(Restaurant card|Home header)( > |$)/,
     'a Home block is built exactly as its approved study (rules.md, "Components"): the logo tile, the heart, the tags, the fox and the badges lie over the layout where the study drew them, at its sizes (owner, 2026-12-10)',
+  ],
+  [
+    /^absolute$/,
+    /^Active-order card > Stage=[^>]+ > fox$/,
+    'the fox stands at the start of the card and rises above its top edge, outside the card that clips its content (owner, 2026-12-14)',
   ],
   [
     /^absolute$/,
@@ -204,6 +209,11 @@ fox.allow = [
   [/^matrix-gap$/, /^Status badge$/, 'solid exists for danger and neutral only'],
   [
     /^matrix-gap$/,
+    /^Active-order card$/,
+    'a rating step lies still on the card: it is not pressed or focused, its buttons are (owner, 2026-12-14)',
+  ],
+  [
+    /^matrix-gap$/,
     /^Carousel dots$/,
     'the current dot is one of the dots: Active never passes Count',
   ],
@@ -218,6 +228,12 @@ fox.allow = [
     /^prop-unused$/,
     /^Status strip > Show action$/,
     'a pressed, focused or retrying link is always shown: those states exist only with the link',
+  ],
+  [
+    /^states-missing$/,
+    /^Active-order card$/,
+    'the card always opens tracking: it is never disabled',
+    /^disabled$/,
   ],
   [
     /^states-missing$/,
@@ -389,6 +405,12 @@ fox.contrastAllow = [
     /bg\/canvas$/,
     /^Focus ring$/,
     'the on-selected ring is for a canvas circle that sits on the selected colour: it is read against the selected ground around it (owner, 2026-12-14)',
+  ],
+  [
+    /^icon color\/text\/on-selected$/,
+    /bg\/canvas$/,
+    /^_Active-order card content$/,
+    'the content of the active-order card lies on the dark card, which the lint does not see under the private part',
   ],
   [
     /color\/text\/on-selected$/,
