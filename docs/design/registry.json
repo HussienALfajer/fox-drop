@@ -812,6 +812,19 @@
       "usedIn": ["Item tile"]
     },
     {
+      "name": "_Order-again card content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "683:30599",
+      "key": "f690b4954762e24d1da623a9436d7cc2b850cf04",
+      "variants": 3,
+      "properties": { "Kind": ["default", "reordering", "closed"] },
+      "nested": ["Button", "Divider", "Heading", "Label", "Status badge", "Tag", "Thumb"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Order-again card"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -870,7 +883,7 @@
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": ["Cart line", "Item row", "Item tile"]
+      "usedIn": ["Cart line", "Item row", "Item tile", "Order-again card"]
     },
     {
       "name": "Meter",
