@@ -15,6 +15,7 @@ const fox = {
   files: {
     tokens: 'LCy5hh5ij5U7tRqkfbOXRz', // «Fox Drop · Tokens»
     components: 'vKMlX1o9BY9AF6Rc4AKvKT', // «Fox Drop · Components»
+    brand: 'Sk9IduuewVM04FOhupuHzn', // «Fox Drop · Brand»
   },
   // The mode ids of the collection `Color`.
   modes: { light: '58:1', dark: '58:2' },
