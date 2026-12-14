@@ -85,7 +85,7 @@ fox.allow = [
   [
     /^absolute$/,
     /^_Banner content > Kind=[^>]+ > photo > (tag|action)$/,
-    'the tag sits on the top end corner of the banner picture and the action on its bottom start corner, twelve in from the edges (owner, Blocks review)',
+    'the tag lies flush in the top start corner of the banner picture and the action twelve in from its bottom end corner: what is read at the start, what acts at the end (owner, 2026-12-14)',
   ],
   [
     /^opacity$/,
@@ -126,17 +126,17 @@ fox.allow = [
   [
     /^(absolute|size-unbound)$/,
     /^_Home header content > State=[^>]+ > ((header > bell|row > button) > Count badge|Fox \/ scene \/ [^>]+|scene > room for the fox)$/,
-    'the count sits on the bell corner, and the fox of the time of day stands at the start of the greeting and steps out of the orange below it, so the text keeps a fixed room beside it (owner, 2026-12-10)',
+    'the count sits on the bell corner, and the fox of the time of day stands at the end, clear of the greeting that starts at the right, and steps out of the orange below it, so the text keeps a fixed room beside it (owner, 2026-12-10)',
   ],
   [
     /^absolute$/,
     /^Active-order card > Stage=[^>]+ > fox$/,
-    'the fox stands at the start of the card and rises above its top edge, outside the card that clips its content (owner, 2026-12-14)',
+    'the fox stands at the end of the card, clear of the text that starts at the right, and rises above its top edge, outside the card that clips its content (owner, 2026-12-14)',
   ],
   [
     /^absolute$/,
     /^_Restaurant card content > Status=[^>]+ > (photo > (cover|favourite|tag|state)|logo)$/,
-    'the cover fills the photo, the heart and the one badge lie on its corners (closed and no-delivery centred, owner, 2026-12-14), and the logo tile sits across the photo edge at the start (owner, 2026-12-14)',
+    'the cover fills the photo, the heart lies on its top end corner and the one badge flush in its top start corner (closed and no-delivery centred, owner, 2026-12-14), and the logo tile sits across the photo edge at the start (owner, 2026-12-14)',
   ],
   [
     /^absolute$/,
