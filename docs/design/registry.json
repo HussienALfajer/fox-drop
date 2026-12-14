@@ -754,6 +754,32 @@
       "usedIn": ["Cart layer"]
     },
     {
+      "name": "_Cart line content",
+      "kind": "private",
+      "page": "Blocks",
+      "id": "660:26761",
+      "key": "cc75fa199eadd676e72dba5c33576f4466860443",
+      "variants": 3,
+      "properties": {
+        "Show options": "boolean",
+        "Kind": ["line", "unavailable", "price-changed"]
+      },
+      "nested": [
+        "Body",
+        "Button",
+        "Icon/alert",
+        "Icon/trash",
+        "Label",
+        "Outline button",
+        "Quantity stepper",
+        "Thumb",
+        "Title"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["Cart line"]
+    },
+    {
       "name": "Card",
       "kind": "core",
       "page": "Card",
@@ -772,7 +798,7 @@
       "nested": ["Icon/check", "Link", "Step badge", "_Slot"],
       "status": "coded",
       "code": { "name": "FoxCard", "path": "packages/core_ui/lib/src/card.dart" },
-      "usedIn": []
+      "usedIn": ["Cart line"]
     },
     {
       "name": "Number card",
@@ -802,17 +828,17 @@
       "page": "Card",
       "id": "563:2955",
       "key": "7e569b82d45cdf456860b3baaa8089821fc81c2f",
-      "variants": 16,
+      "variants": 24,
       "properties": {
         "Content": "instance_swap",
         "Inset": ["flush", "md"],
-        "Tone": ["surface", "dark"],
+        "Tone": ["surface", "dark", "clear"],
         "State": ["default", "pressed", "focused", "disabled"]
       },
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
       "code": null,
-      "usedIn": []
+      "usedIn": ["Cart line"]
     },
     {
       "name": "Meter",
