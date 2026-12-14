@@ -33,7 +33,10 @@ final _enums = <String, Map<String, List<Enum>>>{
     'Tone': FoxStatusBadgeTone.values,
   },
   'FoxTag': {'Tone': FoxTagTone.values},
-  'FoxStatusStrip': {'Tone': FoxStatusStripTone.values},
+  'FoxStatusStrip': {
+    'Tone': FoxStatusStripTone.values,
+    'Placement': FoxStatusStripPlacement.values,
+  },
   'FoxCard': {'Size': FoxCardSize.values, 'Tone': FoxCardTone.values},
   'FoxNumberCard': {
     'Size': FoxNumberCardSize.values,

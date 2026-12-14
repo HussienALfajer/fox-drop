@@ -8,6 +8,11 @@ import 'generated/fox_icons.dart';
 /// The tones of [FoxStatusStrip] (docs/design/06-components.md, "Badges").
 enum FoxStatusStripTone { danger, warning, success, neutral }
 
+/// Where [FoxStatusStrip] sits: `inline` in the page with the buttons'
+/// shape, `top` across the screen's full width from under the status bar,
+/// square (rules.md, "A message strip is the library Status strip").
+enum FoxStatusStripPlacement { inline, top }
+
 /// The registry's «Status strip»: a message about the whole screen or order,
 /// full width in the buttons' shape. The icon follows the tone: a check for
 /// `success`, the alert icon for the others. An optional [action] at the
@@ -17,6 +22,7 @@ class FoxStatusStrip extends StatelessWidget {
     super.key,
     required this.message,
     required this.tone,
+    this.placement = FoxStatusStripPlacement.inline,
     this.action,
     this.onAction,
   }) : assert(
@@ -26,6 +32,7 @@ class FoxStatusStrip extends StatelessWidget {
 
   final String message;
   final FoxStatusStripTone tone;
+  final FoxStatusStripPlacement placement;
 
   /// The action's label, shown when not null («Show action»).
   final String? action;
@@ -51,7 +58,12 @@ class FoxStatusStrip extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: foxBoxRadiusDirectional(FoxRadius.radiusSm),
+          borderRadius: switch (placement) {
+            FoxStatusStripPlacement.inline => foxBoxRadiusDirectional(
+              FoxRadius.radiusSm,
+            ),
+            FoxStatusStripPlacement.top => null,
+          },
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.only(

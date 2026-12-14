@@ -5,8 +5,8 @@ import 'fox_box_shape.dart';
 import 'fox_icon.dart';
 import 'generated/fox_icons.dart';
 
-/// The sides of [FoxThumb]: 48, 64 and 96.
-enum FoxThumbSize { sm, md, lg }
+/// The sides of [FoxThumb]: 48, 64, 96 and 108.
+enum FoxThumbSize { sm, md, lg, xl }
 
 /// The registry's «Thumb»: the small picture of a thing (a dish, a
 /// restaurant) in the cards' shape with no ember (06-components.md,
@@ -25,6 +25,7 @@ class FoxThumb extends StatelessWidget {
       FoxThumbSize.sm => (FoxSize.size48, FoxSize.size20),
       FoxThumbSize.md => (FoxSize.size64, FoxSize.size24),
       FoxThumbSize.lg => (FoxSize.size96, FoxSize.size24),
+      FoxThumbSize.xl => (FoxSize.size108, FoxSize.size24),
     };
     return SizedBox.square(
       dimension: side,

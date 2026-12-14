@@ -23,6 +23,11 @@ void main() {
       expect(tester.getSize(find.byType(FoxThumb)), const Size.square(64));
     });
 
+    testWidgets('the extra large thumb is 108', (tester) async {
+      await pumpFox(tester, const FoxThumb(size: FoxThumbSize.xl));
+      expect(tester.getSize(find.byType(FoxThumb)), const Size.square(108));
+    });
+
     testWidgets('its square corner sits at the bottom end', (tester) async {
       await pumpFox(tester, const FoxThumb());
       final radius = _decoration(
