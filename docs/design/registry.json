@@ -293,6 +293,240 @@
       "usedIn": []
     },
     {
+      "name": "Icon/wallet",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1355",
+      "key": "4d41e9e11111d1478d398d237dc148962b772034",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/ticket",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1358",
+      "key": "6fe582ebbedb3b7f6f5f304a8e25ce1599d3c800",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/notes",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1361",
+      "key": "fe3c31cdf2e852e8843651ce509a8fe8c240400b",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/receipt",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1364",
+      "key": "f5152b129a18a09390c930dcf78e9783feedc3b9",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/gps",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1367",
+      "key": "42efc4b5d2211f1e1c6d8e710fd2741c1b1d120c",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/shop",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1370",
+      "key": "bcd86d894a5d20300b96141fc5cddea7743e9e4b",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/cutlery",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1373",
+      "key": "3d7219e66c1e9ca74821d55374a1e48ee98a6e5b",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/price-match",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1376",
+      "key": "9f2f92fdf008492d301a7f7dfa7afbb5f0c42e01",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/report",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1379",
+      "key": "830d748c66979e5a1217f96860e0b1b80f081ad0",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/alarm",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1382",
+      "key": "22147b060acb48061ec4479aa3544d6ede7656df",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/distance",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1385",
+      "key": "064576e773ee397f2be910a46ccd918559ed6ceb",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/star",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1388",
+      "key": "4ecdcec99c5017fb734ca8b9175b244792177d6b",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/bell",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1391",
+      "key": "af0d5d485c40bf0fb94a43616dc598c7df16edfb",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/copy",
+      "kind": "core",
+      "page": "Icons",
+      "id": "256:1394",
+      "key": "aa09b1bffa5b57a8f17c9d7b83d59560061cbc33",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/star-filled",
+      "kind": "core",
+      "page": "Icons",
+      "id": "258:1355",
+      "key": "3445085cc6f9143e3c19c455615c256d21205b20",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/heart-filled",
+      "kind": "core",
+      "page": "Icons",
+      "id": "258:1358",
+      "key": "f1ebe6019ef18d1408bff9ee852aa44b647a8e96",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/dish",
+      "kind": "core",
+      "page": "Icons",
+      "id": "689:2010",
+      "key": "2fc13a4a7e6ca5d6d496b997a8b1a8ade6d45003",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Icon/update",
+      "kind": "core",
+      "page": "Icons",
+      "id": "854:2051",
+      "key": "0ee77fa10fc62cdaf7190bf0da0ce1bea472523f",
+      "variants": 1,
+      "properties": {},
+      "nested": [],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
       "name": "Heading",
       "kind": "core",
       "page": "Text",
@@ -442,7 +676,7 @@
         "name": "FoxIconButton",
         "path": "packages/core_ui/lib/src/icon_button.dart"
       },
-      "usedIn": []
+      "usedIn": ["customer/Restaurant"]
     },
     {
       "name": "Link",
@@ -545,7 +779,7 @@
         "name": "FoxChip",
         "path": "packages/core_ui/lib/src/chip.dart"
       },
-      "usedIn": []
+      "usedIn": ["customer/Restaurant"]
     },
     {
       "name": "Option chip",
@@ -695,7 +929,7 @@
         "name": "FoxStatusStrip",
         "path": "packages/core_ui/lib/src/status_strip.dart"
       },
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "Ribbon",
@@ -711,6 +945,22 @@
       "status": "approved",
       "code": null,
       "usedIn": []
+    },
+    {
+      "name": "Snackbar",
+      "kind": "core",
+      "page": "Badge",
+      "id": "866:6278",
+      "key": "2577bfd775e2d62c3c7c12f1e4ebdf9b490b32f5",
+      "variants": 3,
+      "properties": {
+        "Show action": "boolean",
+        "Tone": ["success", "danger", "neutral"]
+      },
+      "nested": ["Body", "Icon/alert", "Icon/check", "Text button"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Restaurant"]
     },
     {
       "name": "Search field",
@@ -731,7 +981,7 @@
         "name": "FoxSearchField",
         "path": "packages/core_ui/lib/src/search_field.dart"
       },
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "Text field",
@@ -747,10 +997,11 @@
         "Show helper": "boolean",
         "Error": "text",
         "Value": "text",
+        "Show chevron": "boolean",
         "Lines": ["single", "multi"],
         "State": ["default", "focused", "disabled", "filled", "error"]
       },
-      "nested": [],
+      "nested": ["Icon/chevron-down"],
       "status": "coded",
       "code": {
         "name": "FoxTextField",
@@ -821,7 +1072,7 @@
       "page": "Card",
       "id": "99:84",
       "key": "10a96ff38f32788b2c9978954b45f2d2aad3302e",
-      "variants": 8,
+      "variants": 12,
       "properties": {
         "Title": "text",
         "Show header": "boolean",
@@ -829,7 +1080,7 @@
         "Show action": "boolean",
         "Content": "instance_swap",
         "Size": ["md", "lg"],
-        "Tone": ["surface", "selected", "dark", "danger"]
+        "Tone": ["surface", "selected", "dark", "danger", "warning", "neutral"]
       },
       "nested": ["Icon/check", "Link", "Step badge", "_Slot"],
       "status": "coded",
@@ -845,7 +1096,7 @@
       "page": "Card",
       "id": "99:121",
       "key": "7951c3d7cb8bab4ab77d2d324544d5f977454b56",
-      "variants": 6,
+      "variants": 9,
       "properties": {
         "Caption": "text",
         "Value": "text",
@@ -853,10 +1104,15 @@
         "Show unit": "boolean",
         "Note": "text",
         "Show note": "boolean",
-        "Size": ["md", "lg"],
+        "Show caption": "boolean",
+        "Show icon": "boolean",
+        "Icon": "instance_swap",
+        "Show value": "boolean",
+        "Show tag": "boolean",
+        "Size": ["sm", "md", "lg"],
         "Tone": ["surface", "dark", "danger"]
       },
-      "nested": [],
+      "nested": ["Icon/star-filled", "Tag"],
       "status": "coded",
       "code": {
         "name": "FoxNumberCard",
@@ -879,6 +1135,21 @@
       },
       "nested": ["Focus ring", "_Slot"],
       "status": "draft",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Coupon",
+      "kind": "core",
+      "page": "Card",
+      "id": "863:1427",
+      "key": "c5b9941e0413e1d36e640eded5072333da911af0",
+      "variants": 4,
+      "properties": {
+        "State": ["default", "pressed", "focused", "copied"]
+      },
+      "nested": ["Focus ring", "Icon/check", "Icon/copy", "Label", "Title"],
+      "status": "approved",
       "code": null,
       "usedIn": []
     },
@@ -958,7 +1229,7 @@
       "nested": [],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "Loading indicator",
@@ -982,9 +1253,10 @@
       "page": "Basics",
       "id": "99:184",
       "key": "c85daf52552f1af4ab0237875c1f9888199bd1fe",
-      "variants": 2,
+      "variants": 4,
       "properties": {
-        "Kind": ["solid", "dashed"]
+        "Kind": ["solid", "dashed"],
+        "Direction": ["horizontal", "vertical"]
       },
       "nested": [],
       "status": "coded",
@@ -1059,7 +1331,7 @@
       "nested": [],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "Sheet",
@@ -1276,6 +1548,41 @@
       "usedIn": []
     },
     {
+      "name": "Restaurant header",
+      "kind": "block",
+      "page": "Blocks · Headers",
+      "id": "874:24928",
+      "key": "5ded7677290b74d9b867d94332c5d7cab9444876",
+      "variants": 4,
+      "properties": {
+        "Show coupon": "boolean",
+        "Show free delivery": "boolean",
+        "Show test": "boolean",
+        "Show search": "boolean",
+        "State": ["open", "closing-soon", "busy-mode", "blocked"]
+      },
+      "nested": [
+        "Body",
+        "Coupon",
+        "Free-delivery note",
+        "Heading",
+        "Icon button",
+        "Icon/alert",
+        "Icon/clock",
+        "Label",
+        "Number card",
+        "Outline button",
+        "Restaurant receipt",
+        "Restaurant state card",
+        "Search field",
+        "Tag",
+        "Thumb"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Restaurant"]
+    },
+    {
       "name": "Home section",
       "kind": "block",
       "page": "Blocks · Sections",
@@ -1325,6 +1632,22 @@
       "status": "approved",
       "code": null,
       "usedIn": ["customer/Home"]
+    },
+    {
+      "name": "Menu section",
+      "kind": "block",
+      "page": "Blocks · Sections",
+      "id": "872:15203",
+      "key": "90c1e3b89ed5ae1f0c2feee74dd47963c8540d05",
+      "variants": 4,
+      "properties": {
+        "Layout": ["tiles", "rows"],
+        "State": ["default", "blocked"]
+      },
+      "nested": ["Item row", "Item tile", "Section header"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Restaurant"]
     },
     {
       "name": "Banner",
@@ -1507,6 +1830,119 @@
       "usedIn": []
     },
     {
+      "name": "_Restaurant receipt content",
+      "kind": "private",
+      "page": "Blocks · Cards",
+      "id": "867:34693",
+      "key": "48d83b4978135b5b71093a17f8d9dcb69820b721",
+      "variants": 2,
+      "properties": {
+        "State": ["default", "no-delivery"]
+      },
+      "nested": [
+        "Body",
+        "Divider",
+        "Icon/alarm",
+        "Icon/chevron-left",
+        "Icon/price-match",
+        "Icon/report",
+        "Icon/scooter",
+        "Icon/wallet",
+        "Label",
+        "Title"
+      ],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Restaurant receipt",
+      "kind": "block",
+      "page": "Blocks · Cards",
+      "id": "867:34808",
+      "key": "9d18b63459a12cd9b98e646d0cae94ea6183710b",
+      "variants": 2,
+      "properties": {
+        "State": ["default", "no-delivery"]
+      },
+      "nested": ["Card"],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "_Restaurant state content",
+      "kind": "private",
+      "page": "Blocks · Cards",
+      "id": "868:34760",
+      "key": "65e043d4b6a2b244ca148148c4383199da561c2c",
+      "variants": 7,
+      "properties": {
+        "State": [
+          "busy",
+          "paused",
+          "closed",
+          "holiday",
+          "no-delivery",
+          "ordering-stopped",
+          "platform-closed"
+        ]
+      },
+      "nested": ["Body", "Fox / head / asleep", "Fox / head / sorry", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Restaurant state card",
+      "kind": "block",
+      "page": "Blocks · Cards",
+      "id": "868:34851",
+      "key": "059b55c7fa8c6754dc3051364fa8668f530825fd",
+      "variants": 7,
+      "properties": {
+        "State": [
+          "busy",
+          "paused",
+          "closed",
+          "holiday",
+          "no-delivery",
+          "ordering-stopped",
+          "platform-closed"
+        ]
+      },
+      "nested": ["Card"],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "_Free-delivery note content",
+      "kind": "private",
+      "page": "Blocks · Cards",
+      "id": "868:34852",
+      "key": "90b9557a48ef9cf4a9a7dbfef9b3ca775a39355e",
+      "variants": 1,
+      "properties": {},
+      "nested": ["Body", "Fox / head / happy", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
+      "name": "Free-delivery note",
+      "kind": "block",
+      "page": "Blocks · Cards",
+      "id": "868:34880",
+      "key": "23021680b9bed076ebe11399edeb289d8d50cd33",
+      "variants": 1,
+      "properties": {},
+      "nested": ["Card"],
+      "status": "approved",
+      "code": null,
+      "usedIn": []
+    },
+    {
       "name": "Category tile",
       "kind": "block",
       "page": "Blocks · Items",
@@ -1670,7 +2106,7 @@
       "nested": ["Dock"],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "_Cart layer content",
@@ -1740,19 +2176,41 @@
       "usedIn": ["customer/Home"]
     },
     {
+      "name": "Restaurant top bar",
+      "kind": "core",
+      "page": "Blocks · Bars",
+      "id": "899:8980",
+      "key": "68b960a2858aa878b445975b77bffe504b207698",
+      "variants": 4,
+      "properties": {
+        "State": ["open", "closing-soon", "busy-mode", "blocked"]
+      },
+      "nested": ["Icon button", "Label", "Thumb", "Title"],
+      "status": "approved",
+      "code": null,
+      "usedIn": ["customer/Restaurant"]
+    },
+    {
       "name": "Bottom sheet",
       "kind": "block",
       "page": "Blocks · Sheets",
       "id": "402:13190",
       "key": "bd40e59951d62a20525b6e72fc373ab5dadee9ed",
-      "variants": 3,
+      "variants": 6,
       "properties": {
-        "Kind": ["sign-in", "account-status", "far-pin"]
+        "Kind": [
+          "sign-in",
+          "account-status",
+          "far-pin",
+          "price-parity",
+          "price-report",
+          "other-cart"
+        ]
       },
       "nested": ["Sheet"],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     },
     {
       "name": "_Bottom sheet content",
@@ -1760,9 +2218,16 @@
       "page": "Blocks · Sheets",
       "id": "623:15463",
       "key": "48675b18e52a45694c1e379d39ae4c11a042fe8c",
-      "variants": 3,
+      "variants": 6,
       "properties": {
-        "Kind": ["sign-in", "account-status", "far-pin"]
+        "Kind": [
+          "sign-in",
+          "account-status",
+          "far-pin",
+          "price-parity",
+          "price-report",
+          "other-cart"
+        ]
       },
       "nested": [
         "Body",
@@ -1770,8 +2235,11 @@
         "Fox / scene / sign-in",
         "Heading",
         "Icon/pin",
+        "Label",
         "Outline button",
-        "Text button"
+        "Text button",
+        "Text field",
+        "Title"
       ],
       "status": "approved",
       "code": null,
@@ -1800,7 +2268,7 @@
       ],
       "status": "approved",
       "code": null,
-      "usedIn": ["customer/Home"]
+      "usedIn": ["customer/Home", "customer/Restaurant"]
     }
   ],
   "tokens": {
@@ -1831,7 +2299,19 @@
           "palette/green/50": "77f7d2f827047c77d5bcf4da0a9470e0cf51a16c",
           "palette/green/700": "ac2fe906f13f0ae772acbf2678eaa49dbaca9e7d",
           "palette/green/300": "3f566867f3a1d323107613ac552b4d0460f7ea0e",
-          "palette/green/950": "95dd3cbbcb823bfa73d2567107b3681d39b62698"
+          "palette/green/950": "95dd3cbbcb823bfa73d2567107b3681d39b62698",
+          "palette/shade/50": "fc10c7e2afa3053ef76cc7c07658fa9c20d8ce43",
+          "palette/shade/70": "c7c331c6eb0aa3881c64f5d80a2dc96828058a6d",
+          "palette/yellow/100": "9e631e891c5938a177a24380efc316a403965e77",
+          "palette/yellow/900": "f5e9d78e47b988a9bd72666a028dd3fad726283b",
+          "palette/peach/100": "5d2ae9543c6cbae461d9c7bc2cf904efa4fd007b",
+          "palette/peach/900": "17f95265fc7b531a72c54261677c37671fb938b8",
+          "palette/ember/100": "786d0116a47d0aa7d5345ba79f6120e851cb2a49",
+          "palette/ember/900": "911eef280b53b745258ed3fbc3e6a5bd3681e53d",
+          "palette/sky/100": "041d2cc005d8212e2fe3f9f8b5a1bb9840437fae",
+          "palette/sky/900": "ff5394bcf2ca71800b1d7ddbd0c9e9920babcdcc",
+          "palette/sand/100": "c7abd395db4090ddf29640a01686eff543187c76",
+          "palette/grey/800": "bd7832b31ec6fc22cfc17179b6af8ceb947830a8"
         }
       },
       "Color": {
@@ -1865,7 +2345,14 @@
           "color/border/selected": "7dec58f0e34f9817b0c1f49831ad69eb1b57e9d7",
           "color/border/danger": "a727d3f0fa27d28b3bbba3fd41c8004b7c3124a1",
           "color/icon/default": "0bd5ff001050f1239ae7f30cc95127a21647e0a1",
-          "color/icon/brand": "bd57a17e1641a0fa8575606a0f145743a65023af"
+          "color/icon/brand": "bd57a17e1641a0fa8575606a0f145743a65023af",
+          "color/bg/scrim": "07118742c17b510ac069fa11bbcbab71b62609a0",
+          "color/is-dark": "4af6d20ad47929148fc00eebcbaad9d31247108f",
+          "color/bg/meal-breakfast": "3615fb224ab4f6f8c6272482ef3621f3ddd3c931",
+          "color/bg/meal-lunch": "4f1eab3b47e17055d29611e3b1362cb46f0f7d59",
+          "color/bg/meal-dinner": "d4e6a1b74dfccffca722f0d489508ca6808e2615",
+          "color/bg/meal-night": "80364181fe8e248122ab702395e17c46127aa2a8",
+          "color/bg/neutral-subtle": "3880162086b478c00ef58a4df5e8e2dabab2adbb"
         }
       },
       "Scale": {
