@@ -679,7 +679,10 @@ fox.lint = async function (pageId) {
     else if (/^text\/(on-brand|on-danger|secondary)$/.test(glyph)) want = glyph;
     if (ember !== want) hit('icon-pair', node, glyph + ' + ' + ember, path);
     // In a screen the quiet pair is not used: a swapped icon keeps it by mistake (owner, 2026-12-10).
-    if (fox.screens && glyph === 'icon/default') hit('icon-quiet', node, '', path);
+    // The library's components are what the screens are made of, so it is checked there too; only
+    // the icon components themselves, on «Icons», carry it as their default (owner, 2026-12-15).
+    if ((fox.screens || figma.currentPage.name !== 'Icons') && glyph === 'icon/default')
+      hit('icon-quiet', node, '', path);
   };
 
   const walk = async (node, ctx) => {
