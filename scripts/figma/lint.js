@@ -140,6 +140,26 @@ fox.allow = [
   ],
   [
     /^absolute$/,
+    /^Restaurant header > State=[^>]+ > (back|heart|logo)$/,
+    'back and the heart float on the top corners of the cover, and the logo sits across its bottom edge at the start, as on the restaurant card (owner, 2026-12-15)',
+  ],
+  [
+    /^(absolute|size-unbound|stroke-unbound)$/,
+    /^Coupon > State=[^>]+ > perforation > (notch top|notch bottom|dash)$/,
+    'the ticket perforation: two notches cut into the edges and a dashed hairline between them (owner, 2026-12-15)',
+  ],
+  [
+    /^icon-pair$/,
+    /^Restaurant header > State=[^>]+ > .* > rating( > [^>]+)* > icon$/,
+    'the rating shows Icon/star-filled, a signature icon of two filled layers (06-icons.md)',
+  ],
+  [
+    /^size-jump$/,
+    /^Restaurant header > /,
+    'busy mode adds its warning line and a blocked restaurant its state card under the name',
+  ],
+  [
+    /^absolute$/,
     /^Bottom bar > Chosen=[^>]+ > wave$/,
     'the wave lies under the five tabs and moves with none of them (owner, 2026-12-14)',
   ],
@@ -352,6 +372,12 @@ fox.allow = [
 // (docs/design/06-tokens.md, "Contrast"). `what` is tested against "<kind> <role>", `where`
 // against the name of the component the layer belongs to.
 fox.contrastAllow = [
+  [
+    /^outline color\/text\/on-brand$/,
+    /bg\/brand$/,
+    /^Coupon$/,
+    'the dashed perforation of the ticket is a decoration in white on the orange, as approved (owner, 2026-12-15)',
+  ],
   [
     /^outline color\/text\/on-brand$/,
     /bg\/brand$/,
