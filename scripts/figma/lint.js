@@ -254,6 +254,17 @@ fox.allow = [
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
   [
     /^prop-unused$/,
+    /^Text field > Show chevron$/,
+    'a picker is one line only: the multi-line field has no chevron (owner, 2026-12-15)',
+  ],
+  [
+    /^states-missing$/,
+    /^Coupon$/,
+    'a coupon is shown only while its code applies, and a press always copies it: it is never disabled',
+    /^disabled$/,
+  ],
+  [
+    /^prop-unused$/,
     /^Status strip > Show action$/,
     'a pressed, focused or retrying link is always shown: those states exist only with the link',
   ],
