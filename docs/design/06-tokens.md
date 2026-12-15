@@ -24,7 +24,7 @@ Each variable carries its code name for the web (`var(--color-bg-canvas)`), Andr
 
 ### Palette
 
-Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black `#0E0E0E`. Neutrals: grey 900 `#1C1C1C`, grey 700 `#363636`, sand 200 `#EADFC9`, sand 300 `#E0D2B4`, sand 500 `#B8B2A6`, slate 500 `#5B6B8C`. Status, four steps each (50, the main step, 300, 950): red `#FDECEA` `#C4281C` `#FF8088` `#3A1216`; amber `#FFF1D0` `#9A5B00` `#F2B441` `#33250A`; green `#E5F4EA` `#1E7B3C` `#5CC98A` `#0F2A1A`. Meal times, the top of the time-of-day section (100 light, 900 dark): yellow `#FFEDB0` `#3A2E10`; peach `#FFDDBF` `#3D2617`; ember `#FFC09C` `#46200F`; sky `#C9D9F6` `#15233A` (owner, 2026-12-10).
+Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black `#0E0E0E`. Neutrals: grey 900 `#1C1C1C`, grey 800 `#262626`, grey 700 `#363636`, sand 100 `#F6EFE1`, sand 200 `#EADFC9`, sand 300 `#E0D2B4`, sand 500 `#B8B2A6`, slate 500 `#5B6B8C`. Status, four steps each (50, the main step, 300, 950): red `#FDECEA` `#C4281C` `#FF8088` `#3A1216`; amber `#FFF1D0` `#9A5B00` `#F2B441` `#33250A`; green `#E5F4EA` `#1E7B3C` `#5CC98A` `#0F2A1A`. Meal times, the top of the time-of-day section (100 light, 900 dark): yellow `#FFEDB0` `#3A2E10`; peach `#FFDDBF` `#3D2617`; ember `#FFC09C` `#46200F`; sky `#C9D9F6` `#15233A` (owner, 2026-12-10).
 
 ### Colour roles
 
@@ -38,6 +38,7 @@ Brand: ivory `#FFFAED`, orange `#FF6E31`, blue `#03428E`, white `#FFFFFF`, black
 | `bg/track`                                                   | sand 200                      | grey 700                      |
 | `bg/danger`                                                  | red 600                       | red 600                       |
 | `bg/danger-subtle`, `bg/warning-subtle`, `bg/success-subtle` | red 50, amber 50, green 50    | red 950, amber 950, green 950 |
+| `bg/neutral-subtle` (a neutral status ground, 2026-12-15)    | sand 100                      | grey 800                      |
 | `text/primary`                                               | blue                          | ivory                         |
 | `text/secondary`, `border/strong`, `icon/default`            | slate 500                     | sand 500                      |
 | `text/accent`, `border/accent`                               | blue                          | orange                        |

@@ -140,6 +140,36 @@ fox.allow = [
   ],
   [
     /^absolute$/,
+    /^Restaurant header > State=[^>]+ > (back|heart|logo)$/,
+    'back and the heart float on the top corners of the cover, and the logo sits across its bottom edge at the start, as on the restaurant card (owner, 2026-12-15)',
+  ],
+  [
+    /^(absolute|size-unbound|stroke-unbound)$/,
+    /^Coupon > State=[^>]+ > perforation > (notch top|notch bottom|dash)$/,
+    'the ticket perforation: two notches cut into the edges and a dashed hairline between them (owner, 2026-12-15)',
+  ],
+  [
+    /^absolute$/,
+    /^Coupon > State=focused > focus ring$/,
+    'the focus ring lies round the ticket, outside its edges, as on every pressable card',
+  ],
+  [
+    /^block-drawn$/,
+    /^Restaurant top bar > State=[^>]+$/,
+    'the bar stays pinned while the menu scrolls under it, so it lies on the canvas colour to hide what passes beneath (owner, 2026-12-15)',
+  ],
+  [
+    /^icon-pair$/,
+    /^Restaurant header > State=[^>]+ > .* > rating( > [^>]+)* > icon$/,
+    'the rating shows Icon/star-filled, a signature icon of two filled layers (06-icons.md)',
+  ],
+  [
+    /^size-jump$/,
+    /^Restaurant header > /,
+    'busy mode adds its warning line and a blocked restaurant its state card under the name',
+  ],
+  [
+    /^absolute$/,
     /^Bottom bar > Chosen=[^>]+ > wave$/,
     'the wave lies under the five tabs and moves with none of them (owner, 2026-12-14)',
   ],
@@ -222,6 +252,17 @@ fox.allow = [
   ],
   [/^prop-unused$/, /^Link > Show chevron$/, 'only a standalone link has an arrow'],
   [/^prop-unused$/, /^Status strip > Icon$/, 'the success strip always shows a check'],
+  [
+    /^prop-unused$/,
+    /^Text field > Show chevron$/,
+    'a picker is one line only: the multi-line field has no chevron (owner, 2026-12-15)',
+  ],
+  [
+    /^states-missing$/,
+    /^Coupon$/,
+    'a coupon is shown only while its code applies, and a press always copies it: it is never disabled',
+    /^disabled$/,
+  ],
   [
     /^prop-unused$/,
     /^Status strip > Show action$/,
@@ -352,6 +393,12 @@ fox.allow = [
 // (docs/design/06-tokens.md, "Contrast"). `what` is tested against "<kind> <role>", `where`
 // against the name of the component the layer belongs to.
 fox.contrastAllow = [
+  [
+    /^outline color\/text\/on-brand$/,
+    /bg\/brand$/,
+    /^Coupon$/,
+    'the dashed perforation of the ticket is a decoration in white on the orange, as approved (owner, 2026-12-15)',
+  ],
   [
     /^outline color\/text\/on-brand$/,
     /bg\/brand$/,
