@@ -149,6 +149,16 @@ fox.allow = [
     'the ticket perforation: two notches cut into the edges and a dashed hairline between them (owner, 2026-12-15)',
   ],
   [
+    /^absolute$/,
+    /^Coupon > State=focused > focus ring$/,
+    'the focus ring lies round the ticket, outside its edges, as on every pressable card',
+  ],
+  [
+    /^block-drawn$/,
+    /^Restaurant top bar > State=[^>]+$/,
+    'the bar stays pinned while the menu scrolls under it, so it lies on the canvas colour to hide what passes beneath (owner, 2026-12-15)',
+  ],
+  [
     /^icon-pair$/,
     /^Restaurant header > State=[^>]+ > .* > rating( > [^>]+)* > icon$/,
     'the rating shows Icon/star-filled, a signature icon of two filled layers (06-icons.md)',
