@@ -63,6 +63,7 @@ Measured on 2026-11-25: slices of 115 to 320 files took 250 to 440 requests in o
 - The Stop hook checks only the files the session edited since its last pass, in seconds: Prettier, the pinned `dart format` and ESLint per package. It never runs tests, builds, type checks or analyzers, and an untracked file nobody edited through the tools never starts it.
 - CI's filters skip all but Prettier and the instruction size check for a change of Markdown and `docs/` only (only the spec files a test reads count as code: `SPEC_FILES_READ_BY_TESTS` in `scripts/classify-changes.mjs`), and the Dart and Flutter parts for a change without Dart. On a pull request (owner, 2026-11-27) the `lint` and `e2e` jobs run only for a TypeScript change, the server's shards only for a change its tests read and the contract for any server change or what builds the Dart client (`ciJobs`), and Turborepo checks only the affected packages (`verify.mjs lint|e2e --affected=<base>`: `...[base]` plus each package whose `turbo.json` task reads a changed file outside it, `turboScope`; every package for a root manifest, lock, shared configuration or root script). On `main`, and for a change to the check engine (`CHECK_ENGINE`: `ci.yml`, `turbo.json`, `verify.mjs` and its scripts), every job runs on every package, forced, as before: what a pull request's narrower run misses, main catches.
 - `pnpm generate:api` skips its Dart half (the Java generator, `build_runner`, `dart format`) outside CI when the OpenAPI document and everything that builds the client are as its last full run in that checkout left them (`DART_CLIENT_INPUTS`); `--force` and CI always run it.
+- **Use it, too.** A change someone could see or feel in the server, the panel or the portal is run and used once before it is called done: the `/verify` skill (`node scripts/local-run.mjs`: its own Compose project, ports and data) starts the whole system and takes an order through its cycle with its ledger checked. It replaces no check above.
 - Money has property tests with fast-check (every journal balances per currency, rounding round-trips, a repeated request or timer job posts once); new money rules extend them.
 
 ## 6. Pull requests
@@ -110,7 +111,7 @@ Measured on 2026-11-25: slices of 115 to 320 files took 250 to 440 requests in o
   - `stop-check.mjs`: the light check of the files the session edited (§5), unless in the red phase; one line of result, timeout 60 s;
   - `session-end.mjs`: warns about uncommitted work.
 - **Agents:** `reviewer`, `security-reviewer`, `critic` (§6); the built-in agents for the rest.
-- **Skills:** `/spec`, `/slice-plan`, `/build-slice`, `/audit-phase`, `/db-migration`, `/deploy`.
+- **Skills:** `/spec`, `/slice-plan`, `/build-slice`, `/audit-phase`, `/db-migration`, `/deploy`, `/verify`.
 
 ## 11. Cadence
 
