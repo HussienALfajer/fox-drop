@@ -138,7 +138,7 @@ test('prints a receipt on the paper of its button', async ({ page }) => {
   await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
   const lines = [
     { currency: 'TRY', expected: '1234500', amount: '1230000', remaining: '4500' },
-    { currency: 'SYP', expected: '1250000000', amount: '1250000000', remaining: '0' },
+    { currency: 'SYP', expected: '1250000000', amount: '600000000', remaining: '650000000' },
   ];
   await page.route(`**/v1/admin/cash-desk/receipts/${receiptId}`, (route) =>
     route.fulfill({ json: { ...receipt, lines } }),
@@ -159,6 +159,8 @@ test('prints a receipt on the paper of its button', async ({ page }) => {
   const paper = await page.getByRole('article').boundingBox();
   const table = await page.getByRole('table').boundingBox();
   expect(table!.width).toBeLessThanOrEqual(paper!.width);
+  // A row never splits between two pages.
+  await expect(page.getByRole('row').last()).toHaveCSS('break-inside', 'avoid');
 });
 
 // AP §9.10.3 «زيارة ميدانية» (slice 2.19c): a field session opens with a

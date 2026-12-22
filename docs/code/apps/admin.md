@@ -164,7 +164,7 @@ The admin panel «لوحة الإدارة»: a static single-page app (architect
   `/cash-desk/receipts/$receiptId` shows a receipt with «طباعة 80 مم» and «طباعة A4»: `receipt-print.css` only sets the paper (named `@page`s chosen by the receipt's class) and prints the receipt alone, as a plain layout until the design (owner decision 2026-11-12).
   In print the receipt stays in the flow and the rest of the page is `display: none`: Chromium ignores `page` on a positioned box, so an `absolute` receipt printed on the browser's own paper (found 2026-12-23; `e2e/cash-desk.spec.ts` checks the PDF's page size).
   The thermal page sets margins and no `size`: CSS takes no width without a length, and the roll's length is the printer driver's, so the cashier's printer must be set to its 80 mm roll.
-  On the roll the tables print at 11px, since at the normal size a captain's receipt was wider than the 72 mm and «المتبقي» was cut (the same check reads the table's width); a table row never splits between two pages.
+  On the roll the tables print at 11px, since at the normal size a captain's receipt was wider than the 72 mm and «المتبقي» was cut (the same check reads the table's width), and where a captain's receipt is still too wide (a partial hand-in in millions of SYP) the currency goes under its number; a table row never splits between two pages.
   Slice 2.17b: «تسوية بعملة أخرى» in the hand-in form converts one currency the captain holds into another of the city's (`conversionAskedOf`, never above its custody), shows the quote and its rate (`useConversionQuote`) and then takes the cash against the custody after it (`afterConversion`);
   the confirmation names the conversion and the body carries it (`conversionOf`);
   `rate_changed` asks to review the new rate.
