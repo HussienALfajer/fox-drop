@@ -568,6 +568,37 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
     ]);
   });
 
+  // Follows `next` as the other lists of the panel do.
+  it('lists every manual entry, the first after a hundred more included (AP §9.10.7)', async () => {
+    const owner = await admin(['OWN']);
+    const captainId = await captain();
+    const ids: string[] = [];
+    for (let count = 0; count < 101; count += 1) {
+      const posted = await owner.post(
+        '/v1/admin/manual-entries',
+        adjustment({
+          party: 'captain',
+          partyId: captainId,
+          account: 'captain.earnings',
+          amount: '100',
+        }),
+      );
+      ids.push(posted.json().id);
+    }
+    const listed = new Set<string>();
+    let next: string | null = null;
+    do {
+      const cursor: string = next === null ? '' : `&cursor=${encodeURIComponent(next)}`;
+      const page = (await owner.get(`/v1/admin/manual-entries?cityId=${azaz}${cursor}`)).json() as {
+        entries: { id: string }[];
+        next?: string | null;
+      };
+      for (const entry of page.entries) listed.add(entry.id);
+      next = page.next ?? null;
+    } while (next !== null);
+    expect(ids.filter((id) => !listed.has(id))).toEqual([]);
+  });
+
   it('finds a captain and a restaurant by name, a customer by number', async () => {
     const finance = await admin(['FIN']);
     const captainId = await captain();
