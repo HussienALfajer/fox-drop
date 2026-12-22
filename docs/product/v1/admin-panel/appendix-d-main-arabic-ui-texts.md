@@ -2,7 +2,7 @@
 
 > Part of the [admin panel spec](README.md) (AP). A bare "§n" here means AP §n.
 
-Added by design phase 4 part (d) (owner decision, 2026-12-04): the panel had no home for its alert, dialog, banner and error texts. The alert names stay in §9.1.3, statuses and outcomes in [Appendix C](appendix-c-arabic-labels-for-statuses-and-outcomes.md) and reason lists in [Appendix B](appendix-b-default-reason-lists.md). Every text here is **proposed** until its screen's slice settles it; the wireframes are in [`docs/design/04-wireframes.md`](../../../design/04-wireframes.md) part (d). `{n}`, `{time}` and similar are placeholders; `{duration}` is minutes or seconds in words («2 د», «40 ث», «دقيقة و42 ثانية»), never a clock-like «2:10», and clock times carry «ص» or «م»; amounts, times and numbers are separate left-to-right runs with Western digits (§4.7).
+Added on 2026-12-04 (owner): the panel had no home for its alert, dialog, banner and error texts. The alert names stay in §9.1.3, statuses and outcomes in [Appendix C](appendix-c-arabic-labels-for-statuses-and-outcomes.md) and reason lists in [Appendix B](appendix-b-default-reason-lists.md). Every text here is **proposed** until its screen's slice settles it. `{n}`, `{time}` and similar are placeholders; `{duration}` is minutes or seconds in words («2 د», «40 ث», «دقيقة و42 ثانية»), never a clock-like «2:10», and clock times carry «ص» or «م»; amounts, times and numbers are separate left-to-right runs with Western digits (§4.7).
 
 ## D.1 Frame and access
 

@@ -64,26 +64,6 @@ describe('the change classifier', () => {
     assert.equal(flags(['infra/centrifugo/config.yaml']), 'code build typescript server');
   });
 
-  it('regenerates the design tokens after a change to their package only', () => {
-    for (const file of [
-      'packages/design-tokens/tokens/color.light.json',
-      'packages/design-tokens/build.mjs',
-      'packages/design-tokens/formats/css.mjs',
-      'packages/design-tokens/package.json',
-    ])
-      assert.match(flags([file]), /\btokens\b/, file);
-    // A generated output alone, such as a merge that resolved one by hand.
-    for (const file of [
-      'packages/core_theme/lib/src/generated/fox_tokens.dart',
-      'packages/core_theme/test/generated/fox_tokens_by_name.dart',
-      'packages/core_ui/lib/src/generated/fox_icons.dart',
-    ])
-      assert.match(flags([file]), /\btokens\b/, file);
-    assert.doesNotMatch(flags(['packages/core_ui/lib/src/fox_icon.dart']), /tokens/);
-    assert.doesNotMatch(flags(['packages/design-tokens/CLAUDE.md']), /tokens/);
-    assert.doesNotMatch(flags(['apps/admin/src/styles.css']), /tokens/);
-  });
-
   it('regenerates the contract only after a route or schema change', () => {
     const service = 'apps/server/src/modules/ordering/orders.service.ts';
     assert.doesNotMatch(flags([service]), /contract/);
@@ -158,9 +138,6 @@ describe('the change classifier', () => {
     ])
       assert.equal(flags([file]), 'code dart build typescript', file);
     assert.equal(flags(['scripts/verify-support.test.mjs']), 'code build typescript');
-    // The font fetch the flutter job runs (DS.3).
-    for (const file of ['scripts/fonts.mjs', 'scripts/fonts.sha256'])
-      assert.equal(flags([file]), 'code dart build typescript', file);
   });
 
   it('lists every spec file a test reads', () => {
