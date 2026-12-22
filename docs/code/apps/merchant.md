@@ -133,6 +133,7 @@ The restaurant app «تطبيق المطعم» (Android, Windows; architecture �
   A failed version report is sent again when the channel comes back.
   A queued command whose account is no longer signed in is dropped, never sent in another's name.
 - **The offline bar** (RA §4.7) is `OfflineFrame`, over every screen from `MaterialApp.builder`; the 30-second chime is `alertStep`'s.
+  A start without the server shows it too: the board waits for `merchantSessionProvider`, which is read again every 5 seconds until it is answered (before 2026-12-23 a device started during a 60-second outage never got an order again). The chime needs a board, so it does not play then.
 - **Tests:** every test container overrides `alertsProvider` with a `FakeAlerts` (`package:core_alerts/testing.dart`), since the real one calls the platform;
   `board_screen_test.dart` drives the ring's sound and text, the ring setting, the device check and a command a restart interrupted.
 - **Not yet:** the brands' screenshots (the design). The 8-hour lock is proved on a real phone (the owner).

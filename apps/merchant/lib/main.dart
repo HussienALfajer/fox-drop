@@ -28,7 +28,7 @@ Future<void> main() async {
           appName: lookupAppLocalizations(const Locale('ar')).merchantAppName,
         )
       : null;
-  final container = ProviderContainer(
+  final container = appContainer(
     overrides: [
       merchantAuth.appCheck.overrideWithValue(appCheck),
       pushProvider.overrideWithValue(push),

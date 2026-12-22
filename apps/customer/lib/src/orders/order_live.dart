@@ -1,4 +1,5 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_realtime/core_realtime.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -168,14 +169,15 @@ OrderTitle titleOf(CustomerOrder order) {
 }
 
 /// The customer's active orders (CU §6), newest first, for the home's bar.
-/// Fetched when home opens; the order screen keeps each one live.
+/// Fetched when home opens; the order screen keeps each one live. The bar is
+/// absent while the read fails, so it is read again.
 final activeOrdersProvider =
-    FutureProvider.autoDispose<List<CustomerActiveOrdersDtoOutputOrdersInner>>((
-      ref,
-    ) async {
-      final response = await ref
-          .watch(coreApiProvider)
-          .getCustomerApi()
-          .customerOrdersActive();
-      return response.data!.orders.toList();
-    });
+    FutureProvider.autoDispose<List<CustomerActiveOrdersDtoOutputOrdersInner>>(
+      (ref) => ref.readAgainOnFailure(() async {
+        final response = await ref
+            .watch(coreApiProvider)
+            .getCustomerApi()
+            .customerOrdersActive();
+        return response.data!.orders.toList();
+      }),
+    );

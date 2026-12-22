@@ -1,4 +1,5 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,19 +15,22 @@ typedef SimilarTo = ({String restaurantId, double latitude, double longitude});
 
 /// CU §11.9: up to 5 similar restaurants under a rejected or unanswered
 /// order, at its pin: open, of the same category, delivering there. The
-/// server picks them (`similarTo` on the restaurant list).
+/// server picks them (`similarTo` on the restaurant list). The section is
+/// absent while the read fails, so it is read again.
 final similarRestaurantsProvider = FutureProvider.autoDispose
-    .family<List<RestaurantCard>, SimilarTo>((ref, to) async {
-      final response = await ref
-          .watch(coreApiProvider)
-          .getCustomerApi()
-          .customerBrowsingList(
-            latitude: '${to.latitude}',
-            longitude: '${to.longitude}',
-            similarTo: to.restaurantId,
-          );
-      return response.data!.restaurants.toList();
-    });
+    .family<List<RestaurantCard>, SimilarTo>(
+      (ref, to) => ref.readAgainOnFailure(() async {
+        final response = await ref
+            .watch(coreApiProvider)
+            .getCustomerApi()
+            .customerBrowsingList(
+              latitude: '${to.latitude}',
+              longitude: '${to.longitude}',
+              similarTo: to.restaurantId,
+            );
+        return response.data!.restaurants.toList();
+      }),
+    );
 
 /// Similar restaurants follow a rejection and an unanswered order only.
 SimilarTo? similarToOf(CustomerOrder order) => switch (titleOf(order)) {

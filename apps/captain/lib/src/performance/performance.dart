@@ -1,4 +1,5 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,16 +15,17 @@ typedef AppealOutcome =
 
 /// CA §11 «أدائي» (slice 2.36b): `GET /v1/captain/performance`, read each
 /// time the screen or home's warning shows, and again after an appeal and on
-/// the violation's push.
-final performanceProvider = FutureProvider.autoDispose<Performance>((
-  ref,
-) async {
-  final answer = await ref
-      .read(coreApiProvider)
-      .getCaptainApi()
-      .captainPerformanceRead();
-  return answer.data!;
-});
+/// the violation's push. Home's warning shows no failure, so a failed read is
+/// read again.
+final performanceProvider = FutureProvider.autoDispose<Performance>(
+  (ref) => ref.readAgainOnFailure(() async {
+    final answer = await ref
+        .read(coreApiProvider)
+        .getCaptainApi()
+        .captainPerformanceRead();
+    return answer.data!;
+  }),
+);
 
 /// Online minutes as hours to one decimal, Western digits.
 String hoursOf(int minutes) {

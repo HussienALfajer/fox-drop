@@ -18,12 +18,14 @@ Future<void> main() async {
   // Push on the Firebase app App Check started (packages/core_push/CLAUDE.md).
   final push = startPush(background: acknowledgeInBackground);
   runApp(
-    ProviderScope(
-      overrides: [
-        customerAuth.appCheck.overrideWithValue(appCheck),
-        customerAuth.stableDeviceId.overrideWithValue(customerDeviceId),
-        pushProvider.overrideWithValue(push),
-      ],
+    UncontrolledProviderScope(
+      container: appContainer(
+        overrides: [
+          customerAuth.appCheck.overrideWithValue(appCheck),
+          customerAuth.stableDeviceId.overrideWithValue(customerDeviceId),
+          pushProvider.overrideWithValue(push),
+        ],
+      ),
       child: const CustomerApp(),
     ),
   );

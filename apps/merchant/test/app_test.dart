@@ -2,6 +2,7 @@ import 'package:core_alerts/testing.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
 import 'package:core_storage/core_storage.dart';
@@ -92,7 +93,7 @@ class _App {
     server.on('/v1/merchant/push-token', [
       const FakeAnswer(200, {'status': 'registered'}),
     ]);
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -114,7 +115,6 @@ class _App {
         notificationPermissionProvider.overrideWithValue(permission),
         deviceStoreProvider.overrideWithValue(device),
       ],
-      retry: (retryCount, error) => null,
     );
     await tester.pumpWidget(
       UncontrolledProviderScope(

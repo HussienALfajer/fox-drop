@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'package:core_alerts/testing.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
+import 'package:core_realtime/core_realtime.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merchant/src/api.dart';
 import 'package:merchant/src/app.dart';
@@ -29,21 +30,22 @@ const _paths = [
 
 /// The board waits for the session's details (`merchantSessionProvider`), so
 /// a device that starts without a connection must read them again until the
-/// server answers: nothing else on the screen says that no order arrives.
-/// The container is `lib/main.dart`'s: no `retry`, so Riverpod's own applies.
+/// server answers, and say meanwhile that no order arrives (RA §4.7).
 void main() {
   for (final outage in [
-    const Duration(seconds: 30),
+    const Duration(seconds: 1),
     const Duration(minutes: 1),
   ]) {
     testWidgets(
-      'a start ${outage.inSeconds} s without the server still gets its orders',
+      'a start ${outage.inSeconds} s without the server says so, then gets its '
+      'orders',
       (tester) async {
         final server = FakeServer();
+        final transport = FakeTransport();
         for (final path in _paths) {
           server.on(path, [const FakeAnswer.none()]);
         }
-        final container = ProviderContainer(
+        final container = appContainer(
           overrides: [
             authApiProvider.overrideWithValue(server.client()),
             coreApiProvider.overrideWith((ref) {
@@ -65,7 +67,7 @@ void main() {
               }),
             ),
             appVersionProvider.overrideWith((ref) async => '0.1.0'),
-            realtimeTransportProvider.overrideWithValue(FakeTransport()),
+            realtimeTransportProvider.overrideWithValue(transport),
             ringerProvider.overrideWithValue(FakeRinger()),
             alertsProvider.overrideWithValue(FakeAlerts()),
             keepScreenOnProvider.overrideWithValue((on) {}),
@@ -77,10 +79,7 @@ void main() {
           ],
         );
         await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: const MerchantApp(),
-          ),
+          TestScope(container: container, child: const MerchantApp()),
         );
         Future<void> seconds(int count) async {
           for (var i = 0; i < count; i++) {
@@ -88,7 +87,9 @@ void main() {
           }
         }
 
+        final offline = find.byKey(const Key('offline'));
         await seconds(outage.inSeconds);
+        final toldOffline = offline.evaluate().length;
         server
           ..on('/v1/merchant/auth/session', [
             const FakeAnswer(200, {
@@ -117,15 +118,16 @@ void main() {
           ..on('/v1/merchant/emergency-stop', [
             const FakeAnswer(200, {'active': false, 'startedAt': null}),
           ]);
-        await seconds(60);
+        await seconds(6);
+        transport.send('merchant:$_id', const RealtimeUp(recovered: true));
+        await seconds(1);
 
         final shown = find.textContaining('جديدة (1)').evaluate().length;
-        final reads = server.to('/v1/merchant/orders').length;
+        final stillOffline = offline.evaluate().length;
+        // Ended before the checks, so a failure leaves no timer behind.
         await tester.pumpWidget(const SizedBox());
-        container.dispose();
-        await tester.pump(const Duration(minutes: 10));
-        expect(reads, greaterThan(0), reason: 'the board was never read');
-        expect(shown, 1);
+        expect(toldOffline, 1);
+        expect((shown: shown, offline: stillOffline), (shown: 1, offline: 0));
       },
     );
   }

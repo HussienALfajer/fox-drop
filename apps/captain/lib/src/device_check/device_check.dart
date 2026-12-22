@@ -219,10 +219,11 @@ const deviceCheckOpenedKey = 'captain.device_check_opened';
 
 /// This phone's last device check as the server keeps it (`GET
 /// /v1/captain/device/check`), null before its first; the captain's report
-/// after each run replaces it (CA §15).
+/// after each run replaces it (CA §15). Home's banner shows no failure, so a
+/// failed read is read again.
 class ThisDeviceCheck extends AsyncNotifier<CaptainDeviceCheckOutput?> {
   @override
-  Future<CaptainDeviceCheckOutput?> build() async {
+  Future<CaptainDeviceCheckOutput?> build() => ref.readAgainOnFailure(() async {
     final session = ref.watch(captainAuth.session).value;
     if (session is! SignedIn) return null;
     final response = await ref
@@ -230,7 +231,7 @@ class ThisDeviceCheck extends AsyncNotifier<CaptainDeviceCheckOutput?> {
         .getCaptainApi()
         .captainDeviceCheck();
     return response.data!.check;
-  }
+  });
 
   /// False when it failed.
   Future<bool> record(List<CheckItem> failed) async {

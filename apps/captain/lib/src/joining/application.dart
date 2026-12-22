@@ -1,4 +1,5 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -438,17 +439,18 @@ final applicationProvider =
     );
 
 /// The neighbourhoods (owner decision 2026-11-19: the city's active zones).
-final applicationZonesProvider = FutureProvider.autoDispose<List<Zone>>((
-  ref,
-) async {
-  final answer = await ref
-      .watch(coreApiProvider)
-      .getCaptainApi()
-      .captainApplicationZones();
-  return [
-    for (final zone in answer.data!.zones) Zone(id: zone.id, name: zone.name),
-  ];
-});
+/// The form shows an empty list while the read fails, so it is read again.
+final applicationZonesProvider = FutureProvider.autoDispose<List<Zone>>(
+  (ref) => ref.readAgainOnFailure(after: const Duration(seconds: 5), () async {
+    final answer = await ref
+        .watch(coreApiProvider)
+        .getCaptainApi()
+        .captainApplicationZones();
+    return [
+      for (final zone in answer.data!.zones) Zone(id: zone.id, name: zone.name),
+    ];
+  }),
+);
 
 /// Why a step was not saved: the server's refusal code, or `failed` for no
 /// answer or anything else.

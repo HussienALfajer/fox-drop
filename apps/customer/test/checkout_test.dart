@@ -178,6 +178,22 @@ Map<String, Object?> _order() => {
   },
 };
 
+/// A saved address at the phone's point, so checkout preselects it.
+const _nearAddress = {
+  'location': {'latitude': 36.5866, 'longitude': 37.0463},
+  'label': 'home',
+  'customLabel': null,
+  'street': 'شارع القلعة، بناء 4',
+  'floor': null,
+  'landmark': 'قرب جامع النور',
+  'contactPhone': null,
+  'recipientName': null,
+  'directions': null,
+  'id': _addressId,
+  'isDefault': true,
+  'neighbourhood': 'الحي الشمالي',
+};
+
 /// A customer with two large shawarmas in the cart, on checkout.
 Future<TestApp> _checkout(
   WidgetTester tester, {
@@ -563,22 +579,7 @@ void main() {
   testWidgets('a saved address near the point is preselected', (tester) async {
     final app = await _checkout(
       tester,
-      addresses: [
-        {
-          'location': {'latitude': 36.5866, 'longitude': 37.0463},
-          'label': 'home',
-          'customLabel': null,
-          'street': 'شارع القلعة، بناء 4',
-          'floor': null,
-          'landmark': 'قرب جامع النور',
-          'contactPhone': null,
-          'recipientName': null,
-          'directions': null,
-          'id': _addressId,
-          'isDefault': true,
-          'neighbourhood': 'الحي الشمالي',
-        },
-      ],
+      addresses: [_nearAddress],
       before: (app) =>
           app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
     );
@@ -592,6 +593,33 @@ void main() {
     expect(quote['location'], {'latitude': 36.5866, 'longitude': 37.0463});
     await app.done(tester);
   });
+
+  for (final typed in [false, true]) {
+    testWidgets(
+      typed
+          ? 'a saved address read late never replaces a typed one'
+          : 'a saved address whose read failed first is still preselected',
+      (tester) async {
+        final app = await _checkout(
+          tester,
+          before: (app) => app.server.on('/v1/customer/addresses', [
+            const FakeAnswer.none(),
+            FakeAnswer(200, {
+              'addresses': [_nearAddress],
+            }),
+          ]),
+        );
+        final street = find.byKey(const Key('address-street'));
+        expect(street, findsOneWidget);
+        if (typed) await _fillAddress(tester);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(app.server.to('/v1/customer/addresses'), hasLength(2));
+        expect(street, typed ? findsOneWidget : findsNothing);
+        await app.done(tester);
+      },
+    );
+  }
 
   testWidgets('the cart shows the minimum and keeps «متابعة» off below it', (
     tester,

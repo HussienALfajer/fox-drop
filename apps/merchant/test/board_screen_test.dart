@@ -3,6 +3,7 @@ import 'package:core_alerts/core_alerts.dart';
 import 'package:core_alerts/testing.dart';
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
@@ -162,7 +163,7 @@ class _Board {
         const FakeAnswer(200, {'updateNeed': 'none', 'maintenance': false}),
       ]);
     }
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -201,7 +202,6 @@ class _Board {
         ),
         ...overrides,
       ],
-      retry: (retryCount, error) => null,
     );
     container.read(boardCommandsProvider.notifier).backoff = (_) =>
         Duration.zero;

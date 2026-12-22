@@ -16,12 +16,11 @@ class _Harness {
       offersOperationsCode: operations,
       clock: () => _now,
     );
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         scope.store.overrideWithValue(store),
         if (appCheck != null) scope.appCheck.overrideWithValue(appCheck),
       ],
-      retry: (retryCount, error) => null,
     );
     // Keeps the auto-disposed controller alive between reads.
     container.listen(scope.signIn, (previous, next) {});

@@ -62,16 +62,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   /// CU §10.3 item 1: the saved address the point came from, or one within
-  /// 200 m, or else the point as an unsaved address.
-  Future<void> _preselect() async {
-    final saved = await ref.read(savedAddressesProvider.future);
-    if (!mounted || _preselected) return;
-    _preselected = true;
-    final point = ref.read(deliveryPointProvider);
-    if (point is! PointChecked) return;
-    final address = preselectedAddress(point, saved);
-    if (address == null) return;
-    _chooseSaved(address);
+  /// 200 m, or else the point as an unsaved address. An answer that comes
+  /// after a failed read never replaces an address filled in meanwhile.
+  void _preselect() {
+    final opened = ref.read(checkoutFormProvider);
+    ref.listenManual(savedAddressesProvider, (previous, next) {
+      final saved = next.value;
+      if (_preselected || saved == null) return;
+      _preselected = true;
+      final point = ref.read(deliveryPointProvider);
+      if (point is! PointChecked) return;
+      if (!identical(ref.read(checkoutFormProvider), opened)) return;
+      final address = preselectedAddress(point, saved);
+      if (address == null) return;
+      _chooseSaved(address);
+    }, fireImmediately: true);
   }
 
   void _chooseSaved(SavedAddress address) {
