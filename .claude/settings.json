@@ -16,6 +16,16 @@
       "WebFetch",
       "WebSearch",
       "Agent"
+    ],
+    "ask": [
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(sftp *)",
+      "Bash(rsync *)",
+      "PowerShell(ssh *)",
+      "PowerShell(scp *)",
+      "PowerShell(sftp *)",
+      "PowerShell(rsync *)"
     ]
   },
   "hooks": {

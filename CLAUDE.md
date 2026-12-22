@@ -59,7 +59,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Secret files (`.env*`, keys) are readable and editable; never commit them.
 - Edits are refused for generated files (`packages/core_api/lib/`, the OpenAPI document and its TypeScript types, `generated/` folders, `*.g.dart`, lockfiles, Drizzle's `migrations/meta/`), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`).
 - Shell writes into `apps/`, `packages/`, `scripts/`, `infra/` and `.claude/` are refused: use Edit or Write so the format hook runs. It reads only the command text: no `cd apps && echo > x`, `cp` or `node -e` writes.
-- `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused.
+- `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused, and so are commands that cannot be undone (`git reset --hard`, `git clean`, Docker volumes; workflow §10). `ssh`, by its plain name, asks the owner.
 - On stop, the files the session edited must pass Prettier, `dart format` and ESLint (never tests), unless `.claude/state/red-phase` exists.
 - At session end, uncommitted work is reported.
 

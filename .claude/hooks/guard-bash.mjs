@@ -2,8 +2,10 @@
 // PreToolUse (Bash|PowerShell): refuses shell writes into source folders, skipping git hooks,
 // force pushes, pushes to main, permission bypasses, run-time package fetches, installs outside
 // pnpm, the unpinned Flutter, removing a worktree before its SDK link, `fvm install` in a
-// worktree and a bare dart or flutter in PowerShell (lib/policy.mjs). Fails closed: any
-// unexpected error blocks the call, a broken import included (the modules load inside the try).
+// worktree, a bare dart or flutter in PowerShell and what cannot be undone: uncommitted work
+// thrown away, GitHub's protection skipped, Docker volumes deleted (lib/policy.mjs). Fails
+// closed: any unexpected error blocks the call, a broken import included (the modules load
+// inside the try).
 try {
   const { block, projectDir, readEvent } = await import('./lib/io.mjs');
   const { checkBash, checkFvmInWorktree, checkPinnedSdk } = await import('./lib/policy.mjs');
