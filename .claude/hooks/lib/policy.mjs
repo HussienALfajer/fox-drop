@@ -161,6 +161,20 @@ const BASH_RULES = [
     test: removesWorktreeWithSdkLink,
     why: 'Removing a worktree before its `.fvm/flutter_sdk` link follows the link and empties the shared Flutter SDK (2026-11-25). Remove the link alone first, in the same command: Git Bash `rm -f "<worktree>/.fvm/flutter_sdk" && git worktree remove "<worktree>"`; PowerShell `cmd /c rmdir "<worktree>\\.fvm\\flutter_sdk"; git worktree remove "<worktree>"` (never Remove-Item on the link: Windows PowerShell 5.1 deletes what it points to).',
   },
+  // What cannot be undone (owner, 2026-12-23): sessions run with permissions bypassed, so nothing
+  // else stops these. The owner runs one by hand when it is really wanted.
+  {
+    test: (cmd) => commandSegments(cmd).some(discardsWork),
+    why: 'This throws away uncommitted work for good. Name the files (`git checkout -- <path>`, `git restore <path>`), set the work aside with `git stash -u`, move a branch with `git reset --keep <ref>` (it stops when work would be lost) or list with `git clean -n`; if the work really must go, give the owner the command to run.',
+  },
+  {
+    test: (cmd) => commandSegments(cmd).some(weakensGitHub) || mutatesProtection(cmd),
+    why: "This skips or changes GitHub's own protection, or deletes something GitHub does not give back. Merge with `gh pr merge --auto --squash --delete-branch`; for the rest, give the owner the command to run.",
+  },
+  {
+    test: (cmd) => commandSegments(cmd).some(deletesDockerData),
+    why: "This deletes Docker data, and this machine's Docker also holds the owner's other projects. Stop containers with `docker compose down` (no -v); if a volume really must go, give the owner the command to run.",
+  },
 ];
 
 // The root of a worktree under `.claude/worktrees/` (or the folder itself), not a path inside it.
@@ -254,9 +268,14 @@ const RUNNERS = new Set([
   'timeout',
   'nohup',
   'xargs',
+  'winpty',
+  'wsl',
   'cross-env',
   ...WRAPPERS,
 ]);
+
+// Words a shell puts before a command (`then git …`, `do git …`).
+const SHELL_KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!']);
 
 /** The program a word names: no path, no .cmd/.bat/.exe/.ps1, no `@version` (`pnpm@9.0.0`). */
 const programName = (word) =>
@@ -274,19 +293,26 @@ const programName = (word) =>
 function commandSegments(cmd) {
   // A quoted string with spaces or separators is an argument (a grep pattern, a message), never
   // a command; a short quoted word ("npm", "skills@latest") stays, unquoted below.
-  const masked = cmd.replace(/"[^"]*[\s;&|`(][^"]*"|'[^']*[\s;&|`(][^']*'/g, 'Q');
-  return masked.split(/[;&|\n]+|\$\(|`|\(/).flatMap((segment) => {
+  // Quoted strings are taken in order, so a closing quote never opens the next one.
+  const masked = cmd.replace(/"[^"]*"|'[^']*'/g, (q) => (/[\s;&|`(]/.test(q) ? 'Q' : q));
+  // A block's braces separate commands; `{}`, `{a,b}` and `stash@{0}` are words.
+  const separators = /[;&|\n]+|\$\(|`|[()]|(?<=^|[\s)%&;|])\{(?!\})|(?<!\{[^\s{}]*)\}(?=\s|$)/;
+  return masked.split(separators).flatMap((segment) => {
     const words = segment
       .trim()
       .split(/\s+/)
       .filter(Boolean)
-      .map((w) => w.replace(/^["']+|["']+$/g, ''));
-    let i = 0;
+      .map((w) => w.replace(/["']/g, ''));
+    let start = 0;
+    while (SHELL_KEYWORDS.has(words[start])) start += 1;
+    let i = start;
     while (i < words.length && (/^\w+=/.test(words[i]) || WRAPPERS.has(words[i]))) i += 1;
     const program = programName(words[i]);
-    const out = [{ program, args: words.slice(i + 1), nested: false }];
+    // `bare`: the command starts with the program's plain name, as a permission rule reads it.
+    const bare = i === start && words[i] === program;
+    const out = [{ program, args: words.slice(i + 1), nested: false, bare }];
     // After a skipped wrapper (`sudo -u root …`) the "program" may be one of its options.
-    if (!RUNNERS.has(program) && i === 0) return out;
+    if (!RUNNERS.has(program) && i === start) return out;
     for (let j = i + 1; j < words.length; j += 1) {
       if (words[j].startsWith('-')) continue;
       out.push({ program: programName(words[j]), args: words.slice(j + 1), nested: true });
@@ -351,10 +377,125 @@ function fetchesAndRuns({ program, args }) {
   return false;
 }
 
+/** The words from the subcommand on: skips the global options before it and their values. */
+function fromSubcommand(args, valued) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith('-')) i += valued.includes(args[i]) ? 2 : 1;
+  return args.slice(i);
+}
+
+/** True when a word is the long option, or a cluster of short ones holding the letter. */
+const hasFlag = (args, long, short) =>
+  args.some((a) => a === long || (short && new RegExp(`^-[a-zA-Z]*${short}`).test(a)));
+
+// A path that means every file: `.`, `./`, `..`, `../..`, `:/`, `*`.
+const WHOLE_TREE = /^(?:\.{1,2}(?:[\\/]\.{0,2})*|:\/?|(?:\.[\\/]|:\/)?\*)$/;
+// `.git` itself or all of its content, but not a throwaway clone's.
+const GIT_FOLDER = /(?:^|[\\/])\.git[\\/]*\*?$/i;
+const TEMPORARY = /(?:^|[\\/])(?:tmp|temp|scratchpad)[\\/]/i;
+
+function discardsWork({ program, args }) {
+  if (['rm', 'rmdir', 'rd', 'del', 'ri', 'remove-item'].includes(program)) {
+    // The repository itself: every commit not pushed yet goes with it.
+    const recursive = args.some((a) => /^(?:-[a-z]*r|--recursive$|\/s$)/i.test(a));
+    return recursive && args.some((a) => GIT_FOLDER.test(a) && !TEMPORARY.test(a));
+  }
+  if (program !== 'git') return false;
+  const [sub, ...rest] = fromSubcommand(args, ['-C', '-c', '--git-dir', '--work-tree']);
+  const wholeTree = rest.some((a) => WHOLE_TREE.test(a));
+  switch (sub) {
+    case 'reset':
+      return rest.includes('--hard') || rest.includes('--merge');
+    case 'clean': {
+      // The letters after `-e` are its pattern, not options.
+      if (rest.some((a) => a === '--dry-run' || /^-[a-df-zA-Z]*n/.test(a))) return false;
+      // What a failed `pnpm generate:api` leaves in the generated client is made again.
+      const paths = rest.filter((a) => !a.startsWith('-'));
+      const generated = (a) =>
+        !a.includes('..') && /(?:^|[\\/])packages[\\/]core_api(?:[\\/]|$)/.test(a);
+      return paths.length === 0 || !paths.every(generated) || hasFlag(rest, '', 'x');
+    }
+    case 'rm':
+      return wholeTree && hasFlag(rest, '--force', 'f');
+    case 'worktree':
+      // Without it git keeps a worktree that holds uncommitted work.
+      return rest[0] === 'remove' && hasFlag(rest, '--force', 'f');
+    case 'checkout':
+      return wholeTree || hasFlag(rest, '--force', 'f');
+    case 'switch':
+      return hasFlag(rest, '--force', 'f') || rest.includes('--discard-changes');
+    case 'restore':
+      // `--staged` alone only unstages.
+      return wholeTree && (!hasFlag(rest, '--staged', 'S') || hasFlag(rest, '--worktree', 'W'));
+    case 'stash':
+      return rest[0] === 'drop' || rest[0] === 'clear';
+    default:
+      return false;
+  }
+}
+
+function weakensGitHub({ program, args }) {
+  if (program !== 'gh') return false;
+  const [sub, ...rest] = fromSubcommand(args, ['-R', '--repo']);
+  if (sub !== 'api') {
+    const [action, ...options] = fromSubcommand(rest, ['-R', '--repo']);
+    if (sub === 'pr' && action === 'merge') return options.some((a) => /^--admin(?:=|$)/.test(a));
+    if (sub === 'workflow' && action === 'disable') return true;
+    return /^(?:delete|remove)(?:-|$)/.test(action ?? '');
+  }
+  const at = rest.findIndex((a) => /^(?:-X|--method)/.test(a));
+  const method = (
+    at < 0 ? '' : rest[at].replace(/^(?:-X|--method)=?/, '') || (rest[at + 1] ?? '')
+  ).toUpperCase();
+  if (method === 'DELETE') return true;
+  // `gh api` sends a POST by itself once it is given a field or a body.
+  const writes = method
+    ? method !== 'GET'
+    : rest.some((a) => /^(?:-[fF]|--field|--raw-field|--input)/.test(a));
+  return writes && rest.some((a) => PROTECTION_PATH.test(a));
+}
+
+// What decides which change reaches `main` and which branch may deploy.
+const PROTECTION_PATH =
+  /\/(?:protection|rulesets|environments|actions\/permissions|pulls\/[^/]+\/merge)(?:[/?]|$)/;
+// The same through GraphQL, whose query is a quoted string: read from the whole command. Two
+// searches, since one expression for both backtracks for seconds on a long command.
+const GRAPHQL = /\bgh\b[^|;&\n]*?\sapi\s+graphql\b/;
+const PROTECTION_MUTATION =
+  /\b(?:delete\w+|\w*(?:BranchProtection|Ruleset)\w*|mergePullRequest)\s*\(/;
+const mutatesProtection = (cmd) => GRAPHQL.test(cmd) && PROTECTION_MUTATION.test(cmd);
+
+const DOCKER_VALUED = ['--context', '-c', '--config', '-H', '--host', '-l', '--log-level'];
+
+function deletesDockerData({ program, args }) {
+  if (program !== 'docker' && program !== 'docker-compose') return false;
+  const [sub, ...rest] =
+    program === 'docker' ? fromSubcommand(args, DOCKER_VALUED) : ['compose', ...args];
+  if (sub === 'volume') return ['rm', 'remove', 'prune'].includes(rest[0]);
+  if (sub === 'system') return rest[0] === 'prune';
+  if (sub !== 'compose') return false;
+  const down = rest.indexOf('down');
+  return down >= 0 && rest.slice(down).some((a) => /^(?:-[a-zA-Z]*v|--volumes(?:=|$))/.test(a));
+}
+
+// Programs that reach another machine. `.claude/settings.json` asks the owner before each, but
+// its rules match only the plain name at the start of a command, so every other form is refused.
+const REMOTE = new Set(['ssh', 'scp', 'sftp', 'rsync']);
+
+function reachesUnasked({ program, args, nested, bare }, depth) {
+  if (nested) return false;
+  if (REMOTE.has(program)) return depth > 0 || !bare;
+  if (!RUNNERS.has(program)) return false;
+  // `timeout 60 ssh …`, `xargs -n 1 ssh …`: the first word that can be a program.
+  const started = args.find((a) => !/^(?:-.*|\d+[smhd]?|\{\}|\w+=.*)$/.test(a));
+  return REMOTE.has(programName(started));
+}
+
 // A shell started with a command string runs that string (`bash -c "npx -y x"`,
 // `pwsh -Command '…'`, `cmd /c npx -y x`).
 const SHELL_WITH_COMMAND = new RegExp(
-  String.raw`\b(?:bash|sh|zsh|dash|pwsh|powershell|cmd)(?:\.exe)?\s+(?:-\w+\s+)*?(?:-\w*c|-Command|/c|/k)\s+("([^"]*)"|'([^']*)'|(.+))`,
+  // Options may take a value (`-ExecutionPolicy Bypass`); Git Bash writes cmd's `/c` as `//c`.
+  String.raw`\b(?:(?:bash|sh|zsh|dash|pwsh|powershell|cmd)(?:\.exe)?\s+(?:(?:--?|/)\w[\w-]*\s+(?:\w+\s+)?)*?(?:-\w*c|-Command|//?c|//?k)|eval)\s+("([^"]*)"|'([^']*)'|(.+))`,
   'gi',
 );
 const innerCommands = (cmd) =>
@@ -362,10 +503,14 @@ const innerCommands = (cmd) =>
 
 /** @returns {string | null} reason the command is blocked */
 export function checkBash(command, depth = 0) {
-  const cmd = stripPayload(command);
+  // A line ending in ` \` (or PowerShell's backtick) continues on the next; a Windows path's own
+  // last `\` (`cd D:\fox-drop\`) does not.
+  const cmd = stripPayload(command).replace(/(?<=\s)[\\`]\r?\n/g, ' ');
   for (const rule of BASH_RULES) {
     if (rule.re ? rule.re.test(cmd) : rule.test(cmd)) return rule.why;
   }
+  if (commandSegments(cmd).some((segment) => reachesUnasked(segment, depth)))
+    return 'Run ssh, scp, sftp or rsync by its plain name as the command itself (no path, no .exe, no wrapper, not inside another shell), so the owner is asked first.';
   // The string a shell is started with is checked too.
   if (depth < 3) {
     for (const inner of innerCommands(cmd)) {
