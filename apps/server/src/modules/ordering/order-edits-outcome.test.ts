@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { MerchantAccountsService } from '../identity/index.js';
 import { SettingsService } from '../settings/index.js';
 import { ActiveOrders } from './active-orders.js';
 import {
@@ -22,6 +23,10 @@ import {
   orderRow,
   previewLines,
   outcomePayment,
+  appSignIn,
+  change,
+  phoneNumber,
+  restaurant,
 } from './order-edits.fixture.js';
 
 // The order of pickedUpOrder: items 24000, fee 4000, commission 15 % 3600,
@@ -314,6 +319,51 @@ describe('POST /v1/admin/orders/{orderId}/outcome (AP §9.3.2, §8.9)', () => {
     // SUP cannot set an outcome.
     const sup = await admin(['SUP']);
     expect((await sup.outcome(order.order.id, fake)).statusCode).toBe(403);
+  });
+});
+
+// RA §8.4, AP §8.9: «صافيك من الطلب» after an outcome is what the restaurant
+// really keeps: the cash of the pickup and what the order moved on its account.
+describe('the owner’s net after a fee cut the restaurant bore and an outcome it does not bear', () => {
+  it.each([
+    { outcome: 'failed_other', responsible: 'platform' },
+    { outcome: 'damaged', responsible: 'captain' },
+    { outcome: 'fake', responsible: 'customer' },
+  ])('is what the ledger leaves it: $outcome, $responsible', async (choice) => {
+    const phone = phoneNumber();
+    await app
+      .get(MerchantAccountsService)
+      .addAccount(restaurant, { role: 'owner', name: 'owner', phone }, change);
+    const owners = await appSignIn('merchant', phone);
+    const before = await balances();
+    const order = await pickedUpOrder();
+    const lowerFee = {
+      keep: [{ position: 0, quantity: 2 }],
+      add: [],
+      deliveryFee: '1000',
+      extraPrepMin: null,
+      responsible: 'restaurant',
+    };
+    expect((await order.ops.edit(order.order.id, lowerFee)).statusCode).toBe(200);
+    expect(
+      (
+        await order.ops.outcome(order.order.id, {
+          ...choice,
+          delivered: false,
+          food: 'destroyed',
+        })
+      ).statusCode,
+    ).toBe(200);
+    // The outcome gives the 3000 of the fee back, so only the commission of
+    // 3600 stays on the account.
+    const moved = moneyMoved(before, await balances());
+    expect(moved).toMatchObject({ clearing: 0n, restaurant: -3_600n });
+    const seen = await app.inject({
+      method: 'GET',
+      url: `/v1/merchant/orders/${order.order.id}`,
+      headers: owners,
+    });
+    expect(seen.json().order.owner.merchantNet).toBe((24_000n + moved.restaurant!).toString());
   });
 });
 
