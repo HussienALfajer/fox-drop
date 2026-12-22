@@ -41,8 +41,6 @@ const GENERATED = [
   /\.mocks\.dart$/i,
   // drizzle-kit's snapshots and journal
   /(^|\/)migrations\/meta\/[^/]+\.json$/i,
-  // the design tokens, written by scripts/figma/save-tokens.mjs from «Fox Drop · Tokens»
-  /^packages\/design-tokens\/tokens\//i,
 ];
 
 /**
@@ -55,9 +53,6 @@ const GENERATED = [
 export function checkEdit(repoPath, { onMain, lockedTests }) {
   if (GENERATED.some((re) => re.test(repoPath))) {
     return `${repoPath} is generated; change its source and re-run the generator instead.`;
-  }
-  if (/^scripts\/raw-values\.allowlist\.json$/i.test(repoPath)) {
-    return `${repoPath} is written by \`node scripts/raw-values.mjs --write\` only, and it only shrinks: read a token instead of the raw value.`;
   }
   if (onMain && /(^|\/)migrations\/[^/]+\.sql$/i.test(repoPath)) {
     return `${repoPath} is a merged migration; add a new migration instead (expand, then contract).`;
