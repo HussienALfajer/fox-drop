@@ -557,6 +557,19 @@ describe('the Idempotency-Key (architecture §5.3)', () => {
   });
 });
 
+describe('«أكمل بياناتك» before the first order (CU §5.3)', () => {
+  // The terms have a route of their own (CU §4.7), so accepting them does not
+  // mean the details were completed: the app asks for both on one screen.
+  it('refuses an order while the first name and the gender are missing', async () => {
+    const headers = await signedIn();
+    const profile = await app.inject({ method: 'GET', url: '/v1/customer/profile', headers });
+    expect(profile.json().completed).toBe(false);
+    const answer = await place(headers);
+    if (answer.statusCode === 201) await end(answer.json().order.id);
+    expect(answer.statusCode).toBe(409);
+  });
+});
+
 describe('placing, at the edges (CU §10.7, architecture §5.3)', () => {
   it('refuses a saved address of another customer with 404 unknown_address', async () => {
     const owner = await signedIn();
