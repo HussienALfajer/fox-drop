@@ -84,12 +84,12 @@ export class CustomerCodesController {
     // reads as working everywhere.
     const ids = [...new Set(mine.flatMap((code) => code.restaurantIds))];
     const [restaurants, zones] = await Promise.all([
-      Promise.all(ids.map((id) => this.merchants.restaurant(id, now))),
+      this.merchants.restaurantsById(ids, now),
       this.geo.zones(city.cityId),
     ]);
     const names = new Map(
-      restaurants.flatMap((restaurant) =>
-        restaurant !== null && restaurant.accountStatus === 'active' && restaurant.visible
+      [...restaurants.values()].flatMap((restaurant) =>
+        restaurant.accountStatus === 'active' && restaurant.visible
           ? [[restaurant.id, restaurant.nameAr] as const]
           : [],
       ),

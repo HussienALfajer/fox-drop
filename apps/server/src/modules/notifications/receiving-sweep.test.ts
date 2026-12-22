@@ -6,7 +6,9 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiModule } from '../../api.module.js';
 import { startTestCentrifugo, type TestCentrifugo } from '../../centrifugo/test-centrifugo.js';
+import type { Database } from '../../database/database.js';
 import { DATABASE } from '../../database/database.module.js';
+import { stateReads, statementsOf } from '../../database/statements.fixture.js';
 import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { createApiApp } from '../../http/create-api-app.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
@@ -234,5 +236,36 @@ describe('the receiving devices (RA §4.3–4.6)', () => {
     await sweep.run(minutes(start, 10));
     expect(await openAlerts(id)).toEqual([]);
     expect(await app.get(ReceivingDevicesService).withoutDeviceSince(id)).toBeNull();
+  });
+
+  it("reads the restaurants' states in the same statements however many there are", async () => {
+    const { pool } = app.get<Database>(DATABASE);
+    const reads = async () => stateReads(await statementsOf(pool, () => sweep.run(new Date())));
+    await restaurant();
+    const before = await reads();
+    expect(before).toBeGreaterThan(0);
+    await restaurant();
+    await restaurant();
+    expect(await reads()).toBe(before);
+  });
+
+  it('still sees the devices when the states cannot be read, and alerts nobody', async () => {
+    const id = await restaurant();
+    const owner = await user(id, 'owner');
+    await connect(id, owner.headers);
+    const other = await restaurant();
+    const failing = vi
+      .spyOn(app.get(MerchantsService), 'storefrontStates')
+      .mockRejectedValue(new Error('no states'));
+    const start = new Date();
+    try {
+      await sweep.run(start);
+      await sweep.run(minutes(start, 10));
+    } finally {
+      failing.mockRestore();
+    }
+    expect((await devices(owner.headers))[0]).toMatchObject({ connected: true });
+    expect(await openAlerts(other)).toEqual([]);
+    expect(await app.get(ReceivingDevicesService).withoutDeviceSince(other)).toBeNull();
   });
 });

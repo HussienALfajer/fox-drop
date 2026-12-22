@@ -31,7 +31,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   The version counts the problems' refusals and the code.
   Every quote with a base currency also answers `availableCodes` («الأكواد المتاحة لك», `PromoCodeUsesService.available` for the same cart and customer) and `suggestedCode` (Q19, marketing's `suggestedCode`: «لديك كود يوفر عليك {المبلغ}: {الكود}», never applied, U11; slice 2.21d);
   neither changes the version.
-- **«أكوادي» (CU §12.4; slice 2.21d, `customer-codes.controller.ts`):** `GET /v1/customer/promo-codes?latitude=&longitude=` (`@AppSignedIn()`) finds the city of the selected point (`GeoService.locate`, as the emergency stop's read) and answers marketing's `mine` for the session's customer (`codeCustomer`), with each code's restaurants by name (only those customers see: active and visible), its active zones by name, its hours and the city's base `currency`;
+- **«أكوادي» (CU §12.4; slice 2.21d, `customer-codes.controller.ts`):** `GET /v1/customer/promo-codes?latitude=&longitude=` (`@AppSignedIn()`) finds the city of the selected point (`GeoService.locate`, as the emergency stop's read) and answers marketing's `mine` for the session's customer (`codeCustomer`), with each code's restaurants by name (only those customers see: active and visible; `MerchantsService.restaurantsById`, read together), its active zones by name, its hours and the city's base `currency`;
   a code whose restaurants or zones are all hidden or gone is left out, so a restricted code never reads as working everywhere;
   outside every city, or before the city has a base, no codes and `currency` null.
 - **Thresholds (CU §10.2):** the minimum order and the free-delivery threshold compare the items value before discounts;
