@@ -52,6 +52,9 @@ pnpm verify
 `pnpm verify` runs every check: the API contract, formatting, lint, type checks, tests and web
 builds, then the Dart analysis and tests. `.env.example` holds fake values only.
 
+`node scripts/local-run.mjs up` starts the server, the panel and the portal with test data of their
+own, and `node scripts/local-run.mjs cycle` takes one order through its whole cycle.
+
 ## Documentation
 
 | Document                                                                      | What it covers                                           |
