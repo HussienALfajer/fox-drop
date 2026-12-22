@@ -541,6 +541,33 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
     expect(noKey.statusCode).toBe(400);
   });
 
+  it('keeps the reason of an entry and of a reversal as the audit’s own (AP §9.16)', async () => {
+    const owner = await admin(['OWN']);
+    const posted = await owner.post(
+      '/v1/admin/manual-entries',
+      adjustment({
+        party: 'captain',
+        partyId: await captain(),
+        account: 'captain.earnings',
+        amount: '1000',
+        reason: 'مكافأة نسيت',
+      }),
+    );
+    const reversed = await owner.post('/v1/admin/manual-entries/reversals', {
+      cityId: azaz,
+      journalId: posted.json().journal.journalId,
+      reason: 'المكافأة صُرفت سابقاً',
+    });
+    const { rows } = await sql.query(
+      `SELECT action, reason FROM audit.events WHERE target_id = ANY($1) ORDER BY action`,
+      [[posted.json().id, reversed.json().id]],
+    );
+    expect(rows).toEqual([
+      { action: 'ledger.manual_adjustment', reason: 'مكافأة نسيت' },
+      { action: 'ledger.reversal', reason: 'المكافأة صُرفت سابقاً' },
+    ]);
+  });
+
   it('finds a captain and a restaurant by name, a customer by number', async () => {
     const finance = await admin(['FIN']);
     const captainId = await captain();
