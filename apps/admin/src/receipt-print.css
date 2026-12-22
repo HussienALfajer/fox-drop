@@ -36,4 +36,16 @@
   .no-print {
     display: none;
   }
+
+  /* The four columns of a captain's receipt are wider than the roll at the
+     normal size, and what passes its edge is cut: a remaining 45.00 printed
+     as 5.00. */
+  .paper-thermal table {
+    font-size: 11px;
+  }
+
+  /* An entry never splits between two pages. */
+  .receipt tr {
+    break-inside: avoid;
+  }
 }

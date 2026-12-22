@@ -136,8 +136,12 @@ function pagesOf(pdf: Buffer) {
 test('prints a receipt on the paper of its button', async ({ page }) => {
   await fakeSession(page, ['cash_desk.record']);
   await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
+  const lines = [
+    { currency: 'TRY', expected: '1234500', amount: '1230000', remaining: '4500' },
+    { currency: 'SYP', expected: '1250000000', amount: '1250000000', remaining: '0' },
+  ];
   await page.route(`**/v1/admin/cash-desk/receipts/${receiptId}`, (route) =>
-    route.fulfill({ json: receipt }),
+    route.fulfill({ json: { ...receipt, lines } }),
   );
   await page.goto(`/cash-desk/receipts/${receiptId}`);
 
@@ -149,6 +153,12 @@ test('prints a receipt on the paper of its button', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveClass(/paper-thermal/);
   const roll = { width: '80mm', height: '150mm' };
   expect(pagesOf(await page.pdf({ ...roll, preferCSSPageSize: true }))).toEqual([[80, 150]]);
+
+  // A table wider than the roll loses its last column, «المتبقي», in print.
+  await page.emulateMedia({ media: 'print' });
+  const paper = await page.getByRole('article').boundingBox();
+  const table = await page.getByRole('table').boundingBox();
+  expect(table!.width).toBeLessThanOrEqual(paper!.width);
 });
 
 // AP §9.10.3 «زيارة ميدانية» (slice 2.19c): a field session opens with a
