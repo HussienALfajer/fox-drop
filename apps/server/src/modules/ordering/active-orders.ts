@@ -49,6 +49,19 @@ export class ActiveOrders {
     return countOrders(executor, eq(orders.restaurantId, restaurantId), RESTAURANT_ACTIVE);
   }
 
+  // The same count of many restaurants in one statement; one without an
+  // active order is left out.
+  async restaurants(restaurantIds: string[]): Promise<Map<string, number>> {
+    const rows = await this.database.db
+      .select({ restaurantId: orders.restaurantId, n: count() })
+      .from(orders)
+      .where(
+        and(inArray(orders.restaurantId, restaurantIds), inArray(orders.status, RESTAURANT_ACTIVE)),
+      )
+      .groupBy(orders.restaurantId);
+    return new Map(rows.map((row) => [row.restaurantId, row.n]));
+  }
+
   async rules(cityId: string): Promise<CustomerLimitRules> {
     const [newMax, trustedAfter, trustedMax] = await Promise.all([
       this.settings.get('customer.new_max_active_orders', { cityId }),

@@ -5,7 +5,12 @@ import { DATABASE } from '../../database/database.module.js';
 import type { Database } from '../../database/database.js';
 import { type AuditActor, type AuditRequestContext, AuditService } from '../audit/index.js';
 import { FxService } from '../fx/index.js';
-import { lockCityCurrencies, SettingsService, type Vehicle } from '../settings/index.js';
+import {
+  lockCityCurrencies,
+  SettingsService,
+  type SettingValue,
+  type Vehicle,
+} from '../settings/index.js';
 import { checkDeliveryFeeRule, type DeliveryFeeRule, deliveryFeeFor } from './delivery-fee.js';
 import {
   type Distance,
@@ -448,6 +453,15 @@ export class GeoService implements OnModuleInit {
   // pricing.distance_method is straight_line (AP §9.12.3).
   async distance(from: Point, to: Point, { vehicle }: { vehicle: Vehicle }): Promise<Distance> {
     const method = await this.settings.get('pricing.distance_method');
+    return this.measured(from, to, vehicle, method);
+  }
+
+  private measured(
+    from: Point,
+    to: Point,
+    vehicle: Vehicle,
+    method: SettingValue<'pricing.distance_method'>,
+  ): Promise<Distance> {
     return measureDistance(from, to, vehicle, method, this.road, (error) => {
       // No points in the log: a customer's delivery point is personal data.
       this.logger.warn(
@@ -983,14 +997,28 @@ export class GeoService implements OnModuleInit {
 
   // The restaurants of the city with a rule of their own in effect, each
   // with its version.
-  async restaurantFeeRules(
+  restaurantFeeRules(
     cityId: string,
     executor: Executor = this.database.db,
+  ): Promise<(FeeRuleVersion & { restaurantId: string })[]> {
+    return this.ownFeeRules(cityId, executor);
+  }
+
+  // The same of the restaurants named, or of the whole city.
+  private async ownFeeRules(
+    cityId: string,
+    executor: Executor,
+    restaurantIds?: string[],
   ): Promise<(FeeRuleVersion & { restaurantId: string })[]> {
     const rows = await executor
       .selectDistinctOn([restaurantFeeRules.restaurantId])
       .from(restaurantFeeRules)
-      .where(eq(restaurantFeeRules.cityId, cityId))
+      .where(
+        and(
+          eq(restaurantFeeRules.cityId, cityId),
+          restaurantIds && inArray(restaurantFeeRules.restaurantId, restaurantIds),
+        ),
+      )
       .orderBy(restaurantFeeRules.restaurantId, desc(restaurantFeeRules.id));
     const own = rows.filter((row) => row.kind !== 'city_rule');
     const versions = await withBands(own, executor, 'restaurant');
@@ -1155,6 +1183,43 @@ export class GeoService implements OnModuleInit {
       freeDeliveryFrom: rule.freeDeliveryFrom,
       distance,
     };
+  }
+
+  // The fees of many of the city's restaurants to one point, in their order,
+  // each priced as deliveryFee prices it and with its distance, a flat fee's
+  // too: the customer's lists read them here (CU §8.2), in the same
+  // statements for one restaurant or a hundred. `priced` is null where
+  // deliveryFee refuses. Each distance is a road route of its own, as the
+  // quote measures it: OSRM's matrix answers up to some metres apart, enough
+  // for another band's fee.
+  async deliveryFees(
+    cityId: string,
+    restaurants: { id: string; location: Point }[],
+    { to, itemsValue }: { to: Point; itemsValue: bigint },
+  ): Promise<
+    { distance: Distance; priced: Pick<DeliveryFee, 'fee' | 'currency' | 'free'> | null }[]
+  > {
+    if (restaurants.length === 0) return [];
+    const [own, cityRule, base, method] = await Promise.all([
+      this.ownFeeRules(
+        cityId,
+        this.database.db,
+        restaurants.map((restaurant) => restaurant.id),
+      ),
+      this.deliveryFeeRule(cityId),
+      this.fx.baseCurrency(cityId),
+      this.settings.get('pricing.distance_method'),
+    ]);
+    const ownRules = new Map(own.map((version) => [version.restaurantId, version.rule]));
+    return Promise.all(
+      restaurants.map(async ({ id, location }) => {
+        const distance = await this.measured(location, to, FEE_VEHICLE, method);
+        const rule = ownRules.get(id) ?? cityRule;
+        if (rule === null || rule.currency !== base) return { distance, priced: null };
+        const { fee, free } = deliveryFeeFor(rule, { itemsValue, metres: distance.metres });
+        return { distance, priced: { fee, currency: rule.currency, free } };
+      }),
+    );
   }
 }
 

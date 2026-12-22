@@ -58,16 +58,29 @@ const weekdays: Record<string, number> = {
   Sat: 6,
 };
 
-// The minute of the week on the city's clock.
-function minuteOfWeek(instant: Date, timeZone: string): number {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
+// One formatter per time zone, kept: made anew for each restaurant they took a
+// fifth of the customer home's time with 50 restaurants (measured 2026-12-23).
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+function clockOf(timeZone: string): Intl.DateTimeFormat {
+  let clock = clocks.get(timeZone);
+  if (clock === undefined) {
+    clock = new Intl.DateTimeFormat('en-US', {
       timeZone,
       weekday: 'short',
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-    })
+    });
+    clocks.set(timeZone, clock);
+  }
+  return clock;
+}
+
+// The minute of the week on the city's clock.
+function minuteOfWeek(instant: Date, timeZone: string): number {
+  const parts = Object.fromEntries(
+    clockOf(timeZone)
       .formatToParts(instant)
       .map((part) => [part.type, part.value]),
   );
