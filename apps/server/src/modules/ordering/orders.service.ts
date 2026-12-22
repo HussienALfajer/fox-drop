@@ -185,7 +185,9 @@ export class OrdersService implements OnModuleInit {
 
   // RA §7.4: the restaurant is busy at its maximum active orders.
   onModuleInit(): void {
-    this.merchants.countActiveOrders((restaurantId) => this.activeOrders.restaurant(restaurantId));
+    this.merchants.countActiveOrders((restaurantIds) =>
+      this.activeOrders.restaurants(restaurantIds),
+    );
     // AP §8.8, CU §5.6 (slice 2.25c): an active order refuses a closure.
     this.customers.useActiveOrders((accountId, executor) =>
       this.activeOrders.customerHasActive(accountId, executor),

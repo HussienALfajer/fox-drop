@@ -1,6 +1,6 @@
 import { type DeviceCheck, type DeviceCheckCode } from './receiving.js';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { DATABASE } from '../../database/database.module.js';
@@ -354,22 +354,25 @@ const statusChanges: Record<AccountStatus, readonly AccountStatus[]> = {
 };
 
 export type Tx = Parameters<Parameters<Database['db']['transaction']>[0]>[0];
-export type Executor = Pick<NodePgDatabase, 'select' | 'execute'>;
+export type Executor = Pick<NodePgDatabase, 'select' | 'selectDistinctOn' | 'execute'>;
 
-// A restaurant's orders in placed, accepted or ready (RA §7.4).
-export type ActiveOrderCount = (restaurantId: string) => Promise<number>;
+// The restaurants' orders in placed, accepted or ready (RA §7.4), counted
+// together; one left out has none.
+export type ActiveOrderCounts = (restaurantIds: string[]) => Promise<Map<string, number>>;
+// A count of one restaurant, such as its owner accounts.
+export type RestaurantCount = (restaurantId: string) => Promise<number>;
 
 // Restaurants, their hours, states, coverage, minimum order, commission and
 // menu (architecture §4.2; AP §9.6, RA §7, §9, §10) for the other modules.
 @Injectable()
 export class MerchantsService implements OnModuleInit {
-  // RA §7.4: a restaurant's active orders, counted by the ordering module
+  // RA §7.4: the restaurants' active orders, counted by the ordering module
   // (countActiveOrders); none until it registers.
-  private activeOrders: ActiveOrderCount = () => Promise.resolve(0);
+  private activeOrders: ActiveOrderCounts = () => Promise.resolve(new Map());
   // AP §9.6.3 step 8 (slice 2.30b): the checklist's owner accounts (identity)
   // and delivered test orders (ordering); none until they register.
-  private ownerAccounts: ActiveOrderCount = () => Promise.resolve(0);
-  private deliveredTestOrders: ActiveOrderCount = () => Promise.resolve(0);
+  private ownerAccounts: RestaurantCount = () => Promise.resolve(0);
+  private deliveredTestOrders: RestaurantCount = () => Promise.resolve(0);
 
   constructor(
     @Inject(DATABASE) private readonly database: Database,
@@ -664,7 +667,19 @@ export class MerchantsService implements OnModuleInit {
   }
 
   async restaurant(restaurantId: string, at = new Date()): Promise<Restaurant | null> {
-    const [row] = await this.database.db
+    return (await this.restaurantsById([restaurantId], at)).get(restaurantId) ?? null;
+  }
+
+  // Many restaurants' whole records by id, as restaurant() answers each and
+  // without the ones it answers null for: a list reads them here, in the same
+  // statements for one restaurant or a hundred.
+  async restaurantsById(
+    restaurantIds: string[],
+    at = new Date(),
+  ): Promise<Map<string, Restaurant>> {
+    if (restaurantIds.length === 0) return new Map();
+    const { db } = this.database;
+    const rows = await db
       .select({
         id: restaurants.id,
         cityId: restaurants.cityId,
@@ -691,56 +706,68 @@ export class MerchantsService implements OnModuleInit {
         pickupCurrencies: restaurants.pickupCurrencies,
       })
       .from(restaurants)
-      .where(eq(restaurants.id, restaurantId));
-    // A draft whose wizard has not reached its pin and operations is no
-    // restaurant yet for any reader (slice 2.30a); the wizard reads it apart.
-    if (
-      !row ||
-      row.minimumOrder === null ||
-      row.minimumOrderCurrency === null ||
-      row.defaultPrepMin === null ||
-      row.latitude === null
-    ) {
-      return null;
+      .where(inArray(restaurants.id, restaurantIds));
+    const zoned = rows.filter((row) => row.coverageKind === 'zones').map((row) => row.id);
+    const zoneIds = await this.coveredZones(db, zoned);
+    const rates = Map.groupBy(
+      await db
+        .select({
+          id: commissionRates.id,
+          restaurantId: commissionRates.restaurantId,
+          rateBp: commissionRates.rateBp,
+          effectiveFrom: commissionRates.effectiveFrom,
+        })
+        .from(commissionRates)
+        .where(
+          and(
+            inArray(commissionRates.restaurantId, restaurantIds),
+            isNull(commissionRates.withdrawnAt),
+          ),
+        ),
+      (rate) => rate.restaurantId,
+    );
+    const schedules = await this.schedules(db, restaurantIds);
+    const found = new Map<string, Restaurant>();
+    for (const row of rows) {
+      // A draft whose wizard has not reached its pin and operations is no
+      // restaurant yet for any reader (slice 2.30a); the wizard reads it apart.
+      if (
+        row.minimumOrder === null ||
+        row.minimumOrderCurrency === null ||
+        row.defaultPrepMin === null ||
+        row.latitude === null
+      ) {
+        continue;
+      }
+      found.set(row.id, {
+        id: row.id,
+        cityId: row.cityId,
+        nameAr: row.nameAr,
+        nameEn: row.nameEn,
+        categoryIds: row.categoryIds,
+        description: row.description,
+        logoKey: row.logoKey,
+        coverKey: row.coverKey,
+        accountStatus: row.accountStatus,
+        suspensionReason: row.suspensionReason,
+        visible: row.visible,
+        activatedAt: row.activatedAt,
+        location: { latitude: row.latitude, longitude: row.longitude },
+        address: row.address,
+        phone: row.phone,
+        coverage:
+          row.coverageKind === 'radius'
+            ? { kind: 'radius', radiusMetres: row.coverageRadiusMetres! }
+            : { kind: 'zones', zoneIds: zoneIds.get(row.id) ?? [] },
+        minimumOrder: { amount: row.minimumOrder, currency: row.minimumOrderCurrency },
+        defaultPrepMin: row.defaultPrepMin,
+        maxActiveOrders: row.maxActiveOrders,
+        pickupCurrencies: row.pickupCurrencies,
+        commissionBp: commissionAt(rates.get(row.id) ?? [], at)?.rateBp ?? null,
+        schedule: schedules.get(row.id) ?? [],
+      });
     }
-    const coverage: Coverage =
-      row.coverageKind === 'radius'
-        ? { kind: 'radius', radiusMetres: row.coverageRadiusMetres! }
-        : { kind: 'zones', zoneIds: await this.coveredZoneIds(this.database.db, restaurantId) };
-    const rates = await this.database.db
-      .select({
-        id: commissionRates.id,
-        rateBp: commissionRates.rateBp,
-        effectiveFrom: commissionRates.effectiveFrom,
-      })
-      .from(commissionRates)
-      .where(
-        and(eq(commissionRates.restaurantId, restaurantId), isNull(commissionRates.withdrawnAt)),
-      );
-    return {
-      id: row.id,
-      cityId: row.cityId,
-      nameAr: row.nameAr,
-      nameEn: row.nameEn,
-      categoryIds: row.categoryIds,
-      description: row.description,
-      logoKey: row.logoKey,
-      coverKey: row.coverKey,
-      accountStatus: row.accountStatus,
-      suspensionReason: row.suspensionReason,
-      visible: row.visible,
-      activatedAt: row.activatedAt,
-      location: { latitude: row.latitude, longitude: row.longitude },
-      address: row.address,
-      phone: row.phone,
-      coverage,
-      minimumOrder: { amount: row.minimumOrder, currency: row.minimumOrderCurrency },
-      defaultPrepMin: row.defaultPrepMin,
-      maxActiveOrders: row.maxActiveOrders,
-      pickupCurrencies: row.pickupCurrencies,
-      commissionBp: commissionAt(rates, at)?.rateBp ?? null,
-      schedule: await this.schedule(this.database.db, restaurantId),
-    };
+    return found;
   }
 
   // The account status read in another module's transaction under a share
@@ -1187,17 +1214,17 @@ export class MerchantsService implements OnModuleInit {
 
   // RA §7.4: the ordering module counts the active orders, which this module
   // cannot read (architecture §4.3).
-  countActiveOrders(count: ActiveOrderCount): void {
+  countActiveOrders(count: ActiveOrderCounts): void {
     this.activeOrders = count;
   }
 
   // AP §9.6.3 step 8: identity counts a restaurant's owner accounts.
-  countOwnerAccounts(count: ActiveOrderCount): void {
+  countOwnerAccounts(count: RestaurantCount): void {
     this.ownerAccounts = count;
   }
 
   // AP §9.6.3 step 8: ordering counts a restaurant's delivered test orders.
-  countDeliveredTestOrders(count: ActiveOrderCount): void {
+  countDeliveredTestOrders(count: RestaurantCount): void {
     this.deliveredTestOrders = count;
   }
 
@@ -1210,8 +1237,8 @@ export class MerchantsService implements OnModuleInit {
   }
 
   // RA §7.4: the restaurant's orders in placed, accepted or ready now.
-  activeOrderCount(restaurantId: string): Promise<number> {
-    return this.activeOrders(restaurantId);
+  async activeOrderCount(restaurantId: string): Promise<number> {
+    return (await this.activeOrders([restaurantId])).get(restaurantId) ?? 0;
   }
 
   // The state at a moment (RA §7.1).
@@ -1228,8 +1255,24 @@ export class MerchantsService implements OnModuleInit {
     now = new Date(),
     db: Executor = this.database.db,
   ): Promise<StorefrontState> {
-    const [row] = await db
+    const state = (await this.storefrontStates([restaurantId], now, db)).get(restaurantId);
+    if (!state) throw new MerchantsRefusedError('unknown_restaurant', 'no such restaurant');
+    return state;
+  }
+
+  // The states of many restaurants at a moment, by id, an unknown one left
+  // out: a list reads them here, in the same statements for one restaurant
+  // or a hundred. They run one after the other, since a transaction has one
+  // connection.
+  async storefrontStates(
+    restaurantIds: string[],
+    now = new Date(),
+    db: Executor = this.database.db,
+  ): Promise<Map<string, StorefrontState>> {
+    if (restaurantIds.length === 0) return new Map();
+    const rows = await db
       .select({
+        id: restaurants.id,
         cityId: restaurants.cityId,
         accountStatus: restaurants.accountStatus,
         maxActiveOrders: restaurants.maxActiveOrders,
@@ -1237,62 +1280,100 @@ export class MerchantsService implements OnModuleInit {
         busyUntil: restaurants.busyUntil,
       })
       .from(restaurants)
-      .where(eq(restaurants.id, restaurantId));
-    if (!row) throw new MerchantsRefusedError('unknown_restaurant', 'no such restaurant');
-    const timeZone = await this.geo.cityTimeZone(row.cityId);
-    if (timeZone === null) throw new Error(`restaurant ${restaurantId} is in an unknown city`);
-    const [holiday] = await db
-      .select({ endsAt: holidayCloses.endsAt, message: holidayCloses.message })
-      .from(holidayCloses)
-      .where(
-        and(
-          eq(holidayCloses.restaurantId, restaurantId),
-          isNull(holidayCloses.endedAt),
-          sql`${holidayCloses.startsAt} <= ${now.toISOString()}`,
-          sql`${holidayCloses.endsAt} > ${now.toISOString()}`,
-        ),
-      )
-      .orderBy(desc(holidayCloses.endsAt))
-      .limit(1);
-    const [pause] = await db
-      .select({ source: pauses.source, endsAt: pauses.endsAt, message: pauses.message })
-      .from(pauses)
-      .where(
-        and(
-          eq(pauses.restaurantId, restaurantId),
-          isNull(pauses.endedAt),
-          sql`${pauses.startsAt} <= ${now.toISOString()}`,
-          sql`(${pauses.endsAt} IS NULL OR ${pauses.endsAt} > ${now.toISOString()})`,
-        ),
-      )
-      .orderBy(desc(pauses.startsAt))
-      .limit(1);
-    const schedule = await this.schedule(db, restaurantId);
-    const period = currentPeriod(schedule, now, timeZone);
-    const state = operatingState(
-      {
-        accountStatus: row.accountStatus,
-        holiday: holiday ?? null,
-        period,
-        pause: pause ?? null,
-        busyMode:
-          row.busyExtraMin !== null && row.busyUntil !== null
-            ? { extraMin: row.busyExtraMin, endsAt: row.busyUntil }
-            : null,
-        // Counted only against a maximum: the count reads every partition.
-        activeOrders: row.maxActiveOrders === null ? 0 : await this.activeOrders(restaurantId),
-        maxActiveOrders: row.maxActiveOrders,
-      },
-      now,
+      .where(inArray(restaurants.id, restaurantIds));
+    const timeZones = await this.timeZones(rows, db);
+    const holidays = new Map(
+      (
+        await db
+          .selectDistinctOn([holidayCloses.restaurantId], {
+            restaurantId: holidayCloses.restaurantId,
+            endsAt: holidayCloses.endsAt,
+            message: holidayCloses.message,
+          })
+          .from(holidayCloses)
+          .where(
+            and(
+              inArray(holidayCloses.restaurantId, restaurantIds),
+              isNull(holidayCloses.endedAt),
+              sql`${holidayCloses.startsAt} <= ${now.toISOString()}`,
+              sql`${holidayCloses.endsAt} > ${now.toISOString()}`,
+            ),
+          )
+          .orderBy(holidayCloses.restaurantId, desc(holidayCloses.endsAt))
+      ).map((holiday) => [holiday.restaurantId, holiday]),
     );
-    const message =
-      state.state === 'holiday'
-        ? (holiday?.message ?? null)
-        : state.state === 'paused' && state.source === 'ops'
-          ? (pause?.message ?? null)
-          : null;
-    const opensAt = state.state === 'closed' ? nextOpening(schedule, now, timeZone) : null;
-    return { state, message, opensAt, closesAt: period?.endsAt ?? null };
+    const paused = new Map(
+      (
+        await db
+          .selectDistinctOn([pauses.restaurantId], {
+            restaurantId: pauses.restaurantId,
+            source: pauses.source,
+            endsAt: pauses.endsAt,
+            message: pauses.message,
+          })
+          .from(pauses)
+          .where(
+            and(
+              inArray(pauses.restaurantId, restaurantIds),
+              isNull(pauses.endedAt),
+              sql`${pauses.startsAt} <= ${now.toISOString()}`,
+              sql`(${pauses.endsAt} IS NULL OR ${pauses.endsAt} > ${now.toISOString()})`,
+            ),
+          )
+          .orderBy(pauses.restaurantId, desc(pauses.startsAt))
+      ).map((pause) => [pause.restaurantId, pause]),
+    );
+    const schedules = await this.schedules(db, restaurantIds);
+    // Counted only against a maximum: the count reads every partition.
+    const limited = rows.filter((row) => row.maxActiveOrders !== null).map((row) => row.id);
+    const activeOrders = limited.length === 0 ? new Map() : await this.activeOrders(limited);
+    return new Map(
+      rows.map((row) => {
+        const timeZone = timeZones.get(row.cityId)!;
+        const holiday = holidays.get(row.id) ?? null;
+        const pause = paused.get(row.id) ?? null;
+        const schedule = schedules.get(row.id) ?? [];
+        const period = currentPeriod(schedule, now, timeZone);
+        const state = operatingState(
+          {
+            accountStatus: row.accountStatus,
+            holiday,
+            period,
+            pause,
+            busyMode:
+              row.busyExtraMin !== null && row.busyUntil !== null
+                ? { extraMin: row.busyExtraMin, endsAt: row.busyUntil }
+                : null,
+            activeOrders: activeOrders.get(row.id) ?? 0,
+            maxActiveOrders: row.maxActiveOrders,
+          },
+          now,
+        );
+        const message =
+          state.state === 'holiday'
+            ? (holiday?.message ?? null)
+            : state.state === 'paused' && state.source === 'ops'
+              ? (pause?.message ?? null)
+              : null;
+        const opensAt = state.state === 'closed' ? nextOpening(schedule, now, timeZone) : null;
+        return [row.id, { state, message, opensAt, closesAt: period?.endsAt ?? null }];
+      }),
+    );
+  }
+
+  // The clocks of the restaurants' cities, by city.
+  private async timeZones(
+    rows: { id: string; cityId: string }[],
+    db: Pick<Executor, 'select'>,
+  ): Promise<Map<string, string>> {
+    const timeZones = new Map<string, string>();
+    for (const { id, cityId } of rows) {
+      if (timeZones.has(cityId)) continue;
+      const timeZone = await this.geo.cityTimeZone(cityId, db);
+      if (timeZone === null) throw new Error(`restaurant ${id} is in an unknown city`);
+      timeZones.set(cityId, timeZone);
+    }
+    return timeZones;
   }
 
   // Whether the restaurant delivers to the point (RA R13, CU §8): the point
@@ -1575,56 +1656,83 @@ export class MerchantsService implements OnModuleInit {
     now = new Date(),
     executor: Pick<NodePgDatabase, 'select'> = this.database.db,
   ): Promise<Menu> {
+    const menu = (await this.menus([restaurantId], now, executor)).get(restaurantId);
+    if (!menu) throw new MerchantsRefusedError('unknown_restaurant', 'no such restaurant');
+    return menu;
+  }
+
+  // Many restaurants' menus by id, as menu() answers each, an unknown one
+  // left out: the search reads them here, in the same statements for one
+  // restaurant or a hundred.
+  async menus(
+    restaurantIds: string[],
+    now = new Date(),
+    executor: Pick<NodePgDatabase, 'select'> = this.database.db,
+  ): Promise<Map<string, Menu>> {
+    if (restaurantIds.length === 0) return new Map();
     const db = executor;
-    const [restaurant] = await db
+    const found = await db
       .select({ id: restaurants.id, cityId: restaurants.cityId })
       .from(restaurants)
-      .where(eq(restaurants.id, restaurantId));
-    if (!restaurant) throw new MerchantsRefusedError('unknown_restaurant', 'no such restaurant');
-    const timeZone = await this.geo.cityTimeZone(restaurant.cityId, db);
-    if (timeZone === null) throw new Error(`restaurant ${restaurantId} is in an unknown city`);
+      .where(inArray(restaurants.id, restaurantIds));
+    const timeZones = await this.timeZones(found, db);
     const published = (table: { published: AnyPgColumn; deletedAt: AnyPgColumn }) =>
       and(eq(table.published, true), isNull(table.deletedAt));
     const categoryRows = await db
       .select()
       .from(categories)
-      .where(and(eq(categories.restaurantId, restaurantId), published(categories)))
+      .where(and(inArray(categories.restaurantId, restaurantIds), published(categories)))
       .orderBy(asc(categories.position), asc(categories.id));
     const itemRows = await db
-      .select()
+      .select({
+        id: items.id,
+        categoryId: items.categoryId,
+        code: items.code,
+        name: items.name,
+        description: items.description,
+        price: items.price,
+        currency: items.currency,
+        photoKey: items.photoKey,
+        available: items.available,
+        unavailableUntil: items.unavailableUntil,
+        hidden: items.hidden,
+        badge: items.badge,
+      })
       .from(items)
-      .where(and(eq(items.restaurantId, restaurantId), published(items)))
+      .where(and(inArray(items.restaurantId, restaurantIds), published(items)))
       .orderBy(asc(items.position), asc(items.id));
     const groupRows = await db
       .select()
       .from(optionGroups)
-      .where(and(eq(optionGroups.restaurantId, restaurantId), published(optionGroups)));
-    const groupIds = groupRows.map((group) => group.id);
-    const optionRows =
-      groupIds.length === 0
-        ? []
-        : await db
-            .select()
-            .from(options)
-            .where(and(inArray(options.groupId, groupIds), published(options)))
-            .orderBy(asc(options.position), asc(options.id));
-    const links =
-      itemRows.length === 0
-        ? []
-        : await db
-            .select()
-            .from(itemOptionGroups)
-            .where(
-              and(
-                inArray(
-                  itemOptionGroups.itemId,
-                  itemRows.map((item) => item.id),
-                ),
-                isNull(itemOptionGroups.removedAt),
-              ),
-            )
-            .orderBy(asc(itemOptionGroups.position));
+      .where(and(inArray(optionGroups.restaurantId, restaurantIds), published(optionGroups)));
+    // The options and the links are found through their restaurant, never by a
+    // list of every group's or item's id.
+    const optionRows = await db
+      .select(getTableColumns(options))
+      .from(options)
+      .innerJoin(optionGroups, eq(optionGroups.id, options.groupId))
+      .where(
+        and(
+          inArray(optionGroups.restaurantId, restaurantIds),
+          published(optionGroups),
+          published(options),
+        ),
+      )
+      .orderBy(asc(options.position), asc(options.id));
+    const linkRows = await db
+      .select({ itemId: itemOptionGroups.itemId, groupId: itemOptionGroups.groupId })
+      .from(itemOptionGroups)
+      .innerJoin(items, eq(items.id, itemOptionGroups.itemId))
+      .where(
+        and(
+          inArray(items.restaurantId, restaurantIds),
+          published(items),
+          isNull(itemOptionGroups.removedAt),
+        ),
+      )
+      .orderBy(asc(itemOptionGroups.position));
 
+    const optionsByGroup = Map.groupBy(optionRows, (option) => option.groupId);
     const groupsById = new Map(
       groupRows.map((group) => [
         group.id,
@@ -1633,63 +1741,72 @@ export class MerchantsService implements OnModuleInit {
           name: group.name,
           minChoices: group.minChoices,
           maxChoices: group.maxChoices,
-          options: optionRows
-            .filter((option) => option.groupId === group.id)
-            .map((option) => ({
-              id: option.id,
-              name: option.name,
-              priceDelta: { amount: option.priceDelta, currency: option.currency },
-              available: switchedOff(option, now) === null,
-              switchedOff: switchedOff(option, now),
-            })),
+          options: (optionsByGroup.get(group.id) ?? []).map((option) => ({
+            id: option.id,
+            name: option.name,
+            priceDelta: { amount: option.priceDelta, currency: option.currency },
+            available: switchedOff(option, now) === null,
+            switchedOff: switchedOff(option, now),
+          })),
         },
       ]),
     );
-    return {
-      categories: categoryRows.map((category) => {
-        const window =
-          category.windowStartsAt === null || category.windowEndsAt === null
-            ? null
-            : { startsAt: category.windowStartsAt, endsAt: category.windowEndsAt };
-        const inWindow = window === null || inDailyWindow(window, now, timeZone);
-        const categoryOn = switchedOff(category, now) === null && inWindow;
-        return {
-          id: category.id,
-          name: category.name,
-          hidden: category.hidden,
-          available: categoryOn,
-          switchedOff: switchedOff(category, now),
-          window,
-          inWindow,
-          items: itemRows
-            .filter((item) => item.categoryId === category.id)
-            .map((item) => {
-              const groups = links
-                .filter((link) => link.itemId === item.id)
-                .flatMap((link) => groupsById.get(link.groupId) ?? []);
-              // RA §9.3: an unavailable category makes its items unavailable,
-              // and so does a required group whose options are all unavailable.
-              const requiredGroupOut = groups.some(
-                (group) =>
-                  group.minChoices > 0 && group.options.every((option) => !option.available),
-              );
-              return {
-                id: item.id,
-                code: item.code,
-                name: item.name,
-                description: item.description,
-                photoKey: item.photoKey,
-                price: { amount: item.price, currency: item.currency },
-                available: switchedOff(item, now) === null && categoryOn && !requiredGroupOut,
-                switchedOff: switchedOff(item, now),
-                hidden: item.hidden,
-                badge: item.badge,
-                optionGroups: groups,
-              };
-            }),
-        };
-      }),
+    const linksByItem = Map.groupBy(linkRows, (link) => link.itemId);
+    const itemsByCategory = Map.groupBy(itemRows, (item) => item.categoryId);
+    const categoriesByRestaurant = Map.groupBy(categoryRows, (category) => category.restaurantId);
+    const menuCategory = (
+      category: (typeof categoryRows)[number],
+      timeZone: string,
+    ): MenuCategory => {
+      const window =
+        category.windowStartsAt === null || category.windowEndsAt === null
+          ? null
+          : { startsAt: category.windowStartsAt, endsAt: category.windowEndsAt };
+      const inWindow = window === null || inDailyWindow(window, now, timeZone);
+      const categoryOn = switchedOff(category, now) === null && inWindow;
+      return {
+        id: category.id,
+        name: category.name,
+        hidden: category.hidden,
+        available: categoryOn,
+        switchedOff: switchedOff(category, now),
+        window,
+        inWindow,
+        items: (itemsByCategory.get(category.id) ?? []).map((item) => {
+          const groups = (linksByItem.get(item.id) ?? []).flatMap(
+            (link) => groupsById.get(link.groupId) ?? [],
+          );
+          // RA §9.3: an unavailable category makes its items unavailable,
+          // and so does a required group whose options are all unavailable.
+          const requiredGroupOut = groups.some(
+            (group) => group.minChoices > 0 && group.options.every((option) => !option.available),
+          );
+          return {
+            id: item.id,
+            code: item.code,
+            name: item.name,
+            description: item.description,
+            photoKey: item.photoKey,
+            price: { amount: item.price, currency: item.currency },
+            available: switchedOff(item, now) === null && categoryOn && !requiredGroupOut,
+            switchedOff: switchedOff(item, now),
+            hidden: item.hidden,
+            badge: item.badge,
+            optionGroups: groups,
+          };
+        }),
+      };
     };
+    return new Map(
+      found.map(({ id, cityId }) => [
+        id,
+        {
+          categories: (categoriesByRestaurant.get(id) ?? []).map((category) =>
+            menuCategory(category, timeZones.get(cityId)!),
+          ),
+        },
+      ]),
+    );
   }
 
   // AP §9.6.6 «سجل الأسعار» (slice 2.31): the latest price changes of the
@@ -2234,32 +2351,68 @@ export class MerchantsService implements OnModuleInit {
 
   // Module-internal: the drafts service shares it (slice 2.30a).
   async schedule(executor: Executor, restaurantId: string): Promise<OpeningPeriod[]> {
-    const [current] = await executor
-      .select({ id: weeklySchedules.id })
+    return (await this.schedules(executor, [restaurantId])).get(restaurantId) ?? [];
+  }
+
+  // The restaurants' schedules in force, the newest version of each, by id;
+  // one without a schedule or a period is left out.
+  private async schedules(
+    executor: Executor,
+    restaurantIds: string[],
+  ): Promise<Map<string, OpeningPeriod[]>> {
+    const current = executor
+      .selectDistinctOn([weeklySchedules.restaurantId], {
+        id: weeklySchedules.id,
+        restaurantId: weeklySchedules.restaurantId,
+      })
       .from(weeklySchedules)
-      .where(eq(weeklySchedules.restaurantId, restaurantId))
-      .orderBy(desc(weeklySchedules.id))
-      .limit(1);
-    if (!current) return [];
-    return executor
+      .where(inArray(weeklySchedules.restaurantId, restaurantIds))
+      .orderBy(weeklySchedules.restaurantId, desc(weeklySchedules.id))
+      .as('current_schedules');
+    const rows = await executor
       .select({
+        restaurantId: current.restaurantId,
         weekday: openingPeriods.weekday,
         opensAt: openingPeriods.opensAt,
         closesAt: openingPeriods.closesAt,
       })
       .from(openingPeriods)
-      .where(eq(openingPeriods.scheduleId, current.id))
+      .innerJoin(current, eq(current.id, openingPeriods.scheduleId))
       .orderBy(asc(openingPeriods.weekday), asc(openingPeriods.opensAt));
+    const schedules = new Map<string, OpeningPeriod[]>();
+    for (const { restaurantId, ...period } of rows) {
+      const periods = schedules.get(restaurantId);
+      if (periods) periods.push(period);
+      else schedules.set(restaurantId, [period]);
+    }
+    return schedules;
   }
 
   // Module-internal: the drafts service shares it (slice 2.30a).
   async coveredZoneIds(executor: Executor, restaurantId: string): Promise<string[]> {
+    return (await this.coveredZones(executor, [restaurantId])).get(restaurantId) ?? [];
+  }
+
+  // The zones each restaurant chose, by restaurant.
+  private async coveredZones(
+    executor: Executor,
+    restaurantIds: string[],
+  ): Promise<Map<string, string[]>> {
+    if (restaurantIds.length === 0) return new Map();
     const rows = await executor
-      .select({ zoneId: coverageZones.zoneId })
+      .select({ restaurantId: coverageZones.restaurantId, zoneId: coverageZones.zoneId })
       .from(coverageZones)
-      .where(and(eq(coverageZones.restaurantId, restaurantId), isNull(coverageZones.removedAt)))
+      .where(
+        and(inArray(coverageZones.restaurantId, restaurantIds), isNull(coverageZones.removedAt)),
+      )
       .orderBy(asc(coverageZones.zoneId));
-    return rows.map((row) => row.zoneId);
+    const zoneIds = new Map<string, string[]>();
+    for (const { restaurantId, zoneId } of rows) {
+      const ids = zoneIds.get(restaurantId);
+      if (ids) ids.push(zoneId);
+      else zoneIds.set(restaurantId, [zoneId]);
+    }
+    return zoneIds;
   }
 
   // Module-internal: the drafts service shares it (slice 2.30a).

@@ -90,6 +90,8 @@ Cities (AP §9.12.1), distances (architecture §7.1), service zones and the deli
 - **Fee distance:** `deliveryFee(cityId, { restaurantId, from, to, itemsValue })` prices by the restaurant's own rule, or else the city's (`scope` says which; `restaurantId` null for the city's), and measures a distance-band fee by the motorbike's distance (`GeoService.distance`, so `pricing.distance_method` and the fallback apply), before any captain is known;
   a flat rule measures nothing.
   It returns the rule version it priced with, for the quote.
+  `deliveryFees(cityId, restaurants, { to, itemsValue })` prices many restaurants to one point for the customer's lists, in the same statements however many: each one's fee as `deliveryFee` gives it, null where it refuses, and its distance, a flat rule's too.
+  Its distances are a `route` each, as `deliveryFee`'s, not the matrix (`docs/code/apps/server/src/modules/customers.md`, «Not yet»).
 - **Money:** amounts are `bigint` minor units, charged in the city's base currency (AP §8.6).
   Until the first order locks the base, a rule may be entered in any of the city's currencies, so the owner can enter it in a new base and then change the base;
   once locked, only in the base.

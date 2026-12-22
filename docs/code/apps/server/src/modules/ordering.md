@@ -651,7 +651,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   with another command `422 idempotency_key_reused`;
   an older key places a new order.
   Two repeats sent together wait on the customer's lock, and the second answers the first's order, even when the first's order fills the restaurant.
-- **The restaurant's active orders:** `OrdersService` registers its count with `MerchantsService.countActiveOrders`, so the restaurant's state is `busy` at its maximum everywhere (the restaurant app, the browsing, the quote) without `merchants` reading `ordering`.
+- **The restaurant's active orders:** `OrdersService` registers its count (`ActiveOrders.restaurants`, many restaurants in one statement) with `MerchantsService.countActiveOrders`, so the restaurant's state is `busy` at its maximum everywhere (the restaurant app, the browsing, the quote) without `merchants` reading `ordering`.
 - **The estimate (docs/domain/03, CU §8.4):** `estimateRange` and `tripMinutes` from `geo`, which the customers' browsing uses too (in `ordering` they made an import cycle once `ordering` imported `customers`).
   The trip is the motorbike's distance, as the fee's is;
   a distance-band fee's distance is reused.
