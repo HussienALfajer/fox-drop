@@ -123,6 +123,46 @@ test('opens the drawer, records a hand-in and shows the receipt', async ({ page 
   await expect(page.getByRole('button', { name: 'طباعة A4' })).toBeVisible();
 });
 
+// The size of each page of a PDF, in whole millimetres.
+function pagesOf(pdf: Buffer) {
+  const boxes = pdf.toString('latin1').matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g);
+  return [...boxes].map(([, width, height]) =>
+    [width, height].map((points) => Math.round((Number(points) / 72) * 25.4)),
+  );
+}
+
+// AP §9.10.3: «طباعة A4» prints on A4 whatever the browser's own paper is,
+// and «طباعة 80 مم» on the printer's roll, whose length is the driver's.
+test('prints a receipt on the paper of its button', async ({ page }) => {
+  await fakeSession(page, ['cash_desk.record']);
+  await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
+  const lines = [
+    { currency: 'TRY', expected: '1234500', amount: '1230000', remaining: '4500' },
+    { currency: 'SYP', expected: '1250000000', amount: '600000000', remaining: '650000000' },
+  ];
+  await page.route(`**/v1/admin/cash-desk/receipts/${receiptId}`, (route) =>
+    route.fulfill({ json: { ...receipt, lines } }),
+  );
+  await page.goto(`/cash-desk/receipts/${receiptId}`);
+
+  await page.getByRole('button', { name: 'طباعة A4' }).click();
+  await expect(page.getByRole('article')).toHaveClass(/paper-a4/);
+  expect(pagesOf(await page.pdf({ preferCSSPageSize: true }))).toEqual([[210, 297]]);
+
+  await page.getByRole('button', { name: 'طباعة 80 مم' }).click();
+  await expect(page.getByRole('article')).toHaveClass(/paper-thermal/);
+  const roll = { width: '80mm', height: '150mm' };
+  expect(pagesOf(await page.pdf({ ...roll, preferCSSPageSize: true }))).toEqual([[80, 150]]);
+
+  // A table wider than the roll loses its last column, «المتبقي», in print.
+  await page.emulateMedia({ media: 'print' });
+  const paper = await page.getByRole('article').boundingBox();
+  const table = await page.getByRole('table').boundingBox();
+  expect(table!.width).toBeLessThanOrEqual(paper!.width);
+  // A row never splits between two pages.
+  await expect(page.getByRole('row').last()).toHaveCSS('break-inside', 'avoid');
+});
+
 // AP §9.10.3 «زيارة ميدانية» (slice 2.19c): a field session opens with a
 // zero float from a phone and closes on its count at the office.
 test('opens a field session on a phone and closes it at the office', async ({ page }) => {

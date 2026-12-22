@@ -76,6 +76,10 @@ function ReceiptView({
   paper: Paper;
 }) {
   const { t } = useTranslation();
+  // Where the roll is too narrow the currency goes under its number: with
+  // Intl's no-break space the last column would pass the edge and be cut.
+  const cell = (amount: string, currency: string) =>
+    formatMoney({ amount, currency }).replace('\u00a0', ' ');
   return (
     <article
       className={['receipt', paperClasses[paper]].join(' ')}
@@ -126,18 +130,17 @@ function ReceiptView({
             <tr key={line.currency}>
               <th scope="row">{line.currency}</th>
               <td>
-                {formatMoney({
+                {cell(
                   // The refund's line expects what the platform owed, below
                   // zero from the captain's side: shown as the deposit held.
-                  amount:
-                    receipt.type === 'captain_deposit_refund'
-                      ? (-BigInt(line.expected)).toString()
-                      : line.expected,
-                  currency: line.currency,
-                })}
+                  receipt.type === 'captain_deposit_refund'
+                    ? (-BigInt(line.expected)).toString()
+                    : line.expected,
+                  line.currency,
+                )}
               </td>
-              <td>{formatMoney({ amount: line.amount, currency: line.currency })}</td>
-              <td>{formatMoney({ amount: line.remaining, currency: line.currency })}</td>
+              <td>{cell(line.amount, line.currency)}</td>
+              <td>{cell(line.remaining, line.currency)}</td>
             </tr>
           ))}
         </tbody>
