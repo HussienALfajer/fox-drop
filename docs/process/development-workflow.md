@@ -2,7 +2,7 @@
 
 Status: Accepted (owner, 2026-11-23) · Owner: product owner
 
-How FOX DROP is built: almost all code is written by Claude Code (Opus 5.5) under the owner's direction. This document is the operating model every session follows: risk tiers, the slice loop, verification, review, pull requests, instruction files and the Claude Code configuration. It is modelled on the owner's Shifa project; five FOX DROP pieces that measurably sped work up stay (§5, §8).
+How FOX DROP is built: almost all code is written by Claude Code under the owner's direction. This document is the operating model every session follows: risk tiers, the slice loop, verification, review, pull requests, instruction files and the Claude Code configuration. It is modelled on the owner's Shifa project; five FOX DROP pieces that measurably sped work up stay (§5, §8).
 
 ## 1. Principles
 
@@ -76,7 +76,7 @@ Measured on 2026-11-25: slices of 115 to 320 files took 250 to 440 requests in o
 
 ## 7. Working with Claude Code
 
-- **Model and effort:** Opus 5.5 always, chosen when the session starts; effort by tier (§2): `medium` by default (`.claude/settings.json`), `high` or `xhigh` for T0. Never switch the model in a session (it rewrites the prompt cache). `reviewer` runs on Opus at the effort its caller passes (§6), `security-reviewer` on Opus at xhigh.
+- **Model and effort:** Opus 5.6 by default (the `opus` alias of `.claude/settings.json`), Fable 5.2 for long work that leads many agents or runs unattended (owner, 2026-12-22); chosen when the session starts. Effort levels do not carry over between models: a tier that proves slow or weak on a new model has its level tried again. Effort by tier (§2): `medium` by default (`.claude/settings.json`), `high` or `xhigh` for T0. Never switch the model in a session (it rewrites the prompt cache). `reviewer` runs on Opus at the effort its caller passes (§6), `security-reviewer` on Opus at xhigh.
 - **Context:** one slice per session, `/clear` between tasks, plan mode for work across packages. Read files with Read and Grep a range at a time; an existing file is changed with Edit, never rewritten with Write; send independent tool calls together in one message (on 2026-11-25, 68% of requests carried a single call). Use subagents (the built-in `Explore`, `Plan` and `general-purpose`, and the project's `reviewer`, `security-reviewer` and `critic`) for independent review and noisy exploration; the session runs the check itself (§5).
 - **Parallel work:** two or three sessions in separate git worktrees on independent slices; never two slices in flight on the same hand-written file or the same dependency (owner, 2026-11-26: the files, not the package; each slice file names its files, and append-only shared files such as an `index.ts` or a changelog are resolved when the second slice rebases, one merge at a time); schema and API-contract changes one at a time. A dependency's version is pinned once, in the slice that adds it; a later slice uses that pin. A worktree uses the main checkout's pinned Flutter: never `fvm install` or `fvm use` in one, and remove a worktree only after removing its `.fvm/flutter_sdk` link alone (Git Bash `rm -f <worktree>/.fvm/flutter_sdk`, PowerShell `cmd /c rmdir`), since `git worktree remove` follows the link and empties the shared SDK (2026-11-25); the shell guard refuses both.
 

@@ -37,7 +37,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 ## How to work
 
 - Slice loop: `/spec` (only beyond the written specs) → `/slice-plan` (fresh session, plan mode) → `/build-slice` (one session from the slice file) → review by tier → pull request. One slice per session and per pull request, sized by workflow §3.1; `/clear` between tasks.
-- Model: Opus 5.5 always, chosen when the session starts and never switched in it. Effort by risk tier (`docs/process/development-workflow.md` §2): **T0** money, ledger, order states and timers, auth, migrations, secrets, deploy and CI: high or xhigh; **T1** domain services, routes, contracts: medium (high for tricky logic); **T2** UI, docs, tests: medium or low.
+- Model: Opus 5.6 by default, Fable 5.2 for long multi-agent or unattended work; chosen when the session starts and never switched in it. Effort by risk tier (`docs/process/development-workflow.md` §2): **T0** money, ledger, order states and timers, auth, migrations, secrets, deploy and CI: high or xhigh; **T1** domain services, routes, contracts: medium (high for tricky logic); **T2** UI, docs, tests: medium or low.
 - Build only what the cited spec sections say. No helpers, options or abstractions before their first real use.
 - Tests first: failing tests in the red phase, then locked (`/build-slice`); always for order states, timers and money.
 - Show evidence: the command and its result. A task is done when its checks pass, not when the code is written.
