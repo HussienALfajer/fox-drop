@@ -168,7 +168,7 @@ const BASH_RULES = [
     why: 'This throws away uncommitted work for good. Name the files (`git checkout -- <path>`, `git restore <path>`), set the work aside with `git stash -u`, move a branch with `git reset --keep <ref>` (it stops when work would be lost) or list with `git clean -n`; if the work really must go, give the owner the command to run.',
   },
   {
-    test: (cmd) => commandSegments(cmd).some(weakensGitHub) || PROTECTION_MUTATION.test(cmd),
+    test: (cmd) => commandSegments(cmd).some(weakensGitHub) || mutatesProtection(cmd),
     why: "This skips or changes GitHub's own protection, or deletes something GitHub does not give back. Merge with `gh pr merge --auto --squash --delete-branch`; for the rest, give the owner the command to run.",
   },
   {
@@ -296,7 +296,7 @@ function commandSegments(cmd) {
   // Quoted strings are taken in order, so a closing quote never opens the next one.
   const masked = cmd.replace(/"[^"]*"|'[^']*'/g, (q) => (/[\s;&|`(]/.test(q) ? 'Q' : q));
   // A block's braces separate commands; `{}`, `{a,b}` and `stash@{0}` are words.
-  const separators = /[;&|\n]+|\$\(|`|[()]|(?<=^|\s)\{(?!\})|(?<!\{[^\s{}]*)\}(?=\s|$)/;
+  const separators = /[;&|\n]+|\$\(|`|[()]|(?<=^|[\s)%&;|])\{(?!\})|(?<!\{[^\s{}]*)\}(?=\s|$)/;
   return masked.split(separators).flatMap((segment) => {
     const words = segment
       .trim()
@@ -457,10 +457,13 @@ function weakensGitHub({ program, args }) {
 
 // What decides which change reaches `main` and which branch may deploy.
 const PROTECTION_PATH =
-  /\/(?:protection|rulesets|environments|actions\/permissions|pulls\/\d+\/merge)(?:[/?]|$)/;
-// The same through GraphQL, whose query is a quoted string: read from the whole command.
+  /\/(?:protection|rulesets|environments|actions\/permissions|pulls\/[^/]+\/merge)(?:[/?]|$)/;
+// The same through GraphQL, whose query is a quoted string: read from the whole command. Two
+// searches, since one expression for both backtracks for seconds on a long command.
+const GRAPHQL = /\bgh\b[^|;&\n]*?\sapi\s+graphql\b/;
 const PROTECTION_MUTATION =
-  /\bgh\b[^|;&\n]*\sapi\s+graphql\b[\s\S]*\b(?:delete\w+|\w*(?:BranchProtection|Ruleset)\w*|mergePullRequest)\s*\(/;
+  /\b(?:delete\w+|\w*(?:BranchProtection|Ruleset)\w*|mergePullRequest)\s*\(/;
+const mutatesProtection = (cmd) => GRAPHQL.test(cmd) && PROTECTION_MUTATION.test(cmd);
 
 const DOCKER_VALUED = ['--context', '-c', '--config', '-H', '--host', '-l', '--log-level'];
 
@@ -500,8 +503,9 @@ const innerCommands = (cmd) =>
 
 /** @returns {string | null} reason the command is blocked */
 export function checkBash(command, depth = 0) {
-  // A line ending in `\` (or PowerShell's backtick) continues on the next.
-  const cmd = stripPayload(command).replace(/[\\`]\r?\n/g, ' ');
+  // A line ending in ` \` (or PowerShell's backtick) continues on the next; a Windows path's own
+  // last `\` (`cd D:\fox-drop\`) does not.
+  const cmd = stripPayload(command).replace(/(?<=\s)[\\`]\r?\n/g, ' ');
   for (const rule of BASH_RULES) {
     if (rule.re ? rule.re.test(cmd) : rule.test(cmd)) return rule.why;
   }

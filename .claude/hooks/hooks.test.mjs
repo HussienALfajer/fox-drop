@@ -355,6 +355,15 @@ describe('checkBash', () => {
     // blocks without spaces, and inner shells with options
     'if ($?) {git reset --hard}',
     'try {git clean -fd} catch {}',
+    'if($?){git reset --hard}',
+    'if ($LASTEXITCODE -eq 0){git reset --hard}',
+    '1..2 | %{git reset --hard}',
+    '&{git clean -fd}',
+    // a Windows path's last backslash does not join the next line
+    'cd D:\\fox-drop\\\nnpm install',
+    'Get-ChildItem D:\\fox-drop\\\r\nnpx -y x',
+    'cd D:\\fox-drop\\\ngit reset --hard',
+    'gh api -X PUT "repos/$REPO/pulls/$PR/merge"',
     'git reset HEAD@{1} --hard',
     'cmd //c "rd /s /q .git"',
     'powershell -ExecutionPolicy Bypass -Command "git reset --hard"',
