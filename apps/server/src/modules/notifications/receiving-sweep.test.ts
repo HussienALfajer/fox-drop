@@ -249,23 +249,26 @@ describe('the receiving devices (RA §4.3–4.6)', () => {
     expect(await reads()).toBe(before);
   });
 
-  it('still sees the devices when the states cannot be read, and alerts nobody', async () => {
+  it('still sees the devices when the states cannot be read, and changes no alert', async () => {
     const id = await restaurant();
     const owner = await user(id, 'owner');
-    await connect(id, owner.headers);
     const other = await restaurant();
+    const start = new Date();
+    await sweep.run(start);
+    await sweep.run(minutes(start, 5));
+    expect(await openAlerts(other)).toHaveLength(1);
+    await connect(id, owner.headers);
     const failing = vi
       .spyOn(app.get(MerchantsService), 'storefrontStates')
       .mockRejectedValue(new Error('no states'));
-    const start = new Date();
     try {
-      await sweep.run(start);
-      await sweep.run(minutes(start, 10));
+      await sweep.run(minutes(start, 6));
     } finally {
       failing.mockRestore();
     }
     expect((await devices(owner.headers))[0]).toMatchObject({ connected: true });
-    expect(await openAlerts(other)).toEqual([]);
-    expect(await app.get(ReceivingDevicesService).withoutDeviceSince(other)).toBeNull();
+    // Neither resolved nor started again: the owners hear it once.
+    expect(await openAlerts(other)).toHaveLength(1);
+    expect(await app.get(ReceivingDevicesService).withoutDeviceSince(other)).toEqual(start);
   });
 });
