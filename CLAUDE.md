@@ -41,6 +41,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Build only what the cited spec sections say. No helpers, options or abstractions before their first real use.
 - Tests first: failing tests in the red phase, then locked (`/build-slice`); always for order states, timers and money.
 - Show evidence: the command and its result. A task is done when its checks pass, not when the code is written.
+- Checks are sized to the change (workflow §5); a new or changed screen, page, image or PDF gets the `critic` agent before it is shown as finished (workflow §6); a turn never ends asking to start a step inside the task already asked for (workflow §9).
 - Fix root causes. Never silence a failing test, a type error or a lint rule. A flaky test is fixed at its cause: no retries, sleeps or skips. After three failed attempts at the same check, stop and ask the owner.
 - Send independent tool calls together in one message; change a file with Edit, never a rewrite; Grep a log, never read it whole; wide searches go to `Explore`.
 - A bug found after a merge becomes a `REVIEW.md` item or a test in its fix's pull request.

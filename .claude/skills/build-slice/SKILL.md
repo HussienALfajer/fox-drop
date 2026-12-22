@@ -34,7 +34,7 @@ In the same slice: a rule an agent editing a folder would get wrong goes in that
 ## 4. Before the pull request
 
 - `node scripts/verify.mjs --changed` passes on the final tree (in the background, as in §3). Run the full `pnpm verify` the same way as well when the slice changes `scripts/verify.mjs`, `scripts/classify-changes.mjs`, `.github/` or the generators; CI is the gate (everything on main).
-- For screens: run them in the app in Arabic, right to left.
+- For screens: run them in the app in Arabic, right to left, take a screenshot of each state (workflow §6 says which states, and what to do when one cannot be rendered), and give them to the `critic` agent with the spec sections and their definition-of-done items as what it is judged on; fix the real findings before the review.
 - Write the evidence into the slice file: the commands and their summary lines, what the owner can try. Fill "Before deploying" and "To check on staging".
 - Review by tier (workflow §6): the `reviewer` agent with the branch, the slice file and the tier in its prompt, and the Agent tool's `effort` set to `medium` for T2 and T1 or `high` for T0 (it applies `REVIEW.md` from `main`); for T0 also the `security-reviewer`, in the same message. Fix every blocking and should-fix finding and run the check again (§3); send the fixes' diff to the same reviewer (SendMessage) for the next round. After three rounds with a blocking finding still open, stop and ask the owner. Non-blocking findings go to `docs/backlog.md` with their source.
 
