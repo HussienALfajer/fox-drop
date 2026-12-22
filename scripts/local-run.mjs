@@ -56,6 +56,9 @@ const API = `http://127.0.0.1:${PORTS.API_PORT[1]}`;
 // The panel's and the portal's origins are fixed: the setup link and Centrifugo name them.
 const WEB = { admin: 5173, 'merchant-portal': 5174 };
 
+// Local addresses that stay: the web apps' own, and what this run does not start (OSRM, the maps).
+const SAME_PORTS = new Set(['5173', '5174', '5001', '5002', '5003', '5004', '8089']);
+
 const SERVICES = ['postgres', 'valkey', 'centrifugo', 'storage', 'imgproxy'];
 
 /** The example environment with this run's ports in every local address. */
@@ -65,10 +68,11 @@ function localEnvironment(example) {
     .split(/\r?\n/)
     .filter((line) => /^\w+=/.test(line))
     .map((line) =>
-      line.replace(
-        /(127\.0\.0\.1|localhost|10\.0\.2\.2):(\d+)/g,
-        (all, host, port) => `${host}:${moved.get(port) ?? port}`,
-      ),
+      line.replace(/(127\.0\.0\.1|localhost|10\.0\.2\.2):(\d+)/g, (all, host, port) => {
+        // A new address must be moved here too, or this run would use the development service.
+        assert.ok(moved.has(port) || SAME_PORTS.has(port), `add ${all} to PORTS: ${line}`);
+        return `${host}:${moved.get(port) ?? port}`;
+      }),
     );
   for (const [name, [, ours]] of Object.entries(PORTS)) lines.push(`${name}=${ours}`);
   return `${lines.join('\n')}\n`;
@@ -120,17 +124,31 @@ const listening = (port) =>
     socket.once('error', () => resolve(false));
   });
 
-/** The command line of a running process, or '' (a finished one, a reused number). */
-function commandLine(pid) {
-  if (process.platform === 'win32') {
-    const query = `(Get-CimInstance Win32_Process -Filter 'ProcessId=${Number(pid)}').CommandLine`;
-    return (
-      spawnSync('powershell', ['-NoProfile', '-Command', query], { encoding: 'utf8' }).stdout ?? ''
-    );
-  }
-  return spawnSync('ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' }).stdout ?? '';
+/** The names of the recorded processes that still run, a reused process number excepted. */
+function running({ processes }) {
+  const entries = Object.entries(processes);
+  if (entries.length === 0) return new Set();
+  const pids = entries.map(([, { pid }]) => Number(pid));
+  const filter = pids.map((pid) => `ProcessId=${pid}`).join(' OR ');
+  const query = `Get-CimInstance Win32_Process -ErrorAction Stop -Filter '${filter}' | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }`;
+  const [command, args] =
+    process.platform === 'win32'
+      ? ['powershell', ['-NoProfile', '-Command', query]]
+      : ['ps', ['-o', 'pid=,args=', '-p', pids.join(',')]];
+  const result = spawnSync(command, args, { encoding: 'utf8' });
+  // A lookup that fails says nothing about the processes, so none may be forgotten. `ps` answers
+  // 1 when it finds none.
+  if (result.error || (process.platform === 'win32' && result.status !== 0))
+    throw new Error(`cannot list the running processes: ${result.error ?? result.stderr}`);
+  const lines = result.stdout.split(/\r?\n/).map((line) => line.trim());
+  return new Set(
+    entries
+      .filter(([, { pid, file }]) =>
+        lines.some((line) => line.startsWith(`${pid} `) && line.includes(file)),
+      )
+      .map(([name]) => name),
+  );
 }
-const isOurs = ({ pid, file }) => commandLine(pid).includes(file);
 
 function start(state, name, file, args, cwd, extra = {}) {
   const log = openSync(path.join(home, `${name}.log`), 'w');
@@ -147,9 +165,10 @@ function start(state, name, file, args, cwd, extra = {}) {
 }
 
 function stopProcesses(state) {
-  for (const [name, entry] of Object.entries(state.processes)) {
-    if (isOurs(entry)) {
-      process.kill(entry.pid);
+  const alive = running(state);
+  for (const [name, { pid }] of Object.entries(state.processes)) {
+    if (alive.has(name)) {
+      process.kill(pid);
       say(`stopped ${name}`);
     }
     delete state.processes[name];
@@ -191,6 +210,13 @@ async function totp(secret) {
   return generate({ secret });
 }
 
+/** A run stopped while it made the owner can leave an account whose password no one kept. */
+function advise(error) {
+  throw new Error(
+    `${error.message}\nIf the test owner cannot sign in, start clean: node scripts/local-run.mjs down --wipe, then up.`,
+  );
+}
+
 /** Signs the test owner in, unless the kept session still works. */
 async function signInOwner(state) {
   const { owner } = state;
@@ -200,9 +226,10 @@ async function signInOwner(state) {
   if (works) return;
   // A TOTP step works once, so the backup codes go first: `login` may just have used the step.
   const code = owner.backupCodes.shift() ?? (await totp(owner.secret));
+  saveState(state); // before the call: a code the server took is never sent again
   const { response } = await call('POST', '/v1/admin/auth/sign-in', {
     body: { login: owner.login, password: owner.password, code },
-  });
+  }).catch(advise);
   state.owner.cookie = response.headers.getSetCookie()[0].split(';')[0];
   saveState(state);
 }
@@ -251,25 +278,28 @@ async function appSession(state, party, phone) {
       () => undefined,
     );
   }
-  const fresh = !tokens;
-  if (fresh) {
+  // Not ready: signed in now, or by a run that stopped before the step after the sign-in.
+  const ready = tokens !== undefined && kept.ready;
+  if (!tokens) {
     const deviceId = randomUUID();
     const code = await askForCode(party, phone, deviceId);
     ({ json: tokens } = await call('POST', `/v1/${party}/auth/sign-in`, {
       body: { phone, deviceId, code },
     }));
   }
-  state.sessions[phone] = { ...kept, ...tokens };
+  state.sessions[phone] = { ...kept, ...tokens, ready };
   saveState(state);
   const headers = { authorization: `Bearer ${tokens.accessToken}` };
-  if (fresh && party === 'merchant')
+  if (!ready && party === 'merchant')
     // Named once per sign-in: a second name is refused (device_rename_not_allowed).
     await call('PUT', '/v1/merchant/auth/device', {
       headers,
       body: { name: 'جهاز التجربة', platform: 'android', appVersion: '1.0.0' },
     });
-  else if (fresh)
+  else if (!ready)
     await call('POST', `/v1/${party}/terms/accept`, { headers, body: { version: 1 } });
+  state.sessions[phone].ready = true;
+  saveState(state);
   return { headers, captainId: state.sessions[phone].captainId };
 }
 
@@ -283,7 +313,8 @@ const HOME = { latitude: 36.59, longitude: 37.046 };
 async function up() {
   mkdirSync(home, { recursive: true });
   const state = readState();
-  if (Object.keys(state.processes).length > 0) stopProcesses(state);
+  stopProcesses(state);
+  state.root = root;
   const taken = [];
   for (const port of [PORTS.API_PORT[1], ...Object.values(WEB)])
     if (await listening(port)) taken.push(port);
@@ -325,19 +356,23 @@ async function up() {
       until(app, answers(`http://localhost:${webPort}/`), 60, `${app}.log`),
     ),
   );
-  if (!state.owner) await createOwner(state);
+  if (!state.owner) await createOwner(state).catch(advise);
   await signInOwner(state);
 
-  // The demo restaurant opens 10:00 to 02:00; a run may come at any hour.
-  const owner = await appSession(state, 'merchant', RESTAURANT_OWNER);
-  await call('PUT', '/v1/merchant/restaurant/hours', {
-    headers: owner.headers,
-    body: {
-      periods: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensAt: 0, closesAt: 0 })),
-    },
-  });
-  for (const name of ['worker', 'dispatcher'])
-    assert.ok(isOurs(state.processes[name]), `the ${name} stopped: see ${name}.log in ${home}`);
+  // The demo restaurant opens 10:00 to 02:00; a run may come at any hour. Set once, so hours
+  // someone enters later stay.
+  if (!state.openAllDay) {
+    const owner = await appSession(state, 'merchant', RESTAURANT_OWNER);
+    await call('PUT', '/v1/merchant/restaurant/hours', {
+      headers: owner.headers,
+      body: {
+        periods: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensAt: 0, closesAt: 0 })),
+      },
+    });
+    state.openAllDay = true;
+    saveState(state);
+  }
+  assertRunning(state);
   say(`\nready. API ${API}/v1/   panel http://localhost:5173   portal http://localhost:5174`);
   say(`logs and state: ${home}`);
   say('panel sign-in: node scripts/local-run.mjs login');
@@ -351,9 +386,50 @@ const point = (where) => ({
 });
 const lira = (minor) => [{ currency: 'TRY', amount: String(minor) }];
 
+/** Every process of the last `up` still runs, on this checkout's code. */
+function assertRunning(state) {
+  const names = Object.keys(state.processes);
+  assert.ok(names.length > 0, 'nothing runs: start with `node scripts/local-run.mjs up`');
+  assert.equal(state.root, root, `${state.root} is running, not this checkout: run \`up\` here`);
+  const alive = running(state);
+  for (const name of names)
+    assert.ok(alive.has(name), `the ${name} stopped: see ${path.join(home, `${name}.log`)}`);
+}
+
+/**
+ * The captain hands all their cash in at the desk, as they must every business day: cash kept past
+ * the cutoff blocks them from going online.
+ */
+async function handIn(panel, captainId) {
+  const { json: account } = await call('GET', `/v1/admin/cash-desk/captains/${captainId}`, {
+    headers: panel,
+  });
+  const lines = account.currencies
+    .filter(({ balance }) => BigInt(balance) > 0n)
+    .map(({ currency, balance }) => ({ currency, amount: balance }));
+  if (lines.length === 0) return lines;
+  const { json: list } = await call('GET', '/v1/admin/cities', { headers: panel });
+  const cityId = list.cities.find(({ code }) => code === 'AZ').id;
+  const current = `/v1/admin/cash-desk/sessions/current?cityId=${cityId}`;
+  const { json: desk } = await call('GET', current, { headers: panel });
+  if (!desk.session)
+    await call('POST', '/v1/admin/cash-desk/sessions', {
+      headers: panel,
+      body: { cityId, kind: 'office', floats: [{ currency: 'TRY', amount: '0' }] },
+      expect: 201,
+    });
+  await call('POST', '/v1/admin/cash-desk/hand-ins', {
+    headers: panel,
+    body: { captainId, conversions: [], lines },
+    command: true,
+    expect: 201,
+  });
+  return lines;
+}
+
 async function cycle() {
   const state = readState();
-  assert.ok(state.owner?.cookie, 'nothing runs: start with `node scripts/local-run.mjs up`');
+  assertRunning(state);
   const started = Date.now();
   const step = (text) =>
     say(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)} s  ${text}`);
@@ -361,6 +437,7 @@ async function cycle() {
   const panel = { cookie: state.owner.cookie };
 
   const { headers: captain, captainId } = await appSession(state, 'captain', CAPTAIN);
+  await handIn(panel, captainId); // what a run that stopped halfway left with them
   await call('POST', '/v1/captain/availability/online', {
     headers: captain,
     body: { appVersion: '1.0.0', simulatedLocation: false },
@@ -469,7 +546,8 @@ async function cycle() {
       command: true,
       expect,
     });
-  await deliver(409);
+  const { json: refusal } = await deliver(409);
+  assert.equal(refusal.error, 'order_state_changed', 'refused for another reason');
   step('refused, as it should be: delivering before the pickup (409)');
   const captainDoes = (action, body) =>
     call('POST', `/v1/captain/orders/${id}/${action}`, { headers: captain, body, command: true });
@@ -489,33 +567,41 @@ async function cycle() {
 
   const { json: seen } = await call('GET', `/v1/customer/orders/${id}`, { headers: customer });
   assert.equal((seen.order ?? seen).status, 'delivered', 'the customer does not see the delivery');
-  const ledger = compose(
-    [
-      'exec',
-      '-T',
-      'postgres',
-      'psql',
-      '-U',
-      'postgres',
-      '-d',
-      'fox_drop',
-      '-v',
-      `number=${number}`,
-    ],
-    { input: readFileSync(path.join(root, 'infra', 'server', 'check-order-ledger.sql')) },
+  const psql = (args, input) =>
+    compose(['exec', '-T', 'postgres', 'psql', '-U', 'postgres', '-d', 'fox_drop', ...args], {
+      input,
+    });
+  const ledger = psql(
+    ['-v', `number=${number}`],
+    readFileSync(path.join(root, 'infra', 'server', 'check-order-ledger.sql')),
   );
   writeFileSync(path.join(home, `ledger-${number}.txt`), ledger);
   const lines = ledger.match(/\| (?:ok|MISMATCH)\s*$/gm) ?? [];
   assert.ok(lines.length > 0 && !ledger.includes('MISMATCH'), `the ledger is wrong:\n${ledger}`);
   step(`the ledger matches AP §8.4: ${lines.length} checks ok`);
+  // The worker publishes each event to Centrifugo and queues its pushes, then marks it.
+  const waiting = `SELECT count(*) FROM ordering.outbox WHERE order_id = '${id}' AND (published_at IS NULL OR push_queued_at IS NULL)`;
+  await until(
+    "the worker's relay of the order's events",
+    async () => psql(['-tAc', waiting]).trim() === '0',
+    15,
+    'worker.log',
+  );
+  step("the worker relayed the order's events to real time and the push queue");
   await call('POST', '/v1/captain/availability/offline', { headers: captain });
+  const [cash] = await handIn(panel, captainId);
+  assert.equal(Number(cash?.amount), total - items, 'the captain held another amount');
+  step(`the captain handed in ${cash.amount / 100} TRY at the desk`);
+  assertRunning(state);
   say(`\nthe whole cycle passed. In the panel: http://localhost:5173, order ${number}`);
 }
 
 async function status() {
   const state = readState();
-  for (const [name, entry] of Object.entries(state.processes))
-    say(`${name.padEnd(16)} ${isOurs(entry) ? 'running' : 'stopped'}`);
+  const alive = running(state);
+  for (const name of Object.keys(state.processes))
+    say(`${name.padEnd(16)} ${alive.has(name) ? 'running' : 'stopped'}`);
+  if (state.root && state.root !== root) say(`started from another checkout: ${state.root}`);
   const up_ = await answers(`${API}/v1/admin/status`)().catch(() => false);
   say(`${'API'.padEnd(16)} ${up_ ? 'answers' : 'no answer'}`);
 }

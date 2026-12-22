@@ -47,7 +47,7 @@ services:
       - 127.0.0.1:${VALKEY_PORT:-6379}:6379
 
   # Real time (architecture §6): the channels are infra/centrifugo/config.yaml;
-  # the subscription proxies call the API running on this machine, on API_PORT (3000).
+  # the subscription proxies call the API running on this machine, on API_PORT (3000; its own PORT must match).
   centrifugo:
     image: centrifugo/centrifugo:v6.10.2
     command: [centrifugo, --config, /centrifugo/config.yaml]

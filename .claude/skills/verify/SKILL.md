@@ -12,7 +12,7 @@ Tests prove the parts; this proves a person can use the result. It replaces no c
 `node scripts/local-run.mjs up` (Docker running, `pnpm install` done; about 25 s, 90 s the first time) builds the server and starts everything with test data: the services, `api`, `worker`, `dispatcher`, the panel and the portal. It has its own Compose project (`fox-drop-local`), ports and volumes, so the development data and other projects' containers are untouched. It reads `.env.example`, never `.env`.
 
 - Panel http://localhost:5173, portal http://localhost:5174, API http://127.0.0.1:13000/v1/.
-- The web apps reload an edit by themselves. After a server change run `up` again; the data stays.
+- The web apps reload an edit by themselves. After a server change run `up` again; the data stays. One run per machine: `up` in another worktree replaces this one, and `cycle` then refuses to answer for the wrong code.
 - «ports in use»: something else holds the port. Find out what it is and leave it alone unless this session started it.
 
 ## 2. Use what changed
@@ -22,7 +22,7 @@ Go through the changed screen or route yourself, in the browser pane, and look a
 - **Panel:** `node scripts/local-run.mjs login` prints the test owner's email, password and a code that lasts up to 30 s and works once. Type them at once. After each page load the panel shows only a button until one click allows its alert sounds.
 - **Portal:** ask for a code in the page for `0900000001` (the demo restaurant's owner), then read it with `node scripts/local-run.mjs codes`. A number gets one code a minute, 3 an hour and 6 a day: keep the session.
 - **The apps' routes:** the customer, captain and restaurant apps have no sign-in screen yet, so their side runs over HTTP, as `cycle` does. Copy a call from `scripts/local-run.mjs` for a route it does not cover.
-- **An order:** `node scripts/local-run.mjs cycle` takes one from the quote to the door as all four parties, checks two requests that must be refused, and compares the ledger with AP §8.4. Run it for any change to ordering, dispatch, captains, merchants, settings or money. It leaves a delivered order to look at.
+- **An order:** `node scripts/local-run.mjs cycle` takes one from the quote to the door as all four parties, checks two requests that must be refused, compares the ledger with AP §8.4, waits for the worker to relay its events and hands the captain's cash in at the desk. Run it for any change to ordering, captains, merchants, settings or money. It assigns the captain by hand, so a change to automatic dispatch, a timer or real time needs its own steps. It leaves a delivered order to look at.
 
 For each change try the case that should work, one that should be refused, and the empty state when a screen has one. Then read the console, and `node scripts/local-run.mjs status`; the logs are in `<git dir>/local-run/*.log`. Expected there: `ECONNREFUSED 127.0.0.1:5001–5004` (OSRM is not started, so distances are the straight line × 1.3) and `push is not configured`.
 
@@ -32,4 +32,4 @@ For each change try the case that should work, one that should be refused, and t
 - Report what was used and what was seen (a screenshot for a screen, the `cycle` output for an order), and name what was not tried.
 - `node scripts/local-run.mjs down` when done. `down --wipe` also deletes this run's data: use it for a clean start, such as after a `cycle` that stopped halfway and left the demo captain with an order.
 
-Not covered: the Flutter apps' screens, WhatsApp and push delivery, maps and real road distances, and anything only staging has (nginx, its Content-Security-Policy, backups).
+Not covered: automatic dispatch, timers running out, the Flutter apps' screens, WhatsApp and push delivery, maps and real road distances, and anything only staging has (nginx, its Content-Security-Policy, backups).
