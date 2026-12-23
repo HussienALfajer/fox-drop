@@ -22,7 +22,7 @@
 - **Bottom navigation:** «الرئيسية» · «أرباحي» · «عهدتي» · «المزيد». «المزيد» holds the other screens.
 - **Active order:** while an order is active, the home screen shows it as a large card, and a bar on every screen returns to it.
 - **Touch targets:** at least 48 dp. The main button of each order step is full width and at least 64 dp tall.
-- **Sunlight:** high-contrast colours and text that is readable outdoors. A dark theme is V2.
+- **Sunlight:** high-contrast colours and text that is readable outdoors. The night theme (C19) keeps the same contrast.
 
 ## 6.3 Banners (highest priority first)
 

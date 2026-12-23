@@ -16,7 +16,7 @@ How the look of the three Flutter apps, the admin panel and the owner portal is 
 
 ## 2. The steps
 
-1. **Direction, once.** From the designs the owner likes and the [identity](../brand/README.md), draw three directions on the same three customer screens: home, the restaurant page and the order status. The owner picks one. It is then tried on one screen each of the captain app, the restaurant app and the panel before it is settled. Until then no component is built.
+1. **Direction, once.** From the designs the owner likes and the [identity](../brand/README.md), draw three directions on the same three customer screens: home, the restaurant page and the order status. The owner picks one (done on 2026-12-23: an orange, blue and ivory palette with every colour named by role, by day and by night; the final drawing waits for the approval). It is then tried on one screen each of the captain app, the restaurant app and the panel before it is settled. Until then no component is built.
 2. **Foundation.** One tokens file (colours, type, spacing, radii, shadows, motion), named by role and generated into the Flutter theme and the web's CSS variables; the basic components the chosen screens really use, in `packages/core_ui`; Widgetbook. The apps move from the framework's Material library (deprecated in Flutter 3.50) to the `material_ui` package before the first component is built.
 3. **The customer's order path, screen by screen** (§3), in the customer app.
 4. **In parallel:** the rest of the customer app, the captain app, the restaurant app and the panel with the portal. One session at a time changes `core_ui` and the tokens. The web apps share the tokens and the rules, not the Flutter widgets.
@@ -25,7 +25,7 @@ How the look of the three Flutter apps, the admin panel and the owner portal is 
 
 One screen is finished, on a phone, before the next starts.
 
-1. **Draw** the main state and the states that change the layout. Every other state the spec names (empty, loading, error, offline) is built in code from the shared patterns. Every screen of the customer app is drawn, one at a time (owner, 2026-12-23); in the other apps a simple screen made only of existing components is not drawn: it is built directly. The dark theme is V2 and is not drawn. The layouts and colour names in the specs are a starting point: the approved drawing decides, and the screen's pull request updates the spec. What a screen does, its order of banners, its touch sizes and its readability rules stay as the spec says.
+1. **Draw** the main state and the states that change the layout. Every other state the spec names (empty, loading, error, offline) is built in code from the shared patterns. Every screen of the customer app is drawn, one at a time (owner, 2026-12-23); in the other apps a simple screen made only of existing components is not drawn: it is built directly. Each drawing shows the screen by day and by night (CU U20). The layouts and colour names in the specs are a starting point: the approved drawing decides, and the screen's pull request updates the spec. What a screen does, its order of banners, its touch sizes and its readability rules stay as the spec says.
 2. **Approve.** The owner approves the whole screen, never each component alone.
 3. **Split** it into parts and place each one (§4).
 4. **Build** the missing parts, then the screen, over the logic that exists.
@@ -48,7 +48,8 @@ Before a new component, in this order: use an existing one, set its properties, 
 - Every value comes from the tokens.
 - It has the states its screens need: default, pressed, disabled, loading, error.
 - It works right to left, with long Arabic text and with the system font at 130%.
-- Text contrast is at least 4.5:1, a control's outline or icon at least 3:1, and a touch target at least 48 dp.
+- Text contrast is at least 4.5:1, a control's outline or icon at least 3:1, and a touch target at least 48 dp. One exception (owner, 2026-12-23): white on the brand orange, 2.79:1, is allowed on a main action only, for a short bold text of at least 19 px and for its icon. Anything else on orange follows the rule.
+- It is right by day and by night.
 - A component of `core_ui` has its Widgetbook page and one golden test per state. Only components have golden tests; screens have none.
 - It is used in a real screen that the owner has approved on a phone.
 
