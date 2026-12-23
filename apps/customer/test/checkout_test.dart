@@ -594,32 +594,94 @@ void main() {
     await app.done(tester);
   });
 
-  for (final typed in [false, true]) {
-    testWidgets(
-      typed
-          ? 'a saved address read late never replaces a typed one'
-          : 'a saved address whose read failed first is still preselected',
-      (tester) async {
-        final app = await _checkout(
-          tester,
-          before: (app) => app.server.on('/v1/customer/addresses', [
-            const FakeAnswer.none(),
-            FakeAnswer(200, {
-              'addresses': [_nearAddress],
-            }),
-          ]),
-        );
-        final street = find.byKey(const Key('address-street'));
-        expect(street, findsOneWidget);
-        if (typed) await _fillAddress(tester);
-        await tester.pump(const Duration(seconds: 5));
+  // CU §10.3 item 1: the addresses answer 5 s late, after what the customer
+  // did meanwhile; only a choice of the address keeps theirs.
+  for (final (did, act, preselected) in [
+    ('nothing', (WidgetTester tester) async {}, true),
+    (
+      'a note typed',
+      (WidgetTester tester) =>
+          tester.enterText(find.byKey(const Key('order-note')), 'بدون مخلل'),
+      true,
+    ),
+    ('an address typed', _fillAddress, false),
+    (
+      'the pin moved',
+      (WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('adjust-pin')));
         await tester.pumpAndSettle();
-        expect(app.server.to('/v1/customer/addresses'), hasLength(2));
-        expect(street, typed ? findsOneWidget : findsNothing);
-        await app.done(tester);
+        await tester.tap(find.byKey(const Key('confirm-pin')));
+        await tester.pumpAndSettle();
+      },
+      false,
+    ),
+  ]) {
+    testWidgets('a saved address read late, after $did: '
+        '${preselected ? 'preselected' : 'the customer’s choice stays'}', (
+      tester,
+    ) async {
+      final app = await _checkout(
+        tester,
+        position: FakePositionSource((
+          fix: const PositionFix(azaz, 250),
+          failure: null,
+        )),
+        before: (app) => app.server.on('/v1/customer/addresses', [
+          const FakeAnswer.none(),
+          FakeAnswer(200, {
+            'addresses': [_nearAddress],
+          }),
+        ]),
+      );
+      final street = find.byKey(const Key('address-street'));
+      expect(street, findsOneWidget);
+      await act(tester);
+      expect(app.server.to('/v1/customer/addresses'), hasLength(1));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(app.server.to('/v1/customer/addresses'), hasLength(2));
+      expect(street, preselected ? findsNothing : findsOneWidget);
+      await app.done(tester);
+    });
+  }
+
+  testWidgets('a quote that failed is asked again from the cart', (
+    tester,
+  ) async {
+    final app = await _checkout(tester, quotes: [const FakeAnswer.none()]);
+    app.container.read(routerProvider).go('/cart');
+    await tester.pumpAndSettle();
+    app.server.on('/v1/customer/quote', [
+      FakeAnswer(200, _quote(minimumReached: false)),
+    ]);
+    await tester.tap(find.byKey(const Key('cart-quote-retry')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cart-quote-retry')), findsNothing);
+    final next = tester.widget<FilledButton>(
+      find.byKey(const Key('cart-continue')),
+    );
+    expect(next.onPressed, isNull);
+    await app.done(tester);
+  });
+
+  testWidgets('the preset notes come once Content answers (CU §10.3)', (
+    tester,
+  ) async {
+    late final List<FakeAnswer> content;
+    final app = await _checkout(
+      tester,
+      before: (app) {
+        content = app.server.routes['/v1/customer/content']!;
+        app.server.on('/v1/customer/content', [const FakeAnswer.none()]);
       },
     );
-  }
+    expect(find.text('اتصل بي عند الوصول'), findsNothing);
+    app.server.on('/v1/customer/content', content);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.text('اتصل بي عند الوصول'), findsOneWidget);
+    await app.done(tester);
+  });
 
   testWidgets('the cart shows the minimum and keeps «متابعة» off below it', (
     tester,

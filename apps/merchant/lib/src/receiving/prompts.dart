@@ -52,7 +52,7 @@ class OfflineFrame extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notStarted = ref.watch(
-      merchantSessionProvider.select((s) => s.hasError && !s.hasValue),
+      merchantSessionProvider.select((s) => s.hasError && s.value == null),
     );
     final offline = ref.watch(
       boardProvider.select((board) {

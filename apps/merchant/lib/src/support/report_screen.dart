@@ -119,7 +119,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                 ),
               ),
             ],
-            AsyncError() => [
+            // Also while it is read again by itself, so the retry stays.
+            AsyncValue(hasError: true) => [
               ListTile(
                 title: Text(l10n.merchantReportTypesFailed),
                 trailing: TextButton(

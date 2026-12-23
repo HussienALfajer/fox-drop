@@ -1,3 +1,4 @@
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,9 +45,13 @@ class CustomerContent {
   final List<({String question, String answer})> faq;
 }
 
-/// Read once and kept; a failed read shows nothing at checkout and a retry
-/// in the FAQ.
-final contentProvider = FutureProvider<CustomerContent>((ref) async {
+/// Read once and kept. A failed read shows a retry in the FAQ and the reason
+/// lists, but nothing at checkout and in the rating, so it is read again.
+final contentProvider = FutureProvider<CustomerContent>(
+  (ref) => ref.readAgainOnFailure(() => _readContent(ref)),
+);
+
+Future<CustomerContent> _readContent(Ref ref) async {
   final answer = await ref
       .watch(coreApiProvider)
       .getCustomerApi()
@@ -80,7 +85,7 @@ final contentProvider = FutureProvider<CustomerContent>((ref) async {
         (question: item.question, answer: item.answer),
     ],
   );
-});
+}
 
 /// CU §13 «المساعدة»: the customer FAQ set. Unstyled.
 class FaqScreen extends ConsumerWidget {

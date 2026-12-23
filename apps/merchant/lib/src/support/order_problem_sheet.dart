@@ -104,7 +104,8 @@ class _OrderProblemSheetState extends ConsumerState<OrderProblemSheet> {
                   onTap: () => _report(reason),
                 ),
             ],
-            AsyncError() => [
+            // Also while it is read again by itself, so the retry stays.
+            AsyncValue(hasError: true) => [
               ListTile(
                 title: Text(l10n.merchantReportTypesFailed),
                 trailing: TextButton(
