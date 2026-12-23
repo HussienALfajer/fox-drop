@@ -48,7 +48,7 @@ Checks: `--changed` after each checkpoint; `pnpm verify` once on the final tree,
 
 ## Stopped at
 
-Built, reviewed and its findings fixed; the full check and the pull request follow.
+Done: built, checked, reviewed (two rounds each, no finding open) and sent for merge.
 
 ## Evidence
 
@@ -56,8 +56,8 @@ Built, reviewed and its findings fixed; the full check and the pull request foll
 - Owner, 2026-12-24: approved one edit to a locked test the red phase got wrong. The contrast of `alarm` on the night card is 2.976, which the check cuts to 2.97; the design method said 2.98 and now says 2.97.
 - Rendered by Playwright at 1280 and 375 px, by day and by night (`.claude/state/values/`, outside the repository): no sideways scroll, no request, no console error; the three weights of the installed CoFo load; without it the page says so; the motion plays.
 - `critic`, two rounds: ten findings, then one (the section links on a phone), all fixed.
-- `reviewer` (T2, medium), round 1: no blocking finding, two should-fix (Material's buttons drew white on the orange at 16 and orange text; the page gave the clear edge 2 px where the drawings use 1) and three minor, all fixed.
-- `pnpm verify` on the final tree: running
+- `reviewer` (T2, medium), round 1: no blocking finding, two should-fix (Material's buttons drew white on the orange at 16 and orange text; the page gave the clear edge 2 px where the drawings use 1) and three minor, all fixed; round 2: no finding.
+- `pnpm verify` on the final tree (2026-12-24): "all checks passed", 8 min 35 s.
 
 ## Before deploying
 
