@@ -56,7 +56,7 @@ ${group === 'states' ? `<p class="lead">${t['states-rule']}</p>` : ''}
     )}</ul>`,
   );
 
-  const EDGES = { line: 'thin', outline: 'thick', alarm: 'thick' };
+  const EDGES = { line: 'thin', outline: 'thin', alarm: 'thick' };
   const STAR =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>';
   const sample = ({ text, on, exception }) => {
@@ -159,24 +159,24 @@ ${group === 'states' ? `<p class="lead">${t['states-rule']}</p>` : ''}
   ].join('\n');
 
   /** A ball that runs its track in the token's own time and curve. */
-  const track = (time, curve) =>
-    `<button type="button" class="play" aria-pressed="false">${t.play}</button><span class="track"><i style="transition-duration:var(--${time});transition-timing-function:var(--${curve})"></i></span>`;
+  const track = (name, time, curve) =>
+    `<button type="button" class="play" aria-label="${t.play}: ${name}">${t.play}</button><span class="track"><i style="transition-duration:var(--${time});transition-timing-function:var(--${curve})"></i></span>`;
   const [slowest] = Object.keys(tokens.duration).slice(-1);
   const curves = Object.keys(tokens.curve);
   const duration = numbers(
     'duration',
-    (name) => track(`duration-${name}`, `curve-${curves[0]}`),
+    (name) => track(ar.duration[name].name, `duration-${name}`, `curve-${curves[0]}`),
     (value) => `${number(value)} <small>${t.ms}</small>`,
   );
   const curve = numbers(
     'curve',
-    (name) => track(`duration-${slowest}`, `curve-${name}`),
+    (name) => track(ar.curve[name].name, `duration-${slowest}`, `curve-${name}`),
     ([x1, y1, x2, y2]) =>
       `<svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0 100C${x1 * 100} ${100 - y1 * 100} ${x2 * 100} ${100 - y2 * 100} 100 0"/></svg>${code([x1, y1, x2, y2].join(', '))}`,
   );
   const spring = numbers(
     'spring',
-    (name) => track(`spring-${name}-duration`, `spring-${name}-curve`),
+    (name) => track(ar.spring[name].name, `spring-${name}-duration`, `spring-${name}-curve`),
     (value) => {
       const { ms, points } = springCourse(value);
       const path = points

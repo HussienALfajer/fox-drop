@@ -99,6 +99,10 @@
       nav a:hover {
         background: var(--color-sunken);
       }
+      /* Inside the link: the scrolling bar would cut a ring around it. */
+      nav a:focus-visible {
+        outline-offset: calc(-1 * var(--stroke-thick));
+      }
       .modes {
         display: flex;
         flex: none;
@@ -347,7 +351,7 @@
         transition-property: transform;
       }
       /* The run ends short of the edge, so a spring has room to pass its mark. */
-      [aria-pressed='true'] + .track i {
+      .play[data-there] + .track i {
         transform: translateX(calc(100% + 24px - 100cqi));
       }
       .plot {
@@ -437,12 +441,18 @@
       }
 
       @media (max-width: 800px) {
+        html {
+          scroll-padding-block-start: 128px;
+        }
         .top {
-          gap: var(--space-sm);
+          flex-wrap: wrap;
+          gap: var(--space-xs);
           padding-inline: var(--space-md);
         }
-        /* The links fade out at the end: there are more to scroll to. */
+        /* A row of their own; they fade out at the end: there are more to scroll to. */
         nav {
+          order: 1;
+          flex-basis: 100%;
           padding-inline-end: var(--space-xxl);
           mask-image: linear-gradient(to left, black calc(100% - 48px), transparent);
         }
@@ -613,10 +623,7 @@
           for (const each of modes) each.setAttribute('aria-pressed', String(each === button));
         });
       for (const button of document.querySelectorAll('.play'))
-        button.addEventListener('click', () => {
-          const there = button.getAttribute('aria-pressed') === 'true';
-          button.setAttribute('aria-pressed', String(!there));
-        });
+        button.addEventListener('click', () => button.toggleAttribute('data-there'));
       // A local() source that is not installed leaves the face unloaded.
       document.fonts.load("16px '{{family}}'").then(
         (faces) => {

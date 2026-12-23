@@ -37,6 +37,20 @@ ThemeData foxTheme(FoxApp app, Brightness brightness) {
     ),
     scaffoldBackgroundColor: colors.canvas,
     textTheme: _textTheme(app, colors.text),
+    // White on the orange is allowed at 19 bold only, and the orange is never a
+    // text colour (design method §5); Material's defaults do both.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(textStyle: FoxType.name),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(foregroundColor: colors.pick),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(foregroundColor: colors.pick),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: colors.pick),
+    ),
     extensions: [colors],
   );
 }
