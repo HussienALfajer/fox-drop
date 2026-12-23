@@ -32,7 +32,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - **Arabic, right to left:** every user-facing string lives in translation files; layouts use start and end, never left and right; Western digits (AP §4.7).
 - **Public repository:** no secrets, keys, signing files, `google-services.json`, `GoogleService-Info.plist` or real personal data. `.env.example` holds fake values only.
 - **Private research** (BeeOrder) stays outside this repository.
-- **Only this folder:** write or delete nothing outside the project folder, and take no design or decision from outside it, unless the owner said yes first (workflow §10).
+- **Only this folder:** write or delete nothing outside the project folder, and take no design or decision from outside it, without the owner's yes (workflow §10).
 - **Figma:** never open it, by any tool, unless the owner asks.
 - **The deleted design system** is never looked up, in Git history or anywhere else.
 - A rule a machine can check belongs in a test, a lint rule or a hook, not in prose.

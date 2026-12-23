@@ -586,6 +586,17 @@ describe('the guard scripts', () => {
     }
     for (const file of [path.join(root, 'docs/x.md'), 'docs/x.md'])
       assert.equal(edit(file).stdout, '', file);
+
+    // a link inside the project that leads out of it
+    const shared = path.join(scratch, 'shared-sdk');
+    mkdirSync(shared);
+    symlinkSync(shared, path.join(root, 'sdk'), 'junction');
+    assert.match(edit(path.join(root, 'sdk', 'new', 'x.md')).stdout, /"ask"/);
+
+    // a protected file is refused, never offered to the owner as only "outside"
+    const lockfile = edit(path.join(scratch, 'pnpm-lock.yaml'));
+    assert.equal(lockfile.status, 2);
+    assert.equal(lockfile.stdout, '');
   });
 
   it('read the locked tests from .claude/state', () => {
