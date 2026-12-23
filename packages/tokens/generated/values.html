@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>قيم تصميم فوكس دروب</title>
+    <style>
+      /* Generated from packages/tokens/tokens.json by pnpm generate:tokens. Do not edit. */
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+  --color-canvas: #fffaed;
+  --color-surface: #ffffff;
+  --color-sunken: #f6efe1;
+  --color-text: #03428e;
+  --color-text-2: #5b6b8c;
+  --color-action: #ff6e31;
+  --color-on-action: #ffffff;
+  --color-pick: #03428e;
+  --color-on-pick: #ffffff;
+  --color-line: #e0d2b4;
+  --color-divider: #eadfc9;
+  --color-outline: #5b6b8c;
+  --color-tint-peach: #ffddbf;
+  --color-tint-ember: #ffc09c;
+  --color-tint-butter: #ffedb0;
+  --color-tint-sky: #c9d9f6;
+  --color-ok: #1e7b3c;
+  --color-ok-ground: #e5f4ea;
+  --color-bad: #c4281c;
+  --color-bad-ground: #fdecea;
+  --color-warn: #9a5b00;
+  --color-warn-ground: #fff1d0;
+  --color-alarm: #c4281c;
+  --color-on-alarm: #ffffff;
+  --color-info: #03428e;
+  --color-info-ground: #c9d9f6;
+  --color-scrim: #0e0e0e80;
+  --shadow-float: 0 12px 28px -12px #0e0e0e4d;
+}
+[data-theme='night'] {
+  color-scheme: dark;
+  --color-canvas: #0e0e0e;
+  --color-surface: #1c1c1c;
+  --color-sunken: #262626;
+  --color-text: #fffaed;
+  --color-text-2: #b8b2a6;
+  --color-action: #ff6e31;
+  --color-on-action: #ffffff;
+  --color-pick: #fffaed;
+  --color-on-pick: #0e0e0e;
+  --color-line: #363636;
+  --color-divider: #363636;
+  --color-outline: #b8b2a6;
+  --color-tint-peach: #3d2617;
+  --color-tint-ember: #46200f;
+  --color-tint-butter: #3a2e10;
+  --color-tint-sky: #15233a;
+  --color-ok: #5cc98a;
+  --color-ok-ground: #0f2a1a;
+  --color-bad: #ff8088;
+  --color-bad-ground: #3a1216;
+  --color-warn: #f2b441;
+  --color-warn-ground: #33250a;
+  --color-alarm: #c4281c;
+  --color-on-alarm: #ffffff;
+  --color-info: #fffaed;
+  --color-info-ground: #15233a;
+  --color-scrim: #0e0e0eb2;
+  --shadow-float: 0 12px 28px -12px #0e0e0eff;
+}
+:root {
+  --font-family: 'CoFo Sans Pro Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --weight-book: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --type-display: 700 36px/48px var(--font-family);
+  --type-title: 700 30px/42px var(--font-family);
+  --type-heading: 700 22px/32px var(--font-family);
+  --type-name: 700 19px/28px var(--font-family);
+  --type-strong: 700 16px/24px var(--font-family);
+  --type-body: 400 16px/24px var(--font-family);
+  --type-label: 500 14px/20px var(--font-family);
+  --type-caption: 400 13px/20px var(--font-family);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-xxl: 32px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 999px;
+  --size-touch: 48px;
+  --size-main: 60px;
+  --size-step: 64px;
+  --size-nav: 68px;
+  --size-chip: 36px;
+  --size-desk: 36px;
+  --size-tag: 24px;
+  --size-tile: 60px;
+  --size-tile-lg: 72px;
+  --size-icon: 24px;
+  --size-icon-sm: 18px;
+  --stroke-thin: 1px;
+  --stroke-thick: 2px;
+  --stroke-icon: 2px;
+  --stroke-icon-sm: 2.4px;
+  --duration-press: 110ms;
+  --duration-fade: 180ms;
+  --duration-swap: 320ms;
+  --duration-close: 460ms;
+  --curve-out: cubic-bezier(0.22, 0.75, 0.2, 1);
+  --spring-settle-duration: 580ms;
+  --spring-settle-curve: linear(0, 0.042, 0.142, 0.274, 0.424, 0.563, 0.689, 0.796, 0.884, 0.951, 1, 1.032, 1.053, 1.061, 1.063, 1.059, 1.052, 1.043, 1.034, 1.026, 1.017, 1.011, 1.006, 1.002, 0.999, 0.998, 0.997, 0.996, 0.996, 0.996, 0.997, 0.997, 1);
+  --spring-soft-duration: 480ms;
+  --spring-soft-curve: linear(0, 0.028, 0.095, 0.187, 0.29, 0.397, 0.502, 0.598, 0.686, 0.762, 0.826, 0.88, 0.923, 0.957, 0.982, 1.001, 1.014, 1.022, 1.027, 1.029, 1.029, 1.027, 1.025, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --spring-sheet-duration: 530ms;
+  --spring-sheet-curve: linear(0, 0.026, 0.084, 0.165, 0.249, 0.34, 0.423, 0.505, 0.58, 0.643, 0.702, 0.75, 0.794, 0.829, 0.86, 0.885, 0.907, 0.925, 0.939, 0.952, 0.961, 0.969, 0.976, 0.981, 0.985, 0.988, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 1);
+  --spring-lead-duration: 310ms;
+  --spring-lead-curve: linear(0, 0.031, 0.094, 0.189, 0.298, 0.399, 0.508, 0.61, 0.701, 0.773, 0.84, 0.895, 0.935, 0.969, 0.995, 1.011, 1.024, 1.031, 1.034, 1.035, 1.034, 1.031, 1.028, 1.024, 1.02, 1.017, 1.013, 1.01, 1.008, 1.005, 1.003, 1.002, 1);
+  --spring-trail-duration: 680ms;
+  --spring-trail-curve: linear(0, 0.039, 0.136, 0.259, 0.392, 0.523, 0.649, 0.754, 0.84, 0.909, 0.964, 1.001, 1.026, 1.04, 1.048, 1.049, 1.046, 1.041, 1.035, 1.028, 1.022, 1.016, 1.011, 1.007, 1.004, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 1);
+}
+/* What differs per app. Declared again wherever a theme starts, since a
+   variable keeps the colour it had where it was declared. */
+:root,
+[data-theme] {
+  --app-main: var(--color-action);
+  --app-on-main: var(--color-on-action);
+  --app-main-height: var(--size-main);
+  --app-button-height: var(--size-touch);
+  --app-button-edge: var(--color-line);
+  --app-smallest-text: var(--type-caption);
+  --app-card-radius: var(--radius-lg);
+  --app-card-padding: var(--space-lg);
+  --app-badge-height: var(--size-chip);
+}
+[data-app='panel'],
+[data-app='panel'] [data-theme] {
+  --app-main: var(--color-pick);
+  --app-on-main: var(--color-on-pick);
+  --app-main-height: var(--size-desk);
+  --app-button-height: var(--size-desk);
+  --app-card-radius: var(--radius-md);
+  --app-card-padding: var(--space-md);
+  --app-badge-height: var(--size-tag);
+}
+
+    </style>
+    <style>
+      /* The brand's type from this computer, when it is installed (until D.14). */
+      @font-face {
+        font-family: 'CoFo Sans Pro Arabic';
+        font-weight: 400;
+        src: local('CoFo Sans Pro Arabic Book');
+      }
+      @font-face {
+        font-family: 'CoFo Sans Pro Arabic';
+        font-weight: 500;
+        src: local('CoFo Sans Pro Arabic Medium');
+      }
+      @font-face {
+        font-family: 'CoFo Sans Pro Arabic';
+        font-weight: 700;
+        src: local('CoFo Sans Pro Arabic Bold');
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-padding-block-start: 72px;
+      }
+      body {
+        background: var(--color-canvas);
+        color: var(--color-text);
+        font: var(--type-body);
+      }
+      h1 {
+        font: var(--type-display);
+      }
+      h2 {
+        font: var(--type-title);
+      }
+      h3 {
+        font: var(--type-heading);
+        margin-block: var(--space-xxl) var(--space-md);
+      }
+      h4 {
+        font: var(--type-strong);
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      small {
+        font: var(--type-caption);
+        color: var(--color-text-2);
+      }
+      code {
+        font: var(--type-caption);
+        color: var(--color-text-2);
+        unicode-bidi: isolate;
+      }
+      i {
+        font-style: normal;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      /* The bar: the sections and the day and night switch. */
+      .top {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-lg);
+        padding: var(--space-sm) var(--space-xl);
+        background: var(--color-surface);
+        border-block-end: var(--stroke-thin) solid var(--color-line);
+      }
+      nav {
+        display: flex;
+        flex: 1;
+        gap: var(--space-xs);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      nav a {
+        flex: none;
+        padding: var(--space-md);
+        border-radius: var(--radius-full);
+        color: inherit;
+        text-decoration: none;
+      }
+      nav a:hover {
+        background: var(--color-sunken);
+      }
+      /* Inside the link: the scrolling bar would cut a ring around it. */
+      nav a:focus-visible {
+        outline-offset: calc(-1 * var(--stroke-thick));
+      }
+      .modes {
+        display: flex;
+        flex: none;
+        border-radius: var(--radius-full);
+        box-shadow: inset 0 0 0 var(--stroke-thick) var(--color-outline);
+      }
+      button {
+        min-block-size: var(--size-touch);
+        padding-inline: var(--space-xl);
+        border: 0;
+        border-radius: var(--radius-full);
+        background: none;
+        color: inherit;
+        font: var(--type-strong);
+        cursor: pointer;
+      }
+      .modes [aria-pressed='true'] {
+        background: var(--color-pick);
+        color: var(--color-on-pick);
+      }
+      :focus-visible {
+        outline: var(--stroke-thick) solid var(--color-pick);
+        outline-offset: var(--stroke-thick);
+      }
+
+      header,
+      main {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        padding: var(--space-xxl) var(--space-xl) 0;
+      }
+      main {
+        padding-block-end: 96px;
+      }
+      section {
+        padding-block-start: 64px;
+      }
+      section:first-child {
+        padding-block-start: 0;
+      }
+      header p,
+      .lead {
+        max-inline-size: 68ch;
+        margin-block-start: var(--space-sm);
+        text-wrap: pretty;
+      }
+      header .quiet,
+      .lead {
+        color: var(--color-text-2);
+      }
+
+      /* One value per row: its look, its name and use, its numbers. */
+      .rows {
+        margin-block-start: var(--space-lg);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+        overflow: hidden;
+      }
+      h3 + .rows {
+        margin-block-start: var(--space-md);
+      }
+      .row,
+      .pair {
+        display: grid;
+        align-items: center;
+        gap: var(--space-md) var(--space-xxl);
+        padding: var(--space-lg);
+      }
+      .row {
+        grid-template-columns: 176px minmax(0, 1fr) 232px;
+      }
+      .row.wide {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 168px;
+      }
+      .rows > li + li {
+        border-block-start: var(--stroke-thin) solid var(--color-divider);
+      }
+      .about p {
+        color: var(--color-text-2);
+        font: var(--type-body);
+        text-wrap: pretty;
+      }
+      .facts {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
+      }
+      .number {
+        font: var(--type-strong);
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .look > .ground {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 50%;
+        block-size: 80px;
+        overflow: hidden;
+        background: var(--color-canvas);
+        color: var(--color-text);
+      }
+      .look > .ground:first-child {
+        border-start-start-radius: var(--radius-md);
+        border-end-start-radius: var(--radius-md);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .look > .ground:last-child {
+        border-start-end-radius: var(--radius-md);
+        border-end-end-radius: var(--radius-md);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .swatch {
+        inline-size: 56px;
+        block-size: 56px;
+        border-radius: var(--radius-md);
+        box-shadow: 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+
+      .pair {
+        grid-template-columns: minmax(0, 1fr) 232px 232px;
+      }
+      .sample {
+        display: grid;
+        place-items: center;
+        block-size: var(--size-main);
+        border-radius: var(--radius-md);
+        font: var(--type-body);
+      }
+      .sample svg {
+        inline-size: var(--size-icon);
+        fill: currentColor;
+      }
+      .try .ground {
+        display: block;
+        padding: var(--space-sm);
+        border-radius: var(--radius-lg);
+        background: var(--color-canvas);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .result {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-sm);
+        padding: var(--space-xs) var(--space-sm) 0;
+      }
+      .verdict {
+        font: var(--type-label);
+      }
+      .verdict.met {
+        color: var(--color-ok);
+      }
+      .verdict.met::before {
+        content: '✓ ';
+      }
+      .verdict.weak {
+        color: var(--color-warn);
+      }
+      .verdict.weak::before {
+        content: '△ ';
+      }
+
+      .weights {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm) var(--space-xxl);
+        margin-block-start: var(--space-lg);
+        font-size: 22px;
+      }
+
+      .bar,
+      .box,
+      .corner,
+      .stroke {
+        display: block;
+        background: var(--color-pick);
+      }
+      .bar {
+        block-size: 32px;
+      }
+      .box {
+        border-radius: var(--stroke-thick);
+      }
+      .corner {
+        inline-size: 128px;
+        block-size: 112px;
+      }
+      .stroke {
+        inline-size: 128px;
+      }
+      .ring {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+      }
+      .lifted {
+        inline-size: 56px;
+        block-size: 36px;
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-float);
+      }
+      .veiled {
+        position: relative;
+        display: grid;
+        place-items: center;
+        inline-size: 100%;
+        block-size: 100%;
+      }
+      .veiled::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 50% 0;
+        background: var(--color-scrim);
+      }
+
+      .motion .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 168px;
+      }
+      .motion .look {
+        display: flex;
+        align-items: center;
+        gap: var(--space-lg);
+      }
+      .play {
+        flex: none;
+        box-shadow: inset 0 0 0 var(--stroke-thick) var(--color-pick);
+      }
+      .track {
+        flex: 1;
+        container-type: inline-size;
+        block-size: 40px;
+        border-radius: var(--radius-full);
+        background: var(--color-sunken);
+      }
+      .track i {
+        display: block;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--radius-full);
+        background: var(--color-action);
+        transition-property: transform;
+      }
+      /* The run ends short of the edge, so a spring has room to pass its mark. */
+      .play[data-there] + .track i {
+        transform: translateX(calc(100% + 24px - 100cqi));
+      }
+      .plot {
+        inline-size: 96px;
+        fill: none;
+        stroke: var(--color-pick);
+        stroke-width: 3;
+        overflow: visible;
+      }
+      .reduced {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .reduced {
+          display: block;
+        }
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: var(--space-md) var(--space-lg);
+        text-align: start;
+        vertical-align: top;
+        font: var(--type-body);
+      }
+      th {
+        font: var(--type-strong);
+      }
+      tr + tr > *,
+      tbody tr:first-child > * {
+        border-block-start: var(--stroke-thin) solid var(--color-divider);
+      }
+      td code,
+      .mark {
+        display: block;
+      }
+      /* Left to right inside, but aligned with the Arabic above it. */
+      td code {
+        text-align: end;
+      }
+      .differs {
+        background: var(--color-info-ground);
+      }
+      .differs * {
+        color: var(--color-info);
+      }
+      .mark::before {
+        content: '≠ ';
+      }
+      td .app {
+        display: none;
+      }
+      .dots {
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 0;
+      }
+      .dots .ground {
+        display: inline-block;
+        padding: var(--space-xs);
+        background: var(--color-canvas);
+      }
+      .dots .ground:first-child {
+        border-start-start-radius: var(--radius-sm);
+        border-end-start-radius: var(--radius-sm);
+      }
+      .dots .ground:last-child {
+        border-start-end-radius: var(--radius-sm);
+        border-end-end-radius: var(--radius-sm);
+      }
+      .dot {
+        display: inline-block;
+        box-shadow: 0 0 0 var(--stroke-thin) var(--color-line);
+        inline-size: 16px;
+        block-size: 16px;
+        border-radius: var(--radius-full);
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--space-xl) var(--space-xxl);
+        margin-block-start: var(--space-xl);
+      }
+
+      @media (max-width: 800px) {
+        html {
+          scroll-padding-block-start: 128px;
+        }
+        .top {
+          flex-wrap: wrap;
+          gap: var(--space-xs);
+          padding-inline: var(--space-md);
+        }
+        /* A row of their own; they fade out at the end: there are more to scroll to. */
+        nav {
+          order: 1;
+          flex-basis: 100%;
+          padding-inline-end: var(--space-xxl);
+          mask-image: linear-gradient(to left, black calc(100% - 48px), transparent);
+        }
+        .modes button {
+          padding-inline: var(--space-md);
+        }
+        .row,
+        .row.wide,
+        .motion .row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .row .ground {
+          max-inline-size: 96px;
+        }
+        .facts {
+          flex-flow: row wrap;
+          align-items: center;
+          gap: var(--space-xs) var(--space-lg);
+        }
+        .pair {
+          align-items: start;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pair .about {
+          grid-column: 1 / -1;
+        }
+        .result {
+          flex-wrap: wrap;
+        }
+        .verdict {
+          flex-basis: 100%;
+        }
+        thead {
+          display: none;
+        }
+        tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        tbody th {
+          grid-column: 1 / -1;
+        }
+        td {
+          border: 0 !important;
+        }
+        td .app {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <nav aria-label="أقسام الصفحة"><a href="#colours">الألوان</a>
+<a href="#contrast">وضوح الكتابة</a>
+<a href="#type">الخط</a>
+<a href="#space">المسافات</a>
+<a href="#size">الأحجام</a>
+<a href="#radius">الزوايا</a>
+<a href="#stroke">الخطوط والظل</a>
+<a href="#motion">الحركة</a>
+<a href="#apps">ما يختلف بين التطبيقات</a></nav>
+      <div class="modes" role="group" aria-label="ألوان الصفحة">
+        <button type="button" data-mode="day" aria-pressed="true">نهار</button>
+        <button type="button" data-mode="night" aria-pressed="false">ليل</button>
+      </div>
+    </div>
+    <header>
+      <h1>قيم تصميم فوكس دروب</h1>
+      <p>كل لون ومقاس وزاوية وحركة تُبنى منها التطبيقات الثلاثة ولوحة الإدارة. هذه الصفحة تعرض القيم وحدها. الأزرار والبطاقات والشاشات تُرسم وتُعتمد لاحقاً، شاشة بعد شاشة.</p>
+      <p>الاسم الإنجليزي تحت كل قيمة هو اسمها في الكود. اذكره حين تطلب تعديلاً. وكل مقاس هنا بوحدة الشاشة، البكسل.</p>
+      <p class="quiet">
+        <span id="font-real" hidden>تقرأ الصفحة الآن بخط العلامة، CoFo Sans Pro Arabic، لأنه مثبّت على هذا الجهاز.</span>
+        <span id="font-other">خط العلامة، CoFo Sans Pro Arabic، غير مثبّت على هذا الجهاز، فتقرأ الصفحة بخط النظام. المقاسات صحيحة، أما شكل الحروف فلا.</span>
+        رمز الليرة «₺» يظهر بخط النظام دائماً، لأن خط العلامة لا يحتويه بعد.
+      </p>
+    </header>
+    <main>
+      <section id="colours">
+        <h2>الألوان</h2>
+        <p class="lead">لكل دور لون في النهار ولون في الليل: المربع الأول للنهار، والثاني لليل. وقد يخدم اللون الواحد أكثر من دور، فالأزرق مثلاً للنص وللاختيار.</p>
+        <h3>الأرضيات</h3>
+
+<ul class="rows"><li class="row " data-token="canvas"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-canvas)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-canvas)"></i></span></div><div class="about"><h4>خلفية الشاشة</h4><code dir="ltr">canvas</code><p>خلفية كل شاشة.</p></div><div class="facts"><span class="fact" data-token="base-ivory"><small>نهار</small> عاجي <code dir="ltr">#fffaed</code></span><span class="fact" data-token="base-black"><small>ليل</small> أسود <code dir="ltr">#0e0e0e</code></span></div></li>
+<li class="row " data-token="surface"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-surface)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-surface)"></i></span></div><div class="about"><h4>البطاقة</h4><code dir="ltr">surface</code><p>البطاقات والحقول والشريط السفلي والورقة.</p></div><div class="facts"><span class="fact" data-token="base-white"><small>نهار</small> أبيض <code dir="ltr">#ffffff</code></span><span class="fact" data-token="base-coal-1"><small>ليل</small> فحمي غامق <code dir="ltr">#1c1c1c</code></span></div></li>
+<li class="row " data-token="sunken"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-sunken)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-sunken)"></i></span></div><div class="about"><h4>المكان الفارغ</h4><code dir="ltr">sunken</code><p>مكان صورة لم تصل، ومطعم مغلق.</p></div><div class="facts"><span class="fact" data-token="base-sand-1"><small>نهار</small> رملي فاتح <code dir="ltr">#f6efe1</code></span><span class="fact" data-token="base-coal-2"><small>ليل</small> فحمي <code dir="ltr">#262626</code></span></div></li></ul>
+<h3>الكتابة</h3>
+
+<ul class="rows"><li class="row " data-token="text"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-text)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-text)"></i></span></div><div class="about"><h4>النص الأساسي</h4><code dir="ltr">text</code><p>كل نص أساسي وأيقونة.</p></div><div class="facts"><span class="fact" data-token="base-blue"><small>نهار</small> أزرق <code dir="ltr">#03428e</code></span><span class="fact" data-token="base-ivory"><small>ليل</small> عاجي <code dir="ltr">#fffaed</code></span></div></li>
+<li class="row " data-token="text-2"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-text-2)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-text-2)"></i></span></div><div class="about"><h4>النص الثانوي</h4><code dir="ltr">text-2</code><p>الوصف والتفاصيل.</p></div><div class="facts"><span class="fact" data-token="base-slate"><small>نهار</small> أزرق رمادي <code dir="ltr">#5b6b8c</code></span><span class="fact" data-token="base-stone"><small>ليل</small> رمادي حجري <code dir="ltr">#b8b2a6</code></span></div></li></ul>
+<h3>الفعل والاختيار</h3>
+
+<ul class="rows"><li class="row " data-token="action"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-action)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-action)"></i></span></div><div class="about"><h4>الفعل الرئيسي</h4><code dir="ltr">action</code><p>عند الزبون: أضف، والسلة، وتأكيد. وعند المطعم لما يحدث وحده إن لم يردّ: القبول، وتأكيد الاستلام. لا يُستعمل في تطبيق الكابتن ولا في لوحة الإدارة.</p></div><div class="facts"><span class="fact" data-token="base-orange"><small>نهار</small> برتقالي <code dir="ltr">#ff6e31</code></span><span class="fact" data-token="base-orange"><small>ليل</small> برتقالي <code dir="ltr">#ff6e31</code></span></div></li>
+<li class="row " data-token="on-action"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-on-action)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-on-action)"></i></span></div><div class="about"><h4>فوق الفعل الرئيسي</h4><code dir="ltr">on-action</code><p>نص الفعل الرئيسي وأيقونته فقط.</p></div><div class="facts"><span class="fact" data-token="base-white"><small>نهار</small> أبيض <code dir="ltr">#ffffff</code></span><span class="fact" data-token="base-white"><small>ليل</small> أبيض <code dir="ltr">#ffffff</code></span></div></li>
+<li class="row " data-token="pick"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-pick)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-pick)"></i></span></div><div class="about"><h4>الاختيار</h4><code dir="ltr">pick</code><p>ما اختاره المستخدم، والزر الثانوي المهم. وهو لون الفعل الرئيسي في تطبيق الكابتن ولوحة الإدارة.</p></div><div class="facts"><span class="fact" data-token="base-blue"><small>نهار</small> أزرق <code dir="ltr">#03428e</code></span><span class="fact" data-token="base-ivory"><small>ليل</small> عاجي <code dir="ltr">#fffaed</code></span></div></li>
+<li class="row " data-token="on-pick"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-on-pick)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-on-pick)"></i></span></div><div class="about"><h4>فوق الاختيار</h4><code dir="ltr">on-pick</code><p>النص فوق لون الاختيار.</p></div><div class="facts"><span class="fact" data-token="base-white"><small>نهار</small> أبيض <code dir="ltr">#ffffff</code></span><span class="fact" data-token="base-black"><small>ليل</small> أسود <code dir="ltr">#0e0e0e</code></span></div></li></ul>
+<h3>الحدود والفواصل</h3>
+
+<ul class="rows"><li class="row " data-token="line"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-line)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-line)"></i></span></div><div class="about"><h4>حد خفيف</h4><code dir="ltr">line</code><p>حول البطاقة والبحث والزر الثانوي، عدا أزرار الكابتن.</p></div><div class="facts"><span class="fact" data-token="base-sand-3"><small>نهار</small> رملي غامق <code dir="ltr">#e0d2b4</code></span><span class="fact" data-token="base-coal-3"><small>ليل</small> فحمي فاتح <code dir="ltr">#363636</code></span></div></li>
+<li class="row " data-token="divider"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-divider)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-divider)"></i></span></div><div class="about"><h4>فاصل</h4><code dir="ltr">divider</code><p>بين صفين، وأشكال التحميل.</p></div><div class="facts"><span class="fact" data-token="base-sand-2"><small>نهار</small> رملي <code dir="ltr">#eadfc9</code></span><span class="fact" data-token="base-coal-3"><small>ليل</small> فحمي فاتح <code dir="ltr">#363636</code></span></div></li>
+<li class="row " data-token="outline"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-outline)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-outline)"></i></span></div><div class="about"><h4>حد واضح</h4><code dir="ltr">outline</code><p>حد يجب أن يُرى: الحقل، وشريط الطلب النشط، والمراحل الباقية، وكل زر ثانوي في تطبيق الكابتن.</p></div><div class="facts"><span class="fact" data-token="base-slate"><small>نهار</small> أزرق رمادي <code dir="ltr">#5b6b8c</code></span><span class="fact" data-token="base-stone"><small>ليل</small> رمادي حجري <code dir="ltr">#b8b2a6</code></span></div></li></ul>
+<h3>أنواع المطاعم</h3>
+
+<ul class="rows"><li class="row " data-token="tint-peach"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-tint-peach)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-tint-peach)"></i></span></div><div class="about"><h4>خوخي</h4><code dir="ltr">tint-peach</code><p>شاورما وسندويش.</p></div><div class="facts"><span class="fact" data-token="base-peach"><small>نهار</small> خوخي <code dir="ltr">#ffddbf</code></span><span class="fact" data-token="base-peach-deep"><small>ليل</small> خوخي ليلي <code dir="ltr">#3d2617</code></span></div></li>
+<li class="row " data-token="tint-ember"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-tint-ember)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-tint-ember)"></i></span></div><div class="about"><h4>جمري</h4><code dir="ltr">tint-ember</code><p>مشاوي.</p></div><div class="facts"><span class="fact" data-token="base-ember"><small>نهار</small> جمري <code dir="ltr">#ffc09c</code></span><span class="fact" data-token="base-ember-deep"><small>ليل</small> جمري ليلي <code dir="ltr">#46200f</code></span></div></li>
+<li class="row " data-token="tint-butter"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-tint-butter)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-tint-butter)"></i></span></div><div class="about"><h4>زبدي</h4><code dir="ltr">tint-butter</code><p>بيتزا ومعجنات.</p></div><div class="facts"><span class="fact" data-token="base-butter"><small>نهار</small> زبدي <code dir="ltr">#ffedb0</code></span><span class="fact" data-token="base-butter-deep"><small>ليل</small> زبدي ليلي <code dir="ltr">#3a2e10</code></span></div></li>
+<li class="row " data-token="tint-sky"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-tint-sky)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-tint-sky)"></i></span></div><div class="about"><h4>سماوي</h4><code dir="ltr">tint-sky</code><p>برغر ودجاج.</p></div><div class="facts"><span class="fact" data-token="base-sky"><small>نهار</small> سماوي <code dir="ltr">#c9d9f6</code></span><span class="fact" data-token="base-sky-deep"><small>ليل</small> سماوي ليلي <code dir="ltr">#15233a</code></span></div></li></ul>
+<h3>الحالات</h3>
+<p class="lead">اللون لا يدل على الحالة وحده: معه شكل أو كلمة، لأن لوني التنبيه والخطأ متطابقان تقريباً لمن لا يميّز الأحمر من الأخضر.</p>
+<ul class="rows"><li class="row " data-token="ok"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-ok)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-ok)"></i></span></div><div class="about"><h4>نجاح</h4><code dir="ltr">ok</code><p>تم التسليم.</p></div><div class="facts"><span class="fact" data-token="base-green"><small>نهار</small> أخضر <code dir="ltr">#1e7b3c</code></span><span class="fact" data-token="base-green-light"><small>ليل</small> أخضر فاتح <code dir="ltr">#5cc98a</code></span></div></li>
+<li class="row " data-token="ok-ground"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-ok-ground)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-ok-ground)"></i></span></div><div class="about"><h4>أرضية النجاح</h4><code dir="ltr">ok-ground</code><p>خلف نص النجاح.</p></div><div class="facts"><span class="fact" data-token="base-green-pale"><small>نهار</small> أخضر باهت <code dir="ltr">#e5f4ea</code></span><span class="fact" data-token="base-green-deep"><small>ليل</small> أخضر ليلي <code dir="ltr">#0f2a1a</code></span></div></li>
+<li class="row " data-token="bad"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-bad)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-bad)"></i></span></div><div class="about"><h4>خطأ</h4><code dir="ltr">bad</code><p>نص الخطأ، وإلغاء الطلب.</p></div><div class="facts"><span class="fact" data-token="base-red"><small>نهار</small> أحمر <code dir="ltr">#c4281c</code></span><span class="fact" data-token="base-red-light"><small>ليل</small> أحمر فاتح <code dir="ltr">#ff8088</code></span></div></li>
+<li class="row " data-token="bad-ground"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-bad-ground)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-bad-ground)"></i></span></div><div class="about"><h4>أرضية الخطأ</h4><code dir="ltr">bad-ground</code><p>خلف نص الخطأ.</p></div><div class="facts"><span class="fact" data-token="base-red-pale"><small>نهار</small> أحمر باهت <code dir="ltr">#fdecea</code></span><span class="fact" data-token="base-red-deep"><small>ليل</small> أحمر ليلي <code dir="ltr">#3a1216</code></span></div></li>
+<li class="row " data-token="warn"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-warn)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-warn)"></i></span></div><div class="about"><h4>تنبيه</h4><code dir="ltr">warn</code><p>تنبيه لا يمنع الطلب.</p></div><div class="facts"><span class="fact" data-token="base-amber"><small>نهار</small> كهرماني <code dir="ltr">#9a5b00</code></span><span class="fact" data-token="base-amber-light"><small>ليل</small> كهرماني فاتح <code dir="ltr">#f2b441</code></span></div></li>
+<li class="row " data-token="warn-ground"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-warn-ground)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-warn-ground)"></i></span></div><div class="about"><h4>أرضية التنبيه</h4><code dir="ltr">warn-ground</code><p>خلف نص التنبيه.</p></div><div class="facts"><span class="fact" data-token="base-amber-pale"><small>نهار</small> كهرماني باهت <code dir="ltr">#fff1d0</code></span><span class="fact" data-token="base-amber-deep"><small>ليل</small> كهرماني ليلي <code dir="ltr">#33250a</code></span></div></li>
+<li class="row " data-token="alarm"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-alarm)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-alarm)"></i></span></div><div class="about"><h4>ما لا ينتظر</h4><code dir="ltr">alarm</code><p>أحمر ممتلئ: زر «طوارئ»، وشريط الوقت في البطاقة المتأخرة وحدّها، والوقت المتأخر في لوحة الإدارة.</p></div><div class="facts"><span class="fact" data-token="base-red"><small>نهار</small> أحمر <code dir="ltr">#c4281c</code></span><span class="fact" data-token="base-red"><small>ليل</small> أحمر <code dir="ltr">#c4281c</code></span></div></li>
+<li class="row " data-token="on-alarm"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-on-alarm)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-on-alarm)"></i></span></div><div class="about"><h4>فوق ما لا ينتظر</h4><code dir="ltr">on-alarm</code><p>النص والأيقونة فوق الأحمر الممتلئ.</p></div><div class="facts"><span class="fact" data-token="base-white"><small>نهار</small> أبيض <code dir="ltr">#ffffff</code></span><span class="fact" data-token="base-white"><small>ليل</small> أبيض <code dir="ltr">#ffffff</code></span></div></li>
+<li class="row " data-token="info"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-info)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-info)"></i></span></div><div class="about"><h4>معلومة</h4><code dir="ltr">info</code><p>نص شريط الإعلان، والتنبيه بدرجة «معلومة».</p></div><div class="facts"><span class="fact" data-token="base-blue"><small>نهار</small> أزرق <code dir="ltr">#03428e</code></span><span class="fact" data-token="base-ivory"><small>ليل</small> عاجي <code dir="ltr">#fffaed</code></span></div></li>
+<li class="row " data-token="info-ground"><div class="look"><span class="ground" data-theme="day"><i class="swatch" style="background:var(--color-info-ground)"></i></span><span class="ground" data-theme="night"><i class="swatch" style="background:var(--color-info-ground)"></i></span></div><div class="about"><h4>أرضية المعلومة</h4><code dir="ltr">info-ground</code><p>خلف نص المعلومة.</p></div><div class="facts"><span class="fact" data-token="base-sky"><small>نهار</small> سماوي <code dir="ltr">#c9d9f6</code></span><span class="fact" data-token="base-sky-deep"><small>ليل</small> سماوي ليلي <code dir="ltr">#15233a</code></span></div></li></ul>
+      </section>
+      <section id="contrast">
+        <h2>وضوح الكتابة</h2>
+        <p class="lead">كلما كبر الرقم كان النص أوضح على أرضيته. المطلوب 4.5 للنص، و3 للأيقونة والحد.</p>
+        <ul class="rows">
+          <li class="pair" data-token="text/canvas"><div class="about"><h4>النص الأساسي على خلفية الشاشة</h4><code dir="ltr">text / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">9.26</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">18.52</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/surface"><div class="about"><h4>النص الأساسي على البطاقة</h4><code dir="ltr">text / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">9.66</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">16.35</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/sunken"><div class="about"><h4>النص الأساسي على المكان الفارغ</h4><code dir="ltr">text / sunken</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-sunken);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">8.44</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-sunken);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">14.52</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/tint-peach"><div class="about"><h4>النص على لون الشاورما</h4><code dir="ltr">text / tint-peach</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-tint-peach);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">7.52</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-tint-peach);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">13.54</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/tint-ember"><div class="about"><h4>النص على لون المشاوي</h4><code dir="ltr">text / tint-ember</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-tint-ember);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">6.10</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-tint-ember);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">13.67</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/tint-butter"><div class="about"><h4>النص على لون البيتزا</h4><code dir="ltr">text / tint-butter</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-tint-butter);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">8.27</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-tint-butter);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">12.76</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text/tint-sky"><div class="about"><h4>النص على لون البرغر</h4><code dir="ltr">text / tint-sky</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-tint-sky);color:var(--color-text)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">6.78</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-tint-sky);color:var(--color-text)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">15.11</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text-2/canvas"><div class="about"><h4>النص الثانوي على خلفية الشاشة</h4><code dir="ltr">text-2 / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.13</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">9.15</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text-2/surface"><div class="about"><h4>النص الثانوي على البطاقة</h4><code dir="ltr">text-2 / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.34</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">8.08</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="text-2/sunken"><div class="about"><h4>النص الثانوي على المكان الفارغ</h4><code dir="ltr">text-2 / sunken</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-sunken);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">4.67</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-sunken);color:var(--color-text-2)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">7.17</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="on-pick/pick"><div class="about"><h4>النص فوق لون الاختيار</h4><code dir="ltr">on-pick / pick</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-pick);color:var(--color-on-pick)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">9.66</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-pick);color:var(--color-on-pick)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">18.52</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="pick/canvas"><div class="about"><h4>لون الاختيار على خلفية الشاشة</h4><code dir="ltr">pick / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-pick)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">9.26</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-pick)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">18.52</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="pick/surface"><div class="about"><h4>لون الاختيار على البطاقة</h4><code dir="ltr">pick / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-pick)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">9.66</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-pick)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">16.35</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="ok/ok-ground"><div class="about"><h4>نص النجاح على أرضيته</h4><code dir="ltr">ok / ok-ground</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-ok-ground);color:var(--color-ok)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">4.66</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-ok-ground);color:var(--color-ok)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">7.44</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="ok/canvas"><div class="about"><h4>نص النجاح على خلفية الشاشة</h4><code dir="ltr">ok / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-ok)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.09</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-ok)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">9.35</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="ok/surface"><div class="about"><h4>نص النجاح على البطاقة</h4><code dir="ltr">ok / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-ok)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.31</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-ok)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">8.25</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="warn/warn-ground"><div class="about"><h4>نص التنبيه على أرضيته</h4><code dir="ltr">warn / warn-ground</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-warn-ground);color:var(--color-warn)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">4.84</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-warn-ground);color:var(--color-warn)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">8.07</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="warn/canvas"><div class="about"><h4>نص التنبيه على خلفية الشاشة</h4><code dir="ltr">warn / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-warn)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.20</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-warn)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">10.46</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="warn/surface"><div class="about"><h4>نص التنبيه على البطاقة</h4><code dir="ltr">warn / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-warn)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.42</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-warn)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">9.23</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="bad/bad-ground"><div class="about"><h4>نص الخطأ على أرضيته</h4><code dir="ltr">bad / bad-ground</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-bad-ground);color:var(--color-bad)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.00</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-bad-ground);color:var(--color-bad)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">6.80</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="bad/canvas"><div class="about"><h4>نص الخطأ على خلفية الشاشة</h4><code dir="ltr">bad / canvas</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-bad)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.49</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-bad)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">7.99</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="bad/surface"><div class="about"><h4>نص الخطأ على البطاقة، مثل زر إلغاء الطلب</h4><code dir="ltr">bad / surface</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);color:var(--color-bad)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.72</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);color:var(--color-bad)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">7.05</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="info/info-ground"><div class="about"><h4>نص المعلومة على أرضيته</h4><code dir="ltr">info / info-ground</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-info-ground);color:var(--color-info)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">6.78</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-info-ground);color:var(--color-info)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">15.11</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="on-alarm/alarm"><div class="about"><h4>النص فوق الأحمر الممتلئ</h4><code dir="ltr">on-alarm / alarm</code><p>المطلوب 4.5</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-alarm);color:var(--color-on-alarm)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">5.72</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-alarm);color:var(--color-on-alarm)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">5.72</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="outline/canvas"><div class="about"><h4>الحد الواضح على خلفية الشاشة</h4><code dir="ltr">outline / canvas</code><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-outline)"></span></span><span class="result"><small>نهار</small> <b class="number">5.13</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-outline)"></span></span><span class="result"><small>ليل</small> <b class="number">9.15</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="outline/surface"><div class="about"><h4>الحد الواضح على البطاقة</h4><code dir="ltr">outline / surface</code><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-outline)"></span></span><span class="result"><small>نهار</small> <b class="number">5.34</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-outline)"></span></span><span class="result"><small>ليل</small> <b class="number">8.08</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="line/surface"><div class="about"><h4>الحد الخفيف حول البطاقة والزر</h4><code dir="ltr">line / surface</code><p>للزينة: النص أو الأيقونة داخله هو ما يدل على الزر.</p><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-line)"></span></span><span class="result"><small>نهار</small> <b class="number">1.49</b> <span class="verdict weak">لا يكفي وحده</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thin) var(--color-line)"></span></span><span class="result"><small>ليل</small> <b class="number">1.41</b> <span class="verdict weak">لا يكفي وحده</span></span></div></li>
+<li class="pair" data-token="alarm/surface"><div class="about"><h4>حد البطاقة المتأخرة</h4><code dir="ltr">alarm / surface</code><p>ضعيف ليلاً: شريط الوقت الممتلئ والكلمة التي فيه هما ما يدل على التأخر.</p><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thick) var(--color-alarm)"></span></span><span class="result"><small>نهار</small> <b class="number">5.72</b> <span class="verdict met">واضح</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-surface);box-shadow:inset 0 0 0 var(--stroke-thick) var(--color-alarm)"></span></span><span class="result"><small>ليل</small> <b class="number">2.97</b> <span class="verdict weak">لا يكفي وحده</span></span></div></li>
+<li class="pair" data-token="action/canvas"><div class="about"><h4>نجمة التقييم</h4><code dir="ltr">action / canvas</code><p>الرقم بجانبها دائماً، وهو ما يُقرأ.</p><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-canvas);color:var(--color-action)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg></span></span><span class="result"><small>نهار</small> <b class="number">2.67</b> <span class="verdict weak">لا يكفي وحده</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-canvas);color:var(--color-action)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg></span></span><span class="result"><small>ليل</small> <b class="number">6.91</b> <span class="verdict met">واضح</span></span></div></li>
+<li class="pair" data-token="on-action/action"><div class="about"><h4>الأبيض على البرتقالي</h4><code dir="ltr">on-action / action</code><p>المطلوب للنص عادة 4.5، وهذا استثناء قرّره المالك: نص قصير عريض لا يقل عن 19، وأيقونته، في الفعل الرئيسي فقط، عند الزبون والمطعم وحدهما.</p><p>المطلوب 3</p></div><div class="try"><span class="ground" data-theme="day"><span class="sample" style="background:var(--color-action);color:var(--color-on-action);font:var(--type-name)">شاورما</span></span><span class="result"><small>نهار</small> <b class="number">2.79</b> <span class="verdict weak">استثناء</span></span></div><div class="try"><span class="ground" data-theme="night"><span class="sample" style="background:var(--color-action);color:var(--color-on-action);font:var(--type-name)">شاورما</span></span><span class="result"><small>ليل</small> <b class="number">2.79</b> <span class="verdict weak">استثناء</span></span></div></li>
+        </ul>
+      </section>
+      <section id="type">
+        <h2>الخط</h2>
+        <p class="lead">كل نمط مقاس وارتفاع سطر ووزن معاً. لا تباعد بين الحروف ولا خط مائل، والأرقام غربية دائماً.</p>
+        <ul class="weights">
+          <li data-token="weight-book" style="font-weight:var(--weight-book)">عادي <b class="number">400</b> <code dir="ltr">book</code></li>
+<li data-token="weight-medium" style="font-weight:var(--weight-medium)">متوسط <b class="number">500</b> <code dir="ltr">medium</code></li>
+<li data-token="weight-bold" style="font-weight:var(--weight-bold)">عريض <b class="number">700</b> <code dir="ltr">bold</code></li>
+        </ul>
+        <ul class="rows">
+          <li class="row wide" data-token="type-display"><div class="look"><span style="font:var(--type-display)">25–35 د</span></div><div class="about"><h4>الأكبر</h4><code dir="ltr">type-display</code><p>الوقت في أعلى صفحة المطعم.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">36</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">48</b></span><span class="fact">عريض</span></div></li>
+<li class="row wide" data-token="type-title"><div class="look"><span style="font:var(--type-title)">المطعم يحضّر طلبك</span></div><div class="about"><h4>العنوان</h4><code dir="ltr">type-title</code><p>حالة الطلب، وعنوان العرض.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">30</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">42</b></span><span class="fact">عريض</span></div></li>
+<li class="row wide" data-token="type-heading"><div class="look"><span style="font:var(--type-heading)">الأقرب إليك</span></div><div class="about"><h4>عنوان القسم</h4><code dir="ltr">type-heading</code><p>عنوان القسم، والورقة، واسم المطعم في صفحته.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">22</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">32</b></span><span class="fact">عريض</span></div></li>
+<li class="row wide" data-token="type-name"><div class="look"><span style="font:var(--type-name)">شاورما الزاوية</span></div><div class="about"><h4>الاسم</h4><code dir="ltr">type-name</code><p>الفعل الرئيسي، واسم المطعم في البطاقة.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">19</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">28</b></span><span class="fact">عريض</span></div></li>
+<li class="row wide" data-token="type-strong"><div class="look"><span style="font:var(--type-strong)">وجبة بروستد 210 ₺</span></div><div class="about"><h4>النص العريض</h4><code dir="ltr">type-strong</code><p>اسم الوجبة، والسعر، والزر الثانوي.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">16</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">24</b></span><span class="fact">عريض</span></div></li>
+<li class="row wide" data-token="type-body"><div class="look"><span style="font:var(--type-body)">أرسلنا طلبك إلى شاورما الزاوية</span></div><div class="about"><h4>النص</h4><code dir="ltr">type-body</code><p>كل نص يُقرأ. وهو أصغر نص في تطبيق الكابتن.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">16</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">24</b></span><span class="fact">عادي</span></div></li>
+<li class="row wide" data-token="type-label"><div class="look"><span style="font:var(--type-label)">شاورما · سندويش</span></div><div class="about"><h4>التسمية</h4><code dir="ltr">type-label</code><p>الشارة، والتصنيف، وتسمية الأقسام، وأزرار لوحة الإدارة ونص بطاقتها. ليس في تطبيق الكابتن.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">14</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">20</b></span><span class="fact">متوسط</span></div></li>
+<li class="row wide" data-token="type-caption"><div class="look"><span style="font:var(--type-caption)">مقطّعة مع ثوم ومخلل وبطاطا</span></div><div class="about"><h4>الأصغر</h4><code dir="ltr">type-caption</code><p>الوصف والتفاصيل، وشارة لوحة الإدارة. لا شيء أصغر منه. ليس في تطبيق الكابتن، ولا في خيارات الطلب الجديد وملاحظاته عند المطعم: أصغر نص هناك 16.</p></div><div class="facts"><span class="fact"><small>المقاس</small> <b class="number">13</b></span><span class="fact"><small>ارتفاع السطر</small> <b class="number">20</b></span><span class="fact">عادي</span></div></li>
+        </ul>
+      </section>
+      <section id="space">
+        <h2>المسافات</h2>
+        <p class="lead">كل مسافة في الشاشات واحدة من هذه. الشريط بطول المسافة الحقيقي.</p>
+        <ul class="rows">
+          <li class="row " data-token="space-xs"><div class="look"><i class="bar" style="inline-size:var(--space-xs)"></i></div><div class="about"><h4>أصغر مسافة</h4><code dir="ltr">space-xs</code><p>بين الأيقونة ونصها.</p></div><div class="facts"><b class="number">4</b></div></li>
+<li class="row " data-token="space-sm"><div class="look"><i class="bar" style="inline-size:var(--space-sm)"></i></div><div class="about"><h4>صغيرة</h4><code dir="ltr">space-sm</code><p>بين عناصر المجموعة الواحدة.</p></div><div class="facts"><b class="number">8</b></div></li>
+<li class="row " data-token="space-md"><div class="look"><i class="bar" style="inline-size:var(--space-md)"></i></div><div class="about"><h4>متوسطة</h4><code dir="ltr">space-md</code><p>بين بطاقتين، وبين الصورة والنص، وحشوة بطاقة لوحة الإدارة.</p></div><div class="facts"><b class="number">12</b></div></li>
+<li class="row " data-token="space-lg"><div class="look"><i class="bar" style="inline-size:var(--space-lg)"></i></div><div class="about"><h4>كبيرة</h4><code dir="ltr">space-lg</code><p>حشوة البطاقة في التطبيقات.</p></div><div class="facts"><b class="number">16</b></div></li>
+<li class="row " data-token="space-xl"><div class="look"><i class="bar" style="inline-size:var(--space-xl)"></i></div><div class="about"><h4>حافة الشاشة</h4><code dir="ltr">space-xl</code><p>بين حافة الشاشة وما فيها.</p></div><div class="facts"><b class="number">20</b></div></li>
+<li class="row " data-token="space-xxl"><div class="look"><i class="bar" style="inline-size:var(--space-xxl)"></i></div><div class="about"><h4>بين الأقسام</h4><code dir="ltr">space-xxl</code><p>بين قسم وقسم.</p></div><div class="facts"><b class="number">32</b></div></li>
+        </ul>
+      </section>
+      <section id="size">
+        <h2>الأحجام</h2>
+        <p class="lead">ارتفاع ما يُضغط، وحجم الصور والأيقونات. الشكل بحجمه الحقيقي.</p>
+        <ul class="rows">
+          <li class="row " data-token="size-touch"><div class="look"><i class="box" style="inline-size:var(--size-touch);block-size:var(--size-touch)"></i></div><div class="about"><h4>أصغر لمس</h4><code dir="ltr">size-touch</code><p>أصغر مساحة لمس، وكل زر عادي في التطبيقات.</p></div><div class="facts"><b class="number">48</b></div></li>
+<li class="row " data-token="size-main"><div class="look"><i class="box" style="inline-size:var(--size-main);block-size:var(--size-main)"></i></div><div class="about"><h4>الفعل الرئيسي</h4><code dir="ltr">size-main</code><p>الفعل الرئيسي، والسلة، والطلب النشط.</p></div><div class="facts"><b class="number">60</b></div></li>
+<li class="row " data-token="size-step"><div class="look"><i class="box" style="inline-size:var(--size-step);block-size:var(--size-step)"></i></div><div class="about"><h4>خطوة الكابتن</h4><code dir="ltr">size-step</code><p>زر كل خطوة في طلب الكابتن، بعرض الشاشة.</p></div><div class="facts"><b class="number">64</b></div></li>
+<li class="row " data-token="size-nav"><div class="look"><i class="box" style="inline-size:var(--size-nav);block-size:var(--size-nav)"></i></div><div class="about"><h4>الشريط السفلي</h4><code dir="ltr">size-nav</code><p>ارتفاعه دون حافة الهاتف.</p></div><div class="facts"><b class="number">68</b></div></li>
+<li class="row " data-token="size-chip"><div class="look"><i class="box" style="inline-size:var(--size-chip);block-size:var(--size-chip)"></i></div><div class="about"><h4>الشارة</h4><code dir="ltr">size-chip</code><p>الشارة في التطبيقات، وعدد السلة.</p></div><div class="facts"><b class="number">36</b></div></li>
+<li class="row " data-token="size-desk"><div class="look"><i class="box" style="inline-size:var(--size-desk);block-size:var(--size-desk)"></i></div><div class="about"><h4>لوحة الإدارة</h4><code dir="ltr">size-desk</code><p>كل زر وحقل وبند قائمة في لوحة الإدارة، لأنها تُستعمل بالفأرة.</p></div><div class="facts"><b class="number">36</b></div></li>
+<li class="row " data-token="size-tag"><div class="look"><i class="box" style="inline-size:var(--size-tag);block-size:var(--size-tag)"></i></div><div class="about"><h4>شارة اللوحة</h4><code dir="ltr">size-tag</code><p>شارة لوحة الإدارة.</p></div><div class="facts"><b class="number">24</b></div></li>
+<li class="row " data-token="size-tile"><div class="look"><i class="box" style="inline-size:var(--size-tile);block-size:var(--size-tile)"></i></div><div class="about"><h4>صورة المطعم</h4><code dir="ltr">size-tile</code><p>صورة المطعم في القائمة.</p></div><div class="facts"><b class="number">60</b></div></li>
+<li class="row " data-token="size-tile-lg"><div class="look"><i class="box" style="inline-size:var(--size-tile-lg);block-size:var(--size-tile-lg)"></i></div><div class="about"><h4>صورة الوجبة</h4><code dir="ltr">size-tile-lg</code><p>صورة الوجبة في قائمة المطعم.</p></div><div class="facts"><b class="number">72</b></div></li>
+<li class="row " data-token="size-icon"><div class="look"><i class="box" style="inline-size:var(--size-icon);block-size:var(--size-icon)"></i></div><div class="about"><h4>الأيقونة</h4><code dir="ltr">size-icon</code><p>الأيقونة وحدها، بسماكة 2.</p></div><div class="facts"><b class="number">24</b></div></li>
+<li class="row " data-token="size-icon-sm"><div class="look"><i class="box" style="inline-size:var(--size-icon-sm);block-size:var(--size-icon-sm)"></i></div><div class="about"><h4>الأيقونة الصغيرة</h4><code dir="ltr">size-icon-sm</code><p>الأيقونة بجانب نص، بسماكة 2.4.</p></div><div class="facts"><b class="number">18</b></div></li>
+        </ul>
+      </section>
+      <section id="radius">
+        <h2>الزوايا</h2>
+        <p class="lead">كل شكل مرسوم بزاويته الحقيقية. الكاملة رقم كبير عمداً، ليصير الطرف نصف دائرة مهما كان الارتفاع.</p>
+        <ul class="rows">
+          <li class="row " data-token="radius-sm"><div class="look"><i class="corner" style="border-radius:var(--radius-sm)"></i></div><div class="about"><h4>صغيرة</h4><code dir="ltr">radius-sm</code><p>مربع التأشير، وشريط الوقت في البطاقة المتأخرة.</p></div><div class="facts"><b class="number">8</b></div></li>
+<li class="row " data-token="radius-md"><div class="look"><i class="corner" style="border-radius:var(--radius-md)"></i></div><div class="about"><h4>متوسطة</h4><code dir="ltr">radius-md</code><p>صورة الوجبة، والشعار، والحقل متعدد الأسطر، وخانة التنقل في الجهاز اللوحي، وبطاقة لوحة الإدارة.</p></div><div class="facts"><b class="number">16</b></div></li>
+<li class="row " data-token="radius-lg"><div class="look"><i class="corner" style="border-radius:var(--radius-lg)"></i></div><div class="about"><h4>كبيرة</h4><code dir="ltr">radius-lg</code><p>البطاقة في التطبيقات، والخريطة.</p></div><div class="facts"><b class="number">24</b></div></li>
+<li class="row " data-token="radius-xl"><div class="look"><i class="corner" style="border-radius:var(--radius-xl)"></i></div><div class="about"><h4>الأكبر</h4><code dir="ltr">radius-xl</code><p>بطاقة العرض، والتذكرة، والورقة.</p></div><div class="facts"><b class="number">32</b></div></li>
+<li class="row " data-token="radius-full"><div class="look"><i class="corner" style="border-radius:var(--radius-full)"></i></div><div class="about"><h4>كاملة</h4><code dir="ltr">radius-full</code><p>الأزرار والحقول والشارات. أما البطاقة وخانة التنقل ومربع التأشير فلكل منها زاويته ولو كان يُضغط.</p></div><div class="facts"><b>كاملة</b> <b class="number">999</b></div></li>
+        </ul>
+      </section>
+      <section id="stroke">
+        <h2>الخطوط والظل</h2>
+        <p class="lead">سماكة الحدود والأيقونات، والظل الوحيد، والتعتيم خلف النوافذ. في الظل: النزول بُعده إلى الأسفل، والنعومة تلاشي حافته، والامتداد السالب يجعله أضيق من الشكل نفسه.</p>
+        <ul class="rows">
+          <li class="row " data-token="stroke-thin"><div class="look"><i class="stroke" style="block-size:var(--stroke-thin)"></i></div><div class="about"><h4>حد رفيع</h4><code dir="ltr">stroke-thin</code><p>الحد الخفيف، والفاصل، والحد الواضح.</p></div><div class="facts"><b class="number">1</b></div></li>
+<li class="row " data-token="stroke-thick"><div class="look"><i class="stroke" style="block-size:var(--stroke-thick)"></i></div><div class="about"><h4>حد سميك</h4><code dir="ltr">stroke-thick</code><p>ما اختير أو يُكتب فيه الآن، والحقل الخاطئ، ومربع التأشير، وزر «الطلب جاهز»، وحد البطاقة المتأخرة.</p></div><div class="facts"><b class="number">2</b></div></li>
+<li class="row " data-token="stroke-icon"><div class="look"><svg class="ring" viewBox="0 0 24 24" style="inline-size:var(--size-icon);stroke-width:var(--stroke-icon)" aria-hidden="true"><circle cx="50%" cy="50%" r="35%"/></svg></div><div class="about"><h4>خط الأيقونة</h4><code dir="ltr">stroke-icon</code><p>الأيقونة بحجم 24.</p></div><div class="facts"><b class="number">2</b></div></li>
+<li class="row " data-token="stroke-icon-sm"><div class="look"><svg class="ring" viewBox="0 0 18 18" style="inline-size:var(--size-icon-sm);stroke-width:var(--stroke-icon-sm)" aria-hidden="true"><circle cx="50%" cy="50%" r="35%"/></svg></div><div class="about"><h4>خط الأيقونة الصغيرة</h4><code dir="ltr">stroke-icon-sm</code><p>الأيقونة بحجم 18. أسمك قليلاً لتبقى واضحة.</p></div><div class="facts"><b class="number">2.4</b></div></li> <li class="row " data-token="float"><div class="look"><span class="ground" data-theme="day"><i class="lifted"></i></span><span class="ground" data-theme="night"><i class="lifted"></i></span></div><div class="about"><h4>الظل</h4><code dir="ltr">shadow-float</code><p>ظل واحد فقط، لما يطفو فوق المحتوى: السلة والطلب النشط. في الليل لا يكاد يُرى على الخلفية السوداء.</p></div><div class="facts"><span class="fact"><small>النزول</small> <b class="number">12</b></span><span class="fact"><small>النعومة</small> <b class="number">28</b></span><span class="fact"><small>الامتداد</small> <b class="number">-12</b></span><span class="fact"><small>القوة، نهار</small> <b class="number">30%</b></span><span class="fact"><small>القوة، ليل</small> <b class="number">100%</b></span></div></li>
+<li class="row " data-token="scrim"><div class="look"><span class="ground" data-theme="day"><i class="veiled">شاورما</i></span><span class="ground" data-theme="night"><i class="veiled">شاورما</i></span></div><div class="about"><h4>التعتيم</h4><code dir="ltr">color-scrim</code><p>يغطي الشاشة خلف ورقة أو نافذة مفتوحة.</p></div><div class="facts"><span class="fact"><small>القوة، نهار</small> <b class="number">50%</b></span><span class="fact"><small>القوة، ليل</small> <b class="number">70%</b></span></div></li>
+        </ul>
+      </section>
+      <section id="motion" class="motion">
+        <h2>الحركة</h2>
+        <p class="lead">اضغط «شغّل» لترى الحركة بسرعتها الحقيقية.</p>
+        <p class="lead reduced">جهازك يطلب تقليل الحركة، لكن الأمثلة هنا تتحرك حين تضغط «شغّل» لأنها هي ما تعرضه الصفحة.</p>
+        <h3>الأزمنة</h3>
+        <p class="lead">زمن ثابت لما يتغير دون نابض، بالمللي ثانية.</p>
+        <ul class="rows">
+          <li class="row " data-token="duration-press"><div class="look"><button type="button" class="play" aria-label="شغّل: الضغط">شغّل</button><span class="track"><i style="transition-duration:var(--duration-press);transition-timing-function:var(--curve-out)"></i></span></div><div class="about"><h4>الضغط</h4><code dir="ltr">duration-press</code><p>الانكماش لحظة اللمس.</p></div><div class="facts"><b class="number">110</b> <small>مللي ثانية</small></div></li>
+<li class="row " data-token="duration-fade"><div class="look"><button type="button" class="play" aria-label="شغّل: التلاشي">شغّل</button><span class="track"><i style="transition-duration:var(--duration-fade);transition-timing-function:var(--curve-out)"></i></span></div><div class="about"><h4>التلاشي</h4><code dir="ltr">duration-fade</code><p>لون يتغير، وشيء يختفي.</p></div><div class="facts"><b class="number">180</b> <small>مللي ثانية</small></div></li>
+<li class="row " data-token="duration-swap"><div class="look"><button type="button" class="play" aria-label="شغّل: التبديل">شغّل</button><span class="track"><i style="transition-duration:var(--duration-swap);transition-timing-function:var(--curve-out)"></i></span></div><div class="about"><h4>التبديل</h4><code dir="ltr">duration-swap</code><p>نص يحل محل نص.</p></div><div class="facts"><b class="number">320</b> <small>مللي ثانية</small></div></li>
+<li class="row " data-token="duration-close"><div class="look"><button type="button" class="play" aria-label="شغّل: الإغلاق">شغّل</button><span class="track"><i style="transition-duration:var(--duration-close);transition-timing-function:var(--curve-out)"></i></span></div><div class="about"><h4>الإغلاق</h4><code dir="ltr">duration-close</code><p>إغلاق صفحة أو ورقة.</p></div><div class="facts"><b class="number">460</b> <small>مللي ثانية</small></div></li>
+        </ul>
+        <h3>المنحنى</h3>
+        <p class="lead">شكل السرعة في الأزمنة الثابتة. الأرقام الأربعة تحت الرسم هي ما يرسم الخط.</p>
+        <ul class="rows">
+          <li class="row " data-token="curve-out"><div class="look"><button type="button" class="play" aria-label="شغّل: الوصول">شغّل</button><span class="track"><i style="transition-duration:var(--duration-close);transition-timing-function:var(--curve-out)"></i></span></div><div class="about"><h4>الوصول</h4><code dir="ltr">curve-out</code><p>يبدأ سريعاً ويهدأ عند الوصول.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0 100C22 25 20 0 100 0"/></svg><code dir="ltr">0.22, 0.75, 0.2, 1</code></div></li>
+        </ul>
+        <h3>النوابض</h3>
+        <p class="lead">حركة طبيعية تصل ثم تستقر، كنابض حقيقي. كلما زادت الصلابة أسرعت الحركة، وكلما زاد التخميد قلّ الاهتزاز. الرسم يبيّن شكل الحركة لا طولها، والزمن مكتوب تحته.</p>
+        <ul class="rows">
+          <li class="row " data-token="spring-settle"><div class="look"><button type="button" class="play" aria-label="شغّل: الرجوع">شغّل</button><span class="track"><i style="transition-duration:var(--spring-settle-duration);transition-timing-function:var(--spring-settle-curve)"></i></span></div><div class="about"><h4>الرجوع</h4><code dir="ltr">spring-settle</code><p>رجوع الزر بعد الضغط، ووصول الرسمة إلى الطبق.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0.0 100.0L3.1 95.8L6.3 85.8L9.4 72.6L12.5 57.6L15.6 43.7L18.8 31.1L21.9 20.4L25.0 11.6L28.1 4.9L31.3 0.0L34.4 -3.2L37.5 -5.3L40.6 -6.1L43.8 -6.3L46.9 -5.9L50.0 -5.2L53.1 -4.3L56.3 -3.4L59.4 -2.6L62.5 -1.7L65.6 -1.1L68.8 -0.6L71.9 -0.2L75.0 0.1L78.1 0.2L81.3 0.3L84.4 0.4L87.5 0.4L90.6 0.4L93.8 0.3L96.9 0.3L100.0 0.0"/></svg><span class="fact"><small>الصلابة</small> <b class="number">280</b></span><span class="fact"><small>التخميد</small> <b class="number">22</b></span><span class="fact"><b class="number">580</b> <small>مللي ثانية</small></span></div></li>
+<li class="row " data-token="spring-soft"><div class="look"><button type="button" class="play" aria-label="شغّل: الظهور">شغّل</button><span class="track"><i style="transition-duration:var(--spring-soft-duration);transition-timing-function:var(--spring-soft-curve)"></i></span></div><div class="about"><h4>الظهور</h4><code dir="ltr">spring-soft</code><p>ظهور السلة والطلب النشط والرسالة.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0.0 100.0L3.1 97.2L6.3 90.5L9.4 81.3L12.5 71.0L15.6 60.3L18.8 49.8L21.9 40.2L25.0 31.4L28.1 23.8L31.3 17.4L34.4 12.0L37.5 7.7L40.6 4.3L43.8 1.8L46.9 -0.1L50.0 -1.4L53.1 -2.2L56.3 -2.7L59.4 -2.9L62.5 -2.9L65.6 -2.7L68.8 -2.5L71.9 -2.2L75.0 -1.9L78.1 -1.6L81.3 -1.3L84.4 -1.0L87.5 -0.8L90.6 -0.6L93.8 -0.4L96.9 -0.3L100.0 0.0"/></svg><span class="fact"><small>الصلابة</small> <b class="number">260</b></span><span class="fact"><small>التخميد</small> <b class="number">24</b></span><span class="fact"><b class="number">480</b> <small>مللي ثانية</small></span></div></li>
+<li class="row " data-token="spring-sheet"><div class="look"><button type="button" class="play" aria-label="شغّل: الورقة">شغّل</button><span class="track"><i style="transition-duration:var(--spring-sheet-duration);transition-timing-function:var(--spring-sheet-curve)"></i></span></div><div class="about"><h4>الورقة</h4><code dir="ltr">spring-sheet</code><p>بطاقة تكبر وتصير صفحة، وورقة تصعد.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0.0 100.0L3.1 97.4L6.3 91.6L9.4 83.5L12.5 75.1L15.6 66.0L18.8 57.7L21.9 49.5L25.0 42.0L28.1 35.7L31.3 29.8L34.4 25.0L37.5 20.6L40.6 17.1L43.8 14.0L46.9 11.5L50.0 9.3L53.1 7.5L56.3 6.1L59.4 4.8L62.5 3.9L65.6 3.1L68.8 2.4L71.9 1.9L75.0 1.5L78.1 1.2L81.3 0.9L84.4 0.7L87.5 0.5L90.6 0.4L93.8 0.3L96.9 0.2L100.0 0.0"/></svg><span class="fact"><small>الصلابة</small> <b class="number">200</b></span><span class="fact"><small>التخميد</small> <b class="number">27</b></span><span class="fact"><b class="number">530</b> <small>مللي ثانية</small></span></div></li>
+<li class="row " data-token="spring-lead"><div class="look"><button type="button" class="play" aria-label="شغّل: أول المؤشر">شغّل</button><span class="track"><i style="transition-duration:var(--spring-lead-duration);transition-timing-function:var(--spring-lead-curve)"></i></span></div><div class="about"><h4>أول المؤشر</h4><code dir="ltr">spring-lead</code><p>الطرف الأول من مؤشر الاختيار.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0.0 100.0L3.1 96.9L6.3 90.6L9.4 81.1L12.5 70.2L15.6 60.1L18.8 49.2L21.9 39.0L25.0 29.9L28.1 22.7L31.3 16.0L34.4 10.5L37.5 6.5L40.6 3.1L43.8 0.5L46.9 -1.1L50.0 -2.4L53.1 -3.1L56.3 -3.4L59.4 -3.5L62.5 -3.4L65.6 -3.1L68.8 -2.8L71.9 -2.4L75.0 -2.0L78.1 -1.7L81.3 -1.3L84.4 -1.0L87.5 -0.8L90.6 -0.5L93.8 -0.3L96.9 -0.2L100.0 0.0"/></svg><span class="fact"><small>الصلابة</small> <b class="number">620</b></span><span class="fact"><small>التخميد</small> <b class="number">36</b></span><span class="fact"><b class="number">310</b> <small>مللي ثانية</small></span></div></li>
+<li class="row " data-token="spring-trail"><div class="look"><button type="button" class="play" aria-label="شغّل: آخر المؤشر">شغّل</button><span class="track"><i style="transition-duration:var(--spring-trail-duration);transition-timing-function:var(--spring-trail-curve)"></i></span></div><div class="about"><h4>آخر المؤشر</h4><code dir="ltr">spring-trail</code><p>الطرف الثاني من مؤشر الاختيار، يصل بعد الأول فيتمدد المؤشر.</p></div><div class="facts"><svg class="plot" viewBox="-4 -14 108 118" aria-hidden="true"><path d="M0.0 100.0L3.1 96.1L6.3 86.4L9.4 74.1L12.5 60.8L15.6 47.7L18.8 35.1L21.9 24.6L25.0 16.0L28.1 9.1L31.3 3.6L34.4 -0.1L37.5 -2.6L40.6 -4.0L43.8 -4.8L46.9 -4.9L50.0 -4.6L53.1 -4.1L56.3 -3.5L59.4 -2.8L62.5 -2.2L65.6 -1.6L68.8 -1.1L71.9 -0.7L75.0 -0.4L78.1 -0.1L81.3 0.0L84.4 0.1L87.5 0.2L90.6 0.2L93.8 0.2L96.9 0.2L100.0 0.0"/></svg><span class="fact"><small>الصلابة</small> <b class="number">190</b></span><span class="fact"><small>التخميد</small> <b class="number">19</b></span><span class="fact"><b class="number">680</b> <small>مللي ثانية</small></span></div></li>
+        </ul>
+      </section>
+      <section id="apps">
+        <h2>ما يختلف بين التطبيقات</h2>
+        <p class="lead">قيم تطبيق الزبون تسري في كل مكان، إلا ما يخالفها هنا. الخانة الملوّنة هي ما يختلف عن تطبيق الزبون.</p>
+        <ul class="notes">
+          <li><h4>الزبون</h4><p>القيم الأصل لكل التطبيقات.</p></li>
+<li><h4>الكابتن</h4><p>لا برتقالي أبداً. الفعل الرئيسي أزرق نهاراً وعاجي ليلاً، بعرض الشاشة.</p></li>
+<li><h4>المطعم</h4><p>البرتقالي فقط لما يحدث وحده إن لم يردّ أحد: «قبول» و«تأكيد الاستلام». أما «الطلب جاهز» فبحد من لون الاختيار. وخيارات الطلب الجديد وملاحظاته لا تقل عن 16.</p></li>
+<li><h4>لوحة الإدارة</h4><p>لا برتقالي أبداً. أحجامها أصغر لأنها تُستعمل بالفأرة على شاشة كبيرة.</p></li>
+        </ul>
+        <div class="rows">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col" data-token="app-customer">الزبون</th>
+<th scope="col" data-token="app-captain">الكابتن</th>
+<th scope="col" data-token="app-merchant">المطعم</th>
+<th scope="col" data-token="app-panel">لوحة الإدارة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">لون الفعل الرئيسي</th><td><small class="app">الزبون</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-action)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-action)"></i></span></span> الفعل الرئيسي <code dir="ltr">action</code></td>
+<td class="differs"><small class="app">الكابتن</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-pick)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-pick)"></i></span></span> الاختيار <code dir="ltr">pick</code><small class="mark">مختلف</small></td>
+<td><small class="app">المطعم</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-action)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-action)"></i></span></span> الفعل الرئيسي <code dir="ltr">action</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-pick)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-pick)"></i></span></span> الاختيار <code dir="ltr">pick</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">النص فوقه</th><td><small class="app">الزبون</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-on-action)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-on-action)"></i></span></span> فوق الفعل الرئيسي <code dir="ltr">on-action</code></td>
+<td class="differs"><small class="app">الكابتن</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-on-pick)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-on-pick)"></i></span></span> فوق الاختيار <code dir="ltr">on-pick</code><small class="mark">مختلف</small></td>
+<td><small class="app">المطعم</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-on-action)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-on-action)"></i></span></span> فوق الفعل الرئيسي <code dir="ltr">on-action</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-on-pick)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-on-pick)"></i></span></span> فوق الاختيار <code dir="ltr">on-pick</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">ارتفاع الزر الرئيسي</th><td><small class="app">الزبون</small><b class="number">60</b> <code dir="ltr">size-main</code></td>
+<td class="differs"><small class="app">الكابتن</small><b class="number">64</b> <code dir="ltr">size-step</code><small class="mark">مختلف</small></td>
+<td><small class="app">المطعم</small><b class="number">60</b> <code dir="ltr">size-main</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><b class="number">36</b> <code dir="ltr">size-desk</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">ارتفاع باقي الأزرار</th><td><small class="app">الزبون</small><b class="number">48</b> <code dir="ltr">size-touch</code></td>
+<td><small class="app">الكابتن</small><b class="number">48</b> <code dir="ltr">size-touch</code></td>
+<td><small class="app">المطعم</small><b class="number">48</b> <code dir="ltr">size-touch</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><b class="number">36</b> <code dir="ltr">size-desk</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">حد باقي الأزرار</th><td><small class="app">الزبون</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-line)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-line)"></i></span></span> حد خفيف <code dir="ltr">line</code></td>
+<td class="differs"><small class="app">الكابتن</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-outline)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-outline)"></i></span></span> حد واضح <code dir="ltr">outline</code><small class="mark">مختلف</small></td>
+<td><small class="app">المطعم</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-line)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-line)"></i></span></span> حد خفيف <code dir="ltr">line</code></td>
+<td><small class="app">لوحة الإدارة</small><span class="dots"><span class="ground" data-theme="day"><i class="dot" style="background:var(--color-line)"></i></span><span class="ground" data-theme="night"><i class="dot" style="background:var(--color-line)"></i></span></span> حد خفيف <code dir="ltr">line</code></td></tr>
+<tr><th scope="row">أصغر نص</th><td><small class="app">الزبون</small><b class="number">13</b> <code dir="ltr">type-caption</code></td>
+<td class="differs"><small class="app">الكابتن</small><b class="number">16</b> <code dir="ltr">type-body</code><small class="mark">مختلف</small></td>
+<td><small class="app">المطعم</small><b class="number">13</b> <code dir="ltr">type-caption</code></td>
+<td><small class="app">لوحة الإدارة</small><b class="number">13</b> <code dir="ltr">type-caption</code></td></tr>
+<tr><th scope="row">زاوية البطاقة</th><td><small class="app">الزبون</small><b class="number">24</b> <code dir="ltr">radius-lg</code></td>
+<td><small class="app">الكابتن</small><b class="number">24</b> <code dir="ltr">radius-lg</code></td>
+<td><small class="app">المطعم</small><b class="number">24</b> <code dir="ltr">radius-lg</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><b class="number">16</b> <code dir="ltr">radius-md</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">حشوة البطاقة</th><td><small class="app">الزبون</small><b class="number">16</b> <code dir="ltr">space-lg</code></td>
+<td><small class="app">الكابتن</small><b class="number">16</b> <code dir="ltr">space-lg</code></td>
+<td><small class="app">المطعم</small><b class="number">16</b> <code dir="ltr">space-lg</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><b class="number">12</b> <code dir="ltr">space-md</code><small class="mark">مختلف</small></td></tr>
+<tr><th scope="row">ارتفاع الشارة</th><td><small class="app">الزبون</small><b class="number">36</b> <code dir="ltr">size-chip</code></td>
+<td><small class="app">الكابتن</small><b class="number">36</b> <code dir="ltr">size-chip</code></td>
+<td><small class="app">المطعم</small><b class="number">36</b> <code dir="ltr">size-chip</code></td>
+<td class="differs"><small class="app">لوحة الإدارة</small><b class="number">24</b> <code dir="ltr">size-tag</code><small class="mark">مختلف</small></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lead">بوابة صاحب المطعم ليست هنا: أول شاشة منها تقرر هل تتبع لوحة الإدارة.</p>
+      </section>
+    </main>
+    <script>
+      const modes = document.querySelectorAll('[data-mode]');
+      for (const button of modes)
+        button.addEventListener('click', () => {
+          document.documentElement.dataset.theme = button.dataset.mode;
+          for (const each of modes) each.setAttribute('aria-pressed', String(each === button));
+        });
+      for (const button of document.querySelectorAll('.play'))
+        button.addEventListener('click', () => button.toggleAttribute('data-there'));
+      // A local() source that is not installed leaves the face unloaded.
+      document.fonts.load("16px 'CoFo Sans Pro Arabic'").then(
+        (faces) => {
+          document.getElementById('font-real').hidden = faces.length === 0;
+          document.getElementById('font-other').hidden = faces.length > 0;
+        },
+        () => {},
+      );
+    </script>
+  </body>
+</html>

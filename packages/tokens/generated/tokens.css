@@ -1,0 +1,143 @@
+/* Generated from packages/tokens/tokens.json by pnpm generate:tokens. Do not edit. */
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+  --color-canvas: #fffaed;
+  --color-surface: #ffffff;
+  --color-sunken: #f6efe1;
+  --color-text: #03428e;
+  --color-text-2: #5b6b8c;
+  --color-action: #ff6e31;
+  --color-on-action: #ffffff;
+  --color-pick: #03428e;
+  --color-on-pick: #ffffff;
+  --color-line: #e0d2b4;
+  --color-divider: #eadfc9;
+  --color-outline: #5b6b8c;
+  --color-tint-peach: #ffddbf;
+  --color-tint-ember: #ffc09c;
+  --color-tint-butter: #ffedb0;
+  --color-tint-sky: #c9d9f6;
+  --color-ok: #1e7b3c;
+  --color-ok-ground: #e5f4ea;
+  --color-bad: #c4281c;
+  --color-bad-ground: #fdecea;
+  --color-warn: #9a5b00;
+  --color-warn-ground: #fff1d0;
+  --color-alarm: #c4281c;
+  --color-on-alarm: #ffffff;
+  --color-info: #03428e;
+  --color-info-ground: #c9d9f6;
+  --color-scrim: #0e0e0e80;
+  --shadow-float: 0 12px 28px -12px #0e0e0e4d;
+}
+[data-theme='night'] {
+  color-scheme: dark;
+  --color-canvas: #0e0e0e;
+  --color-surface: #1c1c1c;
+  --color-sunken: #262626;
+  --color-text: #fffaed;
+  --color-text-2: #b8b2a6;
+  --color-action: #ff6e31;
+  --color-on-action: #ffffff;
+  --color-pick: #fffaed;
+  --color-on-pick: #0e0e0e;
+  --color-line: #363636;
+  --color-divider: #363636;
+  --color-outline: #b8b2a6;
+  --color-tint-peach: #3d2617;
+  --color-tint-ember: #46200f;
+  --color-tint-butter: #3a2e10;
+  --color-tint-sky: #15233a;
+  --color-ok: #5cc98a;
+  --color-ok-ground: #0f2a1a;
+  --color-bad: #ff8088;
+  --color-bad-ground: #3a1216;
+  --color-warn: #f2b441;
+  --color-warn-ground: #33250a;
+  --color-alarm: #c4281c;
+  --color-on-alarm: #ffffff;
+  --color-info: #fffaed;
+  --color-info-ground: #15233a;
+  --color-scrim: #0e0e0eb2;
+  --shadow-float: 0 12px 28px -12px #0e0e0eff;
+}
+:root {
+  --font-family: 'CoFo Sans Pro Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --weight-book: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --type-display: 700 36px/48px var(--font-family);
+  --type-title: 700 30px/42px var(--font-family);
+  --type-heading: 700 22px/32px var(--font-family);
+  --type-name: 700 19px/28px var(--font-family);
+  --type-strong: 700 16px/24px var(--font-family);
+  --type-body: 400 16px/24px var(--font-family);
+  --type-label: 500 14px/20px var(--font-family);
+  --type-caption: 400 13px/20px var(--font-family);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-xxl: 32px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 999px;
+  --size-touch: 48px;
+  --size-main: 60px;
+  --size-step: 64px;
+  --size-nav: 68px;
+  --size-chip: 36px;
+  --size-desk: 36px;
+  --size-tag: 24px;
+  --size-tile: 60px;
+  --size-tile-lg: 72px;
+  --size-icon: 24px;
+  --size-icon-sm: 18px;
+  --stroke-thin: 1px;
+  --stroke-thick: 2px;
+  --stroke-icon: 2px;
+  --stroke-icon-sm: 2.4px;
+  --duration-press: 110ms;
+  --duration-fade: 180ms;
+  --duration-swap: 320ms;
+  --duration-close: 460ms;
+  --curve-out: cubic-bezier(0.22, 0.75, 0.2, 1);
+  --spring-settle-duration: 580ms;
+  --spring-settle-curve: linear(0, 0.042, 0.142, 0.274, 0.424, 0.563, 0.689, 0.796, 0.884, 0.951, 1, 1.032, 1.053, 1.061, 1.063, 1.059, 1.052, 1.043, 1.034, 1.026, 1.017, 1.011, 1.006, 1.002, 0.999, 0.998, 0.997, 0.996, 0.996, 0.996, 0.997, 0.997, 1);
+  --spring-soft-duration: 480ms;
+  --spring-soft-curve: linear(0, 0.028, 0.095, 0.187, 0.29, 0.397, 0.502, 0.598, 0.686, 0.762, 0.826, 0.88, 0.923, 0.957, 0.982, 1.001, 1.014, 1.022, 1.027, 1.029, 1.029, 1.027, 1.025, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --spring-sheet-duration: 530ms;
+  --spring-sheet-curve: linear(0, 0.026, 0.084, 0.165, 0.249, 0.34, 0.423, 0.505, 0.58, 0.643, 0.702, 0.75, 0.794, 0.829, 0.86, 0.885, 0.907, 0.925, 0.939, 0.952, 0.961, 0.969, 0.976, 0.981, 0.985, 0.988, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 1);
+  --spring-lead-duration: 310ms;
+  --spring-lead-curve: linear(0, 0.031, 0.094, 0.189, 0.298, 0.399, 0.508, 0.61, 0.701, 0.773, 0.84, 0.895, 0.935, 0.969, 0.995, 1.011, 1.024, 1.031, 1.034, 1.035, 1.034, 1.031, 1.028, 1.024, 1.02, 1.017, 1.013, 1.01, 1.008, 1.005, 1.003, 1.002, 1);
+  --spring-trail-duration: 680ms;
+  --spring-trail-curve: linear(0, 0.039, 0.136, 0.259, 0.392, 0.523, 0.649, 0.754, 0.84, 0.909, 0.964, 1.001, 1.026, 1.04, 1.048, 1.049, 1.046, 1.041, 1.035, 1.028, 1.022, 1.016, 1.011, 1.007, 1.004, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 1);
+}
+/* What differs per app. Declared again wherever a theme starts, since a
+   variable keeps the colour it had where it was declared. */
+:root,
+[data-theme] {
+  --app-main: var(--color-action);
+  --app-on-main: var(--color-on-action);
+  --app-main-height: var(--size-main);
+  --app-button-height: var(--size-touch);
+  --app-button-edge: var(--color-line);
+  --app-smallest-text: var(--type-caption);
+  --app-card-radius: var(--radius-lg);
+  --app-card-padding: var(--space-lg);
+  --app-badge-height: var(--size-chip);
+}
+[data-app='panel'],
+[data-app='panel'] [data-theme] {
+  --app-main: var(--color-pick);
+  --app-on-main: var(--color-on-pick);
+  --app-main-height: var(--size-desk);
+  --app-button-height: var(--size-desk);
+  --app-card-radius: var(--radius-md);
+  --app-card-padding: var(--space-md);
+  --app-badge-height: var(--size-tag);
+}

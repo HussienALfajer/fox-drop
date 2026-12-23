@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{page.title}}</title>
+    <style>
+      {{css}}
+    </style>
+    <style>
+      /* The brand's type from this computer, when it is installed (until D.14). */
+      @font-face {
+        font-family: '{{family}}';
+        font-weight: 400;
+        src: local('{{family}} Book');
+      }
+      @font-face {
+        font-family: '{{family}}';
+        font-weight: 500;
+        src: local('{{family}} Medium');
+      }
+      @font-face {
+        font-family: '{{family}}';
+        font-weight: 700;
+        src: local('{{family}} Bold');
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-padding-block-start: 72px;
+      }
+      body {
+        background: var(--color-canvas);
+        color: var(--color-text);
+        font: var(--type-body);
+      }
+      h1 {
+        font: var(--type-display);
+      }
+      h2 {
+        font: var(--type-title);
+      }
+      h3 {
+        font: var(--type-heading);
+        margin-block: var(--space-xxl) var(--space-md);
+      }
+      h4 {
+        font: var(--type-strong);
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      small {
+        font: var(--type-caption);
+        color: var(--color-text-2);
+      }
+      code {
+        font: var(--type-caption);
+        color: var(--color-text-2);
+        unicode-bidi: isolate;
+      }
+      i {
+        font-style: normal;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      /* The bar: the sections and the day and night switch. */
+      .top {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-lg);
+        padding: var(--space-sm) var(--space-xl);
+        background: var(--color-surface);
+        border-block-end: var(--stroke-thin) solid var(--color-line);
+      }
+      nav {
+        display: flex;
+        flex: 1;
+        gap: var(--space-xs);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      nav a {
+        flex: none;
+        padding: var(--space-md);
+        border-radius: var(--radius-full);
+        color: inherit;
+        text-decoration: none;
+      }
+      nav a:hover {
+        background: var(--color-sunken);
+      }
+      /* Inside the link: the scrolling bar would cut a ring around it. */
+      nav a:focus-visible {
+        outline-offset: calc(-1 * var(--stroke-thick));
+      }
+      .modes {
+        display: flex;
+        flex: none;
+        border-radius: var(--radius-full);
+        box-shadow: inset 0 0 0 var(--stroke-thick) var(--color-outline);
+      }
+      button {
+        min-block-size: var(--size-touch);
+        padding-inline: var(--space-xl);
+        border: 0;
+        border-radius: var(--radius-full);
+        background: none;
+        color: inherit;
+        font: var(--type-strong);
+        cursor: pointer;
+      }
+      .modes [aria-pressed='true'] {
+        background: var(--color-pick);
+        color: var(--color-on-pick);
+      }
+      :focus-visible {
+        outline: var(--stroke-thick) solid var(--color-pick);
+        outline-offset: var(--stroke-thick);
+      }
+
+      header,
+      main {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        padding: var(--space-xxl) var(--space-xl) 0;
+      }
+      main {
+        padding-block-end: 96px;
+      }
+      section {
+        padding-block-start: 64px;
+      }
+      section:first-child {
+        padding-block-start: 0;
+      }
+      header p,
+      .lead {
+        max-inline-size: 68ch;
+        margin-block-start: var(--space-sm);
+        text-wrap: pretty;
+      }
+      header .quiet,
+      .lead {
+        color: var(--color-text-2);
+      }
+
+      /* One value per row: its look, its name and use, its numbers. */
+      .rows {
+        margin-block-start: var(--space-lg);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+        overflow: hidden;
+      }
+      h3 + .rows {
+        margin-block-start: var(--space-md);
+      }
+      .row,
+      .pair {
+        display: grid;
+        align-items: center;
+        gap: var(--space-md) var(--space-xxl);
+        padding: var(--space-lg);
+      }
+      .row {
+        grid-template-columns: 176px minmax(0, 1fr) 232px;
+      }
+      .row.wide {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 168px;
+      }
+      .rows > li + li {
+        border-block-start: var(--stroke-thin) solid var(--color-divider);
+      }
+      .about p {
+        color: var(--color-text-2);
+        font: var(--type-body);
+        text-wrap: pretty;
+      }
+      .facts {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
+      }
+      .number {
+        font: var(--type-strong);
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .look > .ground {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 50%;
+        block-size: 80px;
+        overflow: hidden;
+        background: var(--color-canvas);
+        color: var(--color-text);
+      }
+      .look > .ground:first-child {
+        border-start-start-radius: var(--radius-md);
+        border-end-start-radius: var(--radius-md);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .look > .ground:last-child {
+        border-start-end-radius: var(--radius-md);
+        border-end-end-radius: var(--radius-md);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .swatch {
+        inline-size: 56px;
+        block-size: 56px;
+        border-radius: var(--radius-md);
+        box-shadow: 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+
+      .pair {
+        grid-template-columns: minmax(0, 1fr) 232px 232px;
+      }
+      .sample {
+        display: grid;
+        place-items: center;
+        block-size: var(--size-main);
+        border-radius: var(--radius-md);
+        font: var(--type-body);
+      }
+      .sample svg {
+        inline-size: var(--size-icon);
+        fill: currentColor;
+      }
+      .try .ground {
+        display: block;
+        padding: var(--space-sm);
+        border-radius: var(--radius-lg);
+        background: var(--color-canvas);
+        box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-line);
+      }
+      .result {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-sm);
+        padding: var(--space-xs) var(--space-sm) 0;
+      }
+      .verdict {
+        font: var(--type-label);
+      }
+      .verdict.met {
+        color: var(--color-ok);
+      }
+      .verdict.met::before {
+        content: '✓ ';
+      }
+      .verdict.weak {
+        color: var(--color-warn);
+      }
+      .verdict.weak::before {
+        content: '△ ';
+      }
+
+      .weights {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm) var(--space-xxl);
+        margin-block-start: var(--space-lg);
+        font-size: 22px;
+      }
+
+      .bar,
+      .box,
+      .corner,
+      .stroke {
+        display: block;
+        background: var(--color-pick);
+      }
+      .bar {
+        block-size: 32px;
+      }
+      .box {
+        border-radius: var(--stroke-thick);
+      }
+      .corner {
+        inline-size: 128px;
+        block-size: 112px;
+      }
+      .stroke {
+        inline-size: 128px;
+      }
+      .ring {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+      }
+      .lifted {
+        inline-size: 56px;
+        block-size: 36px;
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-float);
+      }
+      .veiled {
+        position: relative;
+        display: grid;
+        place-items: center;
+        inline-size: 100%;
+        block-size: 100%;
+      }
+      .veiled::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 50% 0;
+        background: var(--color-scrim);
+      }
+
+      .motion .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 168px;
+      }
+      .motion .look {
+        display: flex;
+        align-items: center;
+        gap: var(--space-lg);
+      }
+      .play {
+        flex: none;
+        box-shadow: inset 0 0 0 var(--stroke-thick) var(--color-pick);
+      }
+      .track {
+        flex: 1;
+        container-type: inline-size;
+        block-size: 40px;
+        border-radius: var(--radius-full);
+        background: var(--color-sunken);
+      }
+      .track i {
+        display: block;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--radius-full);
+        background: var(--color-action);
+        transition-property: transform;
+      }
+      /* The run ends short of the edge, so a spring has room to pass its mark. */
+      .play[data-there] + .track i {
+        transform: translateX(calc(100% + 24px - 100cqi));
+      }
+      .plot {
+        inline-size: 96px;
+        fill: none;
+        stroke: var(--color-pick);
+        stroke-width: 3;
+        overflow: visible;
+      }
+      .reduced {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .reduced {
+          display: block;
+        }
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: var(--space-md) var(--space-lg);
+        text-align: start;
+        vertical-align: top;
+        font: var(--type-body);
+      }
+      th {
+        font: var(--type-strong);
+      }
+      tr + tr > *,
+      tbody tr:first-child > * {
+        border-block-start: var(--stroke-thin) solid var(--color-divider);
+      }
+      td code,
+      .mark {
+        display: block;
+      }
+      /* Left to right inside, but aligned with the Arabic above it. */
+      td code {
+        text-align: end;
+      }
+      .differs {
+        background: var(--color-info-ground);
+      }
+      .differs * {
+        color: var(--color-info);
+      }
+      .mark::before {
+        content: '≠ ';
+      }
+      td .app {
+        display: none;
+      }
+      .dots {
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 0;
+      }
+      .dots .ground {
+        display: inline-block;
+        padding: var(--space-xs);
+        background: var(--color-canvas);
+      }
+      .dots .ground:first-child {
+        border-start-start-radius: var(--radius-sm);
+        border-end-start-radius: var(--radius-sm);
+      }
+      .dots .ground:last-child {
+        border-start-end-radius: var(--radius-sm);
+        border-end-end-radius: var(--radius-sm);
+      }
+      .dot {
+        display: inline-block;
+        box-shadow: 0 0 0 var(--stroke-thin) var(--color-line);
+        inline-size: 16px;
+        block-size: 16px;
+        border-radius: var(--radius-full);
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--space-xl) var(--space-xxl);
+        margin-block-start: var(--space-xl);
+      }
+
+      @media (max-width: 800px) {
+        html {
+          scroll-padding-block-start: 128px;
+        }
+        .top {
+          flex-wrap: wrap;
+          gap: var(--space-xs);
+          padding-inline: var(--space-md);
+        }
+        /* A row of their own; they fade out at the end: there are more to scroll to. */
+        nav {
+          order: 1;
+          flex-basis: 100%;
+          padding-inline-end: var(--space-xxl);
+          mask-image: linear-gradient(to left, black calc(100% - 48px), transparent);
+        }
+        .modes button {
+          padding-inline: var(--space-md);
+        }
+        .row,
+        .row.wide,
+        .motion .row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .row .ground {
+          max-inline-size: 96px;
+        }
+        .facts {
+          flex-flow: row wrap;
+          align-items: center;
+          gap: var(--space-xs) var(--space-lg);
+        }
+        .pair {
+          align-items: start;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pair .about {
+          grid-column: 1 / -1;
+        }
+        .result {
+          flex-wrap: wrap;
+        }
+        .verdict {
+          flex-basis: 100%;
+        }
+        thead {
+          display: none;
+        }
+        tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        tbody th {
+          grid-column: 1 / -1;
+        }
+        td {
+          border: 0 !important;
+        }
+        td .app {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <nav aria-label="{{page.sections}}">{{nav}}</nav>
+      <div class="modes" role="group" aria-label="{{page.mode}}">
+        <button type="button" data-mode="day" aria-pressed="true">{{page.day}}</button>
+        <button type="button" data-mode="night" aria-pressed="false">{{page.night}}</button>
+      </div>
+    </div>
+    <header>
+      <h1>{{page.title}}</h1>
+      <p>{{page.intro}}</p>
+      <p>{{page.how}}</p>
+      <p class="quiet">
+        <span id="font-real" hidden>{{page.font-real}}</span>
+        <span id="font-other">{{page.font-other}}</span>
+        {{page.font-sign}}
+      </p>
+    </header>
+    <main>
+      <section id="colours">
+        <h2>{{page.colours}}</h2>
+        <p class="lead">{{page.colours-intro}}</p>
+        {{colours}}
+      </section>
+      <section id="contrast">
+        <h2>{{page.contrast}}</h2>
+        <p class="lead">{{page.contrast-intro}}</p>
+        <ul class="rows">
+          {{pairs}}
+        </ul>
+      </section>
+      <section id="type">
+        <h2>{{page.type}}</h2>
+        <p class="lead">{{page.type-intro}}</p>
+        <ul class="weights">
+          {{weights}}
+        </ul>
+        <ul class="rows">
+          {{type}}
+        </ul>
+      </section>
+      <section id="space">
+        <h2>{{page.space}}</h2>
+        <p class="lead">{{page.space-intro}}</p>
+        <ul class="rows">
+          {{space}}
+        </ul>
+      </section>
+      <section id="size">
+        <h2>{{page.size}}</h2>
+        <p class="lead">{{page.size-intro}}</p>
+        <ul class="rows">
+          {{size}}
+        </ul>
+      </section>
+      <section id="radius">
+        <h2>{{page.radius}}</h2>
+        <p class="lead">{{page.radius-intro}}</p>
+        <ul class="rows">
+          {{radius}}
+        </ul>
+      </section>
+      <section id="stroke">
+        <h2>{{page.stroke}}</h2>
+        <p class="lead">{{page.stroke-intro}}</p>
+        <ul class="rows">
+          {{strokes}} {{layers}}
+        </ul>
+      </section>
+      <section id="motion" class="motion">
+        <h2>{{page.motion}}</h2>
+        <p class="lead">{{page.motion-intro}}</p>
+        <p class="lead reduced">{{page.motion-reduced}}</p>
+        <h3>{{page.duration}}</h3>
+        <p class="lead">{{page.duration-intro}}</p>
+        <ul class="rows">
+          {{duration}}
+        </ul>
+        <h3>{{page.curve}}</h3>
+        <p class="lead">{{page.curve-intro}}</p>
+        <ul class="rows">
+          {{curve}}
+        </ul>
+        <h3>{{page.spring}}</h3>
+        <p class="lead">{{page.spring-intro}}</p>
+        <ul class="rows">
+          {{spring}}
+        </ul>
+      </section>
+      <section id="apps">
+        <h2>{{page.apps}}</h2>
+        <p class="lead">{{page.apps-intro}}</p>
+        <ul class="notes">
+          {{apps-notes}}
+        </ul>
+        <div class="rows">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                {{apps-head}}
+              </tr>
+            </thead>
+            <tbody>
+              {{apps-body}}
+            </tbody>
+          </table>
+        </div>
+        <p class="lead">{{page.apps-portal}}</p>
+      </section>
+    </main>
+    <script>
+      const modes = document.querySelectorAll('[data-mode]');
+      for (const button of modes)
+        button.addEventListener('click', () => {
+          document.documentElement.dataset.theme = button.dataset.mode;
+          for (const each of modes) each.setAttribute('aria-pressed', String(each === button));
+        });
+      for (const button of document.querySelectorAll('.play'))
+        button.addEventListener('click', () => button.toggleAttribute('data-there'));
+      // A local() source that is not installed leaves the face unloaded.
+      document.fonts.load("16px '{{family}}'").then(
+        (faces) => {
+          document.getElementById('font-real').hidden = faces.length === 0;
+          document.getElementById('font-other').hidden = faces.length > 0;
+        },
+        () => {},
+      );
+    </script>
+  </body>
+</html>

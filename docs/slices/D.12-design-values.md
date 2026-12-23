@@ -1,6 +1,6 @@
 # D.12 The design values as one file, and their page
 
-Status: Planned (owner approval 2026-12-24) · Tier: T2 · Branch: `feat/design-tokens`
+Status: Done (plan approved by the owner, 2026-12-24) · Tier: T2 · Branch: `feat/design-tokens`
 Spec: [design method](../process/design-method.md) §2 (steps 1 and 2, «Where the apps differ»), §4, §5; CU U20 and Q26, RA R19, CA C19 · Definition of done: none of the four lists; it closes the values half of the design method's step 2
 
 ## Goal
@@ -28,7 +28,7 @@ Every design value lives in one file, named by role, and reaches the Flutter the
 4. **Stale outputs.** The generator is a pure function from the values to the outputs' text; a test compares it with the committed files, as `infra/infra.test.mjs` does for the map style, so `scripts/verify.mjs` is not touched. `turbo.json` gets a `@fox-drop/tokens#test` entry that names the generated Dart file as an input: a hand edit there runs the test too. The edit guard already refuses `generated/` folders.
 5. **Docs.** In the design method, «Where they are» points to the package and the numbers in «Where the apps differ» become token names, since the file is the values' only home. The root `CLAUDE.md` names the package and the command.
 
-Files (hand-written count: 25):
+Files (hand-written count: 25; built with 27: `README.md`'s table of folders and `packages/core_ui/test/material_buttons_test.dart`, from the review):
 
 - `packages/tokens/` (11): `package.json`, `eslint.config.mjs`, `CLAUDE.md`, `tokens.json`, `ar.json`, `src/tokens.mjs` (reads and checks), `src/outputs.mjs` (Dart, CSS and the command), `src/page.mjs`, `src/page.html`, `test/tokens.test.mjs`, `test/outputs.test.mjs`.
 - `packages/core_ui/` (6): `pubspec.yaml`, `analysis_options.yaml`, `CLAUDE.md`, `lib/core_ui.dart`, `lib/src/theme.dart`, `test/theme_test.dart`.
@@ -48,13 +48,16 @@ Checks: `--changed` after each checkpoint; `pnpm verify` once on the final tree,
 
 ## Stopped at
 
-Not started.
+Done: built, checked, reviewed (two rounds each, no finding open) and sent for merge.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: not run yet
-- Screenshots or recordings (outside the repository): none yet
-- Review: not done yet
+- By hand: `space.xs` changed from 4 to 5 without a regeneration fails the three "is current" tests.
+- Owner, 2026-12-24: approved one edit to a locked test the red phase got wrong. The contrast of `alarm` on the night card is 2.976, which the check cuts to 2.97; the design method said 2.98 and now says 2.97.
+- Rendered by Playwright at 1280 and 375 px, by day and by night (`.claude/state/values/`, outside the repository): no sideways scroll, no request, no console error; the three weights of the installed CoFo load; without it the page says so; the motion plays.
+- `critic`, two rounds: ten findings, then one (the section links on a phone), all fixed.
+- `reviewer` (T2, medium), round 1: no blocking finding, two should-fix (Material's buttons drew white on the orange at 16 and orange text; the page gave the clear edge 2 px where the drawings use 1) and three minor, all fixed; round 2: no finding.
+- `pnpm verify` on the final tree (2026-12-24): "all checks passed", 8 min 35 s.
 
 ## Before deploying
 
@@ -67,4 +70,5 @@ Nothing new. The owner opens `packages/tokens/generated/values.html` on the comp
 ## Notes for the next session
 
 - Left out on purpose: components, Widgetbook, wiring the theme into an app, the check that refuses raw values (it comes with the first component, design method §5), and how far a button shrinks when pressed (decided with the button).
+- Not seen on a real phone, and not judged: Flutter draws a shadow's blur slightly softer than CSS from the same number (28), to compare on the first screen that floats something.
 - Only the prototype's values are approved. Never open Figma, and never look up the deleted design system.

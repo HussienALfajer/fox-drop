@@ -14,14 +14,14 @@ Food delivery platform for Syria, launching in Azaz: a customer app, a restauran
 
 Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes from `packageManager` in `package.json`. `fvm install` installs the pinned Flutter and links it at `.fvm/flutter_sdk` (a worktree uses the main checkout's), used by `pnpm verify`, the hooks and Bash (SessionStart hook), never `C:\flutter`.
 
-- `pnpm install`, then `dart pub get`: install the TypeScript and Dart dependencies (the pub workspace replaces `melos bootstrap`).
+- `pnpm install`, then `dart pub get`: the TypeScript and Dart dependencies (replaces `melos bootstrap`).
 - `pnpm verify`: the whole check. It first regenerates the API contract and clients and fails when the committed ones are stale (needs Java 11 or later); then Prettier, ESLint, type checks, tests, the web builds and their Playwright smoke tests through Turborepo, then Dart analyze, format and tests through Melos. The database tests start PostGIS with Testcontainers, so Docker must be running. CI runs its parts as parallel jobs (`node scripts/verify.mjs contract|format|lint|e2e|server|dart|flutter`, one `e2e --package=<name>` job per package (`typescript` is both), `--shard=<i>/<n>` for the server's tests and the Flutter packages), skips what a change cannot break (workflow §5) and runs native release builds only for a native change or the `native-builds` label.
 - `node scripts/verify.mjs --changed`: only what the change since origin/main can break, committed or not. Run it with `run_in_background: true`, output to a log, once per finished layer; never poll it or rerun it for docs (workflow §5). CI stays the gate; main runs everything.
 - `docker compose up --detach`: the local PostGIS, Valkey and Centrifugo, after copying `.env.example` to `.env`; then `pnpm --filter @fox-drop/server db:migrate`.
 - `docker compose run --rm osrm-build`, then `docker compose --profile osrm up --detach`: OSRM over Azaz (else straight line × 1.3).
-- `pnpm generate:api`: regenerate the OpenAPI document and the TypeScript and Dart clients after a route or schema change.
-- `pnpm format`: format every file with Prettier (a hook formats each edit).
-- `dart run melos run <script>`: one Dart step on its own (`analyze`, `format:check`, `test:dart`, `test:flutter`).
+- `pnpm generate:api` after a route or schema change: the OpenAPI document and both clients. `pnpm generate:tokens` after a change to the design values (`packages/tokens`).
+- `pnpm format`: Prettier (a hook formats each edit).
+- `dart run melos run <script>`: one Dart step (`analyze`, `format:check`, `test:dart`, `test:flutter`).
 
 ## Non-negotiable rules
 
