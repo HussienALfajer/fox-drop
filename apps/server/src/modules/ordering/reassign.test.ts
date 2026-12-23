@@ -22,6 +22,7 @@ import {
 import { type AccountPurpose, LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 
 // AP §9.3.2 «سحب وإعادة تعيين», AP §8.1, docs/domain/01, 02; CA §9.10, K17
 // (slice 2.12a): operations take an accepted or ready order from its captain
@@ -154,10 +155,12 @@ async function appSignIn(party: 'customer' | 'merchant' | 'captain', phone: stri
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  if (party !== 'merchant') {
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

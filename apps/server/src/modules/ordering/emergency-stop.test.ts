@@ -20,6 +20,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { EmergencyStops } from './emergency-stop.js';
 
 // AP §9.1.6 «الإيقاف الطارئ» (D7; CU §4.7, §10.6, §14 #18 and #19): the
@@ -154,7 +155,7 @@ afterAll(async () => {
 });
 
 // A new customer, signed in: the headers of its calls.
-async function signedIn({ acceptTerms = true } = {}): Promise<Record<string, string>> {
+async function signedIn(): Promise<Record<string, string>> {
   const phone = `+9639${randomInt(100_000_000).toString().padStart(8, '0')}`;
   const deviceId = randomUUID();
   await app.inject({ method: 'POST', url: '/v1/customer/auth/code', payload: { phone, deviceId } });
@@ -165,16 +166,7 @@ async function signedIn({ acceptTerms = true } = {}): Promise<Record<string, str
     payload: { phone, deviceId, code },
   });
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
-  // CU §4.7: a customer orders once the terms in force (the seeded version 1)
-  // are accepted.
-  if (acceptTerms) {
-    await app.inject({
-      method: 'POST',
-      url: '/v1/customer/terms/accept',
-      headers,
-      payload: { version: 1 },
-    });
-  }
+  await completeDetails(app, headers);
   return headers;
 }
 

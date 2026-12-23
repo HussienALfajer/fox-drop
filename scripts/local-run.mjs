@@ -296,6 +296,18 @@ async function appSession(state, party, phone) {
       headers,
       body: { name: 'جهاز التجربة', platform: 'android', appVersion: '1.0.0' },
     });
+  else if (!ready && party === 'customer')
+    // «أكمل بياناتك» (CU §5.3), which accepts the terms too: no order without it.
+    await call('PUT', '/v1/customer/profile', {
+      headers,
+      body: {
+        firstName: 'سامر',
+        lastName: null,
+        gender: 'male',
+        birthday: null,
+        acceptTerms: true,
+      },
+    });
   else if (!ready)
     await call('POST', `/v1/${party}/terms/accept`, { headers, body: { version: 1 } });
   state.sessions[phone].ready = true;

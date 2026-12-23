@@ -2343,6 +2343,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsFailed => 'تعذّر الاتصال بالخادم، حاول مرة أخرى';
 
   @override
+  String get customerDetailsMissing => 'أكمل بياناتك لتتمكن من الطلب';
+
+  @override
+  String get customerDetailsComplete => 'إكمال البيانات';
+
+  @override
   String get customerTermsPending => 'وافق على الشروط الجديدة لتتمكن من الطلب';
 
   @override

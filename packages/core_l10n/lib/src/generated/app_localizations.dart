@@ -3868,6 +3868,18 @@ abstract class AppLocalizations {
   /// **'تعذّر الاتصال بالخادم، حاول مرة أخرى'**
   String get termsFailed;
 
+  /// The checkout problem while «أكمل بياناتك» is not saved (CU §10.6, Appendix C «Details missing»).
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل بياناتك لتتمكن من الطلب'**
+  String get customerDetailsMissing;
+
+  /// Opens «أكمل بياناتك» (CU Appendix C «Details missing» action).
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال البيانات'**
+  String get customerDetailsComplete;
+
   /// The customer's banner and checkout problem while a version is pending (CU §6.2 item 5, Appendix C «Terms pending»).
   ///
   /// In ar, this message translates to:

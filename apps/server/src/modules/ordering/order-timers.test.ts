@@ -16,6 +16,7 @@ import { FxService } from '../fx/index.js';
 import { GeoService, type Point } from '../geo/index.js';
 import { CODE_SENDER, type DevelopmentCodeSender } from '../identity/index.js';
 import { MerchantsService, RestaurantStatusService } from '../merchants/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { OrderTimers } from './order-timers.js';
 
 // AP §8.3: the order the restaurant does not accept within
@@ -131,14 +132,7 @@ async function placed(): Promise<{ id: string; placedAt: string }> {
     url: '/v1/customer/auth/sign-in',
     payload: { phone, deviceId, code },
   });
-  // CU §4.7: a customer orders once the terms in force (the seeded version 1)
-  // are accepted.
-  await app.inject({
-    method: 'POST',
-    url: '/v1/customer/terms/accept',
-    headers: { authorization: `Bearer ${signIn.json().accessToken}` },
-    payload: { version: 1 },
-  });
+  await completeDetails(app, { authorization: `Bearer ${signIn.json().accessToken}` });
   const lines = [{ itemId: item, optionIds: [], quantity: 1, note: null, knownUnitPrice: '12000' }];
   const quote = await app.inject({
     method: 'POST',

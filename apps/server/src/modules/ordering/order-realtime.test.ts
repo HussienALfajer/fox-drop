@@ -28,6 +28,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { OrderAlerts } from './order-alerts.js';
 import { OrderTimers } from './order-timers.js';
 import { ResendNotification } from './resend-notification.js';
@@ -194,15 +195,8 @@ async function signedIn(
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
-  // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
-    await app.inject({
-      method: 'POST',
-      url: `/v1/${party}/terms/accept`,
-      headers: { authorization: `Bearer ${answer.json().accessToken}` },
-      payload: { version: 1 },
-    });
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
   }
   return { authorization: `Bearer ${answer.json().accessToken}` };
 }

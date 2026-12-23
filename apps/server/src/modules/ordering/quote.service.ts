@@ -66,6 +66,8 @@ export type QuoteProblemCode =
   | 'active_order_limit'
   // AP §9.12.6: «الضغط عالٍ الآن، جرّب بعد دقائق».
   | 'no_captain_nearby'
+  // CU §5.3, Appendix C: «أكمل بياناتك لتتمكن من الطلب».
+  | 'details_missing'
   // CU §4.7, Appendix C: «وافق على الشروط الجديدة لتتمكن من الطلب».
   | 'terms_pending'
   // AP §9.1.6, CU §4.7: the city's emergency stop, with its browsing message.
@@ -289,7 +291,13 @@ export class QuoteService {
         await this.activeOrders.rules(cityId),
       );
       if (limit.reached) problem(limit.trusted ? 'active_order_limit' : 'one_order_at_a_time');
-      if (await this.terms.pending('customer', request.customerAccountId)) problem('terms_pending');
+      const [details, termsPending] = await Promise.all([
+        this.customers.profile(request.customerAccountId),
+        this.terms.pending('customer', request.customerAccountId),
+      ]);
+      // «أكمل بياناتك» accepts the terms too, so it is the only step to show.
+      if (details === null) problem('details_missing');
+      else if (termsPending) problem('terms_pending');
       if (await this.customers.reviewStopped(request.customerAccountId)) problem('review_stop');
       // AP §9.8: the reason's customer text (CU Appendix C) is the message.
       const block = await this.customers.activeBlock(request.customerAccountId, now);

@@ -87,7 +87,8 @@ From top to bottom:
 
   | Check                                                            | Source        |
   | ---------------------------------------------------------------- | ------------- |
-  | App version, maintenance, terms accepted                         | §4.2, §4.7    |
+  | App version, maintenance                                         | §4.2, §4.7    |
+  | «أكمل بياناتك» saved, terms accepted                             | §5.3, §4.7    |
   | Platform hours and emergency stop                                | §4.7          |
   | Account state and the active-order limit                         | §5.5          |
   | Point inside an active zone and inside the restaurant's coverage | §7, §8.2      |
