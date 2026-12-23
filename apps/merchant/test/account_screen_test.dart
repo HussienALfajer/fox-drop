@@ -1,7 +1,7 @@
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merchant/src/account/account_screen.dart';
 import 'package:merchant/src/api.dart';
@@ -17,7 +17,10 @@ Future<void> _pump(WidgetTester tester, FakeServer server) async {
       child: const MaterialApp(
         locale: Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         home: AccountScreen(),
       ),
     ),

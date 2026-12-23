@@ -157,6 +157,19 @@ describe('the dependency pins', () => {
     assert.deepEqual(conflicts(pins, NODE_EXCEPTIONS), []);
   });
 
+  // A theme or a localization of one Material library is not read by the
+  // widgets of the other, so the workspace draws with material_ui alone (D.13).
+  it('leave no Dart file on the Material or Cupertino library of the framework', () => {
+    const files = tracked.filter((file) => file.endsWith('.dart'));
+    assert.ok(files.length > 100, String(files.length));
+    const importing = files.filter((file) =>
+      /^\s*(import|export)\s+['"]package:flutter\/(material|cupertino)\.dart['"]/m.test(
+        readFileSync(file, 'utf8'),
+      ),
+    );
+    assert.deepEqual(importing, []);
+  });
+
   it('are one version per dependency in the Dart workspace', () => {
     const files = dartManifests();
     assert.ok(files.length > 10, files.join(' '));

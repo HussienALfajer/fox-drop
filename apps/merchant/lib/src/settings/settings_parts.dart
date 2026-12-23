@@ -1,7 +1,7 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The parts the owners' settings screens share (RA §14). Unstyled until the
 // design.

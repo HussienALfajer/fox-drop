@@ -25,7 +25,7 @@ import 'package:core_push/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_time/core_time.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -831,9 +831,10 @@ class TestApp {
     await settle(tester);
   }
 
-  /// Lets the answers arrive; the home's one-second tick never settles.
+  /// Lets the answers arrive and the opened screen's transition (450 ms) end;
+  /// the home's one-second tick never settles.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }

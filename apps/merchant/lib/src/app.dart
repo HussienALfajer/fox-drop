@@ -1,6 +1,6 @@
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_platform/core_platform.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'board/alerts.dart';
@@ -53,7 +53,12 @@ class MerchantApp extends ConsumerWidget {
           AppLocalizations.of(context).merchantAppName,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Not AppLocalizations.localizationsDelegates: it lists the framework's
+      // Material delegate, which material_ui's widgets do not read.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     );
   }
 }
