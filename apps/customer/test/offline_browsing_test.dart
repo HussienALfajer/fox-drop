@@ -5,7 +5,7 @@ import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/browsing/browse_cache.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/location/position.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';

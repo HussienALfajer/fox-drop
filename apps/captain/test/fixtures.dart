@@ -25,7 +25,7 @@ import 'package:core_push/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_time/core_time.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

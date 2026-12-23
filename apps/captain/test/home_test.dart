@@ -8,7 +8,7 @@ import 'package:captain/src/work/order_view.dart';
 import 'package:captain/src/work/work.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
