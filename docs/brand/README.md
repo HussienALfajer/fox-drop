@@ -1,6 +1,6 @@
 # FOX DROP brand files
 
-The logo, the app icon and the logo's rules, from the owner's identity pack (V1.1, 2026-11-21), and the fox character with the missing-photo pictures, from the owner's Figma file «Fox Drop · Brand» (2026-12-23). Every drawing is an SVG source: a PNG at any size is made from it where it is needed and is not kept here. Only the two placeholders are PNG, because they were never drawn as vectors. The pack's boards and PNG files left the repository on 2026-12-23; Git history holds them.
+The logo, the app icon and the logo's rules, from the owner's identity pack (V1.1, 2026-11-21), and the fox character, from the owner's Figma file «Fox Drop · Brand» (2026-12-23). Every drawing is an SVG source: a PNG at any size is made from it where it is needed and is not kept here. Only the character sheet is a PNG: its vector copy in Figma is a tracing that spoils an eye, the forehead, an ear and the shoes. The pack's boards and PNG files left the repository on 2026-12-23; Git history holds them.
 
 ## The logo and the app icon
 
@@ -17,18 +17,19 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 
 | File                                          | What                                                                                                                                                                                                                |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `character/fox-character-sheet.svg`           | The reference for every new drawing of the fox: the main pose, four views and four poses, on its own ivory ground                                                                                                   |
+| `character/fox-character-sheet.png`           | The reference for every new drawing of the fox: the main pose, four views and four poses, 1672 × 941, on its own ivory ground                                                                                       |
 | `character/heads/fox-head-<name>.svg`         | Nine heads in the logo's three colours: `happy`, `smile`, `wink`, `sorry`, `asleep`, `celebrate`, `cooking`, `riding`, `delivering`                                                                                 |
 | `character/poses/fox-pose-<name>.svg`         | Three full-body poses: `cooking`, `riding`, `at-door`                                                                                                                                                               |
 | `character/scenes/fox-scene-<name>.svg`       | Fourteen scenes. The time of day: `morning`, `noon`, `evening`, `night`. A state: `asleep`, `maintenance`, `outside-zone`, `emergency-stop`, `update`, `offline`, `sign-in`, `empty-cart`, `locate`, `location-off` |
 | `character/order-stages/fox-order-<name>.svg` | Seven order stages: `waiting`, `cooking`, `riding`, `at-door`, `delivered`, `late`, `rating`                                                                                                                        |
-| `placeholders/placeholder-light.png`, `-dark` | The picture for a missing photo, 768 × 384, for a light and a dark ground                                                                                                                                           |
 
 - The names say what a drawing shows. Which screen uses which drawing is decided with the screens ([design method](../process/design-method.md)).
 - Each drawing sits in a square frame on a transparent ground; only the sheet has a ground of its own.
 - Every scene but `empty-cart` is cut at the waist or the legs, so it is made to stand on the edge of a card or a screen. The cut ends up to 20 units above the frame's bottom (of 1024).
 - The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground.
 - The SVG files keep three decimals. With two, the edges that neighbouring shapes share no longer match Figma's export.
+- These files, not Figma, hold the drawings since 2026-12-23. Corrected here only: the heads (`wink` has its tongue out, `celebrate` a party hat, and stray specks are gone), `outside-zone` (worried, not glad), `emergency-stop` (three fingers and a thumb, as on every open hand), `fox-pose-riding` (the orange scooter of the order stage), `fox-order-riding` (rides to the left, the way an Arabic screen reads) and `fox-order-cooking` (a kebab skewer and an onion).
+- There is no picture for a missing photo yet: it is drawn once the visual direction is chosen.
 
 ## The logo's rules
 
