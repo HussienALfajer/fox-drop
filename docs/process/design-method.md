@@ -23,7 +23,7 @@ How the look of the three Flutter apps, the admin panel and the owner portal is 
 
 One screen is finished, on a phone, before the next starts.
 
-1. **Draw** the main state and the states that change the layout. Every other state the spec names (empty, loading, error, offline) is built in code from the shared patterns. A simple screen made only of existing components is not drawn: it is built directly. The dark theme is V2 and is not drawn.
+1. **Draw** the main state and the states that change the layout. Every other state the spec names (empty, loading, error, offline) is built in code from the shared patterns. A simple screen made only of existing components is not drawn: it is built directly. The dark theme is V2 and is not drawn. The layouts and colour names in the specs are a starting point: the approved drawing decides, and the screen's pull request updates the spec. What a screen does, its order of banners, its touch sizes and its readability rules stay as the spec says.
 2. **Approve.** The owner approves the whole screen, never each component alone.
 3. **Split** it into parts and place each one (§4).
 4. **Build** the missing parts, then the screen, over the logic that exists.
