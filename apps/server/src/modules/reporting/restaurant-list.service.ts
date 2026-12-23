@@ -88,10 +88,15 @@ export class RestaurantListService {
       kept.map(({ row }) => row.id),
       now,
     );
+    const states = await this.merchants.storefrontStates(
+      kept
+        .filter(({ row }) => row.accountStatus === 'test' || row.accountStatus === 'active')
+        .map(({ row }) => row.id),
+      now,
+    );
     const restaurants = await inTurns(kept, async ({ row, zone }): Promise<ListedRestaurant> => {
-      const running = row.accountStatus === 'test' || row.accountStatus === 'active';
-      const [state, schedule, balance] = await Promise.all([
-        running ? this.merchants.operatingState(row.id, now) : null,
+      const state = states.get(row.id);
+      const [schedule, balance] = await Promise.all([
         row.accountStatus === 'draft' ? null : this.merchants.commissionSchedule(row.id, now),
         this.balance(cityId, row.id, currency),
       ]);
@@ -103,7 +108,7 @@ export class RestaurantListService {
           .filter((id) => names.has(id))
           .map((id) => ({ id, name: names.get(id)! })),
         accountStatus: row.accountStatus,
-        state: state === null ? null : listedState(state.state),
+        state: state === undefined ? null : listedState(state.state.state),
         visible: row.visible,
         sortWeight: row.sortWeight,
         zone,

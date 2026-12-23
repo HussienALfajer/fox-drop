@@ -138,17 +138,16 @@ export class DashboardService {
     const [todayCustomers, lastWeekCustomers, states] = await Promise.all([
       this.customers.newCustomersBetween(todayFrom, now),
       this.customers.newCustomersBetween(lastWeekFrom, lastWeekUntil),
-      Promise.all(
-        rows.map((row) =>
-          row.accountStatus === 'draft' || row.accountStatus === 'terminated'
-            ? null
-            : this.restaurantState(row.id, now),
-        ),
+      this.restaurantStates(
+        rows
+          .filter((row) => row.accountStatus !== 'draft' && row.accountStatus !== 'terminated')
+          .map((row) => row.id),
+        now,
       ),
     ]);
-    const openIds = rows
-      .filter((_, index) => states[index] === 'open' || states[index] === 'busy')
-      .map((row) => row.id);
+    const openIds = [...states].flatMap(([id, state]) =>
+      state === 'open' || state === 'busy' ? [id] : [],
+    );
     const withoutDevice = (await this.receiving.withoutDevice(openIds)).size;
     const names = new Map(rows.map((row) => [row.id, row.nameAr]));
     const named = <T extends { restaurantId: string }>(each: T) => ({
@@ -172,9 +171,7 @@ export class DashboardService {
       lastWeekDay,
       status: {
         captains: captainCounts(captains),
-        restaurants: restaurantCounts(
-          states.filter((state): state is DashboardRestaurantState => state !== null),
-        ),
+        restaurants: restaurantCounts([...states.values()]),
         withoutDevice,
       },
       today: {
@@ -256,20 +253,30 @@ export class DashboardService {
     return dashboardTasks(roles, counts);
   }
 
-  // The restaurant's state now; null (left out) when it cannot be read, so
-  // one restaurant never hides the strip (as the live map).
-  private async restaurantState(
-    restaurantId: string,
+  // The restaurants' states now, read together; none when they cannot be
+  // read, so the rest of the dashboard still answers (as the live map).
+  private async restaurantStates(
+    restaurantIds: string[],
     now: Date,
-  ): Promise<DashboardRestaurantState | null> {
+  ): Promise<Map<string, DashboardRestaurantState>> {
     try {
-      const { state } = (await this.merchants.storefrontState(restaurantId, now)).state;
-      return (dashboardRestaurantStates as readonly string[]).includes(state)
-        ? (state as DashboardRestaurantState)
-        : null;
+      const states = await this.merchants.storefrontStates(restaurantIds, now);
+      return new Map(
+        [...states].flatMap(
+          ([
+            id,
+            {
+              state: { state },
+            },
+          ]) =>
+            (dashboardRestaurantStates as readonly string[]).includes(state)
+              ? [[id, state as DashboardRestaurantState] as const]
+              : [],
+        ),
+      );
     } catch (error) {
-      this.logger.warn({ err: error, restaurantId }, 'a restaurant was left out of the strip');
-      return null;
+      this.logger.warn({ err: error }, 'the restaurants were left out of the strip');
+      return new Map();
     }
   }
 }

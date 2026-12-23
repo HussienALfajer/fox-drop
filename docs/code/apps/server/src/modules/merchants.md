@@ -142,6 +142,7 @@ Restaurants, their account status, hours, operating state, coverage, minimum ord
 - **Lists read together** (2026-12-23): `restaurantsById(ids, at)`, `storefrontStates(ids, now, db)` and `menus(ids, now, executor)` answer a map by id in the same statements for one restaurant or a hundred, unknown ids left out.
   `restaurant`, `storefrontState` and `menu` are the same reads of one id, so there is one rule for both.
   Their statements run one after the other, since a command passes its transaction, which has one connection.
+  `customers/browsing-statements.test.ts`, `reporting/restaurant-statements.test.ts` and `notifications/receiving-sweep.test.ts` fail when a list's statements grow with its restaurants; the last two count them with `src/database/statements.fixture.ts`.
 - **Hours (RA §10):** `weekly_schedules` are versions, never changed;
   the newest is in force, and none is closed every day.
   A period is a weekday (0 Sunday to 6 Saturday) and two times in minutes after midnight on the city's clock (`GeoService.cityTimeZone`).
