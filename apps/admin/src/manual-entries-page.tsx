@@ -417,31 +417,77 @@ function ReverseForm({ city, journalId }: { city: City; journalId: string }) {
 function EntryList({ city }: { city: City }) {
   const { t } = useTranslation();
   const entries = useManualEntries(city.id);
+  const [sought, setSought] = useState<string | null>(null);
+  const rowsOf = (data: typeof entries.data) => data?.pages.flatMap((page) => page.entries) ?? [];
+  const rows = rowsOf(entries.data);
+  const shown = new Set(rows.map((entry) => entry.id));
+  // «القيد الأصلي» may be on an older page: reads on until it shows.
+  const seek = async (id: string) => {
+    setSought(id);
+    let read = await entries.fetchNextPage();
+    while (read.hasNextPage && !read.isError && !rowsOf(read.data).some((row) => row.id === id)) {
+      read = await read.fetchNextPage();
+    }
+  };
   return (
     <section>
       <h2>{t('manualEntries.list')}</h2>
-      {entries.isError ? (
-        <p role="alert">{t('common.failed')}</p>
-      ) : !entries.data ? (
+      {entries.isPending ? (
         <p role="status">{t('status.loading')}</p>
-      ) : entries.data.length === 0 ? (
+      ) : entries.isSuccess && rows.length === 0 ? (
         <p>{t('manualEntries.empty')}</p>
       ) : (
         <ol>
-          {entries.data.map((entry) => (
-            <EntryItem key={entry.id} entry={entry} city={city} />
-          ))}
+          {rows.map((entry) => {
+            const original = entry.corrects?.manualEntryId;
+            return (
+              <EntryItem
+                key={entry.id}
+                entry={entry}
+                city={city}
+                sought={entry.id === sought}
+                seekOriginal={
+                  original && !shown.has(original) ? () => void seek(original) : undefined
+                }
+              />
+            );
+          })}
         </ol>
+      )}
+      {/* The entries already read stay: only the last read failed. */}
+      {entries.isError && <p role="alert">{t('common.failed')}</p>}
+      {entries.hasNextPage && (
+        <button
+          type="button"
+          disabled={entries.isFetchingNextPage}
+          onClick={() => void entries.fetchNextPage()}
+        >
+          {t('manualEntries.more')}
+        </button>
       )}
     </section>
   );
 }
 
-function EntryItem({ entry, city }: { entry: ManualEntry; city: City }) {
+const scrollHere = (item: HTMLLIElement | null) => item?.scrollIntoView();
+
+function EntryItem({
+  entry,
+  city,
+  sought,
+  seekOriginal,
+}: {
+  entry: ManualEntry;
+  city: City;
+  // The entry «القيد الأصلي» looked for: scrolled to once it is read.
+  sought: boolean;
+  // Set while the entry this one reverses is on a page not read yet.
+  seekOriginal: (() => void) | undefined;
+}) {
   const { t } = useTranslation();
   const { session } = signedIn.useRouteContext();
   return (
-    <li id={entryAnchorOf(entry.id)}>
+    <li id={entryAnchorOf(entry.id)} ref={sought ? scrollHere : undefined}>
       <h3>
         {entry.kind === 'reversal'
           ? t('manualEntries.kind.reversal')
@@ -464,7 +510,16 @@ function EntryItem({ entry, city }: { entry: ManualEntry; city: City }) {
         <p>
           {t('manualEntries.corrects')} <Summary summary={entry.corrects} city={city} />{' '}
           {entry.corrects.manualEntryId && (
-            <a href={entryLinkOf(entry.corrects.manualEntryId)}>
+            <a
+              href={entryLinkOf(entry.corrects.manualEntryId)}
+              onClick={
+                seekOriginal &&
+                ((event) => {
+                  event.preventDefault();
+                  seekOriginal();
+                })
+              }
+            >
               {t('manualEntries.openOriginal')}
             </a>
           )}

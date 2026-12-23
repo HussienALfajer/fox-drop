@@ -9,12 +9,15 @@ part of 'admin_manual_entries_dto_output.dart';
 class _$AdminManualEntriesDtoOutput extends AdminManualEntriesDtoOutput {
   @override
   final BuiltList<AdminManualEntriesDtoOutputEntriesInner> entries;
+  @override
+  final String? next;
 
   factory _$AdminManualEntriesDtoOutput([
     void Function(AdminManualEntriesDtoOutputBuilder)? updates,
   ]) => (AdminManualEntriesDtoOutputBuilder()..update(updates))._build();
 
-  _$AdminManualEntriesDtoOutput._({required this.entries}) : super._();
+  _$AdminManualEntriesDtoOutput._({required this.entries, this.next})
+    : super._();
   @override
   AdminManualEntriesDtoOutput rebuild(
     void Function(AdminManualEntriesDtoOutputBuilder) updates,
@@ -27,22 +30,26 @@ class _$AdminManualEntriesDtoOutput extends AdminManualEntriesDtoOutput {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is AdminManualEntriesDtoOutput && entries == other.entries;
+    return other is AdminManualEntriesDtoOutput &&
+        entries == other.entries &&
+        next == other.next;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, entries.hashCode);
+    _$hash = $jc(_$hash, next.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(
-      r'AdminManualEntriesDtoOutput',
-    )..add('entries', entries)).toString();
+    return (newBuiltValueToStringHelper(r'AdminManualEntriesDtoOutput')
+          ..add('entries', entries)
+          ..add('next', next))
+        .toString();
   }
 }
 
@@ -61,6 +68,10 @@ class AdminManualEntriesDtoOutputBuilder
   set entries(ListBuilder<AdminManualEntriesDtoOutputEntriesInner>? entries) =>
       _$this._entries = entries;
 
+  String? _next;
+  String? get next => _$this._next;
+  set next(String? next) => _$this._next = next;
+
   AdminManualEntriesDtoOutputBuilder() {
     AdminManualEntriesDtoOutput._defaults(this);
   }
@@ -69,6 +80,7 @@ class AdminManualEntriesDtoOutputBuilder
     final $v = _$v;
     if ($v != null) {
       _entries = $v.entries.toBuilder();
+      _next = $v.next;
       _$v = null;
     }
     return this;
@@ -91,7 +103,8 @@ class AdminManualEntriesDtoOutputBuilder
     _$AdminManualEntriesDtoOutput _$result;
     try {
       _$result =
-          _$v ?? _$AdminManualEntriesDtoOutput._(entries: entries.build());
+          _$v ??
+          _$AdminManualEntriesDtoOutput._(entries: entries.build(), next: next);
     } catch (_) {
       late String _$failedField;
       try {

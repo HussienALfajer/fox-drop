@@ -11,6 +11,7 @@ import { deskUser, refusalsAsHttp } from './desk-http.js';
 import {
   type AccountEntryView,
   type JournalSummary,
+  MANUAL_ENTRIES_PAGE,
   type ManualEntry,
   ManualEntriesService,
 } from './manual-entries.service.js';
@@ -72,8 +73,31 @@ const entryBody = z.object({
 });
 
 class AdminManualEntryDto extends createZodDto(entryBody) {}
-class AdminManualEntriesDto extends createZodDto(z.object({ entries: z.array(entryBody) })) {}
-class AdminManualEntriesQueryDto extends createZodDto(z.object({ cityId: z.uuid() })) {}
+class AdminManualEntriesDto extends createZodDto(
+  z.object({
+    entries: z.array(entryBody),
+    next: z
+      .string()
+      .nullable()
+      .describe(`The cursor of the next ${MANUAL_ENTRIES_PAGE} entries; null at the end.`),
+  }),
+) {}
+
+// A page's cursor: the time and id of the page's last entry.
+const CURSOR =
+  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
+
+class AdminManualEntriesQueryDto extends createZodDto(
+  z.object({
+    cityId: z.uuid(),
+    cursor: z
+      .string()
+      .regex(CURSOR)
+      .refine((cursor) => !Number.isNaN(Date.parse(cursor.split('_')[0]!)), 'a real moment')
+      .optional()
+      .describe('The `next` of the page before; none for the first page.'),
+  }),
+) {}
 
 class AdminManualAdjustmentDto extends createZodDto(
   z.object({
@@ -183,14 +207,22 @@ function accountEntryBody(entry: AccountEntryView) {
 export class AdminManualEntriesController {
   constructor(private readonly entries: ManualEntriesService) {}
 
-  // Every manual entry of the city, newest first: who, when, why and what it
-  // corrects.
+  // The manual entries of the city, newest first, a page at a time: who, when,
+  // why and what each corrects.
   @Get()
   @RequirePermission('ledger.manual_adjustment')
   @ZodResponse({ status: 200, type: AdminManualEntriesDto })
   async list(@Query() query: AdminManualEntriesQueryDto) {
-    const found = await this.entries.list(query.cityId);
-    return { entries: found.map(entryBodyOf) };
+    const match = query.cursor === undefined ? null : CURSOR.exec(query.cursor);
+    const { entries, more } = await this.entries.page(
+      query.cityId,
+      match ? { createdAt: new Date(match[1]!), id: match[2]! } : null,
+    );
+    const last = entries.at(-1);
+    return {
+      entries: entries.map(entryBodyOf),
+      next: more && last ? `${last.createdAt.toISOString()}_${last.id}` : null,
+    };
   }
 
   // A manual entry on one account of one party, against «القيود التصحيحية».

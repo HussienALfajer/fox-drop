@@ -96,7 +96,7 @@ test('adjusts a captain’s earnings, reverses it and lists both linked', async 
     }
     const entries =
       state === 'none' ? [] : state === 'adjusted' ? [entry(false)] : [reversal, entry(true)];
-    return route.fulfill({ json: { entries } });
+    return route.fulfill({ json: { entries, next: null } });
   });
 
   await page.goto('/manual-entries');
@@ -148,4 +148,49 @@ test('adjusts a captain’s earnings, reverses it and lists both linked', async 
     ],
   ]);
   expect(sent.every(({ key }) => typeof key === 'string' && key.length > 0)).toBe(true);
+});
+
+// AP §9.10.7 (owner, 2026-12-23): every manual entry, a page at a time.
+test('reads the older entries on «عرض المزيد» and finds the original of a reversal', async ({
+  page,
+}) => {
+  await fakeSession(page, ['ledger.manual_adjustment']);
+  await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
+  const filler = (from: number) =>
+    Array.from({ length: 50 }, (_, index) => ({
+      ...entry(false),
+      id: `01900000-0000-7000-8000-${String(from + index).padStart(12, '0')}`,
+      partyName: `كابتن ${from + index}`,
+    }));
+  const pages: Record<string, { entries: unknown[]; next: string | null }> = {
+    first: { entries: [reversal, ...filler(1)], next: 'second' },
+    second: { entries: filler(51), next: 'third' },
+    third: { entries: [...filler(101), entry(true)], next: null },
+  };
+  let failing = true;
+  await page.route('**/v1/admin/manual-entries?**', (route) => {
+    const cursor = new URL(route.request().url()).searchParams.get('cursor') ?? 'first';
+    if (cursor === 'second' && failing) return route.fulfill({ status: 503, json: {} });
+    return route.fulfill({ json: pages[cursor] });
+  });
+
+  await page.goto('/manual-entries');
+  const list = page.locator('section', { hasText: 'سجل القيود التصحيحية' });
+  const more = list.getByRole('button', { name: 'عرض المزيد' });
+  await expect(list.getByRole('listitem')).toHaveCount(51);
+
+  // A page that fails leaves the entries already read, and may be asked again.
+  await more.click();
+  await expect(list.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+  await expect(list.getByRole('listitem')).toHaveCount(51);
+  failing = false;
+  await more.click();
+  await expect(list.getByRole('listitem')).toHaveCount(101);
+  await expect(list.getByRole('alert')).toHaveCount(0);
+
+  // The original is on the third page, not read yet.
+  await list.getByRole('link', { name: 'القيد الأصلي' }).click();
+  await expect(page.locator(`#entry-${adjustmentId}`)).toBeInViewport();
+  await expect(list.getByRole('listitem')).toHaveCount(152);
+  await expect(more).toHaveCount(0);
 });

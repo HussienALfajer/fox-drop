@@ -18,6 +18,7 @@ import {
 } from '../identity/index.js';
 import { type AccountPurpose, type JournalType, LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
+import { MANUAL_ENTRIES_PAGE } from './manual-entries.service.js';
 
 // AP §9.10.7 «القيود التصحيحية» (slice 2.20c): OWN and FIN post a manual
 // entry with a reason on a captain's custody or earnings, a restaurant's
@@ -572,9 +573,8 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
   it('lists every manual entry, the first after a hundred more included (AP §9.10.7)', async () => {
     const owner = await admin(['OWN']);
     const captainId = await captain();
-    const ids: string[] = [];
     for (let count = 0; count < 101; count += 1) {
-      const posted = await owner.post(
+      await owner.post(
         '/v1/admin/manual-entries',
         adjustment({
           party: 'captain',
@@ -583,20 +583,29 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
           amount: '100',
         }),
       );
-      ids.push(posted.json().id);
     }
-    const listed = new Set<string>();
+    const pages: string[][] = [];
     let next: string | null = null;
     do {
       const cursor: string = next === null ? '' : `&cursor=${encodeURIComponent(next)}`;
       const page = (await owner.get(`/v1/admin/manual-entries?cityId=${azaz}${cursor}`)).json() as {
         entries: { id: string }[];
-        next?: string | null;
+        next: string | null;
       };
-      for (const entry of page.entries) listed.add(entry.id);
-      next = page.next ?? null;
+      pages.push(page.entries.map((entry) => entry.id));
+      next = page.next;
     } while (next !== null);
-    expect(ids.filter((id) => !listed.has(id))).toEqual([]);
+    // Every entry once, newest first, in full pages but the last.
+    const { rows } = await sql.query(
+      'SELECT id FROM cashdesk.manual_entries WHERE city_id = $1 ORDER BY created_at DESC, id DESC',
+      [azaz],
+    );
+    expect(rows.length).toBeGreaterThan(100);
+    expect(pages.flat()).toEqual(rows.map((row) => row.id));
+    expect(pages.slice(0, -1).every((page) => page.length === MANUAL_ENTRIES_PAGE)).toBe(true);
+
+    const wrong = await owner.get(`/v1/admin/manual-entries?cityId=${azaz}&cursor=yesterday`);
+    expect(wrong.statusCode).toBe(400);
   });
 
   it('finds a captain and a restaurant by name, a customer by number', async () => {
