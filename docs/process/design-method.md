@@ -18,10 +18,33 @@ How the look of the three Flutter apps, the admin panel and the owner portal is 
 
 1. **Direction, once.** From the designs the owner likes and the [identity](../brand/README.md), draw three directions on the same three customer screens: home, the restaurant page and the order status. The owner picks one (done on 2026-12-23: an orange, blue and ivory palette with every colour named by role, by day and by night).
    - **What is approved** (owner, 2026-12-24): the values of the final drawing only, which are its colours, type, spaces, corners, lines and motion, with the shadow, the sizes and the usage rules that go with them. Its components and screens are examples of the values at work, not approved shapes, and no prototype code enters the repository.
-   - **What comes next:** the values are tried on one screen each of the captain app, the restaurant app and the panel, and may still change there, before they are settled. Until then no component is built, and the values stay in the prototype's own `tokens.json`, outside Git.
+   - **The trial** (owner, 2026-12-24): the values were drawn on the captain's current order, the restaurant's incoming orders and the panel's operations room. The owner approved the twelve changes it asked for ([Where the apps differ](#where-the-apps-differ)), so the values are settled. The layouts of the three screens are examples too.
+   - **Where they are:** in the prototype's own `tokens.json`, outside Git, until step 2 brings them into the repository. No component is built before that.
 2. **Foundation: the values alone** (owner, 2026-12-24). One tokens file (colours, type, spacing, radii, lines, shadows, sizes, motion), named by role and generated into the Flutter theme and the web's CSS variables. A component is built later, with the first screen that needs it and in the shape the owner approves on that screen (§3); the first one brings Widgetbook and the check of §5. The apps move from the framework's Material library (deprecated in Flutter 3.50) to the `material_ui` package before the first component is built.
 3. **The customer's order path, screen by screen** (§3), in the customer app.
 4. **In parallel:** the rest of the customer app, the captain app, the restaurant app and the panel with the portal. One session at a time changes `core_ui` and the tokens. The web apps share the tokens and the rules, not the Flutter widgets.
+
+### Where the apps differ
+
+The customer app's values hold everywhere except here (owner, 2026-12-24). The names are the tokens' own.
+
+|                        | Customer app          | Captain app                                       | Restaurant app                                                                                                              | Panel                                         |
+| ---------------------- | --------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Main action**        | Orange (`action`)     | `pick`: blue by day, ivory by night; never orange | Orange only for what happens by itself when nobody answers: «قبول» and «تأكيد الاستلام». «الطلب جاهز» is outlined in `pick` | `pick`; never orange                          |
+| **Main button height** | 60                    | 64 (`step`), full width                           | 60                                                                                                                          | 36 (`desk`)                                   |
+| **Other buttons**      | 48, edge `line`       | 48, edge `outline`                                | 48, edge `line`                                                                                                             | 36 (`desk`), edge `line`; fields and menu too |
+| **Smallest text**      | 13                    | 16                                                | 13, but 16 for a new order's options and notes                                                                              | 13                                            |
+| **Card**               | Corner 24, padding 16 | Corner 24, padding 16                             | Corner 24, padding 16                                                                                                       | Corner 16, padding 12                         |
+| **Badge height**       | 36                    | 36                                                | 36                                                                                                                          | 24 (`tag`)                                    |
+
+In every app:
+
+- **Corners:** buttons, fields and badges are pills. A card, a tablet's navigation tile and a tick box keep their own corner even when they are pressed; a tick box is a square with a corner of 8, since a circle means "choose one".
+- **A state is never its colour alone:** it has a shape or a word too. The warning and error colours are almost the same for a person who does not tell red from green.
+- **Solid red (`alarm`)**, with white text by day and by night, is for what cannot wait: the «طوارئ» button, the time strip and the edge of a late card, a late time in the panel. The edge alone is too weak at night (2.98:1), so the strip and its word carry the meaning.
+- **Information (`info`)**, blue on light blue, is for the announcement banner and for alerts of that level.
+
+Not judged yet, for the first screen of each app on a real device: reading in the sun and on a low-cost phone, and reading the countdown and the white on orange from across a kitchen. The owner portal was not part of the trial; its first screen decides whether it follows the panel.
 
 ## 3. One screen
 
@@ -50,7 +73,7 @@ Before a new component, in this order: use an existing one, set its properties, 
 - Every value comes from the tokens.
 - It has the states its screens need: default, pressed, disabled, loading, error.
 - It works right to left, with long Arabic text and with the system font at 130%.
-- Text contrast is at least 4.5:1, a control's outline or icon at least 3:1, and a touch target at least 48 dp. One exception (owner, 2026-12-23): white on the brand orange, 2.79:1, is allowed on a main action only, for a short bold text of at least 19 px and for its icon. Anything else on orange follows the rule.
+- Text contrast is at least 4.5:1, a control's outline or icon at least 3:1, and a touch target at least 48 dp (the panel is used with a mouse: 36 px). One exception (owner, 2026-12-23): white on the brand orange, 2.79:1, is allowed on a main action only, for a short bold text of at least 19 px and for its icon, in the customer and restaurant apps (§2). Anything else on orange follows the rule.
 - It is right by day and by night.
 - A component of `core_ui` has its Widgetbook page and one golden test per state. Only components have golden tests; screens have none.
 - It is used in a real screen that the owner has approved on a phone.
