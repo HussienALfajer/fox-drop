@@ -14230,6 +14230,7 @@ class AdminApi {
   ///
   /// Parameters:
   /// * [cityId]
+  /// * [cursor] - The `next` of the page before; none for the first page.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -14241,6 +14242,7 @@ class AdminApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<AdminManualEntriesDtoOutput>> adminManualEntriesList({
     required String cityId,
+    String? cursor,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -14262,6 +14264,12 @@ class AdminApi {
         cityId,
         const FullType(String),
       ),
+      if (cursor != null)
+        r'cursor': encodeQueryParameter(
+          _serializers,
+          cursor,
+          const FullType(String),
+        ),
     };
 
     final _response = await _dio.request<Object>(

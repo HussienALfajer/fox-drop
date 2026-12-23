@@ -14,12 +14,17 @@ part 'admin_manual_entries_dto_output.g.dart';
 ///
 /// Properties:
 /// * [entries]
+/// * [next] - The cursor of the next 50 entries; null at the end.
 @BuiltValue()
 abstract class AdminManualEntriesDtoOutput
     implements
         Built<AdminManualEntriesDtoOutput, AdminManualEntriesDtoOutputBuilder> {
   @BuiltValueField(wireName: r'entries')
   BuiltList<AdminManualEntriesDtoOutputEntriesInner> get entries;
+
+  /// The cursor of the next 50 entries; null at the end.
+  @BuiltValueField(wireName: r'next')
+  String? get next;
 
   AdminManualEntriesDtoOutput._();
 
@@ -58,6 +63,13 @@ class _$AdminManualEntriesDtoOutputSerializer
         FullType(AdminManualEntriesDtoOutputEntriesInner),
       ]),
     );
+    yield r'next';
+    yield object.next == null
+        ? null
+        : serializers.serialize(
+            object.next,
+            specifiedType: const FullType.nullable(String),
+          );
   }
 
   @override
@@ -95,6 +107,16 @@ class _$AdminManualEntriesDtoOutputSerializer
                   )
                   as BuiltList<AdminManualEntriesDtoOutputEntriesInner>;
           result.entries.replace(valueDes);
+          break;
+        case r'next':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.next = valueDes;
           break;
         default:
           unhandled.add(key);

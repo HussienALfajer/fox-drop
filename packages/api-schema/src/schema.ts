@@ -20757,6 +20757,8 @@ export interface components {
                 orderId: string | null;
                 orderNumber: string | null;
             }[];
+            /** @description The cursor of the next 50 entries; null at the end. */
+            next: string | null;
         };
         AdminManualAdjustmentDto: {
             /** Format: uuid */
@@ -34563,6 +34565,8 @@ export interface operations {
         parameters: {
             query: {
                 cityId: string;
+                /** @description The `next` of the page before; none for the first page. */
+                cursor?: string;
             };
             header?: never;
             path?: never;
