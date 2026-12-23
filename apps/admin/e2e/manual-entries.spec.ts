@@ -207,6 +207,43 @@ test('reads the older entries on «عرض المزيد» and finds the original 
   await expect(original).toBeInViewport();
 });
 
+test('follows a link during the refresh after a reversal without losing it', async ({ page }) => {
+  await fakeSession(page, ['ledger.manual_adjustment']);
+  await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: cities }));
+  const posted = { ...reversal, id: '01900000-0000-7000-8000-0000000000e3', corrects: null };
+  let first: unknown[] = [reversal, ...filler(1)];
+  let refresh = Promise.resolve();
+  await page.route('**/v1/admin/manual-entries/reversals', (route) => {
+    first = [posted, ...first];
+    return route.fulfill({ status: 201, json: posted });
+  });
+  await page.route('**/v1/admin/manual-entries?**', async (route) => {
+    await refresh;
+    const older = new URL(route.request().url()).searchParams.has('cursor');
+    await route.fulfill({
+      json: older ? { entries: [entry(true)], next: null } : { entries: first, next: 'second' },
+    });
+  });
+
+  await page.goto('/manual-entries');
+  const list = page.locator('section', { hasText: 'سجل القيود التصحيحية' });
+  const from = page.locator(`#entry-${reversalId}`);
+  await expect(from).toBeVisible();
+
+  let release = () => {};
+  refresh = new Promise((resolve) => (release = resolve));
+  await list.getByRole('button', { name: 'عكس القيد' }).first().click();
+  await list.getByLabel('سبب العكس').fill('صُرفت سابقاً');
+  await list.getByRole('button', { name: 'تأكيد العكس' }).click();
+  await expect(list.getByRole('button', { name: 'عرض المزيد' })).toBeDisabled();
+  await from.getByRole('link', { name: 'القيد الأصلي' }).click();
+  await expect(from.getByRole('status')).toBeVisible();
+  release();
+
+  await expect(page.locator(`#entry-${adjustmentId}`)).toBeInViewport();
+  await expect(page.locator(`#entry-${posted.id}`)).toBeAttached();
+});
+
 test('keeps the refresh after a reversal, and finds a reversal made meanwhile', async ({
   page,
 }) => {
