@@ -17,4 +17,4 @@
 | A customer delivery code                                   | V2      |
 | Masked calls (a proxy number)                              | V2      |
 | Errands and parcel delivery                                | V3      |
-| English UI and dark theme                                  | V2      |
+| English UI                                                 | V2      |
