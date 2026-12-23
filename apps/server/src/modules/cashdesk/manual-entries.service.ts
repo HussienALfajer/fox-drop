@@ -345,9 +345,9 @@ export class ManualEntriesService {
             currency: command.currency,
             amount: command.amount.toString(),
             journalId,
-            reason,
             ...(orderId === null ? {} : { orderId }),
           },
+          reason,
         },
         tx,
       );
@@ -432,8 +432,8 @@ export class ManualEntriesService {
             reversesJournalId: journal.id,
             reversedType: journal.type,
             journalId,
-            reason,
           },
+          reason,
         },
         tx,
       );
