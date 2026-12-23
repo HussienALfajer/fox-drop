@@ -71,7 +71,7 @@ export function ManualEntriesPage() {
       ) : (
         <>
           <NewEntry city={city} />
-          <EntryList city={city} />
+          <EntryList key={city.id} city={city} />
         </>
       )}
     </main>
@@ -417,50 +417,67 @@ function ReverseForm({ city, journalId }: { city: City; journalId: string }) {
 function EntryList({ city }: { city: City }) {
   const { t } = useTranslation();
   const entries = useManualEntries(city.id);
-  const [sought, setSought] = useState<string | null>(null);
+  const [followed, setFollowed] = useState<Followed | null>(null);
   const rowsOf = (data: typeof entries.data) => data?.pages.flatMap((page) => page.entries) ?? [];
   const rows = rowsOf(entries.data);
-  const shown = new Set(rows.map((entry) => entry.id));
-  // «القيد الأصلي» may be on an older page: reads on until it shows.
-  const seek = async (id: string) => {
-    setSought(id);
-    let read = await entries.fetchNextPage();
-    while (read.hasNextPage && !read.isError && !rowsOf(read.data).some((row) => row.id === id)) {
-      read = await read.fetchNextPage();
+  // An entry not read yet is a reversal made since the first page was read, or
+  // is on an older page: reads until it shows. Reading on waits for a refresh
+  // already under way, which it would otherwise drop.
+  const follow = async (link: EntryLinkTo) => {
+    const reading: Followed = { ...link, state: 'reading' };
+    const shows = (data: typeof entries.data) => rowsOf(data).some((row) => row.id === link.id);
+    // Another link followed meanwhile keeps its own state.
+    const end = (state: Followed['state']) =>
+      setFollowed((now) => (now === reading ? { ...reading, state } : now));
+    setFollowed(reading);
+    if (shows(entries.data)) return end('found');
+    const wait = { cancelRefetch: false };
+    let read: Pick<typeof entries, 'data' | 'isError'> = await (link.textKey ===
+    'manualEntries.openReversal'
+      ? entries.refetch()
+      : entries.fetchNextPage(wait));
+    while (!shows(read.data) && !read.isError && read.data?.pages.at(-1)?.next) {
+      read = await entries.fetchNextPage(wait);
     }
+    end(shows(read.data) ? 'found' : 'failed');
   };
   return (
     <section>
       <h2>{t('manualEntries.list')}</h2>
       {entries.isPending ? (
         <p role="status">{t('status.loading')}</p>
-      ) : entries.isSuccess && rows.length === 0 ? (
-        <p>{t('manualEntries.empty')}</p>
-      ) : (
+      ) : rows.length > 0 ? (
         <ol>
-          {rows.map((entry) => {
-            const original = entry.corrects?.manualEntryId;
-            return (
-              <EntryItem
-                key={entry.id}
-                entry={entry}
-                city={city}
-                sought={entry.id === sought}
-                seekOriginal={
-                  original && !shown.has(original) ? () => void seek(original) : undefined
-                }
-              />
-            );
-          })}
+          {rows.map((entry) => (
+            <EntryItem
+              key={entry.id}
+              entry={entry}
+              city={city}
+              followed={followed}
+              follow={(link) => void follow(link)}
+            />
+          ))}
         </ol>
+      ) : (
+        entries.isSuccess && <p>{t('manualEntries.empty')}</p>
       )}
       {/* The entries already read stay: only the last read failed. */}
       {entries.isError && <p role="alert">{t('common.failed')}</p>}
+      {entries.isError && !entries.isFetchNextPageError && (
+        <button type="button" disabled={entries.isFetching} onClick={() => void entries.refetch()}>
+          {t('manualEntries.refresh')}
+        </button>
+      )}
       {entries.hasNextPage && (
         <button
           type="button"
-          disabled={entries.isFetchingNextPage}
-          onClick={() => void entries.fetchNextPage()}
+          // Reading on during a refresh would drop it, and with it the entry
+          // just posted.
+          disabled={entries.isFetching}
+          onClick={() => {
+            setFollowed(null);
+            void entries.fetchNextPage();
+          }}
         >
           {t('manualEntries.more')}
         </button>
@@ -469,26 +486,64 @@ function EntryList({ city }: { city: City }) {
   );
 }
 
-const scrollHere = (item: HTMLLIElement | null) => item?.scrollIntoView();
+// A link from an entry to the one it reverses, or to the one that reversed it.
+interface EntryLinkTo {
+  from: string;
+  id: string;
+  textKey: 'manualEntries.openOriginal' | 'manualEntries.openReversal';
+}
+
+// The link last followed, and whether its entry shows yet.
+interface Followed extends EntryLinkTo {
+  state: 'reading' | 'found' | 'failed';
+}
+
+interface Following {
+  followed: Followed | null;
+  follow: (link: EntryLinkTo) => void;
+}
+
+// What the browser does itself for an entry already on the page: the address of
+// the entry, so «رجوع» returns to the link, and the scroll to it.
+const goHere = (item: HTMLLIElement | null) => {
+  if (!item) return;
+  window.location.hash = item.id;
+  item.scrollIntoView();
+};
+
+function EntryLink({ from, id, textKey, followed, follow }: EntryLinkTo & Following) {
+  const { t } = useTranslation();
+  const state = followed?.from === from && followed.id === id ? followed.state : null;
+  return (
+    <>
+      <a
+        href={entryLinkOf(id)}
+        onClick={(event) => {
+          if (!document.getElementById(entryAnchorOf(id))) event.preventDefault();
+          follow({ from, id, textKey });
+        }}
+      >
+        {t(textKey)}
+      </a>
+      {state === 'reading' && <span role="status"> {t('manualEntries.seeking')}</span>}
+      {state === 'failed' && <span role="alert"> {t('common.failed')}</span>}
+    </>
+  );
+}
 
 function EntryItem({
   entry,
   city,
-  sought,
-  seekOriginal,
-}: {
-  entry: ManualEntry;
-  city: City;
-  // The entry «القيد الأصلي» looked for: scrolled to once it is read.
-  sought: boolean;
-  // Set while the entry this one reverses is on a page not read yet.
-  seekOriginal: (() => void) | undefined;
-}) {
+  followed,
+  follow,
+}: { entry: ManualEntry; city: City } & Following) {
   const { t } = useTranslation();
   const { session } = signedIn.useRouteContext();
+  const found = followed?.state === 'found' && followed.id === entry.id;
   return (
-    <li id={entryAnchorOf(entry.id)} ref={sought ? scrollHere : undefined}>
+    <li id={entryAnchorOf(entry.id)} ref={found ? goHere : undefined}>
       <h3>
+        {found && <mark>{t(followed.textKey)}</mark>}{' '}
         {entry.kind === 'reversal'
           ? t('manualEntries.kind.reversal')
           : t('manualEntries.kind.adjustment')}{' '}
@@ -510,18 +565,13 @@ function EntryItem({
         <p>
           {t('manualEntries.corrects')} <Summary summary={entry.corrects} city={city} />{' '}
           {entry.corrects.manualEntryId && (
-            <a
-              href={entryLinkOf(entry.corrects.manualEntryId)}
-              onClick={
-                seekOriginal &&
-                ((event) => {
-                  event.preventDefault();
-                  seekOriginal();
-                })
-              }
-            >
-              {t('manualEntries.openOriginal')}
-            </a>
+            <EntryLink
+              from={entry.id}
+              id={entry.corrects.manualEntryId}
+              textKey="manualEntries.openOriginal"
+              followed={followed}
+              follow={follow}
+            />
           )}
         </p>
       )}
@@ -531,9 +581,13 @@ function EntryItem({
             at: formatDateTime(entry.reversedBy.at, city.timeZone),
           })}{' '}
           {entry.reversedBy.manualEntryId && (
-            <a href={entryLinkOf(entry.reversedBy.manualEntryId)}>
-              {t('manualEntries.openReversal')}
-            </a>
+            <EntryLink
+              from={entry.id}
+              id={entry.reversedBy.manualEntryId}
+              textKey="manualEntries.openReversal"
+              followed={followed}
+              follow={follow}
+            />
           )}
         </p>
       )}

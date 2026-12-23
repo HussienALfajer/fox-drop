@@ -573,17 +573,34 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
   it('lists every manual entry, the first after a hundred more included (AP §9.10.7)', async () => {
     const owner = await admin(['OWN']);
     const captainId = await captain();
-    for (let count = 0; count < 101; count += 1) {
-      await owner.post(
-        '/v1/admin/manual-entries',
-        adjustment({
-          party: 'captain',
-          partyId: captainId,
-          account: 'captain.earnings',
-          amount: '100',
-        }),
-      );
+    const post = async (count: number) => {
+      for (let index = 0; index < count; index += 1) {
+        await owner.post(
+          '/v1/admin/manual-entries',
+          adjustment({
+            party: 'captain',
+            partyId: captainId,
+            account: 'captain.earnings',
+            amount: '100',
+          }),
+        );
+      }
+    };
+    await post(41);
+    // The newest 60 share one moment, so the first page ends inside it.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    try {
+      await post(60);
+    } finally {
+      vi.useRealTimers();
     }
+    // An older entry of another city, never listed here.
+    await sql.query(
+      `INSERT INTO cashdesk.manual_entries
+         (city_id, kind, party, party_id, journal_id, reason, admin_account_id, created_at)
+       VALUES ($1, 'adjustment', 'captain', $2, $3, 'مدينة أخرى', $4, now() - interval '1 year')`,
+      [randomUUID(), captainId, randomUUID(), owner.accountId],
+    );
     const pages: string[][] = [];
     let next: string | null = null;
     do {
@@ -604,8 +621,15 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
     expect(pages.flat()).toEqual(rows.map((row) => row.id));
     expect(pages.slice(0, -1).every((page) => page.length === MANUAL_ENTRIES_PAGE)).toBe(true);
 
-    const wrong = await owner.get(`/v1/admin/manual-entries?cityId=${azaz}&cursor=yesterday`);
-    expect(wrong.statusCode).toBe(400);
+    // Not a cursor, a year PostgreSQL has not, and a day no month has.
+    for (const cursor of [
+      'yesterday',
+      `0000-01-01T00:00:00.000Z_${randomUUID()}`,
+      `2026-02-30T00:00:00.000Z_${randomUUID()}`,
+    ]) {
+      const wrong = await owner.get(`/v1/admin/manual-entries?cityId=${azaz}&cursor=${cursor}`);
+      expect([cursor, wrong.statusCode]).toEqual([cursor, 400]);
+    }
   });
 
   it('finds a captain and a restaurant by name, a customer by number', async () => {

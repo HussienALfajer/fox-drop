@@ -87,13 +87,20 @@ class AdminManualEntriesDto extends createZodDto(
 const CURSOR =
   /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 
+// JavaScript takes 30 February as 2 March, and the year zero, which
+// PostgreSQL refuses.
+const isRealMoment = (text: string) => {
+  const moment = new Date(text);
+  return moment.getTime() > 0 && moment.toISOString() === text;
+};
+
 class AdminManualEntriesQueryDto extends createZodDto(
   z.object({
     cityId: z.uuid(),
     cursor: z
       .string()
       .regex(CURSOR)
-      .refine((cursor) => !Number.isNaN(Date.parse(cursor.split('_')[0]!)), 'a real moment')
+      .refine((cursor) => isRealMoment(cursor.split('_')[0]!), 'a real moment')
       .optional()
       .describe('The `next` of the page before; none for the first page.'),
   }),
