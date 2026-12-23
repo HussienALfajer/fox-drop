@@ -2,14 +2,14 @@
 
 The logo, the app icon and the logo's rules, from the owner's identity pack (V1.1, 2026-11-21). Every file is an SVG source: a PNG at any size is made from it where it is needed and is not kept here. The pack's boards and PNG files left the repository on 2026-12-23; Git history holds them.
 
-| File                                                   | What                                                                                                  |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `logo/lockups/lockup-<layout>-<script>.svg`            | The four lockups: horizontal and vertical, Arabic and Latin, for a light ground                       |
-| `logo/mark/mark-orange.svg`, `-blue`, `-ivory`         | The fox mark in one colour. The fox itself is transparent and shows what is behind it                 |
-| `logo/mark/mark-orange-on-ivory-drop.svg`              | The mark with a solid ivory fox, for a photo or a map                                                 |
-| `app-icon/svg/app-icon-white-fox-on-orange-square.svg` | The app icon. Each system cuts its own corners; the single-colour version is the same fox, recoloured |
+| File                                                   | What                                                                                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `logo/lockups/lockup-<layout>-<script>.svg`            | The four lockups: horizontal and vertical, Arabic and Latin, for a light ground                                                                              |
+| `logo/mark/mark-orange.svg`, `-blue`, `-ivory`         | The fox mark in one colour. The fox itself is transparent and shows what is behind it                                                                        |
+| `logo/mark/mark-<pin>-on-<fox>-drop.svg`               | The mark with a solid fox, for a photo or a map: `orange-on-ivory`, `blue-on-ivory` and `ivory-on-blue`. The first colour is the pin's, the second the fox's |
+| `app-icon/svg/app-icon-white-fox-on-orange-square.svg` | The app icon. Each system cuts its own corners; the single-colour version is the same fox, recoloured                                                        |
 
-The four mark files share one frame that touches the drawing, so one replaces another in place, and a width set on the file is the mark's own width.
+The six mark files share one frame that touches the drawing, so one replaces another in place, and a width set on the file is the mark's own width.
 
 ## The logo's rules
 
