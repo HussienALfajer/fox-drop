@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth.dart';
 import '../cart/cart.dart';
+import '../profile/profile.dart';
 import 'problems.dart';
 import 'quote.dart';
 
@@ -25,6 +26,33 @@ class ProblemTile extends ConsumerWidget {
 
   /// Off while a new quote is asked for.
   final bool enabled;
+
+  /// «أكمل بياناتك» (CU §5.3), then back here with a new quote. The router
+  /// opens it only for a profile it knows is missing, so the profile is read
+  /// again first: this problem shows when that read had failed.
+  Future<void> _completeDetails(BuildContext context, WidgetRef ref) async {
+    final from = GoRouterState.of(context).uri.toString();
+    final bool completed;
+    try {
+      completed =
+          (await ref.refresh(profileProvider.future))?.completed ?? false;
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).statusError)),
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    if (completed) return ref.invalidate(quoteProvider);
+    context.go(
+      Uri(
+        path: '/complete-profile',
+        queryParameters: {'from': from},
+      ).toString(),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,6 +82,10 @@ class ProblemTile extends ConsumerWidget {
       ProblemAction.retry => (
         l10n.customerRetry,
         () => ref.invalidate(quoteProvider),
+      ),
+      ProblemAction.completeDetails => (
+        l10n.customerDetailsComplete,
+        () => _completeDetails(context, ref),
       ),
       // CU Appendix C «Terms pending»: the quote is asked again once the
       // terms screen closes.

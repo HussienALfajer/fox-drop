@@ -197,6 +197,7 @@ class CustomerQuoteDto extends createZodDto(
             'one_order_at_a_time',
             'active_order_limit',
             'no_captain_nearby',
+            'details_missing',
             'terms_pending',
             'emergency_stop',
             'review_stop',

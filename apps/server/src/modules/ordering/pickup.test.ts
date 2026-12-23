@@ -22,6 +22,7 @@ import {
 } from '../identity/index.js';
 import { LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { PickupBooking } from './pickup-booking.js';
 import { SettingsService } from '../settings/index.js';
 
@@ -163,10 +164,12 @@ async function appSignIn(party: 'customer' | 'merchant' | 'captain', phone: stri
   expect(answer.statusCode).toBe(200);
   // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
   // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

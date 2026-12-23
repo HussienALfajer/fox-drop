@@ -158,11 +158,18 @@ async function signIn(party: 'customer' | 'merchant', phone: string) {
   expect(answer.statusCode).toBe(200);
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
   if (party === 'customer') {
+    // CU §5.3: a customer orders once «أكمل بياناتك» is saved.
     await app.inject({
-      method: 'POST',
-      url: '/v1/customer/terms/accept',
+      method: 'PUT',
+      url: '/v1/customer/profile',
       headers,
-      payload: { version: 1 },
+      payload: {
+        firstName: 'سامر',
+        lastName: null,
+        gender: 'male',
+        birthday: null,
+        acceptTerms: true,
+      },
     });
   } else {
     await app.inject({

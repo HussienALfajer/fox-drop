@@ -861,6 +861,90 @@ void main() {
     await app.done(tester);
   });
 
+  // CU §5.3, §10.6: the profile could not be read, so the router let the
+  // customer reach checkout, and the server refuses the order.
+  testWidgets('missing details open «أكمل بياناتك», then a new quote', (
+    tester,
+  ) async {
+    const missing = FakeAnswer(200, {
+      'completed': false,
+      'profile': null,
+      'phone': '+963944123456',
+    });
+    final app = await _checkout(
+      tester,
+      before: (app) => app.server.on('/v1/customer/profile', [
+        const FakeAnswer(503, {'error': 'unavailable'}),
+      ]),
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'details_missing', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    // As the customer opens it: pushed over the cart, over home.
+    final router = app.container.read(routerProvider)..go('/');
+    await tester.pumpAndSettle();
+    router.push('/cart');
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cart-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
+
+    // Still unread: checkout says so and stays.
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر الاتصال بالخادم'), findsOneWidget);
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+
+    app.server.on('/v1/customer/profile', [missing]);
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-first-name')), findsOneWidget);
+
+    app.server.on('/v1/customer/quote', [FakeAnswer(200, _quote())]);
+    app.completedProfile();
+    await tester.enterText(find.byKey(const Key('profile-first-name')), 'سارة');
+    await tester.tap(find.text('أنثى'));
+    await tester.tap(find.byKey(const Key('profile-terms')));
+    await tester.pump();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);
+    await app.done(tester);
+  });
+
+  testWidgets('details completed elsewhere only ask a new quote', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'details_missing', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    app.server.on('/v1/customer/quote', [FakeAnswer(200, _quote())]);
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+    await app.done(tester);
+  });
+
   // docs/domain/08, owner decision 2026-11-09: late cancellations stopped
   // ordering until support reviews the account; nothing to do in the app.
   testWidgets('a review stop refuses the order with no action', (tester) async {

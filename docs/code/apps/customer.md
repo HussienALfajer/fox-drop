@@ -41,7 +41,8 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **Ordering (customer, slice 1.14d; CU §7, §10):** the delivery point (`deliveryPointProvider`) comes from the phone through `positionSourceProvider` (`geolocator`; tests use a fake), a pin set on the map (`usePin`) or a saved address's pin, and lives while the app runs;
   the last request wins, and the checkout's chosen address is the point's `addressId` (null for the point as an unsaved address).
   Sign-in from checkout and «أكمل بياناتك» use `context.go`, so the router's redirect sees them;
-  «تأكيد الطلب» reads the profile first and never sends without a completed one.
+  «تأكيد الطلب» reads the profile first and never sends without a completed one;
+  the server refuses such an order too (`details_missing`), which checkout and the cart show when the profile could not be read, with «إكمال البيانات»: it reads the profile again and opens the details, or only asks a new quote when they were saved meanwhile.
   The cart is the only state kept on the device (`DeviceStore`, 24 hours), with each line's `unitPrice` as the quote's `knownUnitPrice`;
   «موافق» on a new price updates it;
   the order's code (CU §10.4, slice 2.21c) is kept in the cart (`Cart.code`, set by «تطبيق», cleared by «إزالة», dropped by a new cart) and sent with every quote and the order command, and the quote names it (`promoCode`) only while it applies;

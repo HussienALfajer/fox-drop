@@ -47952,6 +47952,7 @@
                     "one_order_at_a_time",
                     "active_order_limit",
                     "no_captain_nearby",
+                    "details_missing",
                     "terms_pending",
                     "emergency_stop",
                     "review_stop",
@@ -51478,7 +51479,7 @@
                   "type": "object",
                   "properties": {
                     "firstName": {
-                      "description": "Null while the customer has not completed the account (CU §5.3).",
+                      "description": "Null for an order placed before the details were required (CU §5.3).",
                       "type": [
                         "string",
                         "null"
@@ -52575,7 +52576,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
@@ -53473,7 +53474,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
