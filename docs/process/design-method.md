@@ -16,8 +16,10 @@ How the look of the three Flutter apps, the admin panel and the owner portal is 
 
 ## 2. The steps
 
-1. **Direction, once.** From the designs the owner likes and the [identity](../brand/README.md), draw three directions on the same three customer screens: home, the restaurant page and the order status. The owner picks one (done on 2026-12-23: an orange, blue and ivory palette with every colour named by role, by day and by night; the final drawing waits for the approval). It is then tried on one screen each of the captain app, the restaurant app and the panel before it is settled. Until then no component is built.
-2. **Foundation.** One tokens file (colours, type, spacing, radii, shadows, motion), named by role and generated into the Flutter theme and the web's CSS variables; the basic components the chosen screens really use, in `packages/core_ui`; Widgetbook. The apps move from the framework's Material library (deprecated in Flutter 3.50) to the `material_ui` package before the first component is built.
+1. **Direction, once.** From the designs the owner likes and the [identity](../brand/README.md), draw three directions on the same three customer screens: home, the restaurant page and the order status. The owner picks one (done on 2026-12-23: an orange, blue and ivory palette with every colour named by role, by day and by night).
+   - **What is approved** (owner, 2026-12-24): the values of the final drawing only, which are its colours, type, spaces, corners, lines and motion, with the shadow, the sizes and the usage rules that go with them. Its components and screens are examples of the values at work, not approved shapes, and no prototype code enters the repository.
+   - **What comes next:** the values are tried on one screen each of the captain app, the restaurant app and the panel, and may still change there, before they are settled. Until then no component is built, and the values stay in the prototype's own `tokens.json`, outside Git.
+2. **Foundation: the values alone** (owner, 2026-12-24). One tokens file (colours, type, spacing, radii, lines, shadows, sizes, motion), named by role and generated into the Flutter theme and the web's CSS variables. A component is built later, with the first screen that needs it and in the shape the owner approves on that screen (§3); the first one brings Widgetbook and the check of §5. The apps move from the framework's Material library (deprecated in Flutter 3.50) to the `material_ui` package before the first component is built.
 3. **The customer's order path, screen by screen** (§3), in the customer app.
 4. **In parallel:** the rest of the customer app, the captain app, the restaurant app and the panel with the portal. One session at a time changes `core_ui` and the tokens. The web apps share the tokens and the rules, not the Flutter widgets.
 
@@ -53,7 +55,7 @@ Before a new component, in this order: use an existing one, set its properties, 
 - A component of `core_ui` has its Widgetbook page and one golden test per state. Only components have golden tests; screens have none.
 - It is used in a real screen that the owner has approved on a phone.
 
-The foundation step adds a check to `pnpm verify` that refuses raw colours, sizes and text styles in `core_ui` and in the screens already designed.
+The first component adds a check to `pnpm verify` that refuses raw colours, sizes and text styles in `core_ui` and in the screens already designed.
 
 ## 6. Changing the look
 
