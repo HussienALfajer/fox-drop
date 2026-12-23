@@ -1,4 +1,5 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:dio/dio.dart';
@@ -11,14 +12,17 @@ import '../joining/texts.dart';
 import '../support/report_photo.dart';
 
 /// CA §12.3–12.4 (slice 2.35a): the captain's contract, kit and deposit,
-/// read on opening «العقد والعدة» and on a contract phase push.
+/// read on opening «العقد والعدة» and on a contract phase push. Home asks it
+/// for the welcome tour and shows no failure, so a failed read is read again.
 final contractProvider = FutureProvider.autoDispose<CaptainContractDtoOutput>(
-  (ref) async =>
-      (await ref
-              .watch(coreApiProvider)
-              .getCaptainApi()
-              .captainContractContract())
-          .data!,
+  (ref) => ref.readAgainOnFailure(
+    () async =>
+        (await ref
+                .watch(coreApiProvider)
+                .getCaptainApi()
+                .captainContractContract())
+            .data!,
+  ),
 );
 
 String phaseText(
@@ -100,13 +104,17 @@ List<String> documentBanners(
 class CaptainDocumentsController extends AsyncNotifier<List<CaptainDocument>> {
   CaptainApi get _api => ref.read(coreApiProvider).getCaptainApi();
 
+  // Kept for the app's life, and home's banner shows no failure: a failed
+  // read is read again.
   @override
-  Future<List<CaptainDocument>> build() async => documentsOf(
-    (await ref
-            .watch(coreApiProvider)
-            .getCaptainApi()
-            .captainDocumentsDocuments())
-        .data!,
+  Future<List<CaptainDocument>> build() => ref.readAgainOnFailure(
+    () async => documentsOf(
+      (await ref
+              .watch(coreApiProvider)
+              .getCaptainApi()
+              .captainDocumentsDocuments())
+          .data!,
+    ),
   );
 
   /// Throws an [ApplicationRefusal], as the application's documents.

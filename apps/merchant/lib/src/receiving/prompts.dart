@@ -41,7 +41,9 @@ final deviceCheckPromptProvider = Provider<void>((ref) {
 
 /// RA §4.7: the red bar on every screen while the restaurant's connection is
 /// down: «لا يوجد اتصال بالإنترنت — لن تصلك الطلبات الجديدة حتى يعود
-/// الاتصال». Its colour comes with the design.
+/// الاتصال». Also while the session's details fail to come at the start: the
+/// board waits for them, so no order arrives. Its colour comes with the
+/// design.
 class OfflineFrame extends ConsumerWidget {
   const OfflineFrame({super.key, required this.child});
 
@@ -49,13 +51,16 @@ class OfflineFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final notStarted = ref.watch(
+      merchantSessionProvider.select((s) => s.hasError && s.value == null),
+    );
     final offline = ref.watch(
       boardProvider.select((board) {
         final state = board.value;
         return state != null && !state.live;
       }),
     );
-    if (!offline) return child;
+    if (!offline && !notStarted) return child;
     return Column(
       children: [
         Material(

@@ -20,11 +20,13 @@ Future<void> main() async {
   // Push on the Firebase app App Check started (packages/core_push/CLAUDE.md).
   final push = startPush(background: ringOffer);
   runApp(
-    ProviderScope(
-      overrides: [
-        captainAuth.appCheck.overrideWithValue(appCheck),
-        pushProvider.overrideWithValue(push),
-      ],
+    UncontrolledProviderScope(
+      container: appContainer(
+        overrides: [
+          captainAuth.appCheck.overrideWithValue(appCheck),
+          pushProvider.overrideWithValue(push),
+        ],
+      ),
       child: const CaptainApp(),
     ),
   );

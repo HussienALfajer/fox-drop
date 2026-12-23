@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,12 +19,12 @@ const peakRefresh = Duration(minutes: 5);
 
 /// CA §12.5 (AP §9.12.5, D15): `GET /v1/captain/peak-bonus`, the windows in
 /// force while the bonus is on and those running now, read again when a
-/// running window ends and every [peakRefresh].
+/// running window ends and every [peakRefresh]; sooner after a failed read,
+/// which home does not show.
 final peakBonusProvider = FutureProvider.autoDispose<PeakBonus>((ref) async {
-  final answer = await ref
-      .read(coreApiProvider)
-      .getCaptainApi()
-      .captainPeakBonusPeakBonus();
+  final answer = await ref.readAgainOnFailure(
+    () => ref.read(coreApiProvider).getCaptainApi().captainPeakBonusPeakBonus(),
+  );
   final bonus = answer.data!;
   final clock = ref.read(serverClockProvider);
   var wait = peakRefresh;

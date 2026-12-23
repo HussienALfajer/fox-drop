@@ -18,6 +18,7 @@ import 'package:captain/src/work/commands.dart';
 import 'package:captain/src/work/location.dart';
 import 'package:captain/src/work/route.dart';
 import 'package:core_alerts/testing.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_maps/core_maps.dart';
 import 'package:core_push/testing.dart';
@@ -770,7 +771,7 @@ class TestApp {
         }),
       ]);
     }
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -815,15 +816,11 @@ class TestApp {
         }),
         photoCheckerProvider.overrideWithValue((photo) async => photoQuality),
       ],
-      retry: (retryCount, error) => null,
     );
     container.read(commandsProvider.notifier).backoff = (_) =>
         const Duration(milliseconds: 10);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const CaptainApp(),
-      ),
+      TestScope(container: container, child: const CaptainApp()),
     );
     await settle(tester);
   }
@@ -861,7 +858,6 @@ class TestApp {
   /// before Flutter checks for pending timers.
   Future<void> done(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    container.dispose();
     await tester.pump(const Duration(seconds: 1));
   }
 }

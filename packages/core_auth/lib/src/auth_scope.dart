@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'app_check.dart';
 import 'auth_party.dart';
+import 'reads.dart';
 import 'session.dart';
 import 'sign_in.dart';
 
@@ -83,9 +84,10 @@ class AuthScope {
         () => SignInController(this),
       );
 
-  /// The support numbers (AP §9.13 contact info).
+  /// The support numbers (AP §9.13 contact info). The screens show no number
+  /// while the read fails, so it is read again.
   late final contact = FutureProvider.autoDispose<SupportContact>(
-    (ref) => ref.watch(party).contact(),
+    (ref) => ref.readAgainOnFailure(() => ref.watch(party).contact()),
   );
 
   /// The interceptor for the app's client [dio], which must be another client

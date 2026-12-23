@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_maps/core_maps.dart';
 import 'package:core_push/testing.dart';
@@ -204,7 +205,7 @@ class TestApp {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -233,29 +234,16 @@ class TestApp {
         }),
         ...overrides,
       ],
-      retry: (retryCount, error) => null,
     );
-    addTearDown(() {
-      if (!_done) container.dispose();
-    });
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const CustomerApp(),
-      ),
+      TestScope(container: container, child: const CustomerApp()),
     );
     await tester.pumpAndSettle();
   }
 
   /// Ends the app inside the test, so live order screens stop their polling
   /// before Flutter checks for pending timers.
-  Future<void> done(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    container.dispose();
-    _done = true;
-  }
-
-  bool _done = false;
+  Future<void> done(WidgetTester tester) => tester.pumpWidget(const SizedBox());
 
   /// The JSON body of the only request to [path].
   Map<String, dynamic> bodyOf(String path, {int index = 0}) {

@@ -2,6 +2,7 @@ import 'package:core_alerts/testing.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
@@ -66,7 +67,7 @@ class _App {
       ..on('/v1/merchant/platform', [
         const FakeAnswer(200, {'updateNeed': 'none', 'maintenance': false}),
       ]);
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -100,7 +101,6 @@ class _App {
           ServerClock(deviceNow: () => _now),
         ),
       ],
-      retry: (retryCount, error) => null,
     );
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
