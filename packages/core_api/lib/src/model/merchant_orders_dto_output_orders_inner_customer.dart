@@ -11,7 +11,7 @@ part 'merchant_orders_dto_output_orders_inner_customer.g.dart';
 /// Never the phone number, the last name or the full address (RA §8.4).
 ///
 /// Properties:
-/// * [firstName] - Null while the customer has not completed the account (CU §5.3).
+/// * [firstName] - Null for an order placed before the details were required (CU §5.3).
 /// * [neighbourhood]
 @BuiltValue()
 abstract class MerchantOrdersDtoOutputOrdersInnerCustomer
@@ -20,7 +20,7 @@ abstract class MerchantOrdersDtoOutputOrdersInnerCustomer
           MerchantOrdersDtoOutputOrdersInnerCustomer,
           MerchantOrdersDtoOutputOrdersInnerCustomerBuilder
         > {
-  /// Null while the customer has not completed the account (CU §5.3).
+  /// Null for an order placed before the details were required (CU §5.3).
   @BuiltValueField(wireName: r'firstName')
   String? get firstName;
 

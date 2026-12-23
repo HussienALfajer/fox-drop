@@ -887,6 +887,14 @@ void main() {
         ),
       ],
     );
+    // As the customer opens it: pushed over the cart, over home.
+    final router = app.container.read(routerProvider)..go('/');
+    await tester.pumpAndSettle();
+    router.push('/cart');
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cart-continue')));
+    await tester.pumpAndSettle();
     expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
 
     // Still unread: checkout says so and stays.

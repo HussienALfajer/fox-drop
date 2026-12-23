@@ -164,6 +164,9 @@ async function signedIn({ details = true } = {}): Promise<Record<string, string>
   return headers;
 }
 
+const accountOf = (headers: Record<string, string>): string =>
+  JSON.parse(Buffer.from(headers.authorization!.split('.')[1]!, 'base64url').toString()).sub;
+
 const unsaved = {
   location: centre,
   street: 'شارع السوق، بناء 4',
@@ -408,11 +411,9 @@ describe('the active-order limits (D23, RA §7.4)', () => {
   it('waits for the customer terms in force (CU §4.7)', async () => {
     // Details saved under an earlier version: a later one is accepted on its own.
     const headers = await signedIn({ details: false });
-    const token = headers.authorization!.split('.')[1]!;
-    const { sub } = JSON.parse(Buffer.from(token, 'base64url').toString());
     await sql.query(
       "INSERT INTO customers.profiles (account_id, first_name, gender, terms_accepted_at) VALUES ($1, 'سامر', 'male', now())",
-      [sub],
+      [accountOf(headers)],
     );
     const blocked = await place(headers);
     expect(blocked.statusCode).toBe(409);
@@ -791,14 +792,21 @@ describe("the order's reads, for the screens and the polling fallback (CU §4.3,
     });
     expect(saved.statusCode).toBe(200);
     const first = (await place(completed, { restaurantId: own, lines })).json().order;
-    const second = (await place(await signedIn(), { restaurantId: own, lines })).json().order;
+    const nameless = await signedIn();
+    const second = (await place(nameless, { restaurantId: own, lines })).json().order;
+    // As an order placed before the details were required (CU §5.3): its account
+    // has no profile. The application role may not delete one, so it moves away.
+    await sql.query(
+      'UPDATE customers.profiles SET account_id = gen_random_uuid() WHERE account_id = $1',
+      [accountOf(nameless)],
+    );
     const elsewhere = (await place(await signedIn())).json().order;
 
     const board = await app.inject({ method: 'GET', url: '/v1/merchant/orders', headers: cook });
     expect(board.statusCode).toBe(200);
     const { orders } = board.json();
     expect(orders.map((each: { id: string }) => each.id)).toEqual([first.id, second.id]);
-    expect(orders[1].customer).toEqual({ firstName: 'سامر', neighbourhood: 'المركز' });
+    expect(orders[1].customer).toEqual({ firstName: null, neighbourhood: 'المركز' });
     expect(orders[0]).toEqual({
       id: first.id,
       number: first.number,

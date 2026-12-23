@@ -14715,7 +14715,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };
@@ -14983,7 +14983,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };
@@ -15196,7 +15196,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };

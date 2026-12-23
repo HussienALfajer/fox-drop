@@ -51469,7 +51469,7 @@
                   "type": "object",
                   "properties": {
                     "firstName": {
-                      "description": "Null while the customer has not completed the account (CU §5.3).",
+                      "description": "Null for an order placed before the details were required (CU §5.3).",
                       "type": [
                         "string",
                         "null"
@@ -52566,7 +52566,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
@@ -53464,7 +53464,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
