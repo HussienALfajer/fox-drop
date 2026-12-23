@@ -831,9 +831,10 @@ class TestApp {
     await settle(tester);
   }
 
-  /// Lets the answers arrive; the home's one-second tick never settles.
+  /// Lets the answers arrive and the opened screen's transition (450 ms) end;
+  /// the home's one-second tick never settles.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }

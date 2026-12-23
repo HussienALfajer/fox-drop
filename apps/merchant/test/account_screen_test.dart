@@ -17,7 +17,10 @@ Future<void> _pump(WidgetTester tester, FakeServer server) async {
       child: const MaterialApp(
         locale: Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         home: AccountScreen(),
       ),
     ),

@@ -155,6 +155,8 @@ void main() {
 
       // Asked on the next open, over the board.
       expect(find.text('شروط الشراكة 2'), findsOneWidget);
+      // Material's own labels are Arabic (AP §4.7).
+      expect(find.byTooltip('رجوع'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(BoardScreen), findsOneWidget);

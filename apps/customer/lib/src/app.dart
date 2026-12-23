@@ -43,7 +43,12 @@ class CustomerApp extends ConsumerWidget {
           AppLocalizations.of(context).customerAppName,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Not AppLocalizations.localizationsDelegates: it lists the framework's
+      // Material delegate, which material_ui's widgets do not read.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     );
   }
 }

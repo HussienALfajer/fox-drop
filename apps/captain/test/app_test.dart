@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:captain/src/api.dart';
 import 'package:captain/src/auth.dart';
 import 'package:captain/src/joining/welcome_screen.dart';
@@ -56,6 +58,17 @@ void main() {
     await app.settle(tester);
 
     expect(find.text('الصفحة غير موجودة'), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('Material’s own labels are Arabic (AP §4.7)', (tester) async {
+    final app = TestApp();
+    app.work(availability: [availabilityJson()]);
+    await app.pump(tester);
+    unawaited(app.container.read(routerProvider).push('/faq'));
+    await app.settle(tester);
+
+    expect(find.byTooltip('رجوع'), findsOneWidget);
     await app.done(tester);
   });
 

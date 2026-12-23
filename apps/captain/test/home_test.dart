@@ -192,6 +192,9 @@ void main() {
     );
     await app.pump(tester);
     await app.live(tester);
+    // The ring starts and stops at a second's check.
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.ringer.ringing, isTrue);
 
     // Accept: the order becomes the active one, step 1.
     app.server.on('/v1/captain/offers/$offerId/accept', [
@@ -206,6 +209,7 @@ void main() {
     final accept = app.server.to('/v1/captain/offers/$offerId/accept').single;
     expect(accept.headers['Idempotency-Key'], isNotEmpty);
     expect(find.text('عرض جديد'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
     expect(app.ringer.ringing, isFalse);
     expect(find.text('الخطوة 1 من 4: إلى المطعم'), findsOneWidget);
     expect(find.text('الطلب #10423 · الأصناف: 2'), findsOneWidget);
