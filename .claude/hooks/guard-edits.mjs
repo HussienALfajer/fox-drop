@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse (Edit|Write|MultiEdit|NotebookEdit): refuses edits to generated files, the
-// read-only archives, merged migrations and the slice's locked tests (lib/policy.mjs).
+// read-only archives, merged migrations and the slice's locked tests (lib/policy.mjs), and asks
+// the owner before an edit outside the project folder.
 // Fails closed: any unexpected error blocks the call, a broken import included (the modules load
 // inside the try).
 import { existsSync, readFileSync } from 'node:fs';
@@ -8,11 +9,26 @@ import { dirname, join, resolve } from 'node:path';
 
 try {
   const { block, git, projectDir, readEvent } = await import('./lib/io.mjs');
-  const { checkEdit, toRepoPath } = await import('./lib/policy.mjs');
+  const { checkEdit, isOutside, toRepoPath } = await import('./lib/policy.mjs');
   const event = await readEvent({ failClosed: true });
   const input = event.tool_input ?? {};
   const filePath = input.file_path ?? input.notebook_path;
   if (!filePath) process.exit(0);
+
+  // Outside the project folder the owner decides, file by file (workflow §10).
+  const project = process.env.CLAUDE_PROJECT_DIR || projectDir(event);
+  if (isOutside(resolve(event.cwd ?? '.', filePath), resolve(project))) {
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'ask',
+          permissionDecisionReason: `هذا الملف خارج مجلد المشروع: ${filePath}`,
+        },
+      }),
+    );
+    process.exit(0);
+  }
 
   // The checkout the file is in (a worktree under .claude/worktrees/ is its own root).
   const root = projectDir(event, dirname(resolve(event.cwd ?? '.', filePath)));

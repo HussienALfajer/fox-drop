@@ -20,6 +20,11 @@ export function toRepoPath(filePath, projectDir) {
   return rel.replace(/^\.\//, '');
 }
 
+/** Whether an absolute path lies outside the project folder: such an edit asks the owner first. */
+export function isOutside(filePath, projectDir) {
+  return /^(?:[a-z]:)?\//i.test(toRepoPath(filePath, projectDir));
+}
+
 // Secret files (.env, keys, signing files) are not guarded: the owner allows Claude to read and
 // edit them (docs/process/development-workflow.md §10). `.gitignore` keeps them out of git; the
 // CI secret scan catches a secret only after its push, which in this public repository has

@@ -31,7 +31,10 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - **Clients:** API clients are generated from the OpenAPI document, never written by hand (E6). No secret ships inside an app or a web bundle (E7).
 - **Arabic, right to left:** every user-facing string lives in translation files; layouts use start and end, never left and right; Western digits (AP §4.7).
 - **Public repository:** no secrets, keys, signing files, `google-services.json`, `GoogleService-Info.plist` or real personal data. `.env.example` holds fake values only.
-- **Private research:** the BeeOrder research stays outside this repository.
+- **Private research** (BeeOrder) stays outside this repository.
+- **Only this folder:** write or delete nothing outside the project folder, and take no design or decision from outside it, unless the owner said yes first (workflow §10).
+- **Figma:** never open it, by any tool, unless the owner asks.
+- **The deleted design system** is never looked up, in Git history or anywhere else.
 - A rule a machine can check belongs in a test, a lint rule or a hook, not in prose.
 
 ## How to work
@@ -43,8 +46,6 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Show evidence: the command and its result. A task is done when its checks pass, not when the code is written.
 - Checks are sized to the change (workflow §5); a new or changed screen, page, image or PDF gets the `critic` agent before it is shown as finished (workflow §6); a turn never ends asking to start a step inside the task already asked for (workflow §9).
 - Fix root causes. Never silence a failing test, a type error or a lint rule. A flaky test is fixed at its cause: no retries, sleeps or skips. After three failed attempts at the same check, stop and ask the owner.
-- Send independent tool calls together in one message; change a file with Edit, never a rewrite; Grep a log, never read it whole; wide searches go to `Explore`.
-- A bug found after a merge becomes a `REVIEW.md` item or a test in its fix's pull request.
 - One commit and one push per green checkpoint, nothing pushed known to fail, a draft pull request until the slice is done (workflow §6); keep "Stopped at" current.
 - Stop and ask the owner about: scope, business rules, open items, a feature's split into pull requests, destructive or non-backward-compatible migrations, production deploys, and anything that touches real money or real users.
 
@@ -59,9 +60,8 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Secret files (`.env*`, keys) are readable and editable; never commit them.
 - Edits are refused for generated files (`packages/core_api/lib/`, the OpenAPI document and its TypeScript types, `generated/` folders, `*.g.dart`, lockfiles, Drizzle's `migrations/meta/`), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`).
 - Shell writes into `apps/`, `packages/`, `scripts/`, `infra/` and `.claude/` are refused: use Edit or Write so the format hook runs. It reads only the command text: no `cd apps && echo > x`, `cp` or `node -e` writes.
-- `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused, and so are commands that cannot be undone (`git reset --hard`, `git clean`, Docker volumes; workflow §10). `ssh`, by its plain name, asks the owner.
-- On stop, the files the session edited must pass Prettier, `dart format` and ESLint (never tests), unless `.claude/state/red-phase` exists.
-- At session end, uncommitted work is reported.
+- `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused, and so are commands that cannot be undone (`git reset --hard`, `git clean`, Docker volumes; workflow §10). `ssh`, by its plain name, and an edit outside the project ask the owner.
+- On stop, the files the session edited must pass Prettier, `dart format` and ESLint, unless `.claude/state/red-phase` exists.
 
 ## Language
 

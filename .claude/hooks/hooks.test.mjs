@@ -569,6 +569,25 @@ describe('the guard scripts', () => {
     assert.match(edit.stderr, /generated/);
   });
 
+  it('ask the owner before an edit outside the project folder, and only there', () => {
+    const root = path.join(scratch, 'project');
+    mkdirSync(root, { recursive: true });
+    const edit = (file) =>
+      runScript(
+        'guard-edits.mjs',
+        { tool_name: 'Write', cwd: root, tool_input: { file_path: file } },
+        { CLAUDE_PROJECT_DIR: root },
+      );
+    // a sibling whose name only starts like the project's is outside too
+    for (const file of [path.join(scratch, 'x.md'), `${root}-old/x.md`, '../x.md']) {
+      const { status, stdout } = edit(file);
+      assert.equal(status, 0, file);
+      assert.equal(JSON.parse(stdout).hookSpecificOutput.permissionDecision, 'ask', file);
+    }
+    for (const file of [path.join(root, 'docs/x.md'), 'docs/x.md'])
+      assert.equal(edit(file).stdout, '', file);
+  });
+
   it('read the locked tests from .claude/state', () => {
     const root = path.join(scratch, 'locked');
     mkdirSync(path.join(root, '.claude', 'state'), { recursive: true });
