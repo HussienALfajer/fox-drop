@@ -4,6 +4,7 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Waiting for the owner
 
+- **The typeface's licence** (design method, 2026-12-23): nothing in the repository shows that the licence of CoFo Sans Pro and its Arabic edition allows shipping the font files inside mobile apps. The owner confirms it before the visual direction is settled; otherwise another Arabic typeface is chosen with the direction.
 - **Small product choices** (2026-12-02): whether the captain pushes #12 (cancelled before acceptance) and #21 (bonus) are sent or dropped from CA §14; and, in the panel, what the sign-in shows about remaining backup codes, a forced versus a disabled sign-out, whether a phone re-reveal is logged once per session, who sees restaurant phones, and whether FIN gets the shortfall alert's order (AP §6.2).
 - **Wordings we wrote** (marked "to confirm with the owner" in `packages/core_l10n/lib/src/arb/app_ar.arb`, `apps/server/src/modules/content/notification-templates.ts`, `ordering/outcome.ts` and their `docs/code` notes): the captain's welcome tour and profile, journal and receipt labels, push texts. Each is reviewed with the screen that shows it.
 
