@@ -667,7 +667,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 - **The owners' money lines (RA §8.4, §12.1, R10; slice 2.19d; `owner-money.ts`):** the board's orders carry `owner` for an owner's session only (null for a cashier, and on a cancelled or rejected order): `testOrder` («طلب تجريبي — لا عمولة», no commission, AP §9.6.3), else `commissionBp` (the order's, kept at placing), `commission` and `merchantNet`.
   `ownerMoney` is the pure rule: before the pickup the commission on the current items value (`commission`, half up);
   after it, on the pickup's items value less the restaurant's own edits' commission cuts, and the net less their charges (`frozenAtPickup`, as the edit preview), so an edit another party bore leaves the restaurant its pickup net.
-  An outcome another party bears gives the lower fee of the restaurant's own edits back (`feeCuts.restaurant`, as `outcomeEntries` posts it), so the net is what the ledger left it.
+  An outcome another party bears gives the lower fee of the restaurant's own edits back (`feeCuts.restaurant`, as `outcomeEntries` posts it), so the net is what the ledger leaves it; with an amount to collect it shows from the outcome's setting, before the collection posts it.
   `OrderView` gives `commissionBp`, `testOrder`, `discountMerchant` and `discountOnDelivery`.
   The board's own `testOrder` (every user, slice 2.30b) gives the badge «طلب تجريبي» (RA §8.16).
   A restaurant-funded code (RA S18, slice 2.21b) is `discountShare` with `discountOnDelivery`, its item part lowering the commission's base, and the net is after it.

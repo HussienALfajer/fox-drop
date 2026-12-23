@@ -324,12 +324,18 @@ describe('POST /v1/admin/orders/{orderId}/outcome (AP §9.3.2, §8.9)', () => {
 
 // RA §8.4, AP §8.9: «صافيك من الطلب» after an outcome is what the restaurant
 // really keeps: the cash of the pickup and what the order moved on its account.
-describe('the owner’s net after a fee cut the restaurant bore and an outcome it does not bear', () => {
+// An edit it bore lowers the fee by 3000, and with one item left takes 12000 of
+// the 24000 off too. The outcome gives the 3000 back, never the removed item,
+// and with the restaurant responsible nothing is left.
+describe('the owner’s net after an edit the restaurant bore and an outcome', () => {
   it.each([
-    { outcome: 'failed_other', responsible: 'platform' },
-    { outcome: 'damaged', responsible: 'captain' },
-    { outcome: 'fake', responsible: 'customer' },
-  ])('is what the ledger leaves it: $outcome, $responsible', async (choice) => {
+    { outcome: 'failed_other', responsible: 'platform', quantity: 2, net: 20_400n },
+    { outcome: 'damaged', responsible: 'captain', quantity: 2, net: 20_400n },
+    { outcome: 'fake', responsible: 'customer', quantity: 2, net: 20_400n },
+    { outcome: 'failed_other', responsible: 'platform', quantity: 1, net: 10_200n },
+    { outcome: 'failed_other', responsible: 'restaurant', quantity: 2, net: 0n },
+  ])('is what the ledger leaves it: $outcome, $responsible, $quantity left', async (given) => {
+    const { quantity, net, ...choice } = given;
     const phone = phoneNumber();
     await app
       .get(MerchantAccountsService)
@@ -338,7 +344,7 @@ describe('the owner’s net after a fee cut the restaurant bore and an outcome i
     const before = await balances();
     const order = await pickedUpOrder();
     const lowerFee = {
-      keep: [{ position: 0, quantity: 2 }],
+      keep: [{ position: 0, quantity }],
       add: [],
       deliveryFee: '1000',
       extraPrepMin: null,
@@ -354,16 +360,14 @@ describe('the owner’s net after a fee cut the restaurant bore and an outcome i
         })
       ).statusCode,
     ).toBe(200);
-    // The outcome gives the 3000 of the fee back, so only the commission of
-    // 3600 stays on the account.
     const moved = moneyMoved(before, await balances());
-    expect(moved).toMatchObject({ clearing: 0n, restaurant: -3_600n });
+    expect(moved).toMatchObject({ clearing: 0n, restaurant: net - 24_000n });
     const seen = await app.inject({
       method: 'GET',
       url: `/v1/merchant/orders/${order.order.id}`,
       headers: owners,
     });
-    expect(seen.json().order.owner.merchantNet).toBe((24_000n + moved.restaurant!).toString());
+    expect(seen.json().order.owner.merchantNet).toBe(net.toString());
   });
 });
 
