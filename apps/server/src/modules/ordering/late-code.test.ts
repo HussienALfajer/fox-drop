@@ -20,6 +20,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { type LateCodeJob, OrderTimers } from './order-timers.js';
 
 // AP §8.3, §6.4, docs/domain/03, CU §11.6, §14 #15 (slice 2.22c): an order
@@ -147,12 +148,7 @@ async function appSignIn(party: 'customer' | 'merchant', phone: string) {
   });
   expect(answer.statusCode).toBe(200);
   if (party === 'customer') {
-    await app.inject({
-      method: 'POST',
-      url: `/v1/${party}/terms/accept`,
-      headers: { authorization: `Bearer ${answer.json().accessToken}` },
-      payload: { version: 1 },
-    });
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
   }
   return { authorization: `Bearer ${answer.json().accessToken}` };
 }

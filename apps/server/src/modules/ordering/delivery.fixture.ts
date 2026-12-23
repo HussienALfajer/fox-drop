@@ -22,6 +22,7 @@ import {
 import { type AccountPurpose, LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService, type Vehicle, vehicles } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 
 // The setup and helpers of delivery.test.ts and deliver.test.ts: one file each,
 // so a test run spreads them across its workers. Each test file that imports
@@ -174,10 +175,12 @@ export async function appSignIn(party: 'customer' | 'merchant' | 'captain', phon
   expect(answer.statusCode).toBe(200);
   // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
   // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

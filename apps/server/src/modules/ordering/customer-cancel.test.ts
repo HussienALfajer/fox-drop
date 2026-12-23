@@ -18,6 +18,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { OrderTimers } from './order-timers.js';
 
 // CU §11.4, §11.9; RA §8.3: the customer cancels their own order while the
@@ -152,17 +153,8 @@ async function signedIn(
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
-  // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
-    await app.inject({
-      method: 'POST',
-      url: `/v1/${party}/terms/accept`,
-      headers: { authorization: `Bearer ${answer.json().accessToken}` },
-      payload: { version: 1 },
-    });
-  }
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
+  if (party === 'customer') await completeDetails(app, headers);
   if (party === 'merchant') {
     const named = await app.inject({
       method: 'PUT',

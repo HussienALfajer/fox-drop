@@ -17,6 +17,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 
 // Placing the order (CU §10.7; AP §8.1, §8.4, §8.6, §4.8; RA §7.4; D23),
 // served by the API app on a fresh database. TRY is the base with a 5 TRY
@@ -148,7 +149,7 @@ afterAll(async () => {
 });
 
 // A new customer, signed in: the headers of its calls.
-async function signedIn({ acceptTerms = true } = {}): Promise<Record<string, string>> {
+async function signedIn({ details = true } = {}): Promise<Record<string, string>> {
   const phone = `+9639${randomInt(100_000_000).toString().padStart(8, '0')}`;
   const deviceId = randomUUID();
   await app.inject({ method: 'POST', url: '/v1/customer/auth/code', payload: { phone, deviceId } });
@@ -159,16 +160,7 @@ async function signedIn({ acceptTerms = true } = {}): Promise<Record<string, str
     payload: { phone, deviceId, code },
   });
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
-  // CU §4.7: a customer orders once the terms in force (the seeded version 1)
-  // are accepted.
-  if (acceptTerms) {
-    await app.inject({
-      method: 'POST',
-      url: '/v1/customer/terms/accept',
-      headers,
-      payload: { version: 1 },
-    });
-  }
+  if (details) await completeDetails(app, headers);
   return headers;
 }
 
@@ -221,6 +213,9 @@ async function place(
     },
   });
 }
+
+const problemCodes = (refused: Awaited<ReturnType<typeof place>>): string[] =>
+  refused.json().quote.problems.map((problem: { code: string }) => problem.code);
 
 // An order leaves the restaurant's and the customer's active orders.
 const end = (orderId: string) =>
@@ -411,12 +406,17 @@ describe('the active-order limits (D23, RA §7.4)', () => {
   });
 
   it('waits for the customer terms in force (CU §4.7)', async () => {
-    const headers = await signedIn({ acceptTerms: false });
+    // Details saved under an earlier version: a later one is accepted on its own.
+    const headers = await signedIn({ details: false });
+    const token = headers.authorization!.split('.')[1]!;
+    const { sub } = JSON.parse(Buffer.from(token, 'base64url').toString());
+    await sql.query(
+      "INSERT INTO customers.profiles (account_id, first_name, gender, terms_accepted_at) VALUES ($1, 'سامر', 'male', now())",
+      [sub],
+    );
     const blocked = await place(headers);
     expect(blocked.statusCode).toBe(409);
-    expect(blocked.json().quote.problems).toContainEqual(
-      expect.objectContaining({ code: 'terms_pending' }),
-    );
+    expect(problemCodes(blocked)).toEqual(['terms_pending']);
     // A guest browses and sees the quote without it.
     expect((await quoteOf()).problems).toEqual([]);
     await app.inject({
@@ -561,12 +561,28 @@ describe('«أكمل بياناتك» before the first order (CU §5.3)', () => 
   // The terms have a route of their own (CU §4.7), so accepting them does not
   // mean the details were completed: the app asks for both on one screen.
   it('refuses an order while the first name and the gender are missing', async () => {
-    const headers = await signedIn();
-    const profile = await app.inject({ method: 'GET', url: '/v1/customer/profile', headers });
-    expect(profile.json().completed).toBe(false);
-    const answer = await place(headers);
-    if (answer.statusCode === 201) await end(answer.json().order.id);
-    expect(answer.statusCode).toBe(409);
+    const headers = await signedIn({ details: false });
+    const refused = await place(headers);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('order_blocked');
+    // The terms are pending too, and saving the details accepts them.
+    expect(problemCodes(refused)).toEqual(['details_missing']);
+    await app.inject({
+      method: 'POST',
+      url: '/v1/customer/terms/accept',
+      headers,
+      payload: { version: 1 },
+    });
+    const without = await place(headers);
+    expect(without.statusCode).toBe(409);
+    expect(problemCodes(without)).toEqual(['details_missing']);
+    // A guest sees the quote without it.
+    expect((await quoteOf()).problems).toEqual([]);
+
+    await completeDetails(app, headers);
+    const placed = await place(headers);
+    expect(placed.statusCode).toBe(201);
+    await end(placed.json().order.id);
   });
 });
 
@@ -782,8 +798,7 @@ describe("the order's reads, for the screens and the polling fallback (CU §4.3,
     expect(board.statusCode).toBe(200);
     const { orders } = board.json();
     expect(orders.map((each: { id: string }) => each.id)).toEqual([first.id, second.id]);
-    // A customer who has not completed the account has no name yet.
-    expect(orders[1].customer).toEqual({ firstName: null, neighbourhood: 'المركز' });
+    expect(orders[1].customer).toEqual({ firstName: 'سامر', neighbourhood: 'المركز' });
     expect(orders[0]).toEqual({
       id: first.id,
       number: first.number,

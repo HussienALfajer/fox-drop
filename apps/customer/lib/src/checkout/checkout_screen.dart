@@ -115,8 +115,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     // CU §10.7 item 2: a guest signs in here and comes back. Until the
     // sign-in screen is built the guest stays on checkout.
     if (session is! SignedIn) return;
-    // «أكمل بياناتك» comes before the first order (CU §5.3): the terms are
-    // accepted there, and the server does not check them yet.
+    // «أكمل بياناتك» comes before the first order (CU §5.3): the server
+    // refuses one without it.
     final bool completed;
     try {
       completed = (await ref.read(profileProvider.future))?.completed ?? false;

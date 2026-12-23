@@ -50,6 +50,7 @@ One screen, «أكمل بياناتك»:
 | «تاريخ الميلاد» birthday | Optional. A past date from a date picker. No age check in V1                         |
 | Terms                    | Required checkbox: «أوافق على الشروط وسياسة الخصوصية», with links to both (AP §9.13) |
 
+- **No order without them (owner, 2026-12-23):** the server refuses an order until this screen is saved (§10.6).
 - **Who sees what (Q2):**
   - The restaurant sees the first name (RA §8.4).
   - The captain sees the first and last name, or the recipient's name (Q5).

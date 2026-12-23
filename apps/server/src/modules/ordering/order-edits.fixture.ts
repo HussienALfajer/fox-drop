@@ -22,6 +22,7 @@ import {
 import { type AccountPurpose, LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 
 // The setup and helpers of order-edits.test.ts, order-edits-outcome.test.ts and
 // order-edits-outcome-change.test.ts: one file each, so a test run spreads them
@@ -179,10 +180,12 @@ export async function appSignIn(
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  if (party !== 'merchant') {
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

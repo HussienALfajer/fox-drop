@@ -38,7 +38,7 @@ describe('the captain on the way to the customer (CA §9.5)', () => {
     const assigned = await assignedOrder();
     const { order } = (await assigned.captain.active()).json();
     expect(order.customer).toMatchObject({
-      name: null,
+      name: 'سامر',
       location: home,
       address: {
         neighbourhood: 'المركز',
