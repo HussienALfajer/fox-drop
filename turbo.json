@@ -64,6 +64,14 @@
       ],
       "outputs": ["dist/**"]
     },
+    "@fox-drop/tokens#test": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/core_ui/lib/src/generated/tokens.dart"
+      ],
+      "outputs": []
+    },
     "@fox-drop/infra#test": {
       "dependsOn": ["^transit"],
       "inputs": [

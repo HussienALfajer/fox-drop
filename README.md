@@ -18,6 +18,7 @@ Progress is tracked in [`docs/roadmap.md`](docs/roadmap.md). The map of all docu
 | `apps/admin`           | Owner's admin panel, React                                                |
 | `apps/merchant-portal` | Restaurant owner's web portal, React                                      |
 | `packages/api-schema`  | The OpenAPI contract and the generated TypeScript client                  |
+| `packages/tokens`      | The design values, generated into the Flutter theme and the web's CSS     |
 | `packages/core_*`      | Shared Flutter packages: API client, sign-in, real time, maps, strings, … |
 | `infra`                | Deployment: Compose files, nginx, maps, routing and backups               |
 | `scripts`              | The single check (`pnpm verify`) and its helpers                          |
