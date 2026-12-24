@@ -895,10 +895,12 @@ jobs:
             --dart-define="WINDOWS_UPDATE_FEED=$feed" \
             --dart-define="WINDOWS_FEED_PUBLIC_KEY=$FEED_PUBLIC_KEY" \
             --dart-define="UPDATE_URL=${feed}FOXDROP.Merchant.Staging-win-Setup.exe"
-          node ../../scripts/fetch-fonts.mjs --check=build/windows/x64/runner/Release
+          # The folder is named after the pubspec's default flavor.
+          built=build/windows/x64/development/runner/Release
+          node ../../scripts/fetch-fonts.mjs --check="$built"
           dotnet tool install --global vpk --version 1.2.161
           vpk pack --packId FOXDROP.Merchant.Staging --packVersion "$version" \
-            --packDir build/windows/x64/runner/Release --mainExe merchant.exe \
+            --packDir "$built" --mainExe merchant.exe \
             --packTitle "FOX DROP Merchant (staging)" --skipVeloAppCheck \
             --outputDir "$RUNNER_TEMP/releases"
           # The feed's signature, which the app checks before it updates

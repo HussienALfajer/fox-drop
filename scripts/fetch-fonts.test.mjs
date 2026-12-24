@@ -141,6 +141,9 @@ describe('this public repository', () => {
   it('gives the key to the jobs of the staging environment only', () => {
     const readers = Object.entries(jobs).filter(([, job]) => job.includes('FONTS_DEPLOY_KEY'));
     assert.ok(readers.length > 0, 'no job reads the key');
+    // A variable set for the whole workflow would reach every job.
+    const head = workflow.slice(0, workflow.indexOf('\njobs:'));
+    assert.ok(!head.includes('FONTS_DEPLOY_KEY'), 'the key is set for the whole workflow');
     for (const [name, job] of readers) assert.ok(mainOnly(job), name);
     const files = git(root, 'grep', '-l', 'FONTS_DEPLOY_KEY', '--', '.github').split('\n');
     assert.deepEqual(files, ['.github/workflows/ci.yml']);

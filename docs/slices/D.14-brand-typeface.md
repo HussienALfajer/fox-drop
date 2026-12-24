@@ -1,11 +1,11 @@
 # D.14 The brand's typeface in the apps
 
-Status: In progress · Tier: T0 (a secret in CI) · Branch: `feat/brand-typeface`
+Status: Done · Tier: T0 (a secret in CI) · Branch: `feat/brand-typeface`
 Spec: [brand](../brand/README.md) «What is settled», [design method](../process/design-method.md) §2 step 2 · Definition of done: none of the four lists
 
 ## Goal
 
-The three apps carry CoFo Sans Pro Arabic, with a «₺» that fits beside its digits, ready for the first designed screen, and no font file enters this public repository.
+The three apps carry CoFo Sans Pro Arabic, with a «₺» that fits beside its digits, ready for the first designed screen, and the branch adds no font file to this public repository.
 
 ## Owner's answers (2026-12-24)
 
@@ -34,11 +34,17 @@ Checks: `--changed` and `pnpm verify` on the final tree. Review: `reviewer` at h
 
 ## Stopped at
 
-Built, its tests green; the checks and the reviews run next.
+Done: built, checked, reviewed (no finding open) and sent for merge.
 
 ## Evidence
 
-- To fill.
+- `pnpm verify` (2026-12-24): "all checks passed", 9 min 59 s. The run before it failed on the size of `.claude/rules/flutter-apps.md` (fixed) and on two server tests that wait on real time (`captain-offboarding.test.ts`, a 5 s timeout; `auto-dispatch.test.ts`, a lock freed late); the branch touches no server code, and both passed in the second run. After it, one assertion was added to `scripts/fetch-fonts.test.mjs`: 14 of 14 pass.
+- The fetch ran on the owner's computer from the private repository, at the pinned commit.
+- A rendered sample of the theme's styles with the real files, by day and by night. It showed «₺» drawn in Book at every weight, from a stale table in the cut font; fixed in the private repository, then measured: each weight draws its own file, and a line with «₺» is as high as one without.
+- `critic` on the sample: no finding. Not judged: a real phone, and Windows at normal density.
+- `reviewer` (T0, high): nothing blocking; three findings, fixed. `security-reviewer`, two rounds: the gaps in the key's test and the unpinned checkout, fixed.
+- A local Windows release of the restaurant app: `fetch-fonts.mjs --check` finds the six files in it. It also showed that `staging-windows` packed from a folder Flutter no longer builds into (`x64/runner`, now `x64/development/runner`, as CI's own `windows-release` log says); corrected here.
+- A local Android release build failed on this computer, in Kotlin's cache for third-party plugins, not in this change. CI builds it on the pull request without the fonts; the first APK with them is built on `main`.
 
 ## Before deploying
 
@@ -46,7 +52,7 @@ Built, its tests green; the checks and the reviews run next.
 
 ## To check on staging
 
-The jobs `staging-apks` and `staging-windows` pass their font check. No screen uses the theme yet, so none looks different.
+The staging jobs are skipped on every merge today (a known fault, whose fix is postponed), so the fetch with the key first runs once they do: then `staging-apks` and `staging-windows` must pass their font check. No screen uses the theme yet, so none looks different.
 
 ## Notes for the next session
 
