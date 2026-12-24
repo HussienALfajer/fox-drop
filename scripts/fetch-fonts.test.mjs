@@ -114,8 +114,10 @@ describe('this public repository', () => {
       tracked.filter((file) => /\.(ttf|otf|ttc|woff2?|eot)$/i.test(file)),
       [],
     );
-    // git grep exits 1 when nothing matches, which is what is wanted.
-    const embedded = '(data:(font|application/(x-)?font)[a-z0-9/+-]*;base64,|d09GMg)';
+    // A font's data address, then the start of a WOFF2, WOFF, OTF and TTF file
+    // in base64. git grep exits 1 when nothing matches, which is what is wanted.
+    const embedded =
+      '(data:(font|application/(x-)?font)[^,]*;base64,|d09GMg|d09GRg|T1RUTw|AAEAAAA[A-Za-f]A[QI])';
     assert.throws(
       () => git(root, 'grep', '-lE', embedded, '--', ':!scripts/fetch-fonts.test.mjs'),
       { status: 1 },
@@ -126,7 +128,7 @@ describe('this public repository', () => {
   const jobs = Object.fromEntries(
     workflow
       .slice(workflow.indexOf('\njobs:'))
-      .split(/\n(?= {2}[a-z][a-z-]*:\n)/)
+      .split(/\n(?= {2}[\w-]+:\s*(?:#.*)?\n)/)
       .slice(1)
       .map((text) => [text.trim().split(':')[0], text]),
   );
@@ -134,15 +136,21 @@ describe('this public repository', () => {
   // included, runs a job that receives the key.
   const mainOnly = (job) =>
     /\n {4}environment:( staging|\n {6}name: staging)\n/.test(job) &&
-    job.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'");
+    job.includes("\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && ");
 
   it('gives the key to the jobs of the staging environment only', () => {
     const readers = Object.entries(jobs).filter(([, job]) => job.includes('FONTS_DEPLOY_KEY'));
     assert.ok(readers.length > 0, 'no job reads the key');
     for (const [name, job] of readers) assert.ok(mainOnly(job), name);
-    const files = git(root, 'grep', '-l', 'secrets.FONTS_DEPLOY_KEY', '--', '.github').split('\n');
+    const files = git(root, 'grep', '-l', 'FONTS_DEPLOY_KEY', '--', '.github').split('\n');
     assert.deepEqual(files, ['.github/workflows/ci.yml']);
-    assert.doesNotMatch(workflow, /pull_request_target/);
+    assert.throws(() => git(root, 'grep', '-l', 'pull_request_target', '--', '.github'), {
+      status: 1,
+    });
+  });
+
+  it('reads every job of the workflow, whatever its name', () => {
+    assert.ok(jobs.e2e && jobs.lint && !jobs.lint.includes('\n  e2e:'));
   });
 
   for (const name of ['staging-apks', 'staging-ios', 'staging-windows'])

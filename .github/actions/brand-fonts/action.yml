@@ -15,7 +15,8 @@ runs:
       shell: bash
       run: echo "commit=$(node scripts/fetch-fonts.mjs --commit)" >> "$GITHUB_OUTPUT"
 
-    - uses: actions/checkout@v7
+    # Pinned by commit: this step is handed the key.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         repository: HussienALfajer/fox-drop-fonts
         ref: ${{ steps.fonts.outputs.commit }}

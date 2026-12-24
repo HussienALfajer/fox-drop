@@ -1,4 +1,4 @@
-// The brand's font files, which this public repository never holds. They come
+// The brand's font files, which must not enter this public repository. They come
 // from the private HussienALfajer/fox-drop-fonts at one commit into
 // packages/core_ui/fonts, which Git ignores (its README.md says more):
 //   node scripts/fetch-fonts.mjs                  with your own Git access
