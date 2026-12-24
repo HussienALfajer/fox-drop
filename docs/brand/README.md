@@ -38,8 +38,18 @@ Owner, 2026-12-24. It holds wherever the fox appears, in every app and on every 
 1. **A drawing that fits is used.** It fits when its action, its object and its face all say what is happening in that state. One that only looks close does not: `riding` means the order is on its way, so it never stands for a code being sent, and a smiling fox never stands beside an error.
 2. **When none fits, a new one is made for that state,** with an expression that suits it, through ChatGPT's image generation (Codex). A gap is never filled with the nearest drawing, and never with a drawing in another style.
 3. **How it is made:** `fox-character-sheet.png` and the closest existing drawing go in as references, so it stays the same fox: face, colours, clothes and outline. It has flat colours, one plain ground that is removed afterwards, and no text. A second expression in the same pose is an edit of the finished drawing that changes the face alone.
-4. **It joins `character/` as an SVG, like the others, once the owner has approved it** on the screen that needs it, and its name is added to the table above.
-5. **When it moves, it is not cut into parts and not bent** (owner, 2026-12-25): cut parts look split off, and bending stretches what is near the part that moves.
+4. **It is judged as a picture and kept as a vector** (owner, 2026-12-25). The generated PNG is enough to approve it on the screen that needs it. Only then is it turned into an SVG with Figma's Vectorize, the way the sign-in scenes were, added to `character/` and named in the table above. A PNG is never the file an app is built from. Measured on six scenes: an SVG is about 29 KB compressed and sharp at every size; a WebP of one size is 46 to 115 KB.
+
+### How the fox moves
+
+Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It holds in every app.
+
+1. **He is one whole drawing.** He is never cut into parts, bent or stretched: cut parts look split off, and bending stretches what is near the part that moves. He rises, nods, tilts, shakes, or grows evenly, all of him at once.
+2. **Between movements he only blinks:** the same drawing with the eyes shut, which is a second drawing and is vectorized with the first.
+3. **What answers the customer is on the thing he holds:** a typed key lights up on his phone, a dot of the message takes colour, the arrow turns once.
+4. **One short movement for each thing that happens,** under two seconds, then he rests. Nothing loops while the customer waits, and typing and buttons never wait for him.
+5. **When the phone asks for reduced motion he stands still,** and what he holds still shows the right state.
+6. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
 
 ## The logo's rules
 
