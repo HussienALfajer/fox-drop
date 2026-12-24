@@ -19,6 +19,7 @@ dependencies:
   core_realtime: any
   core_storage: any
   core_time: any
+  core_ui: any
   dio: 5.11.1
   flutter:
     sdk: flutter

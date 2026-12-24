@@ -1,0 +1,30 @@
+# The brand's font files, for a job that ships an app (slice D.14). Only the
+# jobs of the staging environment, which only main may use, pass the key
+# (scripts/fetch-fonts.test.mjs). Runs after the checkout of this repository.
+name: Fetch the brand's fonts
+description: Copies the font files of the private repository into packages/core_ui/fonts
+inputs:
+  key:
+    description: The read-only deploy key of fox-drop-fonts
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Read the pinned commit
+      id: fonts
+      shell: bash
+      run: echo "commit=$(node scripts/fetch-fonts.mjs --commit)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/checkout@v7
+      with:
+        repository: HussienALfajer/fox-drop-fonts
+        ref: ${{ steps.fonts.outputs.commit }}
+        ssh-key: ${{ inputs.key }}
+        persist-credentials: false
+        path: .brand-fonts
+
+    - name: Copy the fonts
+      shell: bash
+      run: |
+        node scripts/fetch-fonts.mjs --from=.brand-fonts
+        rm -rf .brand-fonts

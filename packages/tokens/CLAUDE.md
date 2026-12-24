@@ -10,4 +10,5 @@ Every design value of the apps and the web, named by role (`docs/process/design-
 - **Arabic:** `ar.json` is the page's translation file: every token has its entry, and none is left over. A number in a text is a placeholder, `{{type.name.size}}`; only `samples` holds typed digits.
 - **The page** loads nothing from the network, shows no component and draws every value from the generated CSS. Its text is in `ar.json`, its frame in `src/page.html`.
 - **On the web**, `[data-theme='night']` is the night and `[data-app='panel']` the panel's differences, read through the `--app-*` variables. The web apps do not use the package yet: the first designed screen adds the dependency and its `COPY` lines in `infra/web/Dockerfile`.
+- **«₺»** is drawn by `font.sign`, a font of that one sign, since CoFo lacks it. Only the Flutter output names it until D.15 gives the web its fonts.
 - **A new group of tokens** goes in `GROUPS` (`src/tokens.mjs`), the outputs and the page.

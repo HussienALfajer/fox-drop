@@ -21,6 +21,7 @@ dependencies:
   # The welcome tour's mark on the device (CA §5.5, slice 2.35a).
   core_storage: any
   core_time: any
+  core_ui: any
   dio: 5.11.1
   flutter:
     sdk: flutter

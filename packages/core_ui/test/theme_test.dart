@@ -64,6 +64,8 @@ void main() {
       theme.labelSmall!,
     ]) {
       expect(style.fontFamily, 'CoFo Sans Pro Arabic');
+      // CoFo has no «₺».
+      expect(style.fontFamilyFallback, ['FoxDrop Lira']);
       expect(style.letterSpacing, 0);
       expect(style.color, _blue);
     }
