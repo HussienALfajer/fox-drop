@@ -23,13 +23,22 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 | `character/scenes/fox-scene-<name>.svg`       | Fourteen scenes. The time of day: `morning`, `noon`, `evening`, `night`. A state: `asleep`, `maintenance`, `outside-zone`, `emergency-stop`, `update`, `offline`, `sign-in`, `empty-cart`, `locate`, `location-off` |
 | `character/order-stages/fox-order-<name>.svg` | Seven order stages: `waiting`, `cooking`, `riding`, `at-door`, `delivered`, `late`, `rating`                                                                                                                        |
 
-- The names say what a drawing shows. Which screen uses which drawing is decided with the screens ([design method](../process/design-method.md)).
+- The names say what a drawing shows. Which screen uses which drawing is decided with the screens ([design method](../process/design-method.md)), by the [rule below](#which-drawing-a-screen-uses).
 - Each drawing sits in a square frame on a transparent ground; only the sheet has a ground of its own.
 - Every scene but `empty-cart` is cut at the waist or the legs, so it is made to stand on the edge of a card or a screen. The cut ends up to 20 units above the frame's bottom (of 1024).
 - The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground.
 - The SVG files keep three decimals. With two, the edges that neighbouring shapes share no longer match Figma's export.
 - These files, not Figma, hold the drawings since 2026-12-23. Corrected here only: the heads (`wink` has its tongue out, `celebrate` a party hat, and stray specks are gone), `outside-zone` (worried, not glad), `emergency-stop` (three fingers and a thumb, as on every open hand), `fox-pose-riding` (the orange scooter of the order stage), `fox-order-riding` (rides to the left, the way an Arabic screen reads) and `fox-order-cooking` (a kebab skewer and an onion).
 - There is no picture for a missing photo yet: it is drawn once the visual direction is chosen.
+
+### Which drawing a screen uses
+
+Owner, 2026-12-24. It holds wherever the fox appears, in every app and on every screen.
+
+1. **A drawing that fits is used.** It fits when its action, its object and its face all say what is happening in that state. One that only looks close does not: `riding` means the order is on its way, so it never stands for a code being sent, and a smiling fox never stands beside an error.
+2. **When none fits, a new one is made for that state,** with an expression that suits it, through ChatGPT's image generation (Codex). A gap is never filled with the nearest drawing, and never with a drawing in another style.
+3. **How it is made:** `fox-character-sheet.png` and the closest existing drawing go in as references, so it stays the same fox: face, colours, clothes and outline. It has flat colours, one plain ground that is removed afterwards, and no text. A second expression in the same pose is an edit of the finished drawing that changes the face alone.
+4. **It joins `character/` as an SVG, like the others, once the owner has approved it** on the screen that needs it, and its name is added to the table above.
 
 ## The logo's rules
 
