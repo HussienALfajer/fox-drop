@@ -1,5 +1,6 @@
 import 'package:core_auth/core_auth.dart';
 import 'package:core_push/core_push.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,8 @@ Future<void> main() async {
   // A release build without API_BASE_URL stops here, before its first screen.
   apiBaseUrl();
   WidgetsFlutterBinding.ensureInitialized();
+  // So does one without the brand's fonts (packages/core_ui/fonts/README.md).
+  await loadFoxFonts();
   // Firebase App Check for the code requests (packages/core_auth/CLAUDE.md).
   final appCheck = await startAppCheck();
   // Push on the Firebase app App Check started (packages/core_push/CLAUDE.md).

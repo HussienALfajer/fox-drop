@@ -41,4 +41,5 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 ## What is settled
 
 - **The logo's colours:** orange `#FF6E31` and blue `#03428E`, with ivory `#FFFAED` for the light mark. They are the logo's: the interface's colours and their roles are chosen with the visual direction ([design method](../process/design-method.md)).
-- **The typeface:** CoFo Sans Pro Arabic, which holds the Latin letters and the digits too. The owner holds its licence. The font files never enter this public repository: they are in the private `fox-drop-fonts`.
+- **The typeface:** CoFo Sans Pro Arabic, which holds the Latin letters and the digits too. The owner holds its licence. The font files must not enter this public repository: they are in the private `fox-drop-fonts` ([how they are fetched](../../packages/core_ui/fonts/README.md)).
+- **«₺»:** CoFo has none, so DM Sans draws it (owner, 2026-12-24), in the three weights, at the thickness and the height of CoFo's digits. It is a font of that one sign, under the SIL Open Font License.

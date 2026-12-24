@@ -134,12 +134,15 @@ ${[...roles, 'scrim'].map((role) => `      ${camel(role)}: Color.lerp(${camel(ro
 /// The text styles, without a colour.
 abstract final class FoxType {
   static const String family = '${font.family}';
+
+  /// Draws «₺» alone, which [family] lacks.
+  static const String signFamily = '${font.sign}';
 ${each(font.weights, (name, weight) => `  static const FontWeight ${camel(name)} = FontWeight.w${weight};`)}
 
 ${each(
   tokens.type,
   (name, { size, line, weight }) =>
-    `  static const TextStyle ${camel(name)} = TextStyle(fontFamily: family, fontSize: ${size}, height: ${line} / ${size}, fontWeight: FoxType.${camel(weight)}, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);`,
+    `  static const TextStyle ${camel(name)} = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: ${size}, height: ${line} / ${size}, fontWeight: FoxType.${camel(weight)}, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);`,
 )}
 }
 

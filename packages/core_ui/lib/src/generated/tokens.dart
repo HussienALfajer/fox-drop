@@ -170,18 +170,21 @@ class FoxColors extends ThemeExtension<FoxColors> {
 /// The text styles, without a colour.
 abstract final class FoxType {
   static const String family = 'CoFo Sans Pro Arabic';
+
+  /// Draws «₺» alone, which [family] lacks.
+  static const String signFamily = 'FoxDrop Lira';
   static const FontWeight book = FontWeight.w400;
   static const FontWeight medium = FontWeight.w500;
   static const FontWeight bold = FontWeight.w700;
 
-  static const TextStyle display = TextStyle(fontFamily: family, fontSize: 36, height: 48 / 36, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle title = TextStyle(fontFamily: family, fontSize: 30, height: 42 / 30, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle heading = TextStyle(fontFamily: family, fontSize: 22, height: 32 / 22, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle name = TextStyle(fontFamily: family, fontSize: 19, height: 28 / 19, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle strong = TextStyle(fontFamily: family, fontSize: 16, height: 24 / 16, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle body = TextStyle(fontFamily: family, fontSize: 16, height: 24 / 16, fontWeight: FoxType.book, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle label = TextStyle(fontFamily: family, fontSize: 14, height: 20 / 14, fontWeight: FoxType.medium, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
-  static const TextStyle caption = TextStyle(fontFamily: family, fontSize: 13, height: 20 / 13, fontWeight: FoxType.book, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle display = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 36, height: 48 / 36, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle title = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 30, height: 42 / 30, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle heading = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 22, height: 32 / 22, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle name = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 19, height: 28 / 19, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle strong = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 16, height: 24 / 16, fontWeight: FoxType.bold, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle body = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 16, height: 24 / 16, fontWeight: FoxType.book, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle label = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 14, height: 20 / 14, fontWeight: FoxType.medium, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
+  static const TextStyle caption = TextStyle(fontFamily: family, fontFamilyFallback: [signFamily], fontSize: 13, height: 20 / 13, fontWeight: FoxType.book, letterSpacing: 0, leadingDistribution: TextLeadingDistribution.even);
 }
 
 /// The spaces between and inside things.
