@@ -684,6 +684,7 @@ describe('the pinned Flutter', () => {
   });
 
   it('writes the PATH line at session start, or tells Claude the pinned Flutter is missing', () => {
+    const noTools = path.join(scratch, 'no-tools'); // a cloud session has the real folder
     const repo = path.join(scratch, 'session-start');
     mkdirSync(path.join(repo, '.fvm', 'flutter_sdk', 'bin'), { recursive: true });
     spawnSync('git', ['init', '--quiet'], { cwd: repo });
@@ -691,7 +692,7 @@ describe('the pinned Flutter', () => {
     const started = runScript(
       'session-start.mjs',
       { cwd: repo, source: 'startup' },
-      { CLAUDE_PROJECT_DIR: repo, CLAUDE_ENV_FILE: envFile },
+      { CLAUDE_PROJECT_DIR: repo, CLAUDE_ENV_FILE: envFile, FOXDROP_TOOLS: noTools },
     );
     assert.equal(started.status, 0, started.stderr);
     assert.match(
@@ -704,7 +705,11 @@ describe('the pinned Flutter', () => {
     const missing = runScript(
       'session-start.mjs',
       { cwd: bare, source: 'startup' },
-      { CLAUDE_PROJECT_DIR: bare, CLAUDE_ENV_FILE: path.join(scratch, 'bare.env') },
+      {
+        CLAUDE_PROJECT_DIR: bare,
+        CLAUDE_ENV_FILE: path.join(scratch, 'bare.env'),
+        FOXDROP_TOOLS: noTools,
+      },
     );
     assert.equal(missing.status, 0);
     assert.match(JSON.parse(missing.stdout).hookSpecificOutput.additionalContext, /missing/);
