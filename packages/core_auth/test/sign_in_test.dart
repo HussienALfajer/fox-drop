@@ -176,6 +176,41 @@ void main() {
       });
     }
 
+    // D.16a's second review: the state showed the picked country while the
+    // request read the same digits as another country's whole number.
+    for (final (typed, picked, problem) in [
+      ('50051234', 'SA', FoxPhoneProblem.missingDigits),
+      ('79123456789', 'GB', FoxPhoneProblem.tooLong),
+    ]) {
+      test('$typed asks no other country once $picked is picked', () async {
+        final h = _Harness();
+        addTearDown(h.container.dispose);
+        h.server.on(_code, [FakeAnswer(200, _sent())]);
+        h.controller.typePhone(typed);
+        h.controller.selectCountry(picked);
+        final shown = h.state.reading.national;
+        // The field reports the text the screen sets after a pick.
+        h.controller.typePhone(shown);
+        expect(h.state.country, picked);
+        await h.controller.requestCode(shown);
+        expect(h.state.country, picked);
+        expect(h.state.problem, problem);
+        expect(h.state.step, SignInStep.phone);
+        expect(h.server.requests, isEmpty);
+      });
+    }
+
+    test('typed anew after a pick may be another country\'s again', () {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.controller.typePhone('50051234');
+      h.controller.selectCountry('SA');
+      h.controller.typePhone('+50051234');
+      expect(h.state.country, 'FK');
+      h.controller.typePhone('905321234567');
+      expect(h.state.country, 'TR');
+    });
+
     test('changed after a refusal hides the refusal', () async {
       final h = _Harness();
       addTearDown(h.container.dispose);
