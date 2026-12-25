@@ -31,6 +31,7 @@ The short run: place the order from beside the restaurant and deliver there (dis
 ## Before the run
 
 1. **`main` is deployed:** the latest CI run on `main` is green, including `deploy-staging` and the three `staging-apks` jobs. Its commit is the one in `readlink /srv/foxdrop-staging/current` on the server.
+   **The client's address arrives** (after the first deploy of the Fastify 5.12 update, and after any change to Docker or the containers' networks on the server): sign in to the panel from two connections, such as the office and a phone's mobile data, and open «فريق الإدارة»: each open session under «الجلسات المفتوحة» shows its own public address. If both show the same `172.…` or `192.168.…` address, the API no longer recognises nginx: roll back (the `deploy` skill), since every client then shares one rate limit (`docs/code/infra.md`, «The client's address»).
 2. **The APKs are installed** from that run (uninstall an older staging app first if Android refuses the update).
 3. **The real numbers are set** for the restaurant owner and the captain (once; the `deploy` skill).
 4. **The time:** run the cycle between 10:00 and 02:00 (the restaurant's hours).

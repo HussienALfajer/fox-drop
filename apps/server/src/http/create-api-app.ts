@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import fastifyCookie from '@fastify/cookie';
 import { Module, type Type } from '@nestjs/common';
 import { APP_FILTER, NestFactory, Reflector } from '@nestjs/core';
@@ -6,6 +7,7 @@ import { Logger } from 'nestjs-pino';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { LoggingModule } from '../logging/logging.module.js';
 import { ErrorTrackingFilter } from '../observability/error-tracking.js';
+import { trustedProxies } from './trusted-proxies.js';
 
 export async function createApiApp(module: Type): Promise<NestFastifyApplication> {
   @Module({
@@ -16,11 +18,12 @@ export async function createApiApp(module: Type): Promise<NestFastifyApplication
   })
   class RootModule {}
 
-  // nginx replaces X-Forwarded-For with the client address it sees, and only
-  // nginx reaches the API, so exactly one hop is trusted (architecture §15.5).
-  // Never `true`: a client could then pick its own address for the limits,
-  // the sessions and the audit log.
-  const adapter = new FastifyAdapter({ trustProxy: 1 });
+  // nginx replaces X-Forwarded-For with the client address it sees, and the
+  // header is believed from nginx's address only (architecture §15.5). Never
+  // `true`: a client could then pick its own address for the limits, the
+  // sessions and the audit log. Never a hop count: Fastify ignores one, and
+  // every client would share nginx's address.
+  const adapter = new FastifyAdapter({ trustProxy: trustedProxies(networkInterfaces()) });
   const app = await NestFactory.create<NestFastifyApplication>(RootModule, adapter, {
     bufferLogs: true,
     abortOnError: false,

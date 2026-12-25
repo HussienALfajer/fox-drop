@@ -4,7 +4,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyRequest } from 'fastify';
 import * as Sentry from '@sentry/nestjs';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createApiApp } from './create-api-app.js';
 import {
@@ -13,6 +13,14 @@ import {
   CustomerController,
   MerchantController,
 } from './route-groups.js';
+
+// The API's address on a Docker network, whose gateway is 172.30.0.1.
+vi.mock('node:os', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('node:os')>()),
+  networkInterfaces: () => ({
+    eth0: [{ address: '172.30.0.2', netmask: '255.255.0.0', family: 'IPv4', internal: false }],
+  }),
+}));
 
 class EchoDto extends createZodDto(z.object({ name: z.string().min(1) })) {}
 
@@ -105,8 +113,8 @@ describe('route groups', () => {
   });
 });
 
-// nginx replaces X-Forwarded-For with the address it sees, and the API trusts
-// exactly that one hop (architecture §15.5).
+// nginx replaces X-Forwarded-For with the address it sees, and the API believes
+// the header from nginx only (architecture §15.5).
 describe('client address', () => {
   it('is the address the proxy forwards', async () => {
     const api = await start(ProbeModule);
@@ -130,6 +138,35 @@ describe('client address', () => {
     });
 
     expect(response.json()).toEqual({ ip: '203.0.113.7' });
+  });
+
+  it("is the address nginx forwards through the network's gateway", async () => {
+    const api = await start(ProbeModule);
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/v1/admin/probe/ip',
+      remoteAddress: '172.30.0.1',
+      headers: { 'x-forwarded-for': '203.0.113.7' },
+    });
+
+    expect(response.json()).toEqual({ ip: '203.0.113.7' });
+  });
+
+  it.each([
+    ['another container on the network', '172.30.0.5'],
+    ['a client that reaches the API directly', '198.51.100.9'],
+  ])('is the connecting address when %s forwards one', async (_, remoteAddress) => {
+    const api = await start(ProbeModule);
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/v1/admin/probe/ip',
+      remoteAddress,
+      headers: { 'x-forwarded-for': '203.0.113.7' },
+    });
+
+    expect(response.json()).toEqual({ ip: remoteAddress });
   });
 });
 
