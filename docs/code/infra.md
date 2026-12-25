@@ -70,6 +70,27 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
   Only `foxdrop-windows-publish` writes it, from the deploy key's `staging windows` (a tar on standard input, Velopack's file names only, the feed last);
   its sudo rule names the environment.
 - `nginx` on the server is 1.24: `listen 443 ssl http2;`, not `http2 on;`.
+- **No customer's point in a log (§15.3, 2026-12-25):** the customer app's reads carry the delivery point in the query, and a log line holds the client's address.
+  Every `access_log` names the `foxdrop` format of `nginx/log-format.conf` (a test): `combined`'s fields in their places, with the path alone and `-` for the `Referer`, so the server's fail2ban filters still find the address, the method and the status.
+  nginx's error log has a fixed format with the whole request line, so `/v1/customer/` writes none (`error_log /dev/null emerg`): the access log's status says what happened there (502 the API is down, 504 too slow, the limit's own status), and a flood on those routes no longer reaches a fail2ban jail that reads the error log.
+  The sign-in routes and every other product keep theirs.
+  A route outside `/v1/customer/` that takes a `latitude` in its query fails a test, apart from the panel's fee preview (a point the operator picks).
+  `osrm-routed` logs every request at its own level, and its path is the two points: the shared OSRM runs at `--verbosity WARNING` (a test).
+
+## Before deploying
+
+What the changes here since the last provisioning need, as a slice file's section of the same name; remove an item once staging has it.
+
+- **Logs without the query (2026-12-25):** run `provision.sh staging`; a deploy alone changes nothing. It installs `/etc/nginx/conf.d/foxdrop-log-format.conf` and restarts OSRM with its quieter level.
+  OSRM's image moved from 6.0.0 to 26.4.0, which refuses data built by the other: if its services are not healthy after the run, build again with `foxdrop-osrm-build`.
+
+## To check on staging
+
+- **Logs without the query (2026-12-25):**
+  1. `nginx -T | grep -A3 'log_format foxdrop'` shows the format, and no other site's log changed.
+  2. After `curl "https://<API host>/v1/customer/location?latitude=36.5866&longitude=37.0463"`, `grep -c latitude /var/log/nginx/foxdrop-staging.*.log` does not grow, and `docker logs --since 5m foxdrop-osrm-osrm-car-1` shows no `/route/` or `/table/`.
+  3. `fail2ban-regex /var/log/nginx/foxdrop-staging.access.log <the filter of the nginx-4xx-flood jail>` still matches refused requests. Nobody has read that filter from here: it lives on the server only.
+  4. The log files written before, rotated ones included, still hold queries: delete them with the owner's yes, or let the rotation remove them.
 
 ## Not yet
 

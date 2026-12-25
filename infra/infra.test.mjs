@@ -103,6 +103,60 @@ test('nginx replaces X-Forwarded-For with the address it sees', () => {
   assert.match(read('nginx/proxy.conf'), /^proxy_set_header X-Forwarded-For \$remote_addr;$/m);
 });
 
+test("no nginx log keeps a request's query string (§15.3)", () => {
+  // The customer app sends its delivery point in the query, and a log line
+  // holds the client's address.
+  const format = read('nginx/log-format.conf').replace(/#.*$/gm, '');
+  const line = /log_format foxdrop ([^;]*);/.exec(format)[1];
+  assert.doesNotMatch(line, /\$(request|request_uri|args|query_string|arg_\w+|http_referer)\b/);
+  assert.match(format, /map \$request_uri \$foxdrop_path \{\s*"~\^\(\?<(\w+)>\[\^\?\]\*\)" \$\1;/);
+  for (const file of readdirSync(new URL('nginx/', import.meta.url))) {
+    const directives = read(`nginx/${file}`).replace(/#.*$/gm, '');
+    for (const [directive] of directives.matchAll(/\baccess_log [^;]*;/g)) {
+      assert.match(directive, /^access_log (off|\S+ foxdrop);$/, `${file}: ${directive}`);
+    }
+  }
+  assert.match(
+    read('server/provision.sh'),
+    /install -m 644 "\$infra\/nginx\/log-format\.conf" \/etc\/nginx\/conf\.d\/foxdrop-log-format\.conf/,
+  );
+});
+
+test("a customer's point reaches no error log (§15.3)", () => {
+  // nginx writes the whole request line in its error log, in a format nobody
+  // can change, so the routes that carry a customer's point write none.
+  const api = read('nginx/api.conf.template');
+  const customer = /^location \/v1\/customer\/ \{$([\s\S]*?)^\}$/m.exec(api)[1];
+  assert.match(customer, /^ {4}error_log \/dev\/null emerg;$/m);
+  // A regular expression's location wins over it.
+  const patterns = [...api.matchAll(/^location ~ "?(\S+?)"? \{$/gm)].map(
+    ([, pattern]) => new RegExp(pattern),
+  );
+  assert.ok(patterns.length > 0);
+  const { paths } = JSON.parse(read('../packages/api-schema/openapi.json'));
+  const withPoint = Object.entries(paths)
+    .filter(([, methods]) =>
+      Object.values(methods).some((route) =>
+        route.parameters?.some(({ in: where, name }) => where === 'query' && name === 'latitude'),
+      ),
+    )
+    .map(([path]) => path);
+  assert.ok(withPoint.includes('/v1/customer/location'));
+  for (const path of withPoint) {
+    // The panel's fee preview: a point the operator picks, no customer's.
+    if (path === '/v1/admin/delivery-fees/preview') continue;
+    assert.ok(path.startsWith('/v1/customer/'), `${path} takes a point outside /v1/customer/`);
+    for (const pattern of patterns) assert.doesNotMatch(path, pattern);
+  }
+});
+
+test('OSRM does not log its requests, whose path is the two points', () => {
+  for (const name of ['osrm-car', 'osrm-motorbike', 'osrm-bicycle', 'osrm-walking']) {
+    const { command } = osrm.services[name];
+    assert.equal(command[command.indexOf('--verbosity') + 1], 'WARNING', name);
+  }
+});
+
 test('every environment names the settings compose.yaml and nginx need', () => {
   const needed = [
     'FOXDROP_ENV',

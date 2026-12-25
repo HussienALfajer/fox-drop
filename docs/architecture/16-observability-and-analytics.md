@@ -13,4 +13,4 @@
   - WhatsApp sender states and delivery rates (§8.3.3)
   - ledger reconciliation result (§5.6)
 - **Product analytics:** PostHog (EU cloud in V1, self-hosted later if needed), with funnels for browse → cart → checkout → placed. No keystroke recording.
-- **Logs** never contain codes, tokens or full phone numbers.
+- **Logs** never contain codes, tokens, full phone numbers or a customer's delivery point (§15.3).

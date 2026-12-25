@@ -26,6 +26,7 @@
 - TLS everywhere; HSTS on the web.
 - Phone numbers encrypted at the application level in addition to disk encryption, with a searchable hash; masked by default in the panel (AP §5.4).
 - Captain documents in the private bucket only (§5.8).
+- No request log keeps a query string, because the customer app sends its delivery point there: nginx logs the path alone and no `Referer`, the customer routes write no nginx error log (its lines hold the whole request), the server logs the path alone, and OSRM logs no request. Tests in `infra/infra.test.mjs`; the details are in `docs/code/infra.md`.
 - Audit log append-only, enforced by database permissions (AP §4.6).
 
 ## 15.4 Secrets (E7)

@@ -62,21 +62,26 @@ services:
     mem_limit: 1g
     cpus: 1
 
+  # Quieter than osrm-routed's own level, which logs every request, and a
+  # request's path is the restaurant's point and the customer's (infra.test.mjs).
   osrm-car:
     <<: *routed
-    command: [osrm-routed, --algorithm, mld, /data/current/car/region.osrm]
+    command: [osrm-routed, --algorithm, mld, --verbosity, WARNING, /data/current/car/region.osrm]
 
   osrm-motorbike:
     <<: *routed
-    command: [osrm-routed, --algorithm, mld, /data/current/motorbike/region.osrm]
+    command:
+      [osrm-routed, --algorithm, mld, --verbosity, WARNING, /data/current/motorbike/region.osrm]
 
   osrm-bicycle:
     <<: *routed
-    command: [osrm-routed, --algorithm, mld, /data/current/bicycle/region.osrm]
+    command:
+      [osrm-routed, --algorithm, mld, --verbosity, WARNING, /data/current/bicycle/region.osrm]
 
   osrm-walking:
     <<: *routed
-    command: [osrm-routed, --algorithm, mld, /data/current/walking/region.osrm]
+    command:
+      [osrm-routed, --algorithm, mld, --verbosity, WARNING, /data/current/walking/region.osrm]
 
 # One per environment (infra.test.mjs); production's joins with it.
 networks:
