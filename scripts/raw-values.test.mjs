@@ -22,6 +22,8 @@ describe('rawValues', () => {
       'SizedBox(width: wide ? 200 : FoxSize.touch)',
       'SizedBox(width: wide ? FoxSize.touch : 100)',
       'FoxType.body.copyWith(fontSize: big ? 20 : 17)',
+      'const p = EdgeInsets.all(big ? 16 : 12);',
+      'BorderRadius.circular(big ? FoxRadius.full : 12)',
     ])
       assert.equal(found(line).length, 1, line);
     assert.deepEqual(found('SizedBox(width: wide ? 0 : FoxSize.touch)'), []);

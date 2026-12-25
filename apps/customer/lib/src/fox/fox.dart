@@ -46,11 +46,13 @@ class Fox extends StatefulWidget {
 }
 
 class _FoxState extends State<Fox> with TickerProviderStateMixin {
-  // Two things run apart and add up, so neither cuts the other short: a drawing
-  // taking the stage, and what he does where he stands. The clocks count
-  // milliseconds from the start of each, and from the last digit.
+  // These run apart, so none cuts another short: a drawing taking the stage,
+  // what he does where he stands, and the things he holds, which move once when
+  // the scene comes. The clocks count milliseconds from the start of each, and
+  // from the last digit.
   late final _stageClock = AnimationController.unbounded(vsync: this);
   late final _placeClock = AnimationController.unbounded(vsync: this, value: 1);
+  late final _heldClock = AnimationController.unbounded(vsync: this);
   late final _touch = AnimationController.unbounded(
     vsync: this,
     value: FoxTypedPainter.touchLength,
@@ -60,7 +62,8 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
   late FoxAct _stage;
   FoxAct _place = FoxAct.of(FoxMove.none);
 
-  /// Follows the things he holds since the scene came.
+  /// How the scene came, for the things he holds, and their time.
+  late FoxAct _arrival;
   late Animation<double> _held;
   bool _started = false;
   bool _still = false;
@@ -91,6 +94,7 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
       _old = null;
       _stageClock.value = _stage.length;
       _placeClock.value = _place.length;
+      _heldClock.value = _arrival.length;
       _touch.value = FoxTypedPainter.touchLength;
     }
   }
@@ -103,7 +107,7 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
       if (widget.scene.standsLike(old.scene)) {
         final act = FoxAct.arrive(widget.scene, FoxEntrance.inPlace);
         _move(act);
-        _held = _placeClock.drive(_HeldTime(act));
+        _hold(act);
       } else {
         _leave(old);
         _takeStage(FoxEntrance.change);
@@ -126,6 +130,7 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
   void dispose() {
     _stageClock.dispose();
     _placeClock.dispose();
+    _heldClock.dispose();
     _touch.dispose();
     super.dispose();
   }
@@ -144,8 +149,8 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
 
   void _takeStage(FoxEntrance entrance) {
     _stage = FoxAct.arrive(widget.scene, entrance);
-    _held = _stageClock.drive(_HeldTime(_stage));
     _play(_stageClock, _stage.length);
+    _hold(_stage);
     _cut = const FoxPose();
     _placeClock.value = _place.length;
   }
@@ -154,6 +159,12 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
     _cut = _placePose;
     _place = act;
     _play(_placeClock, act.length);
+  }
+
+  void _hold(FoxAct arrival) {
+    _arrival = arrival;
+    _held = _heldClock.drive(_HeldTime(arrival));
+    _play(_heldClock, arrival.length);
   }
 
   void _play(AnimationController clock, double length) {

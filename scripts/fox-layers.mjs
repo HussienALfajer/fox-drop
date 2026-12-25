@@ -85,12 +85,13 @@ export function layersOf(scene, svg) {
 }
 
 function main() {
+  // All of them first: a drawing that is refused leaves the folder as it was.
+  const files = Object.keys(SCENES).flatMap((scene) => [
+    ...layersOf(scene, readFileSync(`${SOURCE}/fox-scene-${scene}.svg`, 'utf8')),
+  ]);
   mkdirSync(OUTPUT, { recursive: true });
   for (const old of readdirSync(OUTPUT)) rmSync(path.join(OUTPUT, old));
-  for (const scene of Object.keys(SCENES)) {
-    const svg = readFileSync(`${SOURCE}/fox-scene-${scene}.svg`, 'utf8');
-    for (const [name, text] of layersOf(scene, svg)) writeFileSync(path.join(OUTPUT, name), text);
-  }
+  for (const [name, text] of files) writeFileSync(path.join(OUTPUT, name), text);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

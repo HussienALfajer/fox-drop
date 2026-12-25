@@ -4,7 +4,8 @@
 //
 // It reads text, not types, so a review still looks for what it cannot see: a
 // number given a name first (`const height = 48.0`), added to a token
-// (`FoxSpace.sm + 3`) or beside a call (`fromLTRB(f(x), 0, 0, 12)`).
+// (`FoxSpace.sm + 3`), beside a call (`fromLTRB(f(x), 0, 0, 12)`) or chosen by
+// one (`width: isWide(context) ? 200 : 100`).
 //
 //   node scripts/raw-values.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -46,6 +47,14 @@ const RULES = [
     what: 'a size',
     // Any number that is not zero among the call's plain arguments.
     pattern: new RegExp(String.raw`\b(?:${SIZE_CALLS})\((?:[^()]*?,)?\s*${NOT_ZERO}`, 'g'),
+  },
+  {
+    what: 'a size',
+    // Either side of a choice there: `EdgeInsets.all(wide ? 16 : 12)`.
+    pattern: new RegExp(
+      String.raw`\b(?:${SIZE_CALLS})\([^()]*\?(?:[^(),]*:)?\s*(?!-?0*\.?0*\s*[,)\]};:])${NUMBER}`,
+      'g',
+    ),
   },
 ];
 

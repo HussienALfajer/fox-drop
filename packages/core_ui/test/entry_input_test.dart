@@ -32,6 +32,7 @@ void main() {
       ('+963', '+963944123456', 9),
       ('9', '963944123456', 9),
       ('0', '0944123456', 9),
+      ('0', '00963944123456', 9),
     ]) {
       final controller = TextEditingController(text: typed);
       await tester.pumpWidget(stage(_field(controller, length: length)));

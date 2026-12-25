@@ -1,4 +1,5 @@
 import 'package:customer/src/fox/fox.dart';
+import 'package:customer/src/fox/fox_parts.dart';
 import 'package:customer/src/fox/fox_scene.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,10 +11,11 @@ Widget _stage(
   String typed = '',
   int refusals = 0,
   AssetBundle? bundle,
+  bool still = false,
 }) => DefaultAssetBundle(
   bundle: bundle ?? rootBundle,
   child: MediaQuery(
-    data: const MediaQueryData(),
+    data: MediaQueryData(disableAnimations: still),
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Center(
@@ -132,6 +134,36 @@ void main() {
     await _pump(tester, 1900);
     expect(_standing(tester), 0);
   });
+
+  for (final still in [false, true]) {
+    testWidgets('what he holds stays in place at the same mistake again'
+        '${still ? ', without movement' : ''}', (tester) async {
+      double held() => tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byKey(Fox.bodyKey),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.painter)
+          .whereType<FoxTypedPainter>()
+          .single
+          .held!
+          .value;
+
+      await tester.pumpWidget(_stage(FoxScene.numberAsk, still: still));
+      await _pump(tester, 1600);
+      await tester.pumpWidget(_stage(FoxScene.numberShort, still: still));
+      await _pump(tester, 1600);
+      expect(held(), double.infinity);
+
+      await tester.pumpWidget(
+        _stage(FoxScene.numberShort, refusals: 1, still: still),
+      );
+      expect(held(), double.infinity);
+      await _pump(tester, 600, () => expect(held(), double.infinity));
+    });
+  }
 
   testWidgets('he never leaves an empty stage when he changes in place', (
     tester,

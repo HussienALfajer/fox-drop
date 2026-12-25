@@ -214,10 +214,15 @@ class _Digits extends TextInputFormatter {
       final added = _clean(typed.substring(old.text.length));
       // The system fills a number by replacing the text, which looks the same
       // when it starts with what was typed: only what can stand by itself as a
-      // whole number was pasted after it.
+      // whole number was pasted after it. One 0 begins a number written as at
+      // home, never much longer than a whole one; before a longer one it is the
+      // second half of the 00 of a number from abroad.
       final alone =
           added.length == whole ||
-          added.length > whole && added.startsWith(RegExp('[+0]'));
+          added.length > whole &&
+              (added.startsWith('+') ||
+                  added.startsWith('00') ||
+                  added.startsWith('0') && added.length <= whole + 2);
       if (alone && !old.text.startsWith('+')) typed = added;
     }
     final clean = _clean(typed);

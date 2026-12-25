@@ -69,7 +69,7 @@ Tests written first (locked in the red phase of each checkpoint):
 
 ## Stopped at
 
-Checkpoints 1, 2 and 4 are built, and item 7 of checkpoint 3 (the eyes-shut patches and `offline`). The three new pictures were shown to the owner on 2026-12-25 and wait for the answer; they and their eyes-shut frames are in `.claude/state/signin/new/` (`<name>-a.png`, `<name>-c.png`). Next: after the answer, vectorize them, add them to `SCENES` in `scripts/fox-layers.mjs` and to `FoxScene`, then the reviews and the pull request.
+All four checkpoints are built. The owner approved the three new pictures on 2026-12-25, with two corrections, and the change of four locked tests. Next: the second review round, the whole check, the pull request.
 
 ## Evidence
 
