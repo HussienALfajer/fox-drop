@@ -29,6 +29,7 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 - The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground.
 - The SVG files keep three decimals. With two, the edges that neighbouring shapes share no longer meet.
 - These files are the only copy of the drawings: the design files they came from are deleted (owner, 2026-12-25). Corrected here: the heads (`wink` has its tongue out, `celebrate` a party hat, and stray specks are gone), `outside-zone` (worried, not glad), `emergency-stop` (three fingers and a thumb, as on every open hand), `fox-pose-riding` (the orange scooter of the order stage), `fox-order-riding` (rides to the left, the way an Arabic screen reads) and `fox-order-cooking` (a kebab skewer and an onion).
+- `fox-scene-<name>-eyes-shut.svg`, beside each scene of signing in and `offline`, is a patch, not a whole drawing: the area of the eyes, shut, drawn over the open scene in the same frame for a blink. Its edge is a mask: a clip path softens the edge of every shape apart and lets a dark hairline through.
 - There is no picture for a missing photo yet: it is drawn once the visual direction is chosen.
 
 ### Which drawing a screen uses
