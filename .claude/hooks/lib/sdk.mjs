@@ -40,3 +40,9 @@ export function pathExport(flutterBin, platform = process.platform) {
   );
   return `export PATH="${quote(dartBin)}:${quote(flutterBin)}:$PATH"\n`;
 }
+
+/** The same line for a cloud session, whose tools `scripts/cloud-setup.sh` put in one folder. */
+export function cloudPathExport(tools) {
+  const line = pathExport(path.join(tools, 'flutter', 'bin'));
+  return line.replace(':$PATH"', `:${bashPath(path.join(tools, 'node', 'bin'))}:$PATH"`);
+}

@@ -711,6 +711,33 @@ describe('the pinned Flutter', () => {
     assert.ok(!existsSync(path.join(scratch, 'bare.env')));
   });
 
+  it('sends a cloud session to foxdrop-start, with the environment’s tools on PATH', () => {
+    const tools = path.join(scratch, 'opt-foxdrop');
+    mkdirSync(path.join(tools, 'flutter', 'bin'), { recursive: true });
+    const repo = path.join(scratch, 'session-start-cloud');
+    mkdirSync(repo, { recursive: true });
+    spawnSync('git', ['init', '--quiet'], { cwd: repo });
+    const envFile = path.join(scratch, 'cloud.env');
+    const start = () => {
+      const started = runScript(
+        'session-start.mjs',
+        { cwd: repo, source: 'startup' },
+        { CLAUDE_PROJECT_DIR: repo, CLAUDE_ENV_FILE: envFile, FOXDROP_TOOLS: tools },
+      );
+      assert.equal(started.status, 0, started.stderr);
+      return started.stdout;
+    };
+    const { additionalContext } = JSON.parse(start()).hookSpecificOutput;
+    assert.match(additionalContext, /`foxdrop-start`/);
+    assert.doesNotMatch(additionalContext, /fvm install/);
+    const line = readFileSync(envFile, 'utf8');
+    assert.match(line, /opt-foxdrop\/node\/bin:/);
+    assert.match(line, /opt-foxdrop\/flutter\/bin:/);
+    // Once foxdrop-start has linked Flutter there is nothing left to say.
+    mkdirSync(path.join(repo, '.fvm', 'flutter_sdk', 'bin'), { recursive: true });
+    assert.equal(start(), '');
+  });
+
   it('refuses fvm install and fvm use inside a worktree only', () => {
     const tree = 'D:\\fox-drop\\.claude\\worktrees\\agent-x';
     assert.match(checkFvmInWorktree('fvm install', tree) ?? '', /main checkout/);

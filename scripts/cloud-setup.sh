@@ -52,7 +52,7 @@ same() { # name, installed, asked for
 }
 same Node "$(node --version)" "v$(cat .node-version)"
 same pnpm "pnpm@$(cd / && pnpm --version)" "$(node -p 'require("./package.json").packageManager.split("+")[0]')"
-same Flutter "$(flutter --version --machine | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).frameworkVersion')" \
+same Flutter "$(node -p 'require("/opt/foxdrop/flutter/bin/cache/flutter.version.json").frameworkVersion')" \
   "$(node -p 'JSON.parse(require("fs").readFileSync(".fvmrc", "utf8")).flutter')"
 
 mkdir -p .fvm
@@ -70,7 +70,7 @@ docker info >/dev/null 2>&1 ||
 
 pnpm install --frozen-lockfile
 dart pub get
-echo 'ready. Put the pinned tools first in every later command:'
+echo 'ready. The SessionStart hook puts the pinned tools on PATH; if `node --version` says otherwise:'
 echo '  export PATH="/opt/foxdrop/node/bin:/opt/foxdrop/flutter/bin:$PATH"'
 START
 chmod +x /usr/local/bin/foxdrop-start
