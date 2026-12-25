@@ -1,0 +1,74 @@
+import 'package:core_ui/core_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook/widgetbook.dart';
+
+import 'buttons.dart';
+import 'notes.dart';
+
+/// The workshop: `flutter run -d chrome` from this folder.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadFoxFonts();
+  runApp(const Workshop());
+}
+
+class Workshop extends StatelessWidget {
+  const Workshop({super.key});
+
+  @override
+  Widget build(BuildContext context) => Widgetbook(
+    initialRoute: '/?path=buttons/main',
+    appBuilder: (context, child) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      // A navigator of its own: the app's would read the browser's address,
+      // which names the workshop's page.
+      builder: (context, _) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Navigator(
+          pages: [MaterialPage<void>(child: child)],
+          onDidRemovePage: (_) {},
+        ),
+      ),
+    ),
+    addons: [
+      ViewportAddon([
+        Viewports.none,
+        IosViewports.iPhone13,
+        AndroidViewports.samsungGalaxyA50,
+      ]),
+      ThemeAddon<ThemeData>(
+        themes: [
+          for (final (name, brightness) in [
+            ('day', Brightness.light),
+            ('night', Brightness.dark),
+          ])
+            WidgetbookTheme(
+              name: name,
+              data: foxTheme(FoxApp.customer, brightness),
+            ),
+        ],
+        themeBuilder: (context, theme, child) =>
+            Theme(data: theme, child: child),
+      ),
+      TextScaleAddon(min: 1, max: 1.3, divisions: 3),
+    ],
+    directories: [
+      WidgetbookComponent(
+        name: 'buttons',
+        useCases: [
+          WidgetbookUseCase(name: 'main', builder: mainButtonPage),
+          WidgetbookUseCase(name: 'second', builder: secondButtonPage),
+          WidgetbookUseCase(name: 'quiet', builder: quietButtonPage),
+          WidgetbookUseCase(name: 'round', builder: roundButtonPage),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'texts',
+        useCases: [
+          WidgetbookUseCase(name: 'note', builder: notePage),
+          WidgetbookUseCase(name: 'icons', builder: iconPage),
+        ],
+      ),
+    ],
+  );
+}

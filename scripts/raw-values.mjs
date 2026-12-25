@@ -1,0 +1,80 @@
+// Refuses raw colours, sizes and text styles in the shared components and in
+// the screens already designed: every value comes from the tokens
+// (docs/process/design-method.md §5). verify.mjs runs it.
+//
+//   node scripts/raw-values.mjs
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// A folder joins when its first screen is designed.
+const DESIGNED = ['packages/core_ui/lib'];
+
+const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
+const NOT_ZERO = String.raw`(?!-?0*\.?0*\s*[,)\]};])${NUMBER}`;
+const SIZE_NAMES =
+  'width|height|size|dimension|radius|spacing|runSpacing|thickness|strokeWidth|blurRadius|spreadRadius|' +
+  'top|bottom|start|end|left|right|horizontal|vertical|indent|endIndent|' +
+  'minWidth|maxWidth|minHeight|maxHeight|itemExtent|mainAxisSpacing|crossAxisSpacing|mainAxisExtent';
+const SIZE_CALLS = String.raw`EdgeInsets(?:Directional)?\.(?:all|fromLTRB|fromSTEB)|(?:Border)?Radius\.(?:circular|elliptical)|Size(?:\.(?:square|fromHeight|fromWidth|fromRadius))?`;
+
+const RULES = [
+  {
+    what: 'a colour',
+    pattern: /\bColor(?:\.(?:fromARGB|fromRGBO|from))?\(|\b(?:Cupertino)?Colors\.\w+/g,
+  },
+  {
+    what: 'a text style',
+    pattern:
+      /\bTextStyle\(|\bFontWeight\.\w+|\b(?:fontSize|letterSpacing|wordSpacing)\s*:\s*-?[\d.]+/g,
+  },
+  { what: 'a size', pattern: new RegExp(String.raw`\b(?:${SIZE_NAMES})\s*:\s*${NOT_ZERO}`, 'g') },
+  {
+    what: 'a size',
+    // Any number that is not zero among the call's plain arguments.
+    pattern: new RegExp(String.raw`\b(?:${SIZE_CALLS})\((?:[^()]*?,)?\s*${NOT_ZERO}`, 'g'),
+  },
+];
+
+/** The same text with its comments and strings blanked, each character's place kept. */
+function codeOnly(dart) {
+  return dart.replace(
+    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'''[\s\S]*?'''|"""[\s\S]*?"""|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g,
+    (text) => text.replace(/[^\n]/g, ' '),
+  );
+}
+
+/** The raw values in a Dart file's text: [{ line, what, text }]. */
+export function rawValues(dart) {
+  const code = codeOnly(dart);
+  return RULES.flatMap(({ what, pattern }) =>
+    [...code.matchAll(pattern)].map((match) => ({
+      line: code.slice(0, match.index).split('\n').length,
+      what,
+      text: match[0].replace(/\s+/g, ' ').trim(),
+    })),
+  ).sort((a, b) => a.line - b.line);
+}
+
+/** The Dart files the check covers, generated ones left out. */
+export function designedFiles() {
+  return DESIGNED.filter((dir) => existsSync(dir)).flatMap((dir) =>
+    readdirSync(dir, { recursive: true })
+      .map((name) => path.posix.join(dir, name.replaceAll('\\', '/')))
+      .filter((file) => file.endsWith('.dart') && !file.includes('/generated/')),
+  );
+}
+
+function main() {
+  const found = designedFiles().flatMap((file) =>
+    rawValues(readFileSync(file, 'utf8')).map(
+      (each) => `${file}:${each.line}: ${each.what} written by hand: ${each.text}`,
+    ),
+  );
+  if (found.length === 0) return;
+  console.error(found.join('\n'));
+  console.error('Take it from the tokens: FoxColors, FoxType, FoxSpace, FoxRadius, FoxSize.');
+  process.exitCode = 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

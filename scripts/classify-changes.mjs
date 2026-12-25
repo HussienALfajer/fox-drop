@@ -42,7 +42,7 @@ const DOCS = /(.*\.md$|^docs\/)/;
 // CI runs the Dart jobs for its workflow and for the check engine: verify.mjs
 // and every script it runs or imports.
 const DART =
-  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs$)/;
+  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|raw-values|server-test-readers|outside-reads)\.mjs$)/;
 // What can break a native release build that the Dart tests cannot see: a
 // native project, a resolved dependency (the lock file), a package with
 // native code, the pinned Flutter. A pubspec.yaml whose change leaves the
@@ -64,7 +64,7 @@ const SERVER_SOURCE = /^apps\/server\/src\/.*\.ts$/;
 // The check engine: CI's workflow, Turborepo's task graph, verify.mjs and the
 // scripts it runs or imports. A change to one runs every CI job (ciJobs).
 export const CHECK_ENGINE =
-  /^(\.github\/workflows\/ci\.yml|turbo\.json|scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs)$/;
+  /^(\.github\/workflows\/ci\.yml|turbo\.json|scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|raw-values|server-test-readers|outside-reads)\.mjs)$/;
 
 // The files outside a package that a package's Turborepo task reads, from
 // turbo.json (`$TURBO_ROOT$/…`, which turbo-inputs.test.mjs keeps complete):

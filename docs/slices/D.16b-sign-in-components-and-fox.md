@@ -69,7 +69,7 @@ Tests written first (locked in the red phase of each checkpoint):
 
 ## Stopped at
 
-Not started.
+Checkpoint 1 done, and item 7 of checkpoint 3 (the eyes-shut patches and `offline`). The three new pictures were shown to the owner on 2026-12-25 and wait for the answer; they and their eyes-shut frames are in `.claude/state/signin/new/` (`<name>-a.png`, `<name>-c.png`). Next: checkpoint 2.
 
 ## Evidence
 

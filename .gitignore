@@ -43,6 +43,7 @@ GoogleService-Info.plist
 coverage/
 playwright-report/
 test-results/
+**/test/**/failures/
 blob-report/
 
 # Local uploads and storage
