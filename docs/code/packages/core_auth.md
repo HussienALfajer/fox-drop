@@ -15,10 +15,24 @@ The owner deleted the unstyled sign-in screen (`sign_in_screen.dart`, its refusa
 - `auth_scope.dart`: `AuthScope`, one app's providers (the party, the secure store, the session, the sign-in steps, the support numbers, the link launcher).
   Each app makes one as a top-level `final` in `lib/src/auth.dart`.
 - `session.dart`: `SessionController` (the tokens and the device id in `core_storage`) and `AuthInterceptor`.
-- `sign_in.dart`: `SignInController`, the steps' logic (no screen shows them yet).
+- `sign_in.dart`: `SignInController`, the steps' logic (no screen shows them yet; the customer's is slice D.16c).
+- `countries.dart`: `LastCountry`, the country of the last number a code was sent to on this device.
 - `phone.dart`: the number rules of CU §5.2 item 1 (`e164Phone`, `westernDigits`), over `phone_rules.dart`.
 - `phone_rules.dart` (`phone_numbers_parser` 9.0.29, MIT, pure Dart): `foxReadPhone(input, picked)` gives a `FoxPhoneReading` (country, national digits, `grouped`, `e164` or one `FoxPhoneProblem`, `missing`, `prefix`, `switchedFrom`) on Google's metadata: clean (Western digits, separators and the bidi marks built from code points, a number out of pasted text), `+`/`00` or the bare code (after a 0 too), the picked region first among those sharing a code, the national prefix dropped unless it belongs to a valid number, then mobile, landline, short, long or a wrong prefix. A region whose mobile pattern is empty (Canada) treats its one pattern as mobile. It passes every row of `test/phone-cases.json` (an invisible mark is written `{U+XXXX}` there); a rebuilt web phone field must read the same file.
 - `app_check.dart`: `startAppCheck`, Firebase and App Check from the build's values, and the token source `AppCheckToken`.
+
+## The sign-in state (slice D.16a)
+
+- **The reading:** `SignInState.reading` is the live `FoxPhoneReading` (`typePhone` at each change of the field, its whole text), and `problem` its `FoxPhoneProblem` once a code was asked for a number that is not a mobile, until the next action. A half-typed number lacks digits all along, so the reading's own problem is not an error to show.
+  The text is read under the country picked, not the last reading's: `50051234` is a whole Falklands number on the way to a Saudi `500512345`.
+  `selectCountry` keeps the digits typed; the screen then sets the field's text to `reading.national`, or a typed `+963` would move the country back. A screen that rewrites the field to the national digits after a `+` number calls `selectCountry(reading.country)`.
+  The field takes nothing while a call runs, so `phone` is always the reading's number.
+- **The places not typed yet:** `foxPhoneLength(iso)`, the fewest digits a mobile of the country takes, as `missing` counts.
+- **`codeClosed`:** true after `attempts_used`; `submitCode` then sends nothing, a refused resend leaves it closed, and a new code or «لديّ رمز من العمليات» opens it. `code_expired` does not close it: an emergency code may be open.
+  From the number, `resend_wait` opens the code step with an open code: it may be an emergency one, and the server says so if it is used up.
+- **`verified`:** the third step, after `SessionController.start`; no action leaves it. The router sees `SignedIn` first, so the screen keeps itself up until its verified step ends (D.16c).
+- **The starting country** (`scope.startingCountry`): the last one used, else `scope.defaultCountry` (the app's override; the customer app gives `phoneDefaultCountry` of `GET platform`, in D.16c), else `SY`. Both arrive after the screen opens: the field follows them until the user types or picks.
+  The last one is kept in `scope.device` (`DeviceStore`, not a secret) under `sign_in.country`, beside the session, so it outlives a sign-out; an unreadable or unknown value counts as none, and a failing store stops nothing. `scope.lastCountry` is also the country picker's third pinned row.
 
 ## Rules
 
