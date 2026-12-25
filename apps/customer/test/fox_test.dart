@@ -1,0 +1,180 @@
+import 'package:customer/src/fox/fox.dart';
+import 'package:customer/src/fox/fox_scene.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _stage(
+  FoxScene scene, {
+  String typed = '',
+  int refusals = 0,
+  double size = 236,
+  bool reducedMotion = false,
+  bool hidden = false,
+}) => MediaQuery(
+  data: MediaQueryData(disableAnimations: reducedMotion),
+  child: Directionality(
+    textDirection: TextDirection.rtl,
+    child: TickerMode(
+      enabled: !hidden,
+      child: Center(
+        child: SizedBox.square(
+          dimension: size,
+          child: Fox(scene: scene, typed: typed, refusals: refusals),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// Lets the drawings load, which happens outside the test's clock.
+Future<void> _load(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
+  await tester.pump();
+}
+
+/// Runs the clock until nothing asks for a frame, and says for how long.
+Future<Duration> _rest(WidgetTester tester) async {
+  const step = Duration(milliseconds: 20);
+  var spent = Duration.zero;
+  while (tester.binding.transientCallbackCount > 0) {
+    await tester.pump(step);
+    spent += step;
+    if (spent > const Duration(seconds: 5)) fail('he never rests');
+  }
+  return spent;
+}
+
+bool _shut(WidgetTester tester) => tester
+    .widget<Visibility>(find.byKey(Fox.shutKey, skipOffstage: false))
+    .visible;
+
+/// Where the whole of him stands now.
+Matrix4 _body(WidgetTester tester) =>
+    tester.widget<Transform>(find.byKey(Fox.bodyKey)).transform;
+
+/// What was recorded when his drawing was last painted.
+Object _picture(WidgetTester tester) {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(Fox.drawingKey),
+  );
+  Layer? layer = boundary.debugLayer;
+  while (layer is ContainerLayer) {
+    layer = layer.firstChild;
+  }
+  return (layer! as PictureLayer).picture!;
+}
+
+void main() {
+  testWidgets('each scene loads its layers', (tester) async {
+    for (final scene in FoxScene.values) {
+      await tester.pumpWidget(_stage(scene));
+      await _load(tester);
+      await _rest(tester);
+      expect(tester.takeException(), isNull, reason: scene.name);
+      expect(find.byKey(ValueKey(scene)), findsOneWidget, reason: scene.name);
+    }
+  });
+
+  testWidgets('each thing that happens moves him once, under two seconds', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stage(FoxScene.numberAsk));
+    await _load(tester);
+    expect(await _rest(tester), lessThan(const Duration(seconds: 2)));
+
+    for (final event in [
+      _stage(FoxScene.numberAsk, typed: '944123456'),
+      _stage(FoxScene.numberShort, typed: '944'),
+      _stage(FoxScene.numberShort, typed: '944', refusals: 1),
+      _stage(FoxScene.offline, refusals: 1),
+      _stage(FoxScene.codeSent, refusals: 1),
+      _stage(FoxScene.codeSent, typed: '4', refusals: 1),
+    ]) {
+      await tester.pumpWidget(event);
+      final spent = await _rest(tester);
+      expect(spent, greaterThan(const Duration(milliseconds: 100)));
+      expect(spent, lessThan(const Duration(seconds: 2)));
+      expect(_body(tester).isIdentity(), isTrue);
+    }
+  });
+
+  testWidgets('at rest he only blinks', (tester) async {
+    await tester.pumpWidget(_stage(FoxScene.numberAsk));
+    await _load(tester);
+    await _rest(tester);
+    var blinks = 0;
+    var was = false;
+    for (var i = 0; i < 400; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.binding.transientCallbackCount, 0);
+      expect(_body(tester).isIdentity(), isTrue);
+      final shut = _shut(tester);
+      if (shut && !was) blinks++;
+      was = shut;
+    }
+    expect(blinks, inInclusiveRange(4, 9));
+  });
+
+  testWidgets('he stops blinking while his screen is hidden', (tester) async {
+    await tester.pumpWidget(_stage(FoxScene.numberAsk));
+    await _load(tester);
+    await _rest(tester);
+    await tester.pumpWidget(_stage(FoxScene.numberAsk, hidden: true));
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_shut(tester), isFalse);
+    }
+  });
+
+  testWidgets('with reduced motion he stands still, in the right state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stage(FoxScene.numberAsk, reducedMotion: true));
+    await _load(tester);
+    await tester.pumpWidget(
+      _stage(FoxScene.codeWrong, typed: '482911', reducedMotion: true),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey(FoxScene.codeWrong)), findsOneWidget);
+    expect(find.byKey(const ValueKey(FoxScene.numberAsk)), findsNothing);
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.binding.transientCallbackCount, 0);
+      expect(_body(tester).isIdentity(), isTrue);
+      expect(_shut(tester), isFalse);
+    }
+  });
+
+  testWidgets('he is drawn once: moving and resizing him redraws nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stage(FoxScene.numberAsk));
+    await _load(tester);
+    await _rest(tester);
+    final drawn = _picture(tester);
+
+    await tester.pumpWidget(_stage(FoxScene.numberAsk, refusals: 1));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(_picture(tester), same(drawn));
+    }
+    await _rest(tester);
+    for (final size in [220.0, 180.0, 120.0]) {
+      await tester.pumpWidget(
+        _stage(FoxScene.numberAsk, refusals: 1, size: size),
+      );
+      expect(_picture(tester), same(drawn));
+    }
+  });
+
+  testWidgets('no timer stays after he is gone', (tester) async {
+    await tester.pumpWidget(_stage(FoxScene.codeSent));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(_stage(FoxScene.offline));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpWidget(const SizedBox());
+  });
+}

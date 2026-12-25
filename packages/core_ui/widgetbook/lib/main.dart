@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'buttons.dart';
+import 'countries.dart';
+import 'fields.dart';
+import 'fox.dart';
 import 'notes.dart';
 
 /// The workshop: `flutter run -d chrome` from this folder.
@@ -60,6 +63,27 @@ class Workshop extends StatelessWidget {
           WidgetbookUseCase(name: 'second', builder: secondButtonPage),
           WidgetbookUseCase(name: 'quiet', builder: quietButtonPage),
           WidgetbookUseCase(name: 'round', builder: roundButtonPage),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'fields',
+        useCases: [
+          WidgetbookUseCase(name: 'phone', builder: phoneFieldPage),
+          WidgetbookUseCase(name: 'code', builder: codeFieldPage),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'countries',
+        useCases: [
+          WidgetbookUseCase(name: 'sheet', builder: countrySheetPage),
+          WidgetbookUseCase(name: 'try', builder: countryTryPage),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'fox',
+        useCases: [
+          WidgetbookUseCase(name: 'scenes', builder: foxScenesPage),
+          WidgetbookUseCase(name: 'try', builder: foxTryPage),
         ],
       ),
       WidgetbookComponent(

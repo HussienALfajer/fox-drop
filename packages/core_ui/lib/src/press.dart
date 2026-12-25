@@ -11,6 +11,7 @@ class FoxPress extends StatefulWidget {
     required this.onPressed,
     required this.child,
     this.radius = FoxRadius.full,
+    this.selected,
   });
 
   /// What a screen reader says in place of [child].
@@ -19,6 +20,9 @@ class FoxPress extends StatefulWidget {
   /// Null when it cannot be pressed.
   final VoidCallback? onPressed;
   final double radius;
+
+  /// Whether it is the one chosen, for one of several; null for a plain button.
+  final bool? selected;
   final Widget child;
 
   @override
@@ -42,6 +46,7 @@ class _FoxPressState extends State<FoxPress> {
       container: true,
       button: true,
       enabled: enabled,
+      selected: widget.selected,
       label: widget.label,
       onTap: onPressed,
       excludeSemantics: true,

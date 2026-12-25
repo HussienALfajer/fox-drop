@@ -9,6 +9,8 @@ resolution: workspace
 
 dependencies:
   core_ui: any
+  # Only for the fox, who lives in the app until another one needs him.
+  customer: any
   flutter:
     sdk: flutter
   material_ui: 1.11.1

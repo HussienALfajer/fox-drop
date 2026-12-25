@@ -7,6 +7,15 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 
 **2026-11-27:** the owner deleted the sign-in screen (core_auth's `sign_in_screen.dart`, the `/sign-in` route, home's «تسجيل الدخول» button and the UI tests that signed in through it). No customer can sign in until a new sign-in screen is built; `signInFrom` returns `/`, so a guest who opens a screen that needs sign-in stays on home. Each customer screen is planned anew. History: git.
 
+## The fox (`fox/`, slice D.16b)
+
+- **What it is:** `Fox(scene, typed, of, refusals)`, the fox of the sign-in, used by no screen before D.16c. `FoxScene` has one drawing per thing the customer is living through; the screen chooses it. The rules he follows are the brand's (`docs/brand/README.md`, «How the fox moves»).
+- **His files:** `node scripts/fox-layers.mjs` cuts each drawing of `docs/brand/character/scenes/` into layers in `assets/fox/`; its test fails when they are stale. Never edit them. `fox_parts.dart` draws what follows the digits (the dots on his phone, the places of a short number, the dots of the message, the stars) in the drawings' frame of 1024.
+- **Compiled at build time:** `vector_graphics_compiler` is an asset transformer in the pubspec, so the phone reads no XML. The files keep their `.svg` names and hold compiled bytes.
+- **Drawn once:** he is laid out at one fixed size and only transformed to the size he is given, because `vector_graphics` keeps a picture per layout size and each costs about 230 shapes.
+- **Changing scene:** where he stands alike in two drawings one takes the place of the other; else the old one sinks and the new one rises, outside his square, so the screen covers or clips what is under his ground. The drawings he can change to in place are read ahead.
+- **At rest** nothing asks for a frame. He blinks by a timer, stopped while his screen or the app is hidden, and stands still under reduced motion.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.

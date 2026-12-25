@@ -1,0 +1,116 @@
+import 'fox_motion.dart';
+
+/// What the fox shows, one drawing for each thing the customer is living
+/// through. Its files are written by `scripts/fox-layers.mjs`.
+enum FoxScene {
+  /// Asking for the number, and while it is typed.
+  numberAsk('number-ask', FoxMove.ready, held: 0, stands: {_Stand.beside}),
+
+  /// The number is empty, short, too long, a landline or of an unknown code.
+  numberShort(
+    'number-short',
+    FoxMove.wonder,
+    held: 1320,
+    stands: {_Stand.beside},
+  ),
+
+  /// The number is not on WhatsApp.
+  numberNotOnWhatsapp(
+    'number-not-on-whatsapp',
+    FoxMove.shake,
+    parts: [FoxPart.badge],
+    held: 600,
+    stands: {_Stand.beside},
+  ),
+
+  /// No answer from the server, or one of its own failures.
+  offline(
+    'offline',
+    FoxMove.none,
+    parts: [FoxPart.far, FoxPart.near],
+    held: 1220,
+  ),
+
+  /// Too many codes or too many tries.
+  codeAttemptsSpent('code-attempts-spent', FoxMove.bow, held: 0),
+
+  /// The code was sent, and while it is typed.
+  codeSent(
+    'code-sent',
+    FoxMove.none,
+    held: 900,
+    stands: {_Stand.behindMessage},
+  ),
+
+  /// Another code can be asked for, and nothing is typed yet.
+  codeNotArrived(
+    'code-not-arrived',
+    FoxMove.none,
+    parts: [FoxPart.arrow],
+    held: 900,
+    stands: {_Stand.beside},
+  ),
+
+  /// The code is wrong.
+  codeWrong(
+    'code-wrong',
+    FoxMove.shake,
+    parts: [FoxPart.cross],
+    held: 600,
+    stands: {_Stand.beside, _Stand.behindMessage},
+  ),
+
+  /// The number is verified.
+  numberVerified(
+    'number-verified',
+    FoxMove.cheer,
+    held: 1000,
+    stands: {_Stand.beside},
+  );
+
+  const FoxScene(
+    this._file,
+    this.arrival, {
+    required this.held,
+    this.parts = const [],
+    Set<_Stand> stands = const {},
+  }) : _stands = stands;
+
+  final String _file;
+
+  /// What he does once, the moment he is on stage.
+  final FoxMove arrival;
+
+  /// How long the things he holds move as he arrives, in milliseconds.
+  final double held;
+  final List<FoxPart> parts;
+  final Set<_Stand> _stands;
+
+  String get drawing => 'assets/fox/$_file.svg';
+  String get eyesShut => 'assets/fox/$_file-eyes-shut.svg';
+  String layer(FoxPart part) => 'assets/fox/$_file-${part.name}.svg';
+
+  /// Whether he stands in the same place in both drawings, so one can take the
+  /// place of the other without him leaving the stage.
+  bool standsLike(FoxScene other) =>
+      _stands.intersection(other._stands).isNotEmpty;
+}
+
+/// Something he holds that moves by itself, with the point it turns or grows
+/// around, in the drawing's frame of 1024.
+enum FoxPart {
+  badge(821, 478),
+  arrow(810.9, 389.5),
+  cross(817.5, 414.5),
+
+  /// The waves of the lost connection, which only fade.
+  far(528, 48.5),
+  near(527.5, 93);
+
+  const FoxPart(this.x, this.y);
+
+  final double x;
+  final double y;
+}
+
+enum _Stand { beside, behindMessage }
