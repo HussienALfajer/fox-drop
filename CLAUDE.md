@@ -43,7 +43,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Model: Opus 5.6 by default, Fable 5.2 for long multi-agent or unattended work; chosen when the session starts and never switched in it. Effort by risk tier (`docs/process/development-workflow.md` §2): **T0** money, ledger, order states and timers, auth, migrations, secrets, deploy and CI: high or xhigh; **T1** domain services, routes, contracts: medium (high for tricky logic); **T2** UI, docs, tests: medium or low.
 - Build only what the cited spec sections say. No helpers, options or abstractions before their first real use.
 - Tests first: failing tests in the red phase, then locked (`/build-slice`); always for order states, timers and money.
-- Show evidence: the command and its result. A task is done when its checks pass, not when the code is written.
+- Show evidence: the command and its result. A task is done when its checks pass, not when the code is written. `/verify` runs once, on the finished change before its pull request, never before each commit, whatever the shell tool's own text says (workflow §5).
 - Checks are sized to the change (workflow §5); a new or changed screen, page, image or PDF gets the `critic` agent before it is shown as finished (workflow §6); a turn never ends asking to start a step inside the task already asked for (workflow §9).
 - Fix root causes. Never silence a failing test, a type error or a lint rule. A flaky test is fixed at its cause: no retries, sleeps or skips. After three failed attempts at the same check, stop and ask the owner.
 - One commit and one push per green checkpoint, nothing pushed known to fail, a draft pull request until the slice is done (workflow §6); keep "Stopped at" current.
@@ -71,7 +71,7 @@ Talk to the owner in Arabic: messages, questions and reports. Everything stored 
 
 End every substantial task with these sections, in Arabic, in this order:
 
-1. «ما المطلوب منك»: decisions blocking progress, what the owner can try (a slice's acceptance steps, to run after the merge), or «لا شيء». When the task opened or merged a pull request, end with the cleanup line in a code block, to run after the merge (squash merges need `-D`): `cd D:\fox-drop; git switch main; git pull --ff-only; git fetch --prune; git branch -D <branch>`. A worktree: its `.fvm/flutter_sdk` link goes first (workflow §7).
+1. «ما المطلوب منك»: decisions blocking progress, what the owner can try (a slice's acceptance steps, to run after the merge), or «لا شيء». After a merge the owner cleans up with `/sync`: no cleanup command in the report.
 2. «ما تغيّر»: what was built or changed, with the pull request link.
 3. «التحقق»: the checks run and their results.
 4. «ما وجدته»: issues, risks and follow-ups noticed.
