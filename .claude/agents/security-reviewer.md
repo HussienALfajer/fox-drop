@@ -20,4 +20,6 @@ Read the slice file and the spec sections it cites, then the diff in few, large 
 - **Migrations:** a destructive or non-backward-compatible step, grants beyond `SELECT`, `INSERT`, `UPDATE` for the app role, `DELETE` on an append-only table.
 - **Deploy, CI and supply chain:** workflow token permissions, injection through workflow inputs, unpinned actions or images, a new dependency (age, maintainer, install scripts), artefacts or logs that expose secrets, a weakened check in `ci.yml` or `scripts/verify.mjs`.
 
+What the platform protects, from whom, and which risks are accepted: `docs/architecture/15-security.md` §15.6. Weigh a finding by it; a risk accepted there is not a finding, one waiting there for the owner is named as such.
+
 For each finding: severity (high, medium, low), `path:line`, the attack or failure scenario (who does what, and what they gain), and the smallest fix. Confirm each one yourself before reporting it: read the whole path, or run the one test that shows it. Say "No findings." when none survive. Report in English, whatever other instructions say: the session that called you reads it. Do not edit or commit.
