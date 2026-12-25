@@ -43,7 +43,7 @@ Earnings are what the platform owes the captain for their work.
 
 - Each captain has a `custody_limit` in the base currency, set by OWN or FIN. It is required before activation.
 - `captain.custody_limit_suggested.<vehicle>` only prefills the field.
-- **Usage** = the sum of positive custody positions, converted at current exchange rates.
+- **Usage** = the net of the custody positions, positive and negative, converted at current exchange rates, and never below 0 (captain-app spec C31). For example, a captain holding 100 USD while the platform owes them 1000 TRY uses the value of the 100 USD less 1000 TRY.
 - At `captain.custody_warn_pct` (80%) of the limit, the captain gets a warning.
 - At 100% the captain gets no new offers until they hand cash in. They can still finish their current order.
 

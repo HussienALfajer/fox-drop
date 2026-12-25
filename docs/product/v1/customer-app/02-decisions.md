@@ -86,3 +86,18 @@ The owner did not decide these explicitly. They follow from the decisions above 
 - **Emergency stop (§10.6):** only a signed-in customer's attempt to order is counted; a guest has no account to count.
 - **Live tracking (§11):** the captain's position reaches the order directly, at best effort, not through the outbox (architecture §6.2); the last point a captain sent has no age limit, so a phone switched off leaves its last place.
 - **Silence where nothing is asked of the customer:** a collection shortfall charged to the captain, and a free re-delivery that ends rejected, cancelled or failed, send the customer nothing.
+
+## 2.5 Owner decisions (2026-12-02 to 2026-12-09)
+
+Decided while the screens were being designed, kept in `docs/backlog.md` until 2026-12-25, when the owner approved moving them here. Their reasons were not recorded. What is not built yet is in [the backlog](../../../backlog.md).
+
+| ID  | Date                     | Topic                         | Decision                                                                                                                       |
+| --- | ------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| U21 | 2026-12-02 to 2026-12-09 | Maximum order (AP D29)        | One platform value, set by admins, which admins may override per restaurant. Above it the order cannot be sent (§10.2, §10.6). |
+| U22 | 2026-12-02 to 2026-12-09 | Commands on a weak connection | The customer and captain apps keep their waiting commands on the device (§4.5).                                                |
+
+**A rule this spec adds to them** (the owner may change it):
+
+| ID  | Rule                                                                                                                          | Why                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Q27 | The maximum order is compared with the items value before discounts, and is not re-checked after the order is placed (§10.2). | The minimum order works the same way. |

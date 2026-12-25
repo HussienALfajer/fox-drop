@@ -57,8 +57,10 @@ V1 has five fixed roles. Permissions are stored as data, so V2 can add custom ro
 | Grant a bulk hand-in grace for one business day                                                    | OWN                                                                   |
 | Off-cycle captain payout                                                                           | OWN                                                                   |
 | Change an outcome or responsible party after it was set (§8.9)                                     | OWN                                                                   |
+| Approve the outcome «وهمي» on a customer with earlier orders (§8.9, D33)                           | OWN                                                                   |
 | Hand an order over to another captain after pickup (§9.3.2)                                        | OWN, OPS                                                              |
 | Confirm a pickup on a restaurant's behalf (§8.1)                                                   | OWN, OPS                                                              |
+| Resolve a collection shortfall (§8.6, D32)                                                         | OWN, OPS, FIN                                                         |
 | Record a captain's arrival at the restaurant, or a delivery on their behalf (§9.3.2)               | OWN, OPS                                                              |
 | Release a captain's device (§9.7.5)                                                                | OWN, OPS                                                              |
 | Activate a captain flagged «خروج مبكر» (§9.7.1)                                                    | OWN                                                                   |

@@ -9,7 +9,7 @@
   - OWN or OPS can mark an account trusted, or remove trust, with a reason.
 - **Late cancellation:** a cancellation after the restaurant accepted, at the customer's request. `customer.late_cancel_strikes` (2) within `customer.late_cancel_window_days` (30) blocks ordering «موقوف حتى مراجعة الدعم» until support reviews the account.
 - **Fake order:**
-  - When the outcome is set to fake, the customer is blocked until they pay their dues.
+  - When the outcome is set to fake, the customer is blocked until they pay their dues. For a customer with a delivered order, this and the loss of trust wait for OWN's approval (§8.9, D33).
   - Dues follow `customer.fake_order_dues_rule`: `fee_plus_merchant_net` (default: delivery fee + merchant net), `fee_plus_items_value`, or `fixed` (an amount set by OWN).
   - FIN records the payment at the desk, which unblocks the customer automatically.
 - **The device block (owner decision 2026-11-10, slice 2.25d):** a dues block or a manual block follows the account, its phone number and the phone itself, so a new account, another number, a reinstall or a VPN on the same phone cannot order. The device's identity must survive a reinstall (Android ID with Play Integrity's device recall on Android, a Keychain item with DeviceCheck on iOS); the IP address is only a signal, never the block, since a VPN changes it and many customers share one. OWN can lift a device's block with a reason, for a phone sold on.

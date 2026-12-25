@@ -66,6 +66,7 @@ Customers see only `active` + `visible` restaurants, plus `test` restaurants for
   - On the accounts tab an admin can add or remove owners and cashiers and force-sign-out the restaurant's devices.
   - It lists every device: name, platform, user, app version, ringing on or off, connected now or last seen, and the last device-check result.
   - It shows the restaurant's maximum active orders and its pickup currencies, which OPS or OWN MAY change on the restaurant's request.
+  - It shows the maximum order that applies to the restaurant: the platform's value, or the restaurant's own when an admin set one (D29, §9.12.4).
 - «القائمة» (menu) (§9.6.6).
 - «الطلبات» (orders): this restaurant's orders.
 - «الكشف المالي» (statement): see Finance §9.10.5.
@@ -81,6 +82,7 @@ Customers see only `active` + `visible` restaurants, plus `test` restaurants for
 | Resume «استئناف»                        | Ends a pause                                                                                                                             | OWN, OPS                               | —        |
 | End busy mode «إنهاء وضع الضغط»         | Removes the extra time customers see                                                                                                     | OWN, OPS                               | —        |
 | Max active orders and pickup currencies | Change them on the restaurant's request (restaurant-app spec §7.4 and restaurant-app spec §12.7)                                         | OWN, OPS                               | —        |
+| Maximum order                           | Set the restaurant's own value in place of the platform's, or return to the platform's (D29, §9.12.4)                                    | OWN, OPS                               | —        |
 | Holiday close                           | Closed until a date, with a message                                                                                                      | OWN, OPS                               | Required |
 | Suspend «تعليق»                         | Hidden from customers until reactivated (for violations)                                                                                 | OWN, OPS                               | Required |
 | Reactivate                              | Back to active                                                                                                                           | OWN, OPS                               | Required |

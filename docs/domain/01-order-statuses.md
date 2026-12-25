@@ -18,11 +18,11 @@
 - A `cancelled` order also records whether food had been prepared.
 - **Pickup is one atomic server action, confirmed by the restaurant** (restaurant-app spec §8.10).
   1. The captain's «دفعت للمطعم واستلمت الطلب» (paid the restaurant and picked up) creates a pickup request with the payment lines. The captain track becomes `pickup_pending`.
-  2. The restaurant confirms it with one tap. If it does not answer within `order.pickup_confirm_timeout_sec` (60) seconds, the server confirms it automatically. OPS MAY confirm it on the restaurant's behalf (§9.3.2).
+  2. The restaurant confirms it with one tap. The server confirms it automatically `order.pickup_confirm_timeout_sec` (60) seconds after a restaurant device opened the request. The count stops during a dispute, and the request never waits more than `order.pickup_request_max_min` (3) minutes from when it was sent (restaurant-app spec R20). OPS MAY confirm it on the restaurant's behalf (§9.3.2).
   3. On confirmation the server posts `custody.pay_merchant` and sets `picked_up` together. There is no state where the pickup payment is booked but the order is not yet `picked_up`. If the restaurant had not pressed ready, `ready` is recorded at the same moment and flagged «لم يُضغط جاهز».
   4. From that moment the pickup payment, and the base of the commission and the restaurant's discount share, are frozen. Later changes never edit them; they post `merchant.debit`, a reversing `merchant.commission` or other entries (§9.3.3). A pickup dispute after confirmation is resolved through a ticket (§9.9.3).
 - **When a pickup request is refused:** while the order has an open item-unavailable report, or an edit that added items and was not yet acknowledged.
-- **While a request is open** (at most 60 seconds): edits, reassignment and the restaurant's item-unavailable report are blocked. A cancellation voids the request.
+- **While a request is open** (at most 3 minutes): edits, reassignment and the restaurant's item-unavailable report are blocked. A cancellation voids the request.
 - **Payment lines:** the server proposes lines for the current pickup payment (§8.6). Lines whose converted total differs from it by more than half the largest rounding unit among their currencies are refused.
 - **Cash handed over without a pickup.** The captain pays before tapping, so cash can change hands without a confirmed pickup. This covers a rejected or voided request, or a cancellation or reassignment after the captain reached the restaurant, even before any request.
   - The restaurant and the captain settle any difference in person before the captain sends a new request for the current amount. A captain who paid more and did not get the difference back opens a pickup-dispute ticket (§9.9.1).

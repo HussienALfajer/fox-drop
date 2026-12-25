@@ -13,6 +13,7 @@
   - the customer app tells the customer that FOX DROP will call them (customer-app spec §11.6)
   - the card shows the badge «صنف نفد — بانتظار العمليات» and the line «العمليات تتواصل مع الزبون»
   - pickup requests are blocked until the report is resolved (§8.10)
+  - «الطلب جاهز» waits for operations until then too (R22, §8.8)
 - The restaurant keeps preparing the rest of the order.
 - **Resolution:**
   - operations edit the order, removing or replacing the items (§8.13), or cancel it (§8.14); either clears the report automatically

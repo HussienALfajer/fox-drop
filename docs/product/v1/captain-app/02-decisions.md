@@ -47,23 +47,23 @@ The owner did not decide these explicitly. They follow from the decisions above 
 | K13 | A captain with an active order cannot go offline. They use «لا أريد طلبات جديدة» instead (§7.3).                                                                                                                                                                                                                                       | An order must never be left without a captain.                                                         |
 | K14 | A tip is never recorded. If the customer leaves the change as a tip, the captain records the change the customer was due as given (§9.7, §10.8).                                                                                                                                                                                       | C12 keeps tips outside the system, and a recorded tip would become custody.                            |
 | K15 | On iPhone, offers use time-sensitive notifications with a sound of at most 30 seconds. The device check asks the captain to keep the ring switch on. FOX DROP SHOULD apply for Apple's Critical Alerts permission (§4.4).                                                                                                              | iOS limits how loudly and how long an app can ring in the background.                                  |
-| K16 | Collecting less than the amount due needs a reason (§9.7).                                                                                                                                                                                                                                                                             | Operations resolve every shortfall (AP §8.6) and need the captain's account of it.                     |
+| K16 | Collecting less than the amount due needs a reason (§9.7).                                                                                                                                                                                                                                                                             | Operations or finance resolve every shortfall (AP §8.6) and need the captain's account of it.          |
 | K17 | After a «لا أستطيع إكمال الطلب» request, an emergency, or handing an order over to another captain, the captain is set offline when the order leaves them. After any other withdrawal they become available again, unless last-order mode is on (§7.3, §9.10).                                                                         | A captain who just reported a breakdown or an accident must not get a new offer seconds later.         |
 | K18 | Force offline or a suspension during an active order puts the captain in last-order mode. Tracking continues until the order ends, then the captain goes offline (§7.6).                                                                                                                                                               | The customer's tracking and the arrival checks need the location until the order is done.              |
 
 ## 2.3 Admin-panel decisions that shape this app
 
-| AP decision             | Effect here                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| D6 Dispatch at launch   | Manual dispatch first, then mixed. Manual assignments reach the captain as offers (§8.4)                  |
-| D10 Cash limit          | Set per captain by finance. At 100% the captain gets no new offers (§10.4)                                |
-| D11 Daily hand-in       | Cash from a previous business day blocks going online (§10.3)                                             |
-| D12 Thursday settlement | Full settlement and payout every Thursday (§10.7)                                                         |
-| D15 Peak bonus          | Built and off by default. When on, the captain sees the windows (§12.5)                                   |
-| D24 Onboarding          | Required documents, a signed contract, 1 month of probation, then 3 months of commitment (§5, §12.3)      |
-| D25 Currencies          | USD, TRY and SYP, with the order's exchange-rate snapshot (§9.7, §10.5)                                   |
-| D26 Pickup payment      | The captain pays the restaurant the full items value at pickup (§9.4)                                     |
-| RA R4                   | The restaurant confirms the pickup with one tap, or it is confirmed automatically after 60 seconds (§9.4) |
+| AP decision             | Effect here                                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D6 Dispatch at launch   | Manual dispatch first, then mixed. Manual assignments reach the captain as offers (§8.4)                                                                                         |
+| D10 Cash limit          | Set per captain by finance. At 100% the captain gets no new offers (§10.4)                                                                                                       |
+| D11 Daily hand-in       | Cash from a previous business day blocks going online (§10.3)                                                                                                                    |
+| D12 Thursday settlement | Full settlement and payout every Thursday (§10.7)                                                                                                                                |
+| D15 Peak bonus          | Built and off by default. When on, the captain sees the windows (§12.5)                                                                                                          |
+| D24 Onboarding          | Required documents, a signed contract, 1 month of probation, then 3 months of commitment (§5, §12.3)                                                                             |
+| D25 Currencies          | USD, TRY and SYP, with the order's exchange-rate snapshot (§9.7, §10.5)                                                                                                          |
+| D26 Pickup payment      | The captain pays the restaurant the full items value at pickup (§9.4)                                                                                                            |
+| RA R4                   | The restaurant confirms the pickup with one tap, or it is confirmed automatically: 60 seconds after the restaurant opens the request, and after 3 minutes at most (RA R20, §9.4) |
 
 ## 2.4 Calls made while building, approved (owner, 2026-11-27)
 
@@ -71,3 +71,30 @@ The owner did not decide these explicitly. They follow from the decisions above 
 - **Peak bonus (§12.5):** paid on a normal delivery only (the captain's, or operations' «تسجيل التسليم»), never on an outcome set with «تحديد النتيجة».
 - **Paid waiting (§10.6):** counted from the prep time chosen at acceptance; «تعديل الوقت» never moves it (AP §8.4).
 - **A shortfall charged to the captain** tells the captain only; the customer is not told (AP §8.6).
+
+## 2.5 Owner decisions (2026-12-02 to 2026-12-09)
+
+Decided while the screens were being designed, kept in `docs/backlog.md` until 2026-12-25, when the owner approved moving them here. Their reasons were not recorded. What is not built yet is in [the backlog](../../../backlog.md).
+
+| ID  | Date                                         | Topic                                   | Decision                                                                                                                                                                         |
+| --- | -------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C20 | 2026-12-02 to 2026-12-09                     | A missing customer                      | The captain is paid in full (§9.9, AP §8.9).                                                                                                                                     |
+| C21 | 2026-12-02 to 2026-12-09                     | The ambulance                           | Its number is set per city in the panel's settings (§9.11, AP Appendix A).                                                                                                       |
+| C22 | 2026-12-04                                   | A cancelled pickup                      | The office always repays it (§9.10, AP §8.9).                                                                                                                                    |
+| C23 | 2026-12-04                                   | Waiting at the door                     | There is no waiting pay at the customer's door (§9.9, AP §8.4).                                                                                                                  |
+| C24 | 2026-12-04                                   | Objecting to a charge                   | A charge can be objected to within 3 days (§10.6).                                                                                                                               |
+| C25 | 2026-12-02 to 2026-12-09                     | Arrival confirmed by the restaurant     | The restaurant can confirm a captain's arrival (§9.2).                                                                                                                           |
+| C26 | 2026-12-02 to 2026-12-09                     | The handover code                       | A handover to another captain is confirmed with a 4-digit code (§9.10.1).                                                                                                        |
+| C27 | 2026-12-02 to 2026-12-09                     | Voice notes                             | The captain can record a voice note on an appeal or a report (§9.11, §11.3, §13).                                                                                                |
+| C28 | 2026-12-02 to 2026-12-09                     | Maintenance                             | The maintenance setting takes idle captains offline (§4.8).                                                                                                                      |
+| C29 | 2026-12-02 to 2026-12-09                     | Commands on a weak connection           | The customer and captain apps keep their waiting commands on the device (§4.6).                                                                                                  |
+| C30 | 2026-12-04; details 2026-12-25               | A shortfall at the door                 | Nothing is charged to the captain until operations or finance review it. Their custody is the cash they really hold; the missing amount stays open on the order (§9.7, AP §8.6). |
+| C31 | 2026-12-04; details 2026-12-25               | The custody limit                       | It counts the net of all currencies at today's rate, so what the office owes the captain in one currency lowers it (§10.4, AP §8.5.3).                                           |
+| C32 | 2026-12-02 to 2026-12-09; details 2026-12-25 | Cancelled after reaching the restaurant | The captain gets the base pay automatically, unless they are the responsible party (§9.10, AP §8.9).                                                                             |
+
+**Rules this spec adds to them** (the owner may change them):
+
+| ID  | Rule                                                                             | Why                                                                           |
+| --- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| K19 | The captain can ask the restaurant to confirm the arrival when GPS fails (§9.2). | It stands beside the arrival recorded by OPS, which exists for the same case. |
+| K20 | The voice notes of C27 are in the captain app only (§9.11, §11.3, §13).          | Only this app's settled texts have them (Appendix B).                         |

@@ -8,7 +8,7 @@
 - WhatsApp operations
 - report with a quick reason: «المطعم متأخر», «صنف ناقص», «مشكلة في مبلغ الاستلام», «العنوان خاطئ», «الزبون لا يرد», «حادث أو طارئ», «أخرى». «مشكلة في مبلغ الاستلام» opens a pickup-dispute ticket (§9.4).
 
-A report creates a ticket linked to the order, urgent while the order is active (AP §9.9.1).
+A report creates a ticket linked to the order, urgent while the order is active (AP §9.9.1). The captain can record a voice note instead of writing: «سجّل رسالة صوتية بدل الكتابة» (C27). The app asks for the microphone at the first recording.
 
 **«لا أستطيع إكمال الطلب» (C5)** is inside «مشكلة»:
 
@@ -27,5 +27,6 @@ A report creates a ticket linked to the order, urgent while the order is active 
   - the phone calls the operations number: directly on Android (with the call permission from the device check), and after iOS's own one-tap call confirmation on iPhone
   - the server receives the captain's current location and marks the order «طوارئ»
   - OWN and OPS get the critical alert «طوارئ كابتن» with the location (AP §9.1.3)
+- **The ambulance (C21):** «اتصل بالإسعاف» calls the city's number, `captain.ambulance_phone` (AP Appendix A).
 - **Next:** operations decide the next step, usually a handover after pickup or a reassignment before it.
 - The button does not cancel anything by itself.

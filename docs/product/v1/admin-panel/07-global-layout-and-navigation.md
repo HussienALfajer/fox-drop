@@ -32,7 +32,7 @@ Each user sees only the modules their roles allow.
 - Dispatch mode: «يدوي» (manual), «آلي» (automatic) or «مختلط» (mixed).
 - Global search by order number, restaurant name, captain name or phone, ticket number, or customer phone. Searching by customer phone is available to OWN, OPS and SUP only, the same rule as order history (§9.5), and results show masked numbers until revealed.
 - Alerts bell with a count of open alerts.
-- Approvals badge (OWN).
+- Approvals badge (OWN): compensation above the cap (§6.4) and the outcome «وهمي» on a customer with earlier orders (§8.9).
 - User menu: profile, sessions, sign out.
 
 ## 7.3 Alerts system
@@ -63,4 +63,4 @@ Each user sees only the modules their roles allow.
 
 - Desktop and laptop are the primary devices: everything MUST work there.
 - Tablet: everything SHOULD work.
-- Phone: the dashboard, operations room, order detail, live map, alerts and tickets MUST be usable for monitoring and simple actions. The cash desk's restaurant settlement MUST also work on a phone, for field visits (§9.10.3).
+- Phone: the dashboard, operations room, order detail, live map, alerts and tickets MUST be usable for monitoring and simple actions. The cash desk MUST also open on a phone for FIN and OWN (D32), its restaurant settlement included, for field visits (§9.10.3).

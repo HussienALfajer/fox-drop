@@ -13,7 +13,7 @@ The platform's own side of every entry is booked to one of these accounts, which
 | `platform.compensation_cost`  | «كلفة التعويضات»         | Compensation codes when used, automatic late codes, free re-deliveries borne by the platform                                 |
 | `platform.operating_cost`     | «كلفة تشغيلية»           | Losses and captain pay borne by the platform under §8.9, captain cancellation compensation, shortfalls borne by the platform |
 | `platform.captain_pay`        | «أجور الكباتن»           | All captain earnings entries except charges                                                                                  |
-| `platform.fx_rounding`        | «فروقات التقريب والصرف»  | Rounding adjustments and FX conversion differences                                                                           |
+| `platform.fx_rounding`        | «فروقات التقريب والصرف»  | Rounding adjustments, the rounding of captain pay and restaurant amounts (§8.4) and FX conversion differences                |
 | `platform.test_cost`          | «كلفة الطلبات التجريبية» | Captain pay and losses on test orders (§9.6.3)                                                                               |
 | `platform.order_clearing`     | «طلبات قيد التسليم»      | The items value paid to restaurants and not yet settled by the order's other entries; each order's part returns to zero      |
 | `platform.adjustments`        | «القيود التصحيحية»       | The platform's side of every manual correction (§9.10.7)                                                                     |

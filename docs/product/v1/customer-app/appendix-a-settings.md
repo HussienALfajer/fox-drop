@@ -17,6 +17,7 @@ New settings introduced by this spec. They are also listed in AP Appendix A. Sco
 
 - `platform.hours`, `platform.emergency_default_message_browse`, `platform.emergency_default_message_active`
 - `order.delivery_late_alert_min`, `order.delivery_late_compensation_min`, `order.late_compensation_value`
+- `order.max_items_value`
 - `customer.no_answer_pings`, `customer.no_answer_ping_interval_min`
 - `customer.new_max_active_orders`, `customer.trusted_after_delivered_orders`, `customer.trusted_max_active_orders`
 - `customer.late_cancel_strikes`, `customer.late_cancel_window_days`
