@@ -293,6 +293,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
           : null;
     }
     _codeFocus.requestFocus();
+    // A closed field takes no focus until it is built open again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _codeFocus.requestFocus();
+    });
     if (_left.value > 0) {
       unawaited(
         SemanticsService.sendAnnouncement(
@@ -323,7 +327,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
   }
 
   /// Back to where the customer was, or on to «أكمل بياناتك» for a new
-  /// account, which the router puts before any other place (CU §5.3).
+  /// account, which the router puts before any other place (CU §5.3). A
+  /// profile that is not read yet goes back too: the router asks for the
+  /// details once it is.
   void _leave() {
     _leaving?.cancel();
     // Something opened over the screen, such as a push: it goes first.
@@ -333,9 +339,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     }
     _hold.leave(this);
     final router = GoRouter.of(context);
-    final profile = ref.read(profileProvider).value;
+    final completed = ref.read(profileProvider).value?.completed ?? true;
     final places = router.routerDelegate.currentConfiguration.matches;
-    if (profile == null || !profile.completed || places.length < 2) {
+    if (!completed || places.length < 2) {
       router.go(widget.from);
     } else if (places[places.length - 2].matchedLocation ==
         Uri.parse(widget.from).path) {
@@ -345,7 +351,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     }
   }
 
-  void _close() => context.canPop() ? context.pop() : context.go('/');
+  void _close() {
+    // A check on its way may still sign the customer in: the router then
+    // finds no screen to wait for.
+    _hold.leave(this);
+    context.canPop() ? context.pop() : context.go('/');
+  }
 
   /// The phone's own way back: from the code to its number, from the end on.
   void _back() {

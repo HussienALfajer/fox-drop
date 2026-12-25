@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_auth/core_auth.dart';
 import 'package:core_platform/core_platform.dart';
 import 'package:core_ui/core_ui.dart';
@@ -55,6 +57,29 @@ String _safeFrom(String? from) =>
     ? from
     : '/';
 
+/// Goes to [from] with home under it, so that the customer has a way back
+/// from it: «أكمل بياناتك» replaced every place there was.
+void returnTo(GoRouter router, String from) {
+  router.go('/');
+  if (Uri.parse(from).path != '/') unawaited(router.push<void>(from));
+}
+
+/// The place on the screen when a sign-in or a profile makes the router look
+/// again: [asked] is then the lowest place, with the others pushed over it.
+Uri _shownPlace(GoRouter router, Uri asked) {
+  final places = router.routerDelegate.currentConfiguration;
+  if (places.isEmpty || places.uri != asked) return asked;
+  for (final place in places.matches.reversed) {
+    if (place is! ImperativeRouteMatch) break;
+    // The sign-in on its way out and the terms, which stand over the place of
+    // every new account, are none to come back to.
+    if (!const {'/sign-in', '/terms'}.contains(place.matchedLocation)) {
+      return place.matches.uri;
+    }
+  }
+  return asked;
+}
+
 /// Guests browse (CU §5.1); a signed-in customer leaves the sign-in screen
 /// for where they were once its verified step ends (`SignInHold`), through
 /// «أكمل بياناتك» while the profile is not completed (CU §5.3). A required
@@ -67,7 +92,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(customerAuth.session, changed);
   ref.listen(profileProvider, changed);
   final platform = ref.watch(platformCheckProvider);
-  final router = GoRouter(
+  late final GoRouter router;
+  router = GoRouter(
+    // The app starts at home whatever started it: another app on the phone
+    // could name the first screen, such as the sign-in with its own words.
+    initialLocation: '/',
+    overridePlatformDefaultLocation: true,
     refreshListenable: Listenable.merge([changes, platform]),
     redirect: (context, state) {
       final session = ref.read(customerAuth.session);
@@ -95,7 +125,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final profile = ref.read(profileProvider).value;
       final completing = signedIn && profile != null && !profile.completed;
       if (completing && at != '/complete-profile' && at != '/terms') {
-        final next = at == '/starting' ? from : state.uri.toString();
+        final next = at == '/starting'
+            ? from
+            : _shownPlace(router, state.uri).toString();
         return Uri(
           path: '/complete-profile',
           queryParameters: {'from': next},

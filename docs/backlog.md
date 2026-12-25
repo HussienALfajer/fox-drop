@@ -14,6 +14,8 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 Left by D.16c (2026-12-25):
 
 - **Full stops under the sign-in's fields** (critique; T2): sentences of one kind end with a stop or without one («تعذّر إرسال الرمز الآن، حاول بعد قليل.» beside «تعذّر الاتصال بالخادم، حاول مرة أخرى»). Both are approved wordings that the apps share and tests pin: choose one rule in `app_ar.arb` with the captain's or the restaurant's sign-in screen.
+- **Delivery points in the web server's log** (D.16c's security review; T0, on `main` before it): about ten customer `GET` calls carry the point's latitude and longitude in the query, and `infra/nginx/server.conf.template` logs with nginx's default format, the query beside the IP address. Give the API's server a log format without the query, before launch.
+- **The first screen of the captain and restaurant apps** (security review; T1): their routers still take the route the platform names. Nothing there shows text from an address today; with their sign-in screens they take the customer app's two settings (`docs/code/apps/customer.md`, «The first screen is always home»).
 - **The code's title at large text** (critique; T2): at 130% on a narrow phone «الرقم» stands alone on its line before the number, and the fox is smaller for it. Nothing is cut.
 
 The owner's decisions of 2026-11-28 (AP §2, «Open items decided») leave these five:

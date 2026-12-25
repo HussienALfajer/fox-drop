@@ -1,6 +1,6 @@
 # D.16c The customer app's sign-in screen
 
-Status: Planned, after [D.16a](D.16a-sign-in-server-and-logic.md) and [D.16b](D.16b-sign-in-components-and-fox.md) · Tier: T0 (auth) · Branch: `feat/customer-sign-in-screen`
+Status: Done, after [D.16a](D.16a-sign-in-server-and-logic.md) and [D.16b](D.16b-sign-in-components-and-fox.md) · Tier: T0 (auth) · Branch: `feat/customer-sign-in-screen`
 Spec: CU §5.1, §5.2, Appendix B; U3, U20, Q4, Q10, Q26 · Definition of done: CU §19 items 1 and 2 (CU-1 and CU-2 in the [checklist](../launch/dod-checklist.md))
 
 ## Goal
@@ -34,7 +34,7 @@ Files (as planned, 26):
 - Tests (5): `sign_in_screen_test.dart`, `checkout_test.dart`, `favourites_test.dart`, `notifications_test.dart`, `app_test.dart`.
 - The designed-folders list of the raw-values check (1); the icon's configuration (4), images apart.
 
-Added while building: `sign_in/hold.dart` (the router waits for the verified step), `sign_in/parts.dart` (what both steps share), `test/sign_in_layout_test.dart` (what running the app showed), `main.dart`, `terms.dart`, the two files that hold a heart, and Android's `ic_notification`: the launcher icon is opaque now, so a push needs an icon of its own.
+Added while building: `sign_in/hold.dart` (the router waits for the verified step), `sign_in/parts.dart` (what both steps share), `test/sign_in_layout_test.dart` (what running the app showed), `test/sign_in_overlap_test.dart` (what the review found: two things at once, slow answers, the ways back), `profile_screen.dart` (home under the place a new account returns to), `main.dart`, `terms.dart`, the two files that hold a heart, and Android's `ic_notification`: the launcher icon is opaque now, so a push needs an icon of its own.
 
 Tests written first (locked in the red phase):
 
@@ -58,7 +58,7 @@ Decided on 2026-12-25, when the build started:
 
 ## Stopped at
 
-Built and checked; the review by `reviewer` and `security-reviewer` is running.
+Done.
 
 ## Evidence
 
@@ -67,7 +67,8 @@ Built and checked; the review by `reviewer` and `security-reviewer` is running.
 - 27 states rendered by day, by night, at 360×640 with a keyboard of 280, and at 360×740 with 130% text (outside the repository).
 - Not seen on any device: the notification's icon, the themed icon, iOS, a real WhatsApp message, and an order pill with a restaurant's logo (the demo restaurant has none).
 - `critic`, two rounds: no blocking finding. Fixed: the keyboard closes when nothing is left to type, the seal follows the approved drawing, the pill shows the restaurant's logo, both support links match. Left in the [backlog](../backlog.md): the full stops, the code's title at large text, one row of the country list for the owner.
-- Review (`reviewer` at high, `security-reviewer`):
+- `reviewer` at high, three rounds: no blocking finding. Fixed, each with a test that failed first: another call while a code is checked, the way back of a new account and of a profile read late (with the terms over the place too), the keyboard after a closed code, a screen closed during a check.
+- `security-reviewer`, two rounds: one low finding, fixed: another app on the phone could open the sign-in with its own words in the title. Its note on the web server's log is in the [backlog](../backlog.md).
 
 ## Before deploying
 
