@@ -1,4 +1,5 @@
-// Architecture §16: logs never contain codes, tokens or full phone numbers.
+// Architecture §16: logs never contain codes, tokens, full phone numbers or a
+// customer's delivery point.
 // Redaction runs on the finished JSON line, after pino's serializers, so it
 // covers fields, child bindings, errors and messages alike.
 
@@ -12,6 +13,8 @@ const SECRET_SUFFIXES = [
   'otp',
   // An otpauth:// URI carries the TOTP secret.
   'otpauthuri',
+  // A failed query's values: a customer's delivery point, a name, an address.
+  'params',
   'passwd',
   'password',
   'pin',
@@ -38,6 +41,10 @@ const PHONE_PATTERNS = [
   /(?<!\d)09\d(?:[\s-]?\d){7}(?!\d)/g,
 ];
 
+// Drizzle ends a failed query's message with the query's values, which may
+// hold line breaks: everything up to the first line of the stack.
+const QUERY_VALUES = /(Failed query: [^]*?\nparams: )[^]*?(?=\n\s+at |$)/g;
+
 // Error codes such as ECONNREFUSED or FST_ERR_VALIDATION stay readable.
 const ERROR_CODE = /^[A-Z][A-Z0-9_]*$/;
 
@@ -56,7 +63,10 @@ export function maskPhone(phone: string): string {
 }
 
 export function redactText(text: string): string {
-  return PHONE_PATTERNS.reduce((result, pattern) => result.replace(pattern, maskPhone), text);
+  return PHONE_PATTERNS.reduce(
+    (result, pattern) => result.replace(pattern, maskPhone),
+    text.replace(QUERY_VALUES, `$1${REDACTED}`),
+  );
 }
 
 // `value` is parsed JSON, so it holds no cycles and no class instances.

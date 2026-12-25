@@ -86,11 +86,13 @@ location /downloads/windows/ {
 
 # The customer app's routes, the ones that carry a delivery point in the query
 # (architecture §15.3). nginx writes the whole request line in its error log,
-# in a format nobody can change, so these write none; the access log keeps the
-# path and the status (502 the API is down, 504 it was too slow). The sign-in
-# routes above and every other product keep their error log.
+# in a format nobody can change, so these write nothing about a request there;
+# the access log keeps the path and the status (502 the API is down, 504 it was
+# too slow). The sign-in routes above and every other product keep their errors.
+# Never /dev/null: at each log rotation nginx gives its open log files to its
+# worker user, the machine's /dev/null included.
 location /v1/customer/ {
-    error_log /dev/null emerg;
+    error_log /var/log/nginx/foxdrop-${FOXDROP_ENV}.error.log emerg;
     proxy_pass http://127.0.0.1:${API_PORT};
     include snippets/foxdrop-proxy.conf;
 }

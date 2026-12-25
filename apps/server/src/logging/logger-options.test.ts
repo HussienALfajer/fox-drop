@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import { DrizzleQueryError } from 'drizzle-orm';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
 import { loggerOptions, serializeRequest } from './logger-options.js';
@@ -98,6 +99,24 @@ describe('structured logs', () => {
 
     expect(line()).not.toMatch(SECRETS);
     expect(json()).toMatchObject({ err: { code: 'ECONNREFUSED' } });
+  });
+
+  it("redact a failed query's values and keep the query and its cause", () => {
+    const { logger, line } = capture();
+    const cause = new Error('connect ECONNREFUSED 127.0.0.1:5432');
+
+    logger.error(
+      new DrizzleQueryError(
+        'select "id" where st_covers($1, $2)',
+        [37.0463, 'شارع ١\n36.5866'],
+        cause,
+      ),
+    );
+
+    expect(line()).not.toMatch(/37\.0463|36\.5866|شارع/);
+    expect(line()).toContain('st_covers($1, $2)');
+    expect(line()).toContain('connect ECONNREFUSED 127.0.0.1:5432');
+    expect(line()).toContain('logger-options.test.ts');
   });
 
   it('redact the fields of child loggers', () => {
