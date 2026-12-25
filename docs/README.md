@@ -23,6 +23,8 @@ Start here. This page says where each kind of information lives. Each rule has e
 | [`roadmap.md`](roadmap.md)                                           | Versions V1–V6 and the V1 build phases, and the status of every slice                                                                            |
 | [`open-questions.md`](open-questions.md)                             | Where every open item lives                                                                                                                      |
 
+The principles behind the decisions: the product's in AP §1.3, RA §1.4, CA §1.4 and CU §1.4, the design's in [`process/design-method.md`](process/design-method.md) with the brand's rules in [`brand/`](brand/README.md), and security's in [architecture §15](architecture/15-security.md), with the threat model in §15.6.
+
 ## Citations
 
 Documents cite each other by spec code and section number:
