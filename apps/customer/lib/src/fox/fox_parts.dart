@@ -7,8 +7,10 @@ import 'fox_motion.dart';
 import 'fox_scene.dart';
 
 /// The colours of the drawings, for what the app adds to them. They belong to
-/// the fox and not to the interface, so night leaves them as they are.
+/// the fox and not to the interface, so night leaves them as they are, but for
+/// the waves: they stand on the page itself, where navy is lost at night.
 abstract final class FoxInk {
+  static const nightWave = Color(0xFF3F8CEE);
   static const navy = Color(0xFF00204E);
   static const blue = Color(0xFF094DA6);
   static const cream = Color(0xFFFEEFD8);
@@ -207,6 +209,7 @@ class FoxTypedPainter extends CustomPainter {
   FoxPart.near => (opacity: _wave(ms, 1), scale: 1, turns: 0),
   // The far wave stays weak: the connection is lost.
   FoxPart.far => (opacity: _wave(ms - 120, 0.22), scale: 1, turns: 0),
+  FoxPart.still => (opacity: 1, scale: 1, turns: 0),
 };
 
 const _arrow = Cubic(0.5, 0, 0.2, 1);

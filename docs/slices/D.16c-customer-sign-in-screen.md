@@ -9,7 +9,7 @@ A guest writes a number, receives the code on WhatsApp, signs in and returns to 
 
 ## Plan
 
-The approved drawing is the prototype `.claude/state/signin/v2/` (on the owner's machine only; look at it rendered, its code never enters the repository). Which fox stands in which state is the table in D.16b.
+The approved drawing is the prototype `.claude/state/signin/v2/` (on the owner's machine only; look at it rendered, its code never enters the repository). Which fox stands in which state is the table in D.16b, but for one: a failure of our own server while asking for a code shows `code-not-sent`, and `offline` stands only for no answer (owner, 2026-12-25).
 
 1. **Routes:** `signInFrom` leads to `/sign-in?from=…`; `_safeFrom` still guards the address. The router leaves a signed-in customer on `/sign-in` until the verified step ends; then the screen goes to `from`, and the existing redirect opens «أكمل بياناتك» for a new account. Closing returns to where the guest was, or home.
 2. **Who leads here:** «تأكيد الطلب», the heart, orders, account, addresses, codes, notifications and the price report, each with its own title (`customerSignInReason*`, `customerGuest*`).
@@ -43,13 +43,9 @@ Tests written first (locked in the red phase):
 
 Checkpoints: the red phase; the phone step; the code step; routes and return; the icon; spec and evidence.
 
-To ask the owner before building (found while building D.16b):
+Settled by the owner on 2026-12-25 and built in [D.16d](D.16d-ember-icons-and-faces.md): the worried faces of `code-wrong` and `offline`, the lighter waves at night, the outlined closed cells, the ember icons.
 
-- The fox smiles in `code-wrong` and `offline`, and the brand's rule says never beside an error. Keep the approved drawings, or draw two new faces.
-- `offline` stands for a failure of our server too, though it shows the customer's own connection cut.
-- The waves over `offline` almost disappear on the night ground, and they are what moves there: draw them light at night, or leave them.
-- The closed code cells are very faint, as in the approved drawing.
-- The country search with no result only says so; it could say what to try.
+To ask the owner before building: the country search with no result only says so; it could say what to try.
 
 ## Stopped at
 

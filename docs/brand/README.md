@@ -26,10 +26,11 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 - The names say what a drawing shows. Which screen uses which drawing is decided with the screens ([design method](../process/design-method.md)), by the [rule below](#which-drawing-a-screen-uses).
 - Each drawing sits in a square frame on a transparent ground; only the sheet has a ground of its own.
 - Every scene but `empty-cart` is cut at the waist or the legs, so it is made to stand on the edge of a card or a screen. The cut ends up to 20 units above the frame's bottom (of 1024).
-- The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground.
+- The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground. The customer app draws the signal of `offline` in the drawings' light blue at night (owner, 2026-12-25).
 - The SVG files keep three decimals. With two, the edges that neighbouring shapes share no longer meet.
 - These files are the only copy of the drawings: the design files they came from are deleted (owner, 2026-12-25). Corrected here: the heads (`wink` has its tongue out, `celebrate` a party hat, and stray specks are gone), `outside-zone` (worried, not glad), `emergency-stop` (three fingers and a thumb, as on every open hand), `fox-pose-riding` (the orange scooter of the order stage), `fox-order-riding` (rides to the left, the way an Arabic screen reads) and `fox-order-cooking` (a kebab skewer and an onion).
 - `fox-scene-<name>-eyes-shut.svg`, beside each scene of signing in and `offline`, is a patch, not a whole drawing: the area of the eyes, shut, drawn over the open scene in the same frame for a blink. Its edge is a mask: a clip path softens the edge of every shape apart and lets a dark hairline through.
+- `code-wrong` and `offline` are worried since 2026-12-25: a second face each, made by moving a mouth and a brow of two other scenes into the vector file. Nothing else in them changed.
 - There is no picture for a missing photo yet: it is drawn once the visual direction is chosen.
 
 ### Which drawing a screen uses
@@ -51,6 +52,10 @@ Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It ho
 4. **One short movement for each thing that happens,** under two seconds, then he rests. Nothing loops while the customer waits, and typing and buttons never wait for him.
 5. **When the phone asks for reduced motion he stands still,** and what he holds still shows the right state.
 6. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
+
+## The icons
+
+[Their own page](icons.md): the ember («الجمرة»), the line, and how one is added.
 
 ## The logo's rules
 

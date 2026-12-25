@@ -98,10 +98,10 @@ class _Cell extends StatelessWidget {
       ),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colors.sunken,
+        // A closed cell is an empty edge: seen, and unlike one that takes a digit.
+        color: state == FoxCodeState.closed ? null : colors.sunken,
         borderRadius: BorderRadius.circular(FoxRadius.md),
         border: switch (state) {
-          FoxCodeState.closed => null,
           FoxCodeState.bad => Border.all(
             color: colors.bad,
             width: FoxStroke.thick,

@@ -74,6 +74,7 @@ Before a new component, in this order: use an existing one, set its properties, 
 - It has the states its screens need: default, pressed, disabled, loading, error.
 - It works right to left, with long Arabic text and with the system font at 130%.
 - Text contrast is at least 4.5:1, a control's outline or icon at least 3:1, and a touch target at least 48 dp (the panel is used with a mouse: 36 px). One exception (owner, 2026-12-23): white on the brand orange, 2.79:1, is allowed on a main action only, for a short bold text of at least 19 px and for its icon, in the customer and restaurant apps (§2). Anything else on orange follows the rule.
+- Its icons follow [their rules](../brand/icons.md): the ember and a line of 1.5.
 - It is right by day and by night.
 - A component of `core_ui` has its Widgetbook page and one golden test per state. Only components have golden tests; screens have none.
 - It is used in a real screen that the owner has approved on a phone.

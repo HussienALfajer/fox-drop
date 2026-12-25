@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
 import 'fox_motion.dart';
@@ -313,7 +313,15 @@ class _Drawing extends StatelessWidget {
               ),
             );
           },
-          child: _Layer(scene.layer(part)),
+          child: _Layer(
+            scene.layer(part),
+            color: switch (part) {
+              FoxPart.far || FoxPart.near || FoxPart.still
+                  when Theme.of(context).brightness == Brightness.dark =>
+                FoxInk.nightWave,
+              _ => null,
+            },
+          ),
         ),
       RepaintBoundary(
         child: CustomPaint(
@@ -331,9 +339,12 @@ class _Drawing extends StatelessWidget {
 }
 
 class _Layer extends StatelessWidget {
-  const _Layer(this.asset, {super.key});
+  const _Layer(this.asset, {super.key, this.color});
 
   final String asset;
+
+  /// Drawn in this one colour, or in its own when null.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -342,6 +353,10 @@ class _Layer extends StatelessWidget {
       width: Fox._size,
       height: Fox._size,
       excludeFromSemantics: true,
+      colorFilter: switch (color) {
+        final color? => ColorFilter.mode(color, BlendMode.srcIn),
+        null => null,
+      },
     ),
   );
 }

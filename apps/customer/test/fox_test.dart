@@ -1,8 +1,9 @@
 import 'package:customer/src/fox/fox.dart';
 import 'package:customer/src/fox/fox_scene.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 
 Widget _stage(
   FoxScene scene, {
@@ -182,6 +183,29 @@ void main() {
         _stage(FoxScene.numberAsk, refusals: 1, size: size),
       );
       expect(_picture(tester), same(drawn));
+    }
+  });
+
+  testWidgets('by night only the lost waves change colour', (tester) async {
+    int recoloured() => tester
+        .widgetList<VectorGraphic>(find.byType(VectorGraphic))
+        .where((layer) => layer.colorFilter != null)
+        .length;
+    for (final (scene, brightness, waves) in [
+      (FoxScene.offline, Brightness.light, 0),
+      (FoxScene.offline, Brightness.dark, 3),
+      (FoxScene.codeWrong, Brightness.dark, 0),
+    ]) {
+      await tester.pumpWidget(
+        Theme(
+          key: UniqueKey(),
+          data: ThemeData(brightness: brightness),
+          child: _stage(scene),
+        ),
+      );
+      await _load(tester);
+      expect(recoloured(), waves, reason: '$scene, $brightness');
+      await tester.pumpWidget(const SizedBox());
     }
   });
 

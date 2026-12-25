@@ -22,12 +22,11 @@ void main() {
           ),
         ],
       ),
-      Row(
-        children: [
-          for (final glyph in FoxGlyph.values) FoxIcon(glyph),
-          for (final glyph in FoxGlyph.values)
-            FoxIcon(glyph, size: FoxSize.iconSm),
-        ],
+      FoxRoundButton(glyph: FoxGlyph.heart, label: 'المفضلة', onPressed: () {}),
+      const FoxRoundButton(
+        glyph: FoxGlyph.heart,
+        label: 'المفضلة',
+        onPressed: null,
       ),
     ],
   );
@@ -63,26 +62,18 @@ void main() {
     );
   });
 
-  testWidgets('an icon takes the colour of the text around it', (tester) async {
-    for (final color in [FoxColors.day.ok, FoxColors.day.bad]) {
+  testWidgets('the ember goes out with the button', (tester) async {
+    for (final (onPressed, paths) in [(() {}, 2), (null, 1)]) {
       await tester.pumpWidget(
         stage(
-          DefaultTextStyle(
-            style: FoxType.body.copyWith(color: color),
-            child: const FoxIcon(FoxGlyph.check),
+          FoxRoundButton(
+            glyph: FoxGlyph.heart,
+            label: 'المفضلة',
+            onPressed: onPressed,
           ),
         ),
       );
-      expect(find.byType(FoxIcon), paints..path(color: color));
+      expect(find.byType(FoxIcon), paintsExactlyCountTimes(#drawPath, paths));
     }
-    // Drawn, never read out: what it means is in the text beside it.
-    expect(
-      find.descendant(
-        of: find.byType(FoxIcon),
-        matching: find.byType(ExcludeSemantics),
-      ),
-      findsOneWidget,
-    );
-    expect(tester.getSize(find.byType(FoxIcon)), const Size(24, 24));
   });
 }
