@@ -40,7 +40,7 @@ void main() {
       final read = controller.text;
       // The leading 0 may go: the number is the same without it.
       expect(
-        read == filled || '0$read' == filled,
+        read == filled || !filled.startsWith('00') && '0$read' == filled,
         isTrue,
         reason: '$typed, then $filled: $read',
       );
