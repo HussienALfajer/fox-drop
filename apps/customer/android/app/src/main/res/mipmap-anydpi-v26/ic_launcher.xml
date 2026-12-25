@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_fox" />
+    <!-- Android 13 and later colour this one as the phone's owner chose. -->
+    <monochrome android:drawable="@drawable/ic_launcher_fox" />
+</adaptive-icon>

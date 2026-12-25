@@ -14,6 +14,7 @@ import '../location/pin.dart';
 import '../location/position.dart';
 import '../notifications/permission.dart';
 import '../profile/profile.dart';
+import '../router.dart';
 import 'checkout.dart';
 import 'codes.dart';
 import 'place_order.dart';
@@ -112,9 +113,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   Future<void> _confirm(Quote quote, Cart cart, PointChecked point) async {
     final session = ref.read(customerAuth.session).value;
-    // CU §10.7 item 2: a guest signs in here and comes back. Until the
-    // sign-in screen is built the guest stays on checkout.
-    if (session is! SignedIn) return;
+    // CU §10.7 item 2: a guest signs in here and comes back, to confirm what
+    // the account's own quote says. This screen waits under the sign-in.
+    if (session is! SignedIn) {
+      await context.push(signInFrom('/checkout'));
+      return;
+    }
     // «أكمل بياناتك» comes before the first order (CU §5.3): the server
     // refuses one without it.
     final bool completed;

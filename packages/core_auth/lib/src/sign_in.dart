@@ -114,18 +114,19 @@ class SignInController extends Notifier<SignInState> {
 
   bool get _phoneOpen => state.step == SignInStep.phone && !state.busy;
 
-  /// Reads the field's text the same way as it is typed and as a code is
-  /// asked for, so a code only goes to the number the state shows.
-  FoxPhoneReading _read(String input) =>
-      foxReadPhone(input, _picked, moves: foxCleanPhone(input) != _settled);
-
   /// The phone field changed: [input] is its whole text. The field takes
   /// nothing while a code is asked for.
   void typePhone(String input) {
     if (!_phoneOpen) return;
     _touched = true;
     _typed = input;
-    state = SignInState(reading: _read(input));
+    state = SignInState(
+      reading: foxReadPhone(
+        input,
+        _picked,
+        moves: foxCleanPhone(input) != _settled,
+      ),
+    );
   }
 
   /// A country picked from the list, for the digits typed so far: the field's
@@ -145,21 +146,20 @@ class SignInController extends Notifier<SignInState> {
     state = SignInState(reading: reading);
   }
 
-  /// Asks for a code for the number in the phone field, [input]; [join] is
+  /// Asks for a code for the number in the state's `reading`, the one the
+  /// screen shows, never for another reading of the typed text; [join] is
   /// «انضم ككابتن» (CA §5.1), kept for «إعادة الإرسال».
-  Future<void> requestCode(String input, {bool join = false}) async {
+  Future<void> requestCode({bool join = false}) async {
     if (state.busy || state.step == SignInStep.verified) return;
     _touched = true;
-    _typed = input;
     _join = join;
-    // Any country's mobile, read by the shared rules (D.11b): a number of
-    // another country moves the field's country to it.
-    final reading = _read(input);
+    final reading = state.reading;
     final phone = reading.e164;
     if (phone == null) {
       state = SignInState(reading: reading, problem: reading.problem);
       return;
     }
+    // A number of another country moves the field's country to it (D.11b).
     if (reading.country != _picked) _settled = null;
     _picked = reading.country;
     state = SignInState(reading: reading);

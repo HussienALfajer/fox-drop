@@ -94,14 +94,14 @@ String deleteAccountMessage(AppLocalizations l10n, AuthRefusal refusal) =>
       'not_on_whatsapp' => l10n.signInNotOnWhatsapp,
       'unavailable' => l10n.signInUnavailable,
       'daily_limit' => l10n.signInDailyLimit,
+      'abroad_limit' => l10n.signInAbroadLimit,
       'hourly_limit' || 'ip_limit' => l10n.signInTryLater(
         ((refusal.retryAfterSec ?? 3600) / 60).ceil(),
       ),
       'resend_wait' => l10n.signInResendWait(refusal.retryAfterSec ?? 60),
       'wrong_code' => l10n.signInWrongCode(refusal.attemptsLeft ?? 0),
-      // Slice D.11a: used-up attempts read as an expired code until D.11's
-      // code screen gives them words of their own.
-      'code_expired' || 'attempts_used' => l10n.signInCodeExpired,
+      'code_expired' => l10n.signInCodeExpired,
+      'attempts_used' => l10n.signInAttemptsUsed,
       _ => l10n.customerDeleteAccountFailed,
     };
 

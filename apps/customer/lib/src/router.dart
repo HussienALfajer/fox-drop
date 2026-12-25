@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:core_auth/core_auth.dart';
 import 'package:core_platform/core_platform.dart';
-import 'package:flutter/foundation.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,30 +35,69 @@ import 'profile/profile.dart';
 import 'profile/profile_screen.dart';
 import 'search/search_screen.dart';
 import 'search/suggest_screen.dart';
+import 'sign_in/hold.dart';
+import 'sign_in/sign_in_screen.dart';
 import 'starting_screen.dart';
 import 'terms.dart';
 
 /// Where a screen that needs sign-in sends a guest: the sign-in screen, then
-/// back to [from] (CU §5.1), once it is built; until then a guest stays on
-/// home.
-String signInFrom(String from) => '/';
+/// back to [from] (CU §5.1). [restaurant] is the name of the one whose heart
+/// was tapped, for the screen's title.
+String signInFrom(String from, {String? restaurant}) => Uri(
+  path: '/sign-in',
+  queryParameters: {'from': from, 'restaurant': ?restaurant},
+).toString();
 
 // Only a path of this app, never another address.
 String _safeFrom(String? from) =>
-    from != null && from.startsWith('/') && !from.startsWith('//') ? from : '/';
+    from != null &&
+        from.startsWith('/') &&
+        !from.startsWith('//') &&
+        Uri.tryParse(from) != null
+    ? from
+    : '/';
+
+/// Goes to [from] with home under it, so that the customer has a way back
+/// from it: «أكمل بياناتك» replaced every place there was.
+void returnTo(GoRouter router, String from) {
+  router.go('/');
+  if (Uri.parse(from).path != '/') unawaited(router.push<void>(from));
+}
+
+/// The place on the screen when a sign-in or a profile makes the router look
+/// again: [asked] is then the lowest place, with the others pushed over it.
+Uri _shownPlace(GoRouter router, Uri asked) {
+  final places = router.routerDelegate.currentConfiguration;
+  if (places.isEmpty || places.uri != asked) return asked;
+  for (final place in places.matches.reversed) {
+    if (place is! ImperativeRouteMatch) break;
+    // The sign-in on its way out and the terms, which stand over the place of
+    // every new account, are none to come back to.
+    if (!const {'/sign-in', '/terms'}.contains(place.matchedLocation)) {
+      return place.matches.uri;
+    }
+  }
+  return asked;
+}
 
 /// Guests browse (CU §5.1); a signed-in customer leaves the sign-in screen
-/// for where they were, through «أكمل بياناتك» while the profile is not
-/// completed (CU §5.3). A required update or maintenance leads to
-/// `/blocked`, except an order's screen (CU §4.2, §4.7). A new version of
-/// the terms is pushed by `termsPromptProvider` (`terms.dart`).
+/// for where they were once its verified step ends (`SignInHold`), through
+/// «أكمل بياناتك» while the profile is not completed (CU §5.3). A required
+/// update or maintenance leads to `/blocked`, except an order's screen (CU
+/// §4.2, §4.7). A new version of the terms is pushed by `termsPromptProvider`
+/// (`terms.dart`).
 final routerProvider = Provider<GoRouter>((ref) {
   final changes = ValueNotifier(0);
   void changed(Object? previous, Object? next) => changes.value++;
   ref.listen(customerAuth.session, changed);
   ref.listen(profileProvider, changed);
   final platform = ref.watch(platformCheckProvider);
-  final router = GoRouter(
+  late final GoRouter router;
+  router = GoRouter(
+    // The app starts at home whatever started it: another app on the phone
+    // could name the first screen, such as the sign-in with its own words.
+    initialLocation: '/',
+    overridePlatformDefaultLocation: true,
     refreshListenable: Listenable.merge([changes, platform]),
     redirect: (context, state) {
       final session = ref.read(customerAuth.session);
@@ -75,11 +117,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             : '/blocked';
       }
       if (at == '/blocked') return '/';
+      // The sign-in screen says that the number is verified, then leaves by
+      // itself; the place under it waits too.
+      if (ref.read(signInHoldProvider).on) return null;
       final signedIn = session.value is SignedIn;
+      if (at == '/sign-in' && signedIn) return from;
       final profile = ref.read(profileProvider).value;
       final completing = signedIn && profile != null && !profile.completed;
       if (completing && at != '/complete-profile' && at != '/terms') {
-        final next = at == '/starting' ? from : state.uri.toString();
+        final next = at == '/starting'
+            ? from
+            : _shownPlace(router, state.uri).toString();
         return Uri(
           path: '/complete-profile',
           queryParameters: {'from': next},
@@ -94,6 +142,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/starting',
         builder: (context, state) => const StartingScreen(),
+      ),
+      // CU §5.2: it rises over the place the guest was in.
+      GoRoute(
+        path: '/sign-in',
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: FoxMotion.close,
+          reverseTransitionDuration: FoxMotion.swap,
+          transitionsBuilder: (context, shown, _, child) =>
+              MediaQuery.disableAnimationsOf(context)
+              ? child
+              : SlideTransition(
+                  position: shown.drive(
+                    Tween(
+                      begin: const Offset(0, 1),
+                      end: Offset.zero,
+                    ).chain(CurveTween(curve: FoxMotion.out)),
+                  ),
+                  child: child,
+                ),
+          child: SignInScreen(
+            from: _safeFrom(state.uri.queryParameters['from']),
+            restaurant: state.uri.queryParameters['restaurant'],
+          ),
+        ),
       ),
       GoRoute(
         path: '/restaurants/:id',
@@ -158,7 +231,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (context, state) =>
             ref.read(customerAuth.session).value is SignedIn
             ? null
-            : signInFrom('/account'),
+            : signInFrom(state.uri.toString()),
         builder: (context, state) => const MyAccountScreen(),
         routes: [
           GoRoute(

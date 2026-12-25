@@ -80,7 +80,8 @@ void main() {
         'expiresAt': _now.add(const Duration(minutes: 5)).toIso8601String(),
       }),
     ]);
-    await r.controller.requestCode(number);
+    r.controller.typePhone(number);
+    await r.controller.requestCode();
     // The country is stored beside the code step, never awaited by it.
     await pumpEventQueue();
   }

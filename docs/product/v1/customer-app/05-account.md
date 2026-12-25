@@ -22,21 +22,31 @@
 
 ## 5.2 Sign-in (U3, Q4)
 
+One screen, over the place the guest came from, in three steps: the number, the code, and a moment that says it is done. The fox stands above and shows what is happening; a text always says the same thing. Closing it returns the guest to where they were (the drawing: owner, 2026-12-25).
+
+- **The title says why sign-in is asked**, by the place that asked: «أكّد رقمك وبياناتك ليكتمل طلبك» at checkout, «سجّل الدخول لترى طلباتك» for «طلباتي», and so on. From checkout, a pill at the top shows the restaurant and the total; a short phone hides it.
+
 1. **Phone number:**
    - A mobile of any country (U3). A searchable country picker (Arabic name, English name or calling code, no flags) pins «سوريا +963» and «تركيا +90» first, then the last one used, then the rest in Arabic order. The field starts with the last country used on the device, else the selected point's city's `customer.phone_default_country` (SY or TR), else Syria (owner, 2026-12-25).
    - The field reads a national number with or without its leading 0, a number typed or pasted with `+`, `00` or its calling code (which switches the country), and Arabic-Indic digits; it refuses a landline, a number too short or too long, with the fix in its message. The cases are tested in `packages/core_auth/test/phone-cases.json`.
    - Syrian mobiles have 9 digits after +963 and start with 9; Turkish mobiles have 10 digits after +90 and start with 5.
    - The number is sent and stored in E.164 format; the server refuses anything that is not a mobile.
+   - The country's button shows its calling code alone, and a dot stands for each digit still missing. A whole number loses the 0 or the calling code typed before it, so the field shows the number the code goes to. A few digits that are a whole number of another country stay in the chosen one while they may still grow into its number.
+   - A country search with no result says what to try: «لا دولة بهذا الاسم أو الرمز. جرّب جزءاً من اسمها بالعربية أو الإنجليزية، أو رمز الاتصال مثل 963.» The search reads all three and only this line can say so (delegated by the owner, 2026-12-25).
 2. **Code:**
    - 6 digits (fixed), sent over WhatsApp, the only channel in V1 (`otp.channel_order`, technology-stack §8.3). There is no SMS or voice code.
-   - A number without WhatsApp gets «هذا الرقم غير مسجّل على واتساب» and no code is sent.
+   - A number without WhatsApp gets «هذا الرقم غير مسجّل على واتساب، اكتب رقماً آخر» and no code is sent.
    - The screen says where the code was sent: «أرسلنا الرمز إلى واتساب على الرقم {الرقم}».
-   - After `otp.resend_after_sec` (60) seconds, it offers «إعادة الإرسال».
-   - Validity and attempts follow `otp.validity_min` and `otp.max_attempts`; the server tells a code whose attempts are used up (`attempts_used`) from an expired one (`code_expired`), and both ask for a new code. The server limits requests per number, per device and per IP address (AP Appendix A, `otp.*`). Past the daily limit: «تجاوزت عدد المحاولات المسموح، حاول غداً أو تواصل مع الدعم».
+   - The sixth digit submits the code; there is no «تأكيد» button.
+   - «إعادة الإرسال» counts down in its place for `otp.resend_after_sec` (60) seconds, then can be tapped; a code that has not come by then has its own line: «لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم».
+   - A wrong or expired code empties the cells. A code whose attempts are used up closes them until a new code is sent: «استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً».
+   - When our server fails while a code is checked, the digits stay, the cells are not red, and «إعادة المحاولة» checks them again: «تعذّر التحقق الآن بسبب عطل عندنا، وليس في رمزك. حاول مرة أخرى.» The fox is the one of a code we could not send: he stands for every failure of ours, while the others would blame the code or the connection (delegated by the owner, 2026-12-25). No answer at all gets the same button, with the text and the fox of a lost connection.
+   - Validity and attempts follow `otp.validity_min` and `otp.max_attempts`; the server tells a code whose attempts are used up (`attempts_used`) from an expired one (`code_expired`), and both ask for a new code. The server limits requests per number, per device and per IP address (AP Appendix A, `otp.*`). Past the daily limit: «تجاوزت عدد المحاولات المسموح، حاول غداً أو تواصل مع الدعم», with the support's phone and WhatsApp. When the day's codes for numbers outside Syria and Turkey are used up: «بلغنا حدّ الرموز اليومي للأرقام خارج سوريا وتركيا. حاول غداً، أو استعمل رقماً سورياً أو تركياً.»
    - The code field accepts paste. On Android the app offers to paste a 6-digit code it finds on the clipboard. SMS auto-fill does not apply to WhatsApp messages.
    - «تعديل الرقم» goes back to step 1.
-3. **Existing account:** signed in, and back to where the customer was.
-4. **New account:** the details screen (§5.3).
+3. **Done:** «تم التحقق من رقمك» for about 2.4 seconds, with what comes next.
+4. **Existing account:** back to where the customer was.
+5. **New account:** told that its details come next, then the details screen (§5.3).
 
 ## 5.3 New account details (U4, Q2)
 

@@ -9,6 +9,7 @@ import 'src/app.dart';
 import 'src/auth.dart';
 import 'src/device_id.dart';
 import 'src/notifications/push.dart';
+import 'src/sign_in/default_country.dart';
 
 Future<void> main() async {
   // A release build without API_BASE_URL stops here, before its first screen.
@@ -26,6 +27,7 @@ Future<void> main() async {
         overrides: [
           customerAuth.appCheck.overrideWithValue(appCheck),
           customerAuth.stableDeviceId.overrideWithValue(customerDeviceId),
+          customerAuth.defaultCountry.overrideWith(cityPhoneCountry),
           pushProvider.overrideWithValue(push),
         ],
       ),
