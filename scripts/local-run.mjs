@@ -8,6 +8,11 @@
 //   node scripts/local-run.mjs status        what answers now
 //   node scripts/local-run.mjs login         the panel's sign-in values, with a fresh TOTP code
 //   node scripts/local-run.mjs codes         the last sign-in codes the portal and the apps asked for
+//   node scripts/local-run.mjs on-duty       keep the demo captain online, so checkout is open
+//   node scripts/local-run.mjs phone         the customer app on an Android emulator, in Azaz
+//                              [--avd=<name>] another emulator than the last one it used
+//   node scripts/local-run.mjs shot          a picture of the emulator's screen
+//   node scripts/local-run.mjs ui            the texts on that screen and where to tap them
 //   node scripts/local-run.mjs down [--wipe] stop; --wipe also deletes this run's own data
 //
 // Everything it writes (logs, environment, the owner's test credentials) is in
@@ -29,6 +34,8 @@ import net from 'node:net';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { pinnedFlutterBin } from './verify-support.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = path.join(root, 'apps', 'server');
@@ -164,9 +171,10 @@ function start(state, name, file, args, cwd, extra = {}) {
   saveState(state);
 }
 
-function stopProcesses(state) {
+function stopProcesses(state, only) {
   const alive = running(state);
   for (const [name, { pid }] of Object.entries(state.processes)) {
+    if (only && name !== only) continue;
     if (alive.has(name)) {
       process.kill(pid);
       say(`stopped ${name}`);
@@ -398,11 +406,16 @@ const point = (where) => ({
 });
 const lira = (minor) => [{ currency: 'TRY', amount: String(minor) }];
 
+function assertOurs(state) {
+  const started = Object.keys(state.processes).length > 0;
+  assert.ok(started, 'nothing runs: start with `node scripts/local-run.mjs up`');
+  assert.equal(state.root, root, `${state.root} is running, not this checkout: run \`up\` here`);
+}
+
 /** Every process of the last `up` still runs, on this checkout's code. */
 function assertRunning(state) {
+  assertOurs(state);
   const names = Object.keys(state.processes);
-  assert.ok(names.length > 0, 'nothing runs: start with `node scripts/local-run.mjs up`');
-  assert.equal(state.root, root, `${state.root} is running, not this checkout: run \`up\` here`);
   const alive = running(state);
   for (const name of names)
     assert.ok(alive.has(name), `the ${name} stopped: see ${path.join(home, `${name}.log`)}`);
@@ -439,25 +452,200 @@ async function handIn(panel, captainId) {
   return lines;
 }
 
+/** Signs the demo captain in and puts them online beside the restaurant, their cash handed in. */
+async function goOnline(state) {
+  await signInOwner(state);
+  const { headers, captainId } = await appSession(state, 'captain', CAPTAIN);
+  await handIn({ cookie: state.owner.cookie }, captainId);
+  await openAvailability(headers);
+  await sendPosition(headers);
+  return { headers, captainId };
+}
+const openAvailability = (headers) =>
+  call('POST', '/v1/captain/availability/online', {
+    headers,
+    body: { appVersion: '1.0.0', simulatedLocation: false },
+  });
+const sendPosition = (headers) =>
+  call('POST', '/v1/captain/location', { headers, body: { points: [point(RESTAURANT)] } });
+
+const CAPTAIN_PROCESS = 'demo-captain';
+/** Seconds between two positions: under half of `captain.gps_stale_alert_min` (2 minutes). */
+const POSITION_EVERY = 45;
+
+/** Puts the captain online and leaves a process behind that keeps their position fresh. */
+async function onDuty() {
+  const state = readState();
+  assertOurs(state);
+  stopProcesses(state, CAPTAIN_PROCESS); // before the sign-in: both would refresh one session
+  assertRunning(state);
+  await goOnline(state);
+  start(state, CAPTAIN_PROCESS, fileURLToPath(import.meta.url), [KEEP_POSITION], root);
+  say(`the demo captain is online beside the restaurant; a position goes out every`);
+  say(`${POSITION_EVERY} s until \`cycle\`, \`up\` or \`down\``);
+}
+
+const KEEP_POSITION = 'keep-position';
+async function keepPosition() {
+  let headers;
+  for (;;) {
+    try {
+      // A refused position signs in and goes online again: the access token is short-lived, and
+      // the server takes a captain who lets three offers in a row expire offline.
+      if (!headers) {
+        ({ headers } = await appSession(readState(), 'captain', CAPTAIN));
+        await openAvailability(headers);
+      }
+      await sendPosition(headers);
+    } catch (error) {
+      say(`${new Date().toISOString()} ${error.message}`);
+      headers = undefined;
+      await sleep(5000);
+      continue;
+    }
+    await sleep(POSITION_EVERY * 1000);
+  }
+}
+
+const APP_ID = 'com.foxdrop.customer.dev'; // the development flavour, the default one
+
+/** A program of the Android SDK. */
+function androidTool(...parts) {
+  const { ANDROID_HOME, LOCALAPPDATA, HOME: user = '' } = process.env;
+  const sdk = [
+    ANDROID_HOME,
+    LOCALAPPDATA && path.join(LOCALAPPDATA, 'Android', 'Sdk'),
+    path.join(user, 'Library', 'Android', 'sdk'),
+    path.join(user, 'Android', 'Sdk'),
+  ].find((folder) => folder && existsSync(folder));
+  assert.ok(sdk, 'no Android SDK found: set ANDROID_HOME');
+  return path.join(sdk, ...parts) + (process.platform === 'win32' ? '.exe' : '');
+}
+const adb = (serial, args, options) =>
+  run(androidTool('platform-tools', 'adb'), ['-s', serial, ...args], options);
+
+/** The running emulators. A phone on the cable is never touched. */
+function emulators() {
+  const list = run(androidTool('platform-tools', 'adb'), ['devices']);
+  return [...list.matchAll(/^(emulator-\d+)\s+device\s*$/gm)].map(([, serial]) => ({
+    serial,
+    avd: adb(serial, ['emu', 'avd', 'name']).split(/\r?\n/)[0].trim(),
+  }));
+}
+
+// Not in the state file: `phone` runs beside `up`, `on-duty` and `cycle`, which write that one whole.
+const avdFile = path.join(home, 'phone-avd');
+const lastAvd = () => (existsSync(avdFile) ? readFileSync(avdFile, 'utf8') : undefined);
+
+/** The emulator `phone` used last: other projects' emulators may run beside it. */
+function currentPhone() {
+  const avd = lastAvd();
+  const found = emulators().find((each) => each.avd === avd);
+  assert.ok(found, 'the emulator does not run: start with `node scripts/local-run.mjs phone`');
+  return found.serial;
+}
+
+async function phone(args) {
+  assertRunning(readState());
+  const flutterBin = pinnedFlutterBin(root);
+  assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
+  const emulator = androidTool('emulator', 'emulator');
+  const avds = run(emulator, ['-list-avds']).match(/^[\w.-]+$/gm) ?? [];
+  const asked = args.find((arg) => arg.startsWith('--avd='))?.slice(6);
+  const avd = asked ?? lastAvd() ?? avds[0];
+  assert.ok(avds.includes(avd), `no emulator «${avd}». There are: ${avds.join(', ') || 'none'}`);
+  let serial = emulators().find((each) => each.avd === avd)?.serial;
+  assert.ok(
+    !serial || asked || avd === lastAvd(),
+    `${avd} is already open, maybe for another project: \`--avd=${avd}\` uses it anyway`,
+  );
+  if (!serial) {
+    say(`starting the emulator ${avd}…`);
+    // Not among the recorded processes: `down` leaves the emulator open, as someone may use it.
+    spawn(emulator, ['-avd', avd], { detached: true, stdio: 'ignore' }).unref();
+    await until(
+      'the emulator',
+      async () => {
+        serial = emulators().find((each) => each.avd === avd)?.serial;
+        return serial && adb(serial, ['shell', 'getprop', 'sys.boot_completed']).trim() === '1';
+      },
+      240,
+    );
+  }
+  writeFileSync(avdFile, avd);
+
+  const app = path.join(root, 'apps', 'customer');
+  const port = PORTS.API_PORT[1];
+  const arm = adb(serial, ['shell', 'getprop', 'ro.product.cpu.abi']).startsWith('arm64');
+  const windows = process.platform === 'win32';
+  say('building the customer app (minutes the first time)…');
+  const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
+  const build = [
+    'build',
+    'apk',
+    '--debug',
+    `--target-platform=android-${arm ? 'arm64' : 'x64'}`,
+    `--dart-define=API_BASE_URL=http://127.0.0.1:${port}`,
+    // Kotlin's incremental build fails when the pub cache is on another drive than the project.
+    ...(windows ? ['--android-project-arg=kotlin.incremental=false'] : []),
+  ];
+  // A .bat file runs only through the shell, as one command line.
+  if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
+  else run(flutter, build, { cwd: app });
+
+  const apk = path.join(app, 'build', 'app', 'outputs', 'flutter-apk', 'app-development-debug.apk');
+  adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
+  adb(serial, ['install', '-r', apk]);
+  adb(serial, ['emu', 'geo', 'fix', String(HOME.longitude), String(HOME.latitude)]);
+  adb(serial, ['shell', 'am', 'force-stop', APP_ID]);
+  adb(serial, ['shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
+  say(`the customer app is open on ${avd}, in Azaz`);
+  say('sign in with any mobile, then: node scripts/local-run.mjs codes');
+  say('checkout needs a captain: node scripts/local-run.mjs on-duty');
+}
+
+function shot() {
+  const file = path.join(home, `phone-${Date.now()}.png`);
+  const png = adb(currentPhone(), ['exec-out', 'screencap', '-p'], {
+    encoding: 'buffer',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  writeFileSync(file, png);
+  say(file);
+}
+
+/** The labels of an Android window dump, with the middle of each, for `adb shell input tap`. */
+function labels(xml) {
+  return [...xml.matchAll(/<node [^>]*>/g)].flatMap(([node]) => {
+    const value = (name) => new RegExp(` ${name}="([^"]*)"`).exec(node)?.[1] ?? '';
+    const text = value('text') || value('content-desc') || value('hint');
+    const box = /\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/.exec(value('bounds'));
+    if (!text || !box) return [];
+    const [left, top, right, bottom] = box.slice(1).map(Number);
+    const tap = value('clickable') === 'true' ? 'tap' : '   ';
+    return `${tap} ${(left + right) >> 1} ${(top + bottom) >> 1}  ${text.replaceAll('&#10;', ' / ')}`;
+  });
+}
+
+function ui() {
+  const serial = currentPhone();
+  adb(serial, ['shell', 'uiautomator', 'dump', '/sdcard/window_dump.xml']);
+  say(labels(adb(serial, ['exec-out', 'cat', '/sdcard/window_dump.xml'])).join('\n'));
+  say(`tap: "${androidTool('platform-tools', 'adb')}" -s ${serial} shell input tap <x> <y>`);
+}
+
 async function cycle() {
   const state = readState();
+  assertOurs(state);
+  // `cycle` takes the captain on and off duty itself.
+  stopProcesses(state, CAPTAIN_PROCESS);
   assertRunning(state);
   const started = Date.now();
   const step = (text) =>
     say(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)} s  ${text}`);
-  await signInOwner(state);
+  // Hands in first what a run that stopped halfway left with the captain.
+  const { headers: captain, captainId } = await goOnline(state);
   const panel = { cookie: state.owner.cookie };
-
-  const { headers: captain, captainId } = await appSession(state, 'captain', CAPTAIN);
-  await handIn(panel, captainId); // what a run that stopped halfway left with them
-  await call('POST', '/v1/captain/availability/online', {
-    headers: captain,
-    body: { appVersion: '1.0.0', simulatedLocation: false },
-  });
-  await call('POST', '/v1/captain/location', {
-    headers: captain,
-    body: { points: [point(RESTAURANT)] },
-  });
   step('the captain is online beside the restaurant');
 
   const phone = `+9639${randomInt(10_000_000, 100_000_000)}`;
@@ -649,8 +837,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     status,
     login,
     codes,
+    'on-duty': onDuty,
+    phone: () => phone(args),
+    shot,
+    ui,
     down: () => down(args.includes('--wipe')),
   };
+  if (command === KEEP_POSITION) await keepPosition(); // what `on-duty` leaves running
   if (!commands[command]) {
     say(`usage: node scripts/local-run.mjs ${Object.keys(commands).join(' | ')}`);
     process.exit(1);
