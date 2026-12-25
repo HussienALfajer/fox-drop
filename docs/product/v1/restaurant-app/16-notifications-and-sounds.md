@@ -44,5 +44,6 @@
 | 36  | Forced update or maintenance                                              | Blocking                | All                     | Update or maintenance screen (§4.2, §4.10)                                                        |
 | 37  | Item-unavailable report closed by operations without an edit              | Chime                   | All                     | «أغلقت العمليات بلاغ الصنف في الطلب #{رقم}: {السبب}»                                              |
 | 38  | Pickup request rejected as incomplete (another device)                    | Silent                  | All                     | The prompt closes                                                                                 |
+| 39  | A customer complaint charged to the restaurant (R24)                      | Silent push             | Owners                  | The amount, the order and the deadline to object; its wording is settled with its slice           |
 
 Notification texts come from Content templates (AP §9.13), so admins can edit them. The texts above are the defaults.

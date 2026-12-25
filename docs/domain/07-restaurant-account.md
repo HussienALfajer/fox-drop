@@ -21,5 +21,7 @@ The restaurant receives the full items value in cash at pickup, so during the we
   - each order: items value received from the captain, commission, restaurant-funded discount
   - exceptions (credits and debits) with the order number and reason
   - the earlier unpaid balance and the total due
+- **A disputed statement** is paid as issued. If the restaurant was right, the correction is an entry in the next statement; an issued statement never changes (restaurant-app spec R23).
+- **A customer complaint charged to the restaurant** (§8.10) is a line of its own in the statement, with its evidence and the deadline to object to it (restaurant-app spec R24).
 - **Receipt:** each settlement gets a receipt, which appears in the restaurant app.
 - **Overdue:** if a restaurant has not settled `merchant.settlement_overdue_days` (2) days after Saturday, OWN and FIN get a warning, «مطعم متأخر في التسوية». The panel does not pause the restaurant automatically. OWN decides what to do (§13).

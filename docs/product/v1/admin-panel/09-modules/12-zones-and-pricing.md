@@ -37,6 +37,7 @@
 
 - `merchant.default_commission_pct` (15%, OWN)
 - `merchant.default_min_order`
+- `order.max_items_value` (D29): the maximum order, one value for the platform. An admin MAY set a restaurant's own value in its profile (§9.6.5). An order above it cannot be sent (customer-app spec §10.2).
 - `merchant.default_prep_min` (20)
 - `captain.custody_limit_suggested.<vehicle>`
 

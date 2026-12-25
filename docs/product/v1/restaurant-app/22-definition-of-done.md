@@ -12,11 +12,11 @@ The restaurant side is complete when all of the following can be demonstrated on
 6. The «مطعم مفتوح بلا جهاز استقبال» alert fires after 5 minutes without a receiving device and resolves when one connects.
 7. Accept with a prep time, and reject with each of the three reasons, including their side effects (items unavailable, pause, optional busy mode or pause).
 8. The auto-cancel countdown is visible. Auto-cancel and the unanswered counter work, and the third unanswered order auto-pauses the restaurant, which only operations can resume.
-9. The preparation countdown, the late state, the repeating prep-late chime and «الطلب جاهز» work. The restaurant cannot change the prep time; a change by operations updates the card.
+9. The preparation countdown, the late state, the repeating prep-late chime and «الطلب جاهز» work. The restaurant can add 5 or 10 minutes once per order and no more; a change by operations updates the card.
 10. The captain line follows the captain track. Arrival and waiting chimes fire. Calling the captain works only during an active order and is recorded.
 11. Pickup confirmation works end to end:
     - the prompt rings, and a manual confirmation completes the pickup atomically
-    - automatic confirmation after 60 s
+    - automatic confirmation 60 s after a device opens the request, the count stopped during a dispute, and after 3 minutes at most
     - a dispute before confirmation (alert, new request) and «الطلب غير مكتمل»
     - a dispute within 10 min after any confirmation (urgent ticket, per-currency correction)
     - confirmation by operations on the restaurant's behalf
@@ -24,7 +24,7 @@ The restaurant side is complete when all of the following can be demonstrated on
     - cancelling or reassigning after a request asks the cash question
 12. A pickup without pressing ready records ready at the same moment, flagged.
 13. Pickup in another accepted currency shows the right lines and base equivalent, and the restaurant account counts the full items value.
-14. Item unavailable after acceptance: the alert reaches operations, pickup is blocked until resolved, and an edit, a cancellation, closing by operations or the restaurant's withdrawal each clear it.
+14. Item unavailable after acceptance: the alert reaches operations, pickup and «الطلب جاهز» are blocked until resolved, and an edit, a cancellation, closing by operations or the restaurant's withdrawal each clear it.
 15. Edits by operations show the changes, ring or chime as specified, require acknowledgement, move a ready order back to preparing when items are added, and raise the operations alert after 3 min without acknowledgement.
 16. Cancellation after acceptance rings until acknowledged. A credit for prepared food appears in the owner's account when operations decide it.
 17. Pause (15, 30, 60, until reopening), resume, busy mode (+10, +20, hourly reminder, end of period), holiday close and the precedence in §7.1 behave as specified, and customers see the right state.
@@ -32,7 +32,7 @@ The restaurant side is complete when all of the following can be demonstrated on
 19. Menu: availability with «حتى الغد» returns at the cutoff; price changes publish immediately with the price log; bulk price change works; the 30% alert fires; changes needing review wait for approval and publish or are rejected with a reason; admin price changes notify owners.
 20. Hours with several periods, overnight periods and days off open and close the restaurant automatically.
 21. Reports show every metric in §11 with the stated definitions, exclude test orders, and match the panel's numbers for the same period. The daily summary image can be shared.
-22. The account screen shows today's pickups, the running weekly balance and exceptions. The Saturday statement appears at the cutoff with the right totals. Receipts appear when finance records them, and partial payments and the overdue banner work.
+22. The account screen shows today's pickups, the running weekly balance and exceptions. The Saturday statement appears at the cutoff with the right totals. Receipts appear when finance records them, and partial payments and the overdue banner work. A complaint charged to the restaurant shows its evidence and its objection deadline, with a push. Cashiers see the total of the cash in hand and nothing else.
 23. Commission is never visible to cashiers, and the delivery fee and customer total are never visible to anyone in the restaurant.
 24. Ratings show without customer names and without a reply option.
 25. Staff and devices: owners add and remove cashiers, rename and sign out devices; removal signs devices out at once.

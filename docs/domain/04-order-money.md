@@ -29,6 +29,7 @@ platform_margin     = commission + delivery_fee − platform_funded_discount
 - **Captain pay parts:**
   - `min_pay` applies to `order_pay` only, so it never absorbs waiting pay or the peak bonus.
   - Waiting pay counts from the later of the captain's arrival at the restaurant and `accepted_at` + the chosen prep time, after the first `captain.waiting_threshold_min` (10) minutes. A captain who arrives early is not paid for waiting before the food was due. The chosen prep time is the one at acceptance: «تعديل الوقت» never moves the start of paid waiting (slice 2.9; owner decision 2026-11-27).
+  - There is no waiting pay at the customer's door (captain-app spec C23).
   - The peak bonus applies when the order is delivered inside an active peak window for the restaurant's zone (§9.12.5).
 - `custody_delta` is usually small and can be negative, for example when a platform code is larger than the delivery fee. A negative custody is reimbursed at the desk (§8.5.1).
 - The captain must carry enough cash to pay the full items value at pickup. The captain app shows the pickup payment on every offer before the captain accepts.

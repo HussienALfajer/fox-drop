@@ -10,6 +10,6 @@
    - «انتظر» (wait), with a message
    - or end the order with an outcome: `fake` or `failed_other` (AP §8.9)
 
-   The captain sees the result and the food instruction (§9.12).
+   The captain sees the result and the food instruction (§9.12). A captain who followed these steps is paid for the order in full (C20): «اتبعت الخطوات، فلك أجر الطلب كاملاً.» There is no waiting pay for the time at the door (C23).
 
 5. **The customer appears in the meantime:** the captain continues with payment and delivery as normal.

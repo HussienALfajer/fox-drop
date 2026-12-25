@@ -58,7 +58,7 @@ Alerts are sorted by severity, then by age. Each one has direct action buttons. 
 
 A widget with counts and links, filtered to the user's roles:
 
-- approvals waiting (OWN)
+- approvals waiting (OWN): compensation above the cap (§6.4), and «وهمي» on a customer with earlier orders (§8.9)
 - menu change requests from restaurants (OWN, OPS; §9.6.7)
 - applications to review
 - probation reviews

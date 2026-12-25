@@ -70,7 +70,7 @@ The proposal is always one line, and it is always within the tolerance. The capt
   - the total for that order
 - **Other entries:**
   - bonuses (`earn.bonus`), with the reason
-  - charges (`earn.charge`), with the order and the reason, when the captain was the responsible party (AP §8.9)
+  - charges (`earn.charge`), with the order and the reason, when the captain was the responsible party (AP §8.9). Each has «اعتراض» for 3 days (fixed), which opens a ticket; the captain gets an answer within 2 days: «يمكنك الاعتراض خلال 3 أيام، ونرد عليك خلال يومين.» (C24)
   - deposit instalments (`earn.deposit_instalment`)
   - payouts (`earn.payout`), with their receipt
 - **Balance:** «رصيدك المستحق: {المبلغ}» and «موعد القبض: الخميس {التاريخ}».

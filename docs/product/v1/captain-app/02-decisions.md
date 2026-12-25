@@ -53,17 +53,17 @@ The owner did not decide these explicitly. They follow from the decisions above 
 
 ## 2.3 Admin-panel decisions that shape this app
 
-| AP decision             | Effect here                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| D6 Dispatch at launch   | Manual dispatch first, then mixed. Manual assignments reach the captain as offers (§8.4)                  |
-| D10 Cash limit          | Set per captain by finance. At 100% the captain gets no new offers (§10.4)                                |
-| D11 Daily hand-in       | Cash from a previous business day blocks going online (§10.3)                                             |
-| D12 Thursday settlement | Full settlement and payout every Thursday (§10.7)                                                         |
-| D15 Peak bonus          | Built and off by default. When on, the captain sees the windows (§12.5)                                   |
-| D24 Onboarding          | Required documents, a signed contract, 1 month of probation, then 3 months of commitment (§5, §12.3)      |
-| D25 Currencies          | USD, TRY and SYP, with the order's exchange-rate snapshot (§9.7, §10.5)                                   |
-| D26 Pickup payment      | The captain pays the restaurant the full items value at pickup (§9.4)                                     |
-| RA R4                   | The restaurant confirms the pickup with one tap, or it is confirmed automatically after 60 seconds (§9.4) |
+| AP decision             | Effect here                                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D6 Dispatch at launch   | Manual dispatch first, then mixed. Manual assignments reach the captain as offers (§8.4)                                                                                         |
+| D10 Cash limit          | Set per captain by finance. At 100% the captain gets no new offers (§10.4)                                                                                                       |
+| D11 Daily hand-in       | Cash from a previous business day blocks going online (§10.3)                                                                                                                    |
+| D12 Thursday settlement | Full settlement and payout every Thursday (§10.7)                                                                                                                                |
+| D15 Peak bonus          | Built and off by default. When on, the captain sees the windows (§12.5)                                                                                                          |
+| D24 Onboarding          | Required documents, a signed contract, 1 month of probation, then 3 months of commitment (§5, §12.3)                                                                             |
+| D25 Currencies          | USD, TRY and SYP, with the order's exchange-rate snapshot (§9.7, §10.5)                                                                                                          |
+| D26 Pickup payment      | The captain pays the restaurant the full items value at pickup (§9.4)                                                                                                            |
+| RA R4                   | The restaurant confirms the pickup with one tap, or it is confirmed automatically: 60 seconds after the restaurant opens the request, and after 3 minutes at most (RA R20, §9.4) |
 
 ## 2.4 Calls made while building, approved (owner, 2026-11-27)
 
@@ -71,3 +71,20 @@ The owner did not decide these explicitly. They follow from the decisions above 
 - **Peak bonus (§12.5):** paid on a normal delivery only (the captain's, or operations' «تسجيل التسليم»), never on an outcome set with «تحديد النتيجة».
 - **Paid waiting (§10.6):** counted from the prep time chosen at acceptance; «تعديل الوقت» never moves it (AP §8.4).
 - **A shortfall charged to the captain** tells the captain only; the customer is not told (AP §8.6).
+
+## 2.5 Owner decisions (2026-12-02 to 2026-12-09)
+
+Decided while the screens were being designed, kept in `docs/backlog.md` until 2026-12-25, when the owner approved moving them here. Their reasons were not recorded. What is not built yet is in [the backlog](../../../backlog.md).
+
+| ID  | Date                     | Topic                               | Decision                                                                          |
+| --- | ------------------------ | ----------------------------------- | --------------------------------------------------------------------------------- |
+| C20 | 2026-12-02 to 2026-12-09 | A missing customer                  | The captain is paid in full (§9.9, AP §8.9).                                      |
+| C21 | 2026-12-02 to 2026-12-09 | The ambulance                       | Its number is set per city in the panel's settings (§9.11, AP Appendix A).        |
+| C22 | 2026-12-04               | A cancelled pickup                  | The office always repays it (§9.10, AP §8.9).                                     |
+| C23 | 2026-12-04               | Waiting at the door                 | There is no waiting pay at the customer's door (§9.9, AP §8.4).                   |
+| C24 | 2026-12-04               | Objecting to a charge               | A charge can be objected to within 3 days (§10.6).                                |
+| C25 | 2026-12-02 to 2026-12-09 | Arrival confirmed by the restaurant | The restaurant can confirm a captain's arrival (§9.2).                            |
+| C26 | 2026-12-02 to 2026-12-09 | The handover code                   | A handover to another captain is confirmed with a 4-digit code (§9.10.1).         |
+| C27 | 2026-12-02 to 2026-12-09 | Voice notes                         | The captain can record a voice note on an appeal or a report (§9.11, §11.3, §13). |
+| C28 | 2026-12-02 to 2026-12-09 | Maintenance                         | The maintenance setting takes idle captains offline (§4.8).                       |
+| C29 | 2026-12-02 to 2026-12-09 | Commands on a weak connection       | The customer and captain apps keep their waiting commands on the device (§4.6).   |

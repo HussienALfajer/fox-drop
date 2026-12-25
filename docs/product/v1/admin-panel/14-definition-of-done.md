@@ -4,14 +4,14 @@
 
 The panel is complete when all of the following can be demonstrated on a staging environment:
 
-1. Sign-in requires a password and TOTP. Lockout, session expiry, force sign-out and TOTP reset work.
+1. Sign-in requires a password and TOTP. Lockout, session expiry, force sign-out and TOTP reset work. An open operations room or alerts page with the sound on is not signed out for inactivity (D31).
 2. Each role sees only its modules and actions, and the server rejects forbidden calls made directly to the API. A user with two roles (for example OPS + FIN) gets the union of both.
 3. The dashboard shows live tiles and every alert in §9.1.3 fires on its trigger, reaches only its recipient roles, plays its sound (critical alerts repeat until acknowledged), can be acknowledged and resolves itself.
 4. The emergency stop blocks new orders, sends the delay notice to every active-order customer, shows banners in all apps, and resumes cleanly.
 5. The operations board updates in real time, SLA colours change at the right moments, and filters work.
 6. Every order action in §9.3.2 works in the allowed statuses only, with reasons, previews, notifications and timeline events, including the post-pickup handover.
-7. Order edits follow §9.3.3, including adding items to a `ready` order (back to `accepted`), the edit acknowledgement alert, and post-pickup removals with a responsible party. The pickup payment and `picked_up` happen as one action when the restaurant confirms, when the 60-second automatic confirmation fires, or when OPS confirms on the restaurant's behalf (§8.1).
-8. Outcomes post exactly the entries their preview showed, for each responsible party (§8.9). OWN can change an outcome within 7 days, and every side effect is reversed.
+7. Order edits follow §9.3.3, including adding items to a `ready` order (back to `accepted`), the edit acknowledgement alert, and post-pickup removals with a responsible party. The pickup payment and `picked_up` happen as one action when the restaurant confirms, when the automatic confirmation fires (60 seconds after the restaurant opens the request, and 3 minutes after it was sent at most), or when OPS confirms on the restaurant's behalf (§8.1).
+8. Outcomes post exactly the entries their preview showed, for each responsible party (§8.9). OWN can change an outcome within 7 days, and every side effect is reversed. «وهمي» on a customer with earlier orders waits for OWN (D33).
 9. Dispatch works in all three modes: manual («بحاجة لتعيين» at the search-start moment), automatic (eligibility, ranking, one offer at a time, 45 s timeout) and mixed (falls back to manual after 5 failed offers). The capacity check refuses orders with no eligible captain.
 10. Tickets follow §9.9 and §8.10: SLA timers, every resolution type, the free re-delivery order, and the money effect for each responsible party.
 11. Restaurant auto-pause triggers after 3 unanswered orders in a business day.
@@ -24,8 +24,8 @@ The panel is complete when all of the following can be demonstrated on a staging
 18. Custody is tracked per currency. The daily hand-in rule blocks going online exactly as in §8.5.4, and grace works.
 19. Thursday settlement settles custody, posts instalments, pays earnings and issues the weekly statement. Off-cycle payouts need OWN.
 20. The captain pays the full items value at pickup. Commission and restaurant-funded discounts accrue on the restaurant account. The weekly statement appears in the restaurant app before Saturday. The Saturday settlement works at the office or by visit, accepts partial payments, issues receipts in the restaurant app, and raises the overdue alert on time.
-21. Cash-desk receipts are numbered without gaps, are printable and appear in the other party's app. Drawer sessions open and close with variance.
-22. Exchange rates are versioned. Orders keep their snapshot. Customer equivalents and door payments in USD, TRY and SYP convert and round correctly. Shortfalls raise alerts.
+21. Cash-desk receipts are numbered without gaps, are printable and appear in the other party's app. Drawer sessions open, and close with a blind count, one recount and the variance (D30). FIN can open the cash desk on a phone (D32).
+22. Exchange rates are versioned. Orders keep their snapshot. Customer equivalents and door payments in USD, TRY and SYP convert and round correctly. Shortfalls raise alerts, and OPS or FIN resolve them.
 23. Customer trust, strikes, the fake-order block and dues, and account closure with re-registration linking behave as in §8.8.
 24. Compensation caps per role work, and above-cap requests go through OWN approval.
 25. Promo codes enforce every field in §9.11.1, including the new-user once-per-phone-and-device rule and the daily budget cap.

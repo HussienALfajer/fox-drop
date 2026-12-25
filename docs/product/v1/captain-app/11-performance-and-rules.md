@@ -27,7 +27,7 @@
   - «إيقاف 7 أيام» (7-day suspension)
   - «إنهاء التعاقد» (termination)
 - **Window:** the ladder counts violations within 90 days. Serious violations (theft, harassment, violence) mean immediate termination.
-- **Appeal:** «اعتراض» on each violation opens a ticket for the supervisor, with a text field and an optional photo. The captain sees its status and the decision in Support. OPS record the appeal result on the violation (AP §9.7.5).
+- **Appeal:** «اعتراض» on each violation opens a ticket for the supervisor, with a text field, or a voice note in its place (C27), and an optional photo. The captain sees its status and the decision in Support. OPS record the appeal result on the violation (AP §9.7.5).
 
 ## 11.4 Work rules
 

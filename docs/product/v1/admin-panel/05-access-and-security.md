@@ -12,6 +12,7 @@
 ## 5.2 Sessions
 
 - A session ends after `admin.session_idle_min` (30) minutes of inactivity, and in any case after `admin.session_max_hours` (12) hours.
+- There is no idle sign-out while the operations room (§9.2) or the alerts page is open with the alert sound on (§7.3). The 12-hour limit still applies (D31).
 - Each session records its device, browser, IP address, sign-in time and last activity.
 - OWN can see every open session and can force a user to sign out of all sessions.
 

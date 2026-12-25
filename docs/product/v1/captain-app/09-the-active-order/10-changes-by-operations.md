@@ -16,6 +16,8 @@
 
 After a withdrawal, a handover or a cancellation, the captain's next state follows K17.
 
+**A cancelled pickup (C22):** the office always repays the captain: «ما دفعته للمطعم يُعاد لك في المكتب». What the restaurant did not return makes their custody negative, and the desk reimburses it (AP §8.1, AP §8.9).
+
 ## 9.10.1 Handover to another captain (AP §9.3.2)
 
 OPS can hand an order over in `picked_up` or `arrived`, for example after an accident or a breakdown.
@@ -28,5 +30,6 @@ OPS can hand an order over in `picked_up` or `arrived`, for example after an acc
   - They get a handover offer (or assignment) marked «استلام من كابتن». It shows «لا تدفع شيئاً» instead of the pickup payment, the amount to collect, the first captain's location, and the customer's neighbourhood.
   - C4 does not apply, because they pay nothing.
   - Step 1 leads to the first captain's live location. Its button is «استلمت الطلب من الكابتن {الاسم}», enabled within `captain.customer_radius_m` (200) m of the first captain.
+  - Confirming needs a 4-digit code (C26): the first captain's app shows it («أعطه رمز التسليم»), and the second captain types it («اكتب رمز التسليم من الكابتن {الاسم}»).
   - Confirming sets their track to `picked_up` (the order status returns to `picked_up` if it was `arrived`). They continue with steps 3 and 4.
   - They collect at the door, so the collection goes to their custody, and they earn the order pay (AP §9.3.2).

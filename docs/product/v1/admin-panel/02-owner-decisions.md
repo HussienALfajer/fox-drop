@@ -74,3 +74,15 @@ Questions from `docs/backlog.md` and the specs' open items, settled in one sitti
 - **Captain accidents (CA §18 item 5):** the captain covers their own vehicle and insurance; operations follow a written procedure.
 - **Offline browsing:** L.1c's offline browsing choices are approved as built.
 - **Claude Code plugins:** `marketing` and `social-media-skills` stay off until marketing work near launch.
+
+## Owner decisions (2026-12-02 to 2026-12-09)
+
+Decided while the screens were being designed, kept in `docs/backlog.md` until 2026-12-25, when the owner approved moving them here. Their reasons were not recorded. Those of the same days for the apps are in RA §2.5, CA §2.5 and CU §2.5. What is not built yet is in [the backlog](../../../backlog.md).
+
+| ID  | Date                     | Topic                      | Decision                                                                                                                                                   |
+| --- | ------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D29 | 2026-12-02 to 2026-12-09 | Maximum order              | One platform value, set by admins, which admins may override per restaurant. Above it the order cannot be sent (§9.12.4, §9.6.4, customer-app spec §10.2). |
+| D30 | 2026-12-04               | Blind drawer count         | The desk user counts without seeing the expected cash, with one recount. At the drawer's close only (§9.10.3).                                             |
+| D31 | 2026-12-04               | Idle sign-out              | No idle sign-out while the operations room or the alerts page is open with the sound on. The 12-hour limit stays (§5.2).                                   |
+| D32 | 2026-12-04               | What FIN can do            | FIN can resolve a collection shortfall (§6.3, §8.6), and can open the cash desk on the phone (§7.5).                                                       |
+| D33 | 2026-12-04               | «وهمي» on a known customer | The outcome «وهمي» on a customer with earlier orders goes to the owner for approval (§8.9, §9.3.2).                                                        |

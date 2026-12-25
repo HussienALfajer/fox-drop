@@ -20,7 +20,7 @@ With a 20 restaurant-funded item discount, the captain still pays 400. The commi
   - «المستحق عليك حتى الآن: {المبلغ}» (owed so far), live for the current week
   - «موعد التسوية: السبت {التاريخ}»
   - if a statement is overdue, a red line: «متأخر: {المبلغ} من كشف {التاريخ}»
-- **Today:** «قبضت اليوم من الكباتن: {المبلغ} ({العدد} طلباً)», then the list: order, time, captain, payment lines.
+- **Today:** «قبضت اليوم من الكباتن: {المبلغ} ({العدد} طلباً)», then the list: order, time, captain, payment lines. Cashiers see this total too, and nothing else of the account (R25).
 - **This week:** every entry since the last statement closed, grouped by day:
   - commission and discount share per order
   - exceptions listed separately, with the order and the reason (§12.5)
@@ -37,6 +37,7 @@ With a 20 restaurant-funded item discount, the captain still pays 400. The commi
   - the earlier unpaid balance
   - the total due
 - **Status:** «غير مسدّد» (unpaid), «مسدّد جزئياً» (partly paid) or «مسدّد» (paid).
+- **If the owner disputes it (R23):** the statement is paid as issued. If the mistake is confirmed, the correction is a line in the next statement: «ادفع الكشف كما هو؛ إن ثبت الخطأ يُصحَّح في الكشف التالي.»
 - **Sharing:** as an image or PDF in the app; as PDF or Excel in the portal.
 
 ## 12.4 Settlement and receipts
@@ -64,6 +65,12 @@ Exceptions are entries other than the commission and discount share (AP §8.7):
 | `merchant.adjustment`            | «تسوية يدوية: {السبب}»           | Either way          | A manual correction by FOX DROP finance                                                            |
 
 Each exception shows the order number, the reason, and who decided it.
+
+**A customer complaint charged to the restaurant (R24)**, «مشكلة بعد التسليم»:
+
+- It is its own line, with its evidence, never the customer's name or number (§1.4).
+- The line shows the deadline to object, with «اعتراض» until then, which opens a ticket linked to the line (§15).
+- The owners get a push when it is posted (§16, #39).
 
 ## 12.6 Overdue
 

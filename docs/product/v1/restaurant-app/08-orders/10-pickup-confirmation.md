@@ -12,12 +12,15 @@
    - the payment lines, for example «400 ₺» or «5 $ + 195 ₺», with the base-currency equivalent
    - two buttons: «تأكيد الاستلام» (confirm pickup) and «المبلغ غير صحيح» (amount incorrect)
    - a text link under them, «الطلب غير مكتمل» (order not complete) (S17)
-   - a countdown: «يُؤكَّد تلقائياً خلال {ث} ث»
+   - a countdown, which starts when a device opens the request: «يُعتبر المبلغ صحيحاً بعد {د:ث}» (R20)
 
    Owner devices with ringing off show the same prompt silently.
 
 4. **Confirm:** the server performs the pickup as one atomic action (AP §8.1): it posts `custody.pay_merchant` with the payment lines and sets the order to `picked_up`. If the restaurant had not pressed ready, `ready` is recorded at the same moment and flagged «لم يُضغط جاهز» (S8). Both apps show «تم الاستلام» at once, and the captain may leave.
-5. **No answer:** after `order.pickup_confirm_timeout_sec` (60) seconds without an answer, the server confirms the pickup automatically. The timeline records «تأكيد تلقائي» (automatic confirmation).
+5. **No answer (R20):** the server confirms the pickup automatically, and the timeline records «تأكيد تلقائي» (automatic confirmation).
+   - The `order.pickup_confirm_timeout_sec` (60) seconds start when the first device of the restaurant opens the request.
+   - The count stops during a dispute: while a device has the wrong-amount form open, until it is sent or closed (S21).
+   - A request never waits more than `order.pickup_request_max_min` (3) minutes from when the captain sent it, opened or not, its count stopped or not.
 6. **Dispute before confirmation:**
    1. The user taps «المبلغ غير صحيح» and enters what the restaurant actually received, as currency lines prefilled with the captain's lines.
    2. The request is rejected, and the order stays in its status.
@@ -44,10 +47,10 @@
   - there is no unacknowledged edit that added items (§8.13)
 - An order has one open pickup request at a time.
 - **Payment lines:** the server proposes lines for the current pickup payment (§12.7). The captain may change the split. The server refuses lines whose converted total differs from the pickup payment by more than half the largest rounding unit among their currencies (AP §8.1).
-- **While a request is open** (at most 60 seconds): the restaurant app hides «صنف غير متوفر — اتصلوا بالزبون», and operations cannot edit the order or reassign the captain (S19). Operations can still cancel; the cancellation voids the request, and the prompt closes with the reason.
+- **While a request is open** (at most 3 minutes, R20): the restaurant app hides «صنف غير متوفر — اتصلوا بالزبون», and operations cannot edit the order or reassign the captain (S19). Operations can still cancel; the cancellation voids the request, and the prompt closes with the reason.
 - **Cash already handed over:** the captain pays before tapping, so cash may already have changed hands when a request is rejected or voided (AP §8.1).
   - The restaurant and the captain settle any difference in person before the captain sends a new request for the current amount.
   - If operations cancel the order or reassign the captain after the captain arrived at the restaurant, their dialog asks whether the restaurant returned the cash to the captain (AP §8.1).
   - If it did not, the server posts the payment on that captain's custody and a `merchant.debit` of the same amount. The restaurant then returns the cash in the Saturday settlement (§12.5).
 - **Several devices:** the first answer wins. The prompt closes on the other devices with «أكّد {اسم المستخدم} الاستلام» or «أبلغ {اسم المستخدم} أن المبلغ غير صحيح».
-- If every device of the restaurant is offline, the automatic confirmation after 60 seconds still applies. The restaurant can still dispute within the 10-minute window once it is back online.
+- If every device of the restaurant is offline, nobody opens the request, so the automatic confirmation comes after 3 minutes (R20). The restaurant can still dispute within the 10-minute window once it is back online.

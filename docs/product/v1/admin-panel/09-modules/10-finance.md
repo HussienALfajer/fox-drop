@@ -72,9 +72,11 @@ The cash desk is used at the office counter. Every transaction gets a numbered r
 
 - Every desk user opens a drawer session with an opening float counted per currency. Every transaction belongs to the open session. A user can have one office session and one field session (§9.10.3, field visit) open at a time.
 - **Close «إقفال الصندوق»:**
-  - the system shows the expected cash per currency
-  - the user enters the counted cash
+  - the count is blind (D30): the user enters the counted cash per currency before the system shows the expected cash, on this screen or on the session's
+  - the system then shows the expected cash and the variance per currency
+  - the user may count again once; the second count is final
   - any variance is recorded with a note
+  - only the close is blind: the daily hand-in and the settlements show the expected amounts
 - A session cannot be closed while a transaction is unconfirmed.
 - OWN sees all sessions and variances.
 

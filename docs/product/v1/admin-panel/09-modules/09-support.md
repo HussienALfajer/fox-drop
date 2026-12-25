@@ -9,6 +9,7 @@
 - The support button in the captain app, with quick reasons.
 - The support button in the restaurant app, with ticket types (restaurant-app spec §15) and quick reasons on an order (restaurant-app spec §8.19).
 - A pickup dispute after confirmation: the restaurant's «المبلغ غير صحيح» within `order.pickup_dispute_window_min` (10) minutes creates an urgent ticket «خلاف على دفعة الاستلام» automatically (§8.1). A captain's «مشكلة في مبلغ الاستلام» creates the same kind of ticket (captain-app spec §9.4).
+- A captain's objection to a charge within 3 days (captain-app spec §10.6), and a restaurant's objection to a complaint charged to it (restaurant-app spec §12.5).
 - Manual tickets created by staff after a phone call or WhatsApp message «تذكرة يدوية».
 
 ## 9.9.2 Ticket list
@@ -30,6 +31,7 @@
 ## 9.9.3 Ticket page
 
 - The linked order (opens the full detail), problem type, photos and the customer's note.
+- The voice note, when the captain recorded one in place of text (captain-app spec C27).
 - Internal handling notes and canned replies «ردود جاهزة».
 - **Resolution:**
   - «كود تعويض» (compensation code): within the cap; above it, an approval request (§6.4).
@@ -40,7 +42,7 @@
     - It goes to the original order's address snapshot. The customer cannot cancel or rate it, and it does not count toward the active-order limit or toward trust (§8.8).
     - The captain pay for the re-delivery goes to `platform.compensation_cost`, unless OPS charges it to the responsible restaurant or captain.
   - «لا شيء مع توضيح» (no remedy, with an explanation).
-- **Responsible party** (required to resolve, except for price-difference tickets): restaurant, captain, customer or platform. The money effect follows §8.10, including the wrong-change rule, and is previewed before the ticket is resolved.
+- **Responsible party** (required to resolve, except for price-difference tickets): restaurant, captain, customer or platform. The money effect follows §8.10, including the wrong-change rule, and is previewed before the ticket is resolved. A complaint charged to the restaurant reaches its account with the evidence, and the restaurant can object (restaurant-app spec R24).
 - **Pickup dispute «خلاف على دفعة الاستلام»** (resolved by OWN, OPS or FIN). The ticket shows the pickup payment, the captain's payment lines, the amount the restaurant says it received, and whether the restaurant confirmed manually or the confirmation was automatic. Resolutions:
   - «دفع الكابتن الفرق» (the captain paid the difference in person): no entries.
   - «تصحيح في الحسابات» (correct the accounts). The ticket holds the currency lines the restaurant says it actually received, and OPS may correct them.
