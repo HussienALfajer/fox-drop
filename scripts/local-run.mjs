@@ -10,7 +10,7 @@
 //   node scripts/local-run.mjs codes         the last sign-in codes the portal and the apps asked for
 //   node scripts/local-run.mjs on-duty       keep the demo captain online, so checkout is open
 //   node scripts/local-run.mjs phone         the customer app on an Android emulator, in Azaz
-//                              [--avd=<name>] another emulator than the first one listed
+//                              [--avd=<name>] another emulator than the last one it used
 //   node scripts/local-run.mjs shot          a picture of the emulator's screen
 //   node scripts/local-run.mjs ui            the texts on that screen and where to tap them
 //   node scripts/local-run.mjs down [--wipe] stop; --wipe also deletes this run's own data
@@ -34,6 +34,8 @@ import net from 'node:net';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { pinnedFlutterBin } from './verify-support.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = path.join(root, 'apps', 'server');
@@ -404,11 +406,16 @@ const point = (where) => ({
 });
 const lira = (minor) => [{ currency: 'TRY', amount: String(minor) }];
 
+function assertOurs(state) {
+  const started = Object.keys(state.processes).length > 0;
+  assert.ok(started, 'nothing runs: start with `node scripts/local-run.mjs up`');
+  assert.equal(state.root, root, `${state.root} is running, not this checkout: run \`up\` here`);
+}
+
 /** Every process of the last `up` still runs, on this checkout's code. */
 function assertRunning(state) {
+  assertOurs(state);
   const names = Object.keys(state.processes);
-  assert.ok(names.length > 0, 'nothing runs: start with `node scripts/local-run.mjs up`');
-  assert.equal(state.root, root, `${state.root} is running, not this checkout: run \`up\` here`);
   const alive = running(state);
   for (const name of names)
     assert.ok(alive.has(name), `the ${name} stopped: see ${path.join(home, `${name}.log`)}`);
@@ -450,13 +457,15 @@ async function goOnline(state) {
   await signInOwner(state);
   const { headers, captainId } = await appSession(state, 'captain', CAPTAIN);
   await handIn({ cookie: state.owner.cookie }, captainId);
-  await call('POST', '/v1/captain/availability/online', {
-    headers,
-    body: { appVersion: '1.0.0', simulatedLocation: false },
-  });
+  await openAvailability(headers);
   await sendPosition(headers);
   return { headers, captainId };
 }
+const openAvailability = (headers) =>
+  call('POST', '/v1/captain/availability/online', {
+    headers,
+    body: { appVersion: '1.0.0', simulatedLocation: false },
+  });
 const sendPosition = (headers) =>
   call('POST', '/v1/captain/location', { headers, body: { points: [point(RESTAURANT)] } });
 
@@ -467,6 +476,7 @@ const POSITION_EVERY = 45;
 /** Puts the captain online and leaves a process behind that keeps their position fresh. */
 async function onDuty() {
   const state = readState();
+  assertOurs(state);
   stopProcesses(state, CAPTAIN_PROCESS); // before the sign-in: both would refresh one session
   assertRunning(state);
   await goOnline(state);
@@ -480,8 +490,12 @@ async function keepPosition() {
   let headers;
   for (;;) {
     try {
-      // The access token is short-lived: a refused position signs in again and is sent again.
-      headers ??= (await appSession(readState(), 'captain', CAPTAIN)).headers;
+      // A refused position signs in and goes online again: the access token is short-lived, and
+      // the server takes a captain who lets three offers in a row expire offline.
+      if (!headers) {
+        ({ headers } = await appSession(readState(), 'captain', CAPTAIN));
+        await openAvailability(headers);
+      }
       await sendPosition(headers);
     } catch (error) {
       say(`${new Date().toISOString()} ${error.message}`);
@@ -530,11 +544,18 @@ function currentPhone() {
 async function phone(args) {
   const state = readState();
   assertRunning(state);
+  const flutterBin = pinnedFlutterBin(root);
+  assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
   const emulator = androidTool('emulator', 'emulator');
   const avds = run(emulator, ['-list-avds']).match(/^[\w.-]+$/gm) ?? [];
-  const avd = args.find((arg) => arg.startsWith('--avd='))?.slice(6) ?? avds[0];
+  const asked = args.find((arg) => arg.startsWith('--avd='))?.slice(6);
+  const avd = asked ?? state.avd ?? avds[0];
   assert.ok(avds.includes(avd), `no emulator «${avd}». There are: ${avds.join(', ') || 'none'}`);
   let serial = emulators().find((each) => each.avd === avd)?.serial;
+  assert.ok(
+    !serial || asked || avd === state.avd,
+    `${avd} is already open, maybe for another project: \`--avd=${avd}\` uses it anyway`,
+  );
   if (!serial) {
     say(`starting the emulator ${avd}…`);
     // Not among the recorded processes: `down` leaves the emulator open, as someone may use it.
@@ -548,21 +569,15 @@ async function phone(args) {
       240,
     );
   }
-  state.avd = avd;
-  saveState(state);
+  // Read again: `on-duty` or `up` may have written it while the emulator started.
+  saveState({ ...readState(), avd });
 
   const app = path.join(root, 'apps', 'customer');
   const port = PORTS.API_PORT[1];
   const arm = adb(serial, ['shell', 'getprop', 'ro.product.cpu.abi']).startsWith('arm64');
   const windows = process.platform === 'win32';
   say('building the customer app (minutes the first time)…');
-  const flutter = path.join(
-    root,
-    '.fvm',
-    'flutter_sdk',
-    'bin',
-    windows ? 'flutter.bat' : 'flutter',
-  );
+  const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
   const build = [
     'build',
     'apk',
@@ -614,10 +629,12 @@ function ui() {
   const serial = currentPhone();
   adb(serial, ['shell', 'uiautomator', 'dump', '/sdcard/window_dump.xml']);
   say(labels(adb(serial, ['exec-out', 'cat', '/sdcard/window_dump.xml'])).join('\n'));
+  say(`tap: "${androidTool('platform-tools', 'adb')}" -s ${serial} shell input tap <x> <y>`);
 }
 
 async function cycle() {
   const state = readState();
+  assertOurs(state);
   // `cycle` takes the captain on and off duty itself.
   stopProcesses(state, CAPTAIN_PROCESS);
   assertRunning(state);
