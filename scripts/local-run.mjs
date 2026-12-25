@@ -533,27 +533,30 @@ function emulators() {
   }));
 }
 
+// Not in the state file: `phone` runs beside `up`, `on-duty` and `cycle`, which write that one whole.
+const avdFile = path.join(home, 'phone-avd');
+const lastAvd = () => (existsSync(avdFile) ? readFileSync(avdFile, 'utf8') : undefined);
+
 /** The emulator `phone` used last: other projects' emulators may run beside it. */
 function currentPhone() {
-  const { avd } = readState();
+  const avd = lastAvd();
   const found = emulators().find((each) => each.avd === avd);
   assert.ok(found, 'the emulator does not run: start with `node scripts/local-run.mjs phone`');
   return found.serial;
 }
 
 async function phone(args) {
-  const state = readState();
-  assertRunning(state);
+  assertRunning(readState());
   const flutterBin = pinnedFlutterBin(root);
   assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
   const emulator = androidTool('emulator', 'emulator');
   const avds = run(emulator, ['-list-avds']).match(/^[\w.-]+$/gm) ?? [];
   const asked = args.find((arg) => arg.startsWith('--avd='))?.slice(6);
-  const avd = asked ?? state.avd ?? avds[0];
+  const avd = asked ?? lastAvd() ?? avds[0];
   assert.ok(avds.includes(avd), `no emulator «${avd}». There are: ${avds.join(', ') || 'none'}`);
   let serial = emulators().find((each) => each.avd === avd)?.serial;
   assert.ok(
-    !serial || asked || avd === state.avd,
+    !serial || asked || avd === lastAvd(),
     `${avd} is already open, maybe for another project: \`--avd=${avd}\` uses it anyway`,
   );
   if (!serial) {
@@ -569,8 +572,7 @@ async function phone(args) {
       240,
     );
   }
-  // Read again: `on-duty` or `up` may have written it while the emulator started.
-  saveState({ ...readState(), avd });
+  writeFileSync(avdFile, avd);
 
   const app = path.join(root, 'apps', 'customer');
   const port = PORTS.API_PORT[1];
