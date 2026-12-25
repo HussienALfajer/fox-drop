@@ -53,7 +53,7 @@ The FOX DROP server: one NestJS on Fastify application, strict TypeScript, ES mo
   Two raw Fastify replies skip it: the `503` while the server is closing and the reply to a malformed HTTP request.
 - **Logs:** use the Nest `Logger` or the `nestjs-pino` logger, never `console`.
   Logs pass through `src/logging/redact.ts`: name fields so it can find secrets (`code`, `otp`, `token`, `password`, `phone` and the rest of its lists), and add a key there when a new kind of secret appears.
-  Redaction runs on every finished log line (`hooks.streamWrite`): secret field names by their ending, phone numbers in any string.
+  Redaction runs on every finished log line (`hooks.streamWrite`): secret field names by their ending, phone numbers in any string, and the values of a failed query (Drizzle puts them in the error's message and its `params`), which may be a customer's point, name or address.
   Requests are logged by id, method and path only, so a code or token never goes in a URL path;
   put it in the body.
 - **Placeholder data** for development and staging (AP §13 items 4 and 5) goes in `src/seed/placeholder-seed.ts`, through the modules' public services, never in a migration.

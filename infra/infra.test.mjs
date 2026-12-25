@@ -6,6 +6,8 @@ import { parse } from 'yaml';
 import { mapStyle } from './maps/style.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+// An nginx file without its comments.
+const directives = (path) => read(path).replace(/#.*$/gm, '');
 const compose = parse(read('compose.yaml'), { merge: true });
 const osrm = parse(read('osrm/compose.yaml'), { merge: true });
 const services = [compose, osrm].flatMap((file) => Object.entries(file.services));
@@ -97,10 +99,118 @@ test("Centrifugo runs development's image and calls this environment's API", () 
 test('nginx replaces X-Forwarded-For with the address it sees', () => {
   // The API trusts exactly one hop; appending would let a client pick its address.
   for (const file of readdirSync(new URL('nginx/', import.meta.url))) {
-    const directives = read(`nginx/${file}`).replace(/#.*$/gm, '');
-    assert.doesNotMatch(directives, /\$proxy_add_x_forwarded_for/, file);
+    assert.doesNotMatch(directives(`nginx/${file}`), /\$proxy_add_x_forwarded_for/, file);
   }
   assert.match(read('nginx/proxy.conf'), /^proxy_set_header X-Forwarded-For \$remote_addr;$/m);
+});
+
+test("no nginx log keeps a request's query string (§15.3)", () => {
+  // The customer app sends its delivery point in the query, and a log line
+  // holds the client's address.
+  const format = directives('nginx/log-format.conf');
+  const line = /log_format foxdrop ([^;]*);/.exec(format)[1];
+  assert.deepEqual(
+    [...line.matchAll(/\$\{?(\w+)/g)].map(([, name]) => name),
+    [
+      'remote_addr',
+      'remote_user',
+      'time_local',
+      'request_method',
+      'foxdrop_path',
+      'server_protocol',
+      'status',
+      'body_bytes_sent',
+      'http_user_agent',
+    ],
+  );
+  assert.match(format, /map \$request_uri \$foxdrop_path \{\s*"~\^\(\?<(\w+)>\[\^\?\]\*\)" \$\1;/);
+  for (const file of readdirSync(new URL('nginx/', import.meta.url))) {
+    for (const [directive] of directives(`nginx/${file}`).matchAll(/\baccess_log [^;]*;/g)) {
+      assert.match(directive, /^access_log (off|\S+ foxdrop);$/, `${file}: ${directive}`);
+    }
+  }
+  // A server without an access_log takes the machine's own, in the default
+  // format: each names ours, itself or through the shared snippet.
+  assert.match(directives('nginx/server.conf.template'), /^access_log \S+ foxdrop;$/m);
+  for (const file of ['nginx/site.conf.template', 'nginx/bootstrap.conf.template']) {
+    const servers = [...directives(file).matchAll(/^server \{$([\s\S]*?)^\}$/gm)];
+    assert.ok(servers.length > 0);
+    for (const [, server] of servers) {
+      assert.match(
+        server,
+        /^ {4}(access_log \S+ foxdrop|include snippets\/foxdrop-\$\{FOXDROP_ENV\}-server\.conf);$/m,
+        file,
+      );
+    }
+  }
+  assert.match(directives('web/spa.conf'), /^access_log off;$/m);
+});
+
+test('a refused nginx configuration takes every file the provisioning installed back', () => {
+  const provision = read('server/provision.sh');
+  const [, saved] = /^nginx_files=\(\n([\s\S]*?)^\)$/m.exec(provision);
+  const [, body] = /^apply_nginx\(\) \{\n([\s\S]*?)^\}$/m.exec(provision);
+  const installed = [
+    ...body.matchAll(/^ {2}(?:install -m 644|render) .*?"?(\/etc\/nginx\/[^"\s]+)"?$/gm),
+  ].map(([, file]) => file);
+  assert.ok(installed.includes('/etc/nginx/conf.d/foxdrop-log-format.conf'));
+  const files = saved.split('\n').map((each) => each.trim().replaceAll('"', ''));
+  for (const file of installed) assert.ok(files.includes(file), `${file} is not in nginx_files`);
+});
+
+test("a customer's point reaches no error log (§15.3)", () => {
+  // nginx writes the whole request line in its error log, in a format nobody
+  // can change, so the routes that carry a customer's point write none about a
+  // request.
+  const api = directives('nginx/api.conf.template');
+  const customer = /^location \/v1\/customer\/ \{$([\s\S]*?)^\}$/m.exec(api)[1];
+  assert.match(
+    customer,
+    /^ {4}error_log \/var\/log\/nginx\/foxdrop-\$\{FOXDROP_ENV\}\.error\.log emerg;$/m,
+  );
+  const everyFile = [
+    api,
+    ...['server', 'site'].map((name) => directives(`nginx/${name}.conf.template`)),
+  ];
+  // nginx gives its open log files to its worker user at each rotation: never
+  // a device of the shared machine.
+  assert.doesNotMatch(everyFile.join('\n'), /_log \/dev\//);
+  // The locations nginx would choose over it: an exact one, a longer prefix,
+  // any regular expression.
+  const rivals = [...everyFile.join('\n').matchAll(/\blocation (?:(=|\^~|~\*?) )?"?(\S+?)"? \{/g)]
+    .map(([, kind = '', target]) => ({ kind, target }))
+    .filter(({ kind, target }) => kind !== '' || target.startsWith('/v1/customer/'))
+    .filter(({ target }) => target !== '/v1/customer/');
+  const wins = ({ kind, target }, path) => {
+    if (kind === '=') return path === target;
+    if (kind.startsWith('~')) return new RegExp(target, kind === '~*' ? 'i' : '').test(path);
+    return path.startsWith(target);
+  };
+  assert.ok(rivals.some((rival) => wins(rival, '/v1/customer/auth/code')));
+  const { paths } = JSON.parse(read('../packages/api-schema/openapi.json'));
+  const withPoint = Object.entries(paths)
+    .filter(([, methods]) =>
+      Object.values(methods).some((route) =>
+        route.parameters?.some(({ in: where, name }) => where === 'query' && name === 'latitude'),
+      ),
+    )
+    .map(([path]) => path);
+  assert.ok(withPoint.includes('/v1/customer/location'));
+  for (const path of withPoint) {
+    // The panel's fee preview: a point the operator picks, no customer's.
+    if (path === '/v1/admin/delivery-fees/preview') continue;
+    assert.ok(path.startsWith('/v1/customer/'), `${path} takes a point outside /v1/customer/`);
+    for (const rival of rivals) {
+      assert.ok(!wins(rival, path), `location ${rival.kind} ${rival.target} takes ${path}`);
+    }
+  }
+});
+
+test('OSRM does not log its requests, whose path is the two points', () => {
+  for (const name of ['osrm-car', 'osrm-motorbike', 'osrm-bicycle', 'osrm-walking']) {
+    const { command } = osrm.services[name];
+    assert.equal(command[command.indexOf('--verbosity') + 1], 'ERROR', name);
+  }
 });
 
 test('every environment names the settings compose.yaml and nginx need', () => {

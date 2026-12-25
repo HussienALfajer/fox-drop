@@ -83,7 +83,8 @@
         "$TURBO_ROOT$/compose.yaml",
         "$TURBO_ROOT$/apps/admin/src/media.ts",
         "$TURBO_ROOT$/apps/customer/lib/src/media.dart",
-        "$TURBO_ROOT$/apps/server/src/modules/files/files.service.ts"
+        "$TURBO_ROOT$/apps/server/src/modules/files/files.service.ts",
+        "$TURBO_ROOT$/packages/api-schema/openapi.json"
       ],
       "outputs": [],
       "passThroughEnv": [
