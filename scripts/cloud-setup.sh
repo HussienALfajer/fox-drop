@@ -4,6 +4,8 @@
 # 24.04 before a session starts, and the files it leaves are cached for the next sessions when it
 # ends within about five minutes. It cannot read the repository, so the pins below repeat
 # .node-version, .fvmrc and package.json: `foxdrop-start` refuses to go on when they differ.
+# Network access «Limited» with the default domains is enough for it; the web apps' browser tests
+# also need `cdn.playwright.dev` under «Allowed domains».
 #
 # It leaves the command `foxdrop-start`, which each session runs once in its checkout.
 set -euo pipefail
