@@ -87,12 +87,16 @@ class SignInController extends Notifier<SignInState> {
   /// can be a whole number of another country on the way to a longer one.
   late String _picked;
 
+  /// The phone field's text, for a country picked after it.
+  late String _typed;
+
   /// The user typed or picked: the country no longer moves by itself.
   late bool _touched;
 
   @override
   SignInState build() {
     _touched = false;
+    _typed = '';
     // The stored country and the city's arrive after the screen opens.
     ref.listen(_scope.startingCountry, (_, country) {
       if (_touched) return;
@@ -110,16 +114,23 @@ class SignInController extends Notifier<SignInState> {
   void typePhone(String input) {
     if (!_phoneOpen) return;
     _touched = true;
+    _typed = input;
     state = SignInState(reading: foxReadPhone(input, _picked));
   }
 
   /// A country picked from the list, for the digits typed so far: the field's
-  /// text becomes the state's `reading.national`.
+  /// text becomes the state's `reading.national`. A calling code typed with
+  /// `+` or `00` goes, since the picked country replaces it; bare digits all
+  /// stay, whatever country they were read as.
   void selectCountry(String country) {
     if (!_phoneOpen) return;
     _touched = true;
     _picked = country;
-    state = SignInState(reading: foxReadPhone(state.reading.national, country));
+    final clean = foxCleanPhone(_typed);
+    if (clean.startsWith('+') || clean.startsWith('00')) {
+      _typed = state.reading.national;
+    }
+    state = SignInState(reading: foxReadPhone(_typed, country, moves: false));
   }
 
   /// Asks for a code for the number in the phone field, [input]; [join] is
@@ -127,6 +138,7 @@ class SignInController extends Notifier<SignInState> {
   Future<void> requestCode(String input, {bool join = false}) async {
     if (state.busy || state.step == SignInStep.verified) return;
     _touched = true;
+    _typed = input;
     _join = join;
     // Any country's mobile, read by the shared rules (D.11b): a number of
     // another country moves the field's country to it.

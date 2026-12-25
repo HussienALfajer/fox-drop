@@ -530,6 +530,30 @@ describe('the cap on codes abroad (otp.abroad_daily_max, architecture §8.3.3 it
     });
   });
 
+  // D.16a's security review; owner decision 2026-12-25.
+  it("counts a captain's sign-in apart, so requests that send nothing close no other app", async () => {
+    await withCap(2, async () => {
+      const now = new Date();
+      const captain = (join?: boolean) =>
+        signIn.requestCode(
+          { party: 'captain', phone: newGermanPhone(), deviceId: randomUUID(), join },
+          context,
+          now,
+        );
+      await captain();
+      await captain();
+      expect(await refusal(captain())).toMatchObject({ refusal: 'abroad_limit' });
+      // The customers' count is untouched; «انضم ككابتن», which sends to any
+      // number, shares it.
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toBe('accepted');
+      expect(await refusal(captain(true))).toBe('accepted');
+      expect(await refusal(captain(true))).toMatchObject({ refusal: 'abroad_limit' });
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+    });
+  });
+
   it('lets no more than the cap through at once', async () => {
     await withCap(3, async () => {
       const now = new Date();

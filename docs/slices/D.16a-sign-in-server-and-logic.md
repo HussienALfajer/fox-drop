@@ -61,5 +61,6 @@ The owner changes «otp.abroad_daily_max» in the panel's settings. The country 
 - May run beside [D.16b](D.16b-sign-in-components-and-fox.md): no hand-written file is shared.
 - The `geo` module imports identity; the cap therefore uses the rolling window and never the business day, which would close a cycle.
 - A point outside every zone answers the nearest city's country, as the platform hours do (`GeoService.locate`). A locked test had assumed no country there; the owner approved changing it (2026-12-25).
+- The plan's one count for the three apps became two (owner, 2026-12-25, on the security review): a captain's sign-in counts apart, with the same maximum, since it counts even when nothing is sent.
 - For D.16c: how the screen feeds the field (`typePhone`, `selectCountry`), and what `codeClosed`, `verified` and `defaultCountry` promise, is in [`docs/code/packages/core_auth.md`](../code/packages/core_auth.md), «The sign-in state». `delete_account_screen.dart` still shows its generic failure for `abroad_limit`.
 - `foxGroupDigits` stays as tested (Turkey 3-3-4), although the drawing shows 3-3-2-2.

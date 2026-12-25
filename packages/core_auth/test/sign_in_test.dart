@@ -153,6 +153,29 @@ void main() {
       expect(h.state.phone, '+905321234567');
     });
 
+    // D.16a's review: bare digits read as another country's number had lost
+    // that country's code when the right one was picked.
+    for (final (typed, readAs, picked, national, e164) in [
+      ('15123456789', 'US', 'DE', '15123456789', '+4915123456789'),
+      ('1520 3456789', 'US', 'DE', '15203456789', '+4915203456789'),
+      ('50051234', 'FK', 'SA', '50051234', null),
+    ]) {
+      test('$typed keeps every digit under $picked, picked after it', () {
+        final h = _Harness();
+        addTearDown(h.container.dispose);
+        h.controller.typePhone(typed);
+        expect(h.state.country, readAs);
+        h.controller.selectCountry(picked);
+        expect(h.state.country, picked);
+        expect(h.state.reading.national, national);
+        expect(h.state.reading.e164, e164);
+        // And under another one picked by mistake in between.
+        h.controller.selectCountry('LB');
+        h.controller.selectCountry(picked);
+        expect(h.state.reading.national, national);
+      });
+    }
+
     test('changed after a refusal hides the refusal', () async {
       final h = _Harness();
       addTearDown(h.container.dispose);

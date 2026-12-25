@@ -62,7 +62,7 @@ Questions the spec left open, answered by the slice that met them and approved b
 
 Questions from `docs/backlog.md` and the specs' open items, settled in one sitting. Each one that needs work has its follow-up in the backlog.
 
-- **Codes abroad while App Check is off:** a global daily cap on sign-in codes sent to numbers outside Syria and Turkey; 100 (`otp.abroad_daily_max`), counted over the last 24 hours like the other code limits, not until the next business day (owner, 2026-12-25); once reached, foreign numbers are refused until a place opens. Foreign numbers stay allowed.
+- **Codes abroad while App Check is off:** a global daily cap on sign-in codes sent to numbers outside Syria and Turkey; 100 (`otp.abroad_daily_max`), counted over the last 24 hours like the other code limits, not until the next business day (owner, 2026-12-25); once reached, foreign numbers are refused until a place opens. A captain's sign-in has a count of its own with the same maximum, so requests that send nothing cannot close the other apps (owner, 2026-12-25). Foreign numbers stay allowed.
 - **The address's contact number:** stays Syrian or Turkish; the captain calls it from Syria.
 - **A restaurant-funded discount above the order's clearing account:** the shortfall is posted to the restaurant's account as a debt, like its commission, and settled on Saturday.
 - **The app icon's single-colour versions:** the monochrome source of Android's themed icon and iOS's tinted icon, which the system colours; the black never shows to a user.

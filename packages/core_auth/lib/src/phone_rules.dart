@@ -165,8 +165,11 @@ final _cache = <String, _Rules>{};
 _Rules _rules(String iso) =>
     _cache.putIfAbsent(iso, () => _Rules(_regions[iso]!));
 
-/// Reads [input] under the [picked] country (ISO).
-FoxPhoneReading foxReadPhone(String input, String picked) {
+/// Reads [input] under the [picked] country (ISO). With [moves] false, digits
+/// with no `+` or `00` stay in [picked], such as when it was picked for them.
+FoxPhoneReading foxReadPhone(String input, String picked, {bool moves = true}) {
+  bool taken(FoxPhoneReading read) =>
+      read.e164 != null && (moves || read.country == picked);
   final clean = foxCleanPhone(input);
   final digits = clean.replaceFirst('+', '');
   if (digits.isEmpty) {
@@ -188,11 +191,10 @@ FoxPhoneReading foxReadPhone(String input, String picked) {
   final code = foxCallingCode(picked);
   if (code != null && digits.startsWith('0$code')) {
     final read = _international(digits.substring(1), picked);
-    if (read.e164 != null) return read;
+    if (taken(read)) return read;
   }
   final read = _international(digits, picked);
-  if (read.e164 != null) return read;
-  return national;
+  return taken(read) ? read : national;
 }
 
 FoxPhoneReading _international(String digits, String picked) {

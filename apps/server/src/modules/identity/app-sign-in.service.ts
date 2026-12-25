@@ -54,8 +54,10 @@ export class CodeRequestRefusedError extends Error {
   }
 }
 
-// One count for every number, device and app.
+// One count for every number, device and app, but a captain's sign-in, which
+// has its own (requestCode says why).
 const ABROAD_KEY = 'identity:otp:abroad';
+const ABROAD_CAPTAINS_KEY = 'identity:otp:abroad:captains';
 
 type Tx = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 
@@ -171,10 +173,14 @@ export class AppSignInService {
     // the codes abroad, against a script that sends one code to each of many
     // foreign numbers. Checked last, so a person at their own limit hears it.
     // A captain request that sends nothing counts too, as in every limit
-    // here: its answer must not tell the number is no captain's.
+    // here: its answer must not tell the number is no captain's. So a
+    // captain's sign-in is counted apart (owner decision 2026-12-25), or
+    // requests that cost no message would close every app to foreign
+    // numbers; «انضم ككابتن», which sends to any number, shares the count.
     if (abroad) {
       requesterLimits.push({
-        key: ABROAD_KEY,
+        key:
+          request.party === 'captain' && request.join !== true ? ABROAD_CAPTAINS_KEY : ABROAD_KEY,
         windowMs: DAY_MS,
         max: await this.settings.get('otp.abroad_daily_max'),
       });
@@ -278,7 +284,7 @@ export class AppSignInService {
       if (!reservation.reserved) {
         const { key, windowMs } = reservation.limit;
         throw new CodeRequestRefusedError(
-          key === ABROAD_KEY
+          key === ABROAD_KEY || key === ABROAD_CAPTAINS_KEY
             ? 'abroad_limit'
             : windowMs === HOUR_MS
               ? 'hourly_limit'
