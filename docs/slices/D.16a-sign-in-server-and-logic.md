@@ -1,6 +1,6 @@
 # D.16a The sign-in's server part and logic
 
-Status: Planned · Tier: T0 (auth) · Branch: `feat/sign-in-logic`
+Status: Done · Tier: T0 (auth) · Branch: `feat/sign-in-logic`
 Spec: CU §5.2 items 1 to 6, U3; [architecture](../architecture/08-notifications-and-sign-in-codes.md) §8.3.3 item 2; AP Appendix A · Definition of done: none alone; it prepares CU §19 items 1 and 2, closed by [D.16c](D.16c-customer-sign-in-screen.md)
 
 ## Goal
@@ -41,12 +41,15 @@ Tests written first (locked in the red phase):
 
 ## Stopped at
 
-Both checkpoints and the docs are built; left: the whole check, the reviews, the pull request. The owner skipped the plan's critique session (2026-12-25).
+Done: built, checked, reviewed (one low finding left to D.16c) and sent for merge. The owner skipped the plan's critique session (2026-12-25).
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`:
-- Review (`reviewer` at high, `security-reviewer`):
+- `node scripts/verify.mjs --changed`: «the checks of the change passed», 1 min 57 s on the final code (21513a02), the server's tests replayed from the run before it, where they passed in 2 min 50 s.
+- The first run failed: 12 server test files lost the database while it started («Connection terminated unexpectedly», in `beforeAll`); 1,117 tests passed. It did not happen again in the later runs, and its cause is not proven.
+- Tests that failed first, then passed: `app-sign-in.test.ts` (53), `core_auth` (116).
+- Review (`reviewer` at high, `security-reviewer`), three rounds each: nothing blocking or high. Fixed: captains' silent requests used up the shared cap (medium; the owner chose a count apart); a country picked after the digits lost some of them, then could send to another number than the one shown. Left: a malformed paste, low, first in [D.16c](D.16c-customer-sign-in-screen.md)'s notes; two operations items in the [backlog](../backlog.md).
+- No screen changed, so no `critic` round; the panel's new setting was not opened in a browser.
 
 ## Before deploying
 
