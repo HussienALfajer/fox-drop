@@ -3,6 +3,7 @@
 > Part of the [restaurant app spec](../README.md) (RA). A bare "§n" here means RA §n.
 
 - **Columns, right to left:** «جديدة» → «قيد التحضير» → «جاهزة» → «مع الكابتن». Each header shows the count, and how many of its orders are late.
+- **Received today:** «مقبوض اليوم من الكباتن» with the total, for owners and cashiers (R25).
 - **On phones:** the four columns become four tabs with counts. A ringing new order switches to the «جديدة» tab.
 - **Sorting:**
   - «جديدة»: oldest first

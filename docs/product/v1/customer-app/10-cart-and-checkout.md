@@ -15,14 +15,15 @@
   - a removed option
 - **«متابعة»** (continue) leads to checkout. A guest signs in at «تأكيد الطلب» (§5.1).
 
-## 10.2 Minimum order and free delivery (U9)
+## 10.2 Minimum order, maximum order and free delivery (U9, U21)
 
 - **Minimum order:** set per restaurant by admins (RA R13), compared with the items value before discounts.
   - Below it: «أضف {المبلغ} لتصل إلى الحد الأدنى ({الحد})», with a progress bar, and «متابعة» disabled (U9).
+- **Maximum order (U21):** the platform's value, or the restaurant's own when an admin set one (AP §9.12.4), compared with the items value before discounts (Q27). Above it the order cannot be sent: the cart and checkout say so (Appendix C), «متابعة» is disabled, and the server refuses the order.
 - **Free delivery:** when the restaurant has a threshold (AP §9.12.3), compared with the items value:
   - below it: «أضف {المبلغ} لتحصل على توصيل مجاني», with a progress bar
   - at or above it: «توصيلك مجاني»
-- Neither threshold is re-checked after the order is placed (AP §9.3.3).
+- None of them is re-checked after the order is placed (AP §9.3.3).
 
 ## 10.3 Checkout
 
@@ -79,7 +80,7 @@ From top to bottom:
   - the items value, the delivery fee, the discount, the rounding and the total
   - the equivalents in each accepted currency
   - the estimate range
-  - the minimum-order and free-delivery status
+  - the minimum-order, maximum-order and free-delivery status
   - a list of problems
   - the exchange-rate version
   - a quote version, which changes only when a money line, an equivalent, the exchange rates or a blocking problem changes. A new estimate alone does not change it.
@@ -95,6 +96,7 @@ From top to bottom:
   | Restaurant can take orders, including its maximum active orders  | §9.2, RA §7.4 |
   | Every item and option available, prices accepted                 | §9.3, §10.1   |
   | Minimum order                                                    | §10.2         |
+  | Maximum order                                                    | §10.2         |
   | Code valid (otherwise the order can go without it)               | §10.4         |
   | An eligible captain nearby (capacity check)                      | AP §9.12.6    |
 

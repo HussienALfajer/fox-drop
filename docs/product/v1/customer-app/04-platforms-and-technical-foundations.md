@@ -40,7 +40,7 @@
 
 ## 4.5 Weak internet and cheap phones
 
-- **Commands** (place an order, cancel, rate, report) carry an idempotency key and retry with backoff, and are never applied twice (as CA §4.6). While waiting, the button shows «جارٍ الإرسال…» and cannot be pressed again.
+- **Commands** (place an order, cancel, rate, report) carry an idempotency key and retry with backoff, and are never applied twice (as CA §4.6). While waiting, the button shows «جارٍ الإرسال…» and cannot be pressed again. The waiting commands are kept on the device, so closing or restarting the app loses none (U22).
 - **Lists first, extras after:** restaurant lists render from cache or a light call first, and estimates and fees fill in after (research §11 item 12). Skeletons show while loading.
 - **Caching:** home sections, restaurant pages and menus are cached and refreshed in the background. A changed menu replaces the cached one on the next open.
 - **Images:** served in sizes that fit the screen, compressed, and cached. A report photo is compressed before upload.

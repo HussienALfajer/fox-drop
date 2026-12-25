@@ -63,7 +63,7 @@ The device check runs before the first time a captain goes online, and again fro
 
 ## 4.6 Weak internet and cheap phones
 
-- **Commands:** every command carries an idempotency key and retries with backoff until the server answers, and it is never applied twice (as RA §4.7). While waiting, the button shows «جارٍ الإرسال…» and cannot be pressed again.
+- **Commands:** every command carries an idempotency key and retries with backoff until the server answers, and it is never applied twice (as RA §4.7). While waiting, the button shows «جارٍ الإرسال…» and cannot be pressed again. The waiting commands are kept on the device, so closing or restarting the app loses none (C29).
 - **State conflicts:** the server checks each command against the current state. If the state changed (for example, the order was withdrawn), the app explains what happened.
 - **Lost connection:** a red bar shows «لا يوجد اتصال بالإنترنت — لن تصلك العروض حتى يعود الاتصال». After 30 seconds offline (fixed), a chime plays once.
 - **Timers** use server time, as in RA §4.7.
@@ -85,7 +85,7 @@ The device check runs before the first time a captain goes online, and again fro
 
 ## 4.8 Maintenance and terms
 
-- **Maintenance:** when `app.captain.maintenance` is on, the app shows a blocking screen with the message. A captain with an active order keeps the order screens, so they can finish.
+- **Maintenance:** when `app.captain.maintenance` is on, the app shows a blocking screen with the message. A captain with an active order keeps the order screens, so they can finish. A captain without one is set offline (C28).
 - **Terms:** a new version of the captain terms (AP §9.13) must be accepted before going online (K7). A current order continues.
 - **Work rules page:** the captain work rules page and the pay table text come from Content (AP §9.13) and are always available in the app.
 

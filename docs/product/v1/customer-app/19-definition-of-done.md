@@ -15,7 +15,7 @@ The customer app is complete when all of the following can be demonstrated on a 
 9. The restaurant page shows every element in §9.1, every state in §9.2 with ordering disabled where it should be, and the busy-mode note.
 10. Hidden items never appear. Unavailable items, options and out-of-window categories show as specified. The item sheet enforces option rules with the scroll to the missing group.
 11. The cart holds one restaurant, asks before replacing, expires after 24 hours, and shows price and availability changes.
-12. The minimum order blocks with the progress message. The free-delivery progress shows.
+12. The minimum order blocks with the progress message, and an order above the maximum cannot be sent. The free-delivery progress shows.
 13. Checkout shows the money lines, including rounding when not 0, and the equivalents in every accepted currency, rounded per currency. «سأدفع بـ» reaches the captain app and the panel. Notes with a phone number are refused.
 14. Codes can be typed or picked. The best code is suggested and never applied automatically. Every refusal reason in AP §9.11.1 shows its message. A code never takes the total below 0, and a code used on a rejected or cancelled order comes back.
 15. Every pre-order check in §10.6 refuses with its message, including the capacity check and the atomic restaurant limit. A changed total or exchange rate is never placed without a new confirmation. The cart empties when the order is placed.
@@ -31,4 +31,4 @@ The customer app is complete when all of the following can be demonstrated on a 
 25. Reorder rebuilds the cart at current prices and lists skipped items. Favourites sync across devices.
 26. Account states in §5.5 show the right banners and block ordering. The dues banner shows the office. Account closure needs a fresh code and is refused with an active order. «تسجيل الخروج من كل الأجهزة» works.
 27. Forced update, maintenance, terms re-acceptance, platform hours and the emergency stop behave as in §4.2 and §4.7, without hiding an active order.
-28. Weak internet: commands survive drops without double effects, cached browsing works offline, and timers stay correct with a wrong device clock.
+28. Weak internet: commands survive drops and an app restart without double effects, cached browsing works offline, and timers stay correct with a wrong device clock.

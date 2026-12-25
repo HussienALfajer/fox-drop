@@ -74,3 +74,22 @@ Questions from `docs/backlog.md` and the specs' open items, settled in one sitti
 - **Captain accidents (CA §18 item 5):** the captain covers their own vehicle and insurance; operations follow a written procedure.
 - **Offline browsing:** L.1c's offline browsing choices are approved as built.
 - **Claude Code plugins:** `marketing` and `social-media-skills` stay off until marketing work near launch.
+
+## Owner decisions (2026-12-02 to 2026-12-09)
+
+Decided while the screens were being designed, kept in `docs/backlog.md` until 2026-12-25, when the owner approved moving them here. Their reasons were not recorded. Those of the same days for the apps are in RA §2.5, CA §2.5 and CU §2.5. What is not built yet is in [the backlog](../../../backlog.md).
+
+| ID  | Date                                         | Topic                      | Decision                                                                                                                                                                                                                                                 |
+| --- | -------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D29 | 2026-12-02 to 2026-12-09                     | Maximum order              | One platform value, set by admins, which admins may override per restaurant. Above it the order cannot be sent (§9.12.4, §9.6.5, customer-app spec §10.2).                                                                                               |
+| D30 | 2026-12-04; details 2026-12-25               | Blind drawer count         | The desk user counts without seeing the expected cash. When the count does not match, they are told only that, count once more, and then see the expected cash and the variance. At the drawer's close only (§9.10.3).                                   |
+| D31 | 2026-12-04                                   | Idle sign-out              | No idle sign-out while the operations room or the alerts page is open with the sound on. The 12-hour limit stays (§5.2).                                                                                                                                 |
+| D32 | 2026-12-04                                   | What FIN can do            | FIN can resolve a collection shortfall (§6.3, §8.6), and can open the cash desk on the phone (§7.5).                                                                                                                                                     |
+| D33 | 2026-12-04; details 2026-12-25               | «وهمي» on a known customer | The outcome «وهمي» on a customer with earlier orders, at least one delivered, goes to the owner for approval. The order ends and the captain is reimbursed and paid at once; the customer's block, dues and strike wait for the approval (§8.9, §9.3.2). |
+| D34 | 2026-12-02 to 2026-12-09; details 2026-12-25 | Rounding per order         | The captain's pay and the restaurant's amounts are rounded on each order to the base currency's rounding unit. The difference goes to `platform.fx_rounding` (§8.4).                                                                                     |
+
+**Rules this spec adds to them** (the owner may change them):
+
+- **D29:** the platform value is kept per city, because each city has its base currency. OWN sets it; OWN and OPS set a restaurant's own value. Like the minimum order, it is not re-checked after the order was placed (§9.3.3).
+- **D33:** a waiting approval raises an alert for OWN (§9.1.3). Until OWN decides, the loss stays open on the order, as a collection shortfall does (§8.6). If OWN refuses, they choose another outcome or responsible party, the entries already posted are reversed and the new ones posted (§8.9). The loss of trust waits with the block, and the customer hears of both only on approval.
+- **D34:** each entry is rounded on its own (order pay, waiting pay, peak bonus, commission, restaurant-funded discount), so every amount in the account can be paid in cash. A captain's order that shows its parts gets a «تقريب» line when they do not add up to the rounded pay (captain-app spec §10.6). The customer's price does not change: only what is posted to the restaurant is rounded.

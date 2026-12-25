@@ -44,6 +44,10 @@ export function scrubEvent<T extends Sentry.ErrorEvent>(event: T): T {
     delete event.request.query_string;
     if (event.request.url) event.request.url = event.request.url.split('?')[0] ?? '';
   }
+  // The server's own calls, such as OSRM's, whose path is the two points.
+  if (event.breadcrumbs) {
+    event.breadcrumbs = event.breadcrumbs.filter(({ category }) => category !== 'http');
+  }
   return redact(JSON.parse(JSON.stringify(event))) as T;
 }
 

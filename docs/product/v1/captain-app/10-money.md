@@ -38,7 +38,7 @@ Custody can be negative: for example when a platform discount code is larger tha
 
 ## 10.4 Cash limit (AP D10)
 
-- Each captain has a limit set by finance. The app shows it on the custody screen and as a bar on the home screen.
+- Each captain has a limit set by finance. The app shows it on the custody screen and as a bar on the home screen. It counts the net of all currencies at today's rate (C31, AP §8.5.3).
 - At `captain.custody_warn_pct` (80%), an amber banner and a push: «اقتربت من حد العهدة. سلّم النقد قريباً.»
 - At 100%, the captain gets no new offers until they hand in (§7.1). A current order always continues.
 
@@ -66,11 +66,11 @@ The proposal is always one line, and it is always within the tolerance. The capt
 
 - **Today and this week:** the earnings so far, the number of orders, and the online hours.
 - **Each order:**
-  - base pay (including the first km), distance pay, «إكمال للحد الأدنى» when the minimum pay applies, waiting pay, peak bonus
+  - base pay (including the first km), distance pay, «إكمال للحد الأدنى» when the minimum pay applies, waiting pay, peak bonus, and «تقريب» when the parts do not add up to the rounded pay (AP D34)
   - the total for that order
 - **Other entries:**
   - bonuses (`earn.bonus`), with the reason
-  - charges (`earn.charge`), with the order and the reason, when the captain was the responsible party (AP §8.9)
+  - charges (`earn.charge`), with the order and the reason, when the captain was the responsible party (AP §8.9). Each has «اعتراض» for 3 days (fixed), which opens a ticket; the captain gets an answer within 2 days: «يمكنك الاعتراض خلال 3 أيام، ونرد عليك خلال يومين.» (C24)
   - deposit instalments (`earn.deposit_instalment`)
   - payouts (`earn.payout`), with their receipt
 - **Balance:** «رصيدك المستحق: {المبلغ}» and «موعد القبض: الخميس {التاريخ}».

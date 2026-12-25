@@ -18,7 +18,7 @@
 | 12  | Order cancelled while it was still waiting for the restaurant (an early manual assignment) | Cancellation sound | «أُلغي الطلب #{رقم}»                                                                       |
 | 13  | Operations answered «الزبون لا يستجيب»                                                     | Chime              | «انتظر» or the outcome                                                                     |
 | 13a | The customer answered a ping                                                               | Chime              | «الزبون رأى التنبيه وهو قادم», or «الزبون يتواصل مع المستلم» for an order with a recipient |
-| 14  | Outcome posted with a charge                                                               | Silent push        | «خُصم من مستحقاتك {المبلغ}: {السبب}»                                                       |
+| 14  | Outcome posted with a charge                                                               | Silent push        | «خُصم من مستحقاتك {المبلغ}: {السبب}». It opens the charge, with «اعتراض» (§10.6)           |
 | 15  | Cash limit at 80% / 100%                                                                   | Chime              | §10.4 texts                                                                                |
 | 16  | Hand-in reminder (22:00)                                                                   | Chime              | «عليك تسليم {المبلغ} اليوم. المكتب مفتوح حتى {الساعة}.»                                    |
 | 17  | Cutoff passed with cash due while online                                                   | Chime              | «سلّم نقد أمس قبل {الساعة} لتستمر العروض»                                                  |

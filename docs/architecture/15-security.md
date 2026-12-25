@@ -26,6 +26,7 @@
 - TLS everywhere; HSTS on the web.
 - Phone numbers encrypted at the application level in addition to disk encryption, with a searchable hash; masked by default in the panel (AP §5.4).
 - Captain documents in the private bucket only (§5.8).
+- No log keeps a customer's delivery point, which the customer app sends in the query of its reads: nginx's access log and the server's hold the path alone, without the query or the `Referer`; nginx's error log, whose lines hold the whole request, takes none from the customer routes; a failed database query is logged without its values, and OSRM logs no request. Tests hold each rule (`infra/infra.test.mjs`, `apps/server/src/logging/`); the details are in `docs/code/infra.md`.
 - Audit log append-only, enforced by database permissions (AP §4.6).
 
 ## 15.4 Secrets (E7)
@@ -42,5 +43,5 @@ No Cloudflare (blocked in Syria) and no CDN in V1 (T9):
 - TLS from Let's Encrypt, with a `CAA` record that allows only it; HSTS on the web (§15.3).
 - **Rate limits** in two layers: per-IP limits in nginx (`limit_req`) on the sign-in and code routes, and the server's limits in Valkey (§5.7).
 - nginx sets `X-Forwarded-For` to the client address it sees (replacing, never appending), and the API believes the header only from the host nginx runs on (its requests arrive from the gateway of one of the API container's Docker networks), never from another container, so sessions, limits and the audit log record the real client address.
-- fail2ban on SSH and on repeated refusals in the nginx logs; the provider's network-level DDoS protection.
+- fail2ban on SSH and on repeated refusals in the nginx logs, the error log's only outside the customer routes (§15.3); the provider's network-level DDoS protection.
 - The admin panel MAY be restricted further with an IP allow-list in nginx.

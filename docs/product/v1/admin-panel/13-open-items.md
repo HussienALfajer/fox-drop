@@ -15,6 +15,8 @@
    - the fake-order dues rule (proposed: delivery fee + merchant net)
    - rounding units
    - minimum order
+   - maximum order (D29)
+   - the ambulance number (captain-app spec C21)
 6. **Data retention after account closure (D19).** _Decided_ (owner, 2026-11-28): only what fraud prevention and financial records need is kept (phone, device, orders, ledgers, blocks); the rest of the personal data is erased at closure (§8.8, `docs/domain/08`), and the privacy policy says so (CU §18 item 4).
 7. **Document validity.** _Decided_ (captain-app spec C18): the criminal record certificate is valid for 12 months from its issue date, with the usual 30-day expiry task.
 8. **Distance service.** _Decided_ (technology-stack §7.1, 2026-11-04): self-hosted OSRM with OpenStreetMap data for Syria. The straight-line fallback stays for when OSRM does not answer.

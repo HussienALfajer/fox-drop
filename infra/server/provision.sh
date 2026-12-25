@@ -150,6 +150,7 @@ available=/etc/nginx/sites-available/foxdrop-$environment
 enabled=/etc/nginx/sites-enabled/foxdrop-$environment
 nginx_files=(
   /etc/nginx/conf.d/foxdrop-server-names.conf
+  /etc/nginx/conf.d/foxdrop-log-format.conf
   "/etc/nginx/conf.d/foxdrop-$environment-limits.conf"
   /etc/nginx/snippets/foxdrop-proxy.conf
   /etc/nginx/snippets/foxdrop-headers.conf
@@ -170,6 +171,7 @@ apply_nginx() {
     if [ -e "$file" ] || [ -L "$file" ]; then cp -P --parents "$file" "$saved"; fi
   done
   install -m 644 "$infra/nginx/server-names.conf" /etc/nginx/conf.d/foxdrop-server-names.conf
+  install -m 644 "$infra/nginx/log-format.conf" /etc/nginx/conf.d/foxdrop-log-format.conf
   install -m 644 "$infra/nginx/proxy.conf" /etc/nginx/snippets/foxdrop-proxy.conf
   install -m 644 "$infra/nginx/headers.conf" /etc/nginx/snippets/foxdrop-headers.conf
   render "$infra/nginx/limits.conf.template" >"/etc/nginx/conf.d/foxdrop-$environment-limits.conf"

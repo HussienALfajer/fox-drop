@@ -7,8 +7,8 @@ A customer may report missing, wrong or damaged items after a normal delivery (�
 - **Affected value `V`:** the value of the affected items from the order snapshot, chosen in the ticket.
 - **Remedy:** a compensation code (capped, §6.4), a free re-delivery of the items (§9.9.3), or no remedy. Remedies are funded by the platform, and the cost of a code goes to `platform.compensation_cost`.
 - **Responsible party:**
-  - **Restaurant:** with a free re-delivery, the restaurant replaces the items for free and nothing else is posted. Otherwise it posts `merchant.debit` of `V` and a reversing `merchant.commission` on `V`, so the restaurant gives back the merchant net of the affected items.
-  - **Captain** (for example items missing after the captain verified the order): `earn.charge` of the merchant net of `V`. With a free re-delivery, this charge is posted once, on the re-delivery order.
+  - **Restaurant:** with a free re-delivery, the restaurant replaces the items for free and nothing else is posted. Otherwise it posts `merchant.debit` of `V` and a reversing `merchant.commission` on `V`, so the restaurant gives back the merchant net of the affected items. Its line in the account carries the evidence and the deadline to object, and the owners get a push (restaurant-app spec R24).
+  - **Captain** (for example items missing after the captain verified the order): `earn.charge` of the merchant net of `V`, which the captain can object to within 3 days (captain-app spec C24). With a free re-delivery, this charge is posted once, on the re-delivery order.
   - **Platform:** only the cost of the remedy.
   - **Customer** (complaint not justified): no remedy and no entries.
 - **Wrong change «مشكلة في المبلغ أو الباقي»** (customer-app spec Q23). The resolver enters `M`, the amount the customer was short, compared with what the captain recorded.

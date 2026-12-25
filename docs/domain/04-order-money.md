@@ -28,11 +28,13 @@ platform_margin     = commission + delivery_fee − platform_funded_discount
 - Commission is calculated on the items value after restaurant-funded **item** discounts and before platform-funded discounts. A restaurant-funded delivery discount does not reduce the commission base; it only goes to `merchant.discount_share`.
 - **Captain pay parts:**
   - `min_pay` applies to `order_pay` only, so it never absorbs waiting pay or the peak bonus.
-  - Waiting pay counts from the later of the captain's arrival at the restaurant and `accepted_at` + the chosen prep time, after the first `captain.waiting_threshold_min` (10) minutes. A captain who arrives early is not paid for waiting before the food was due. The chosen prep time is the one at acceptance: «تعديل الوقت» never moves the start of paid waiting (slice 2.9; owner decision 2026-11-27).
+  - Waiting pay counts from the later of the captain's arrival at the restaurant and `accepted_at` + the chosen prep time, after the first `captain.waiting_threshold_min` (10) minutes. A captain who arrives early is not paid for waiting before the food was due. The chosen prep time is the one at acceptance: «تعديل الوقت» never moves the start of paid waiting (slice 2.9; owner decision 2026-11-27), and neither do the restaurant's extra minutes (restaurant-app spec R21).
+  - There is no waiting pay at the customer's door (captain-app spec C23).
   - The peak bonus applies when the order is delivered inside an active peak window for the restaurant's zone (§9.12.5).
 - `custody_delta` is usually small and can be negative, for example when a platform code is larger than the delivery fee. A negative custody is reimbursed at the desk (§8.5.1).
 - The captain must carry enough cash to pay the full items value at pickup. The captain app shows the pickup payment on every offer before the captain accepts.
 - `rounding_adjustment` comes from rounding the customer total to the base currency's rounding unit (§8.6). It may be positive or negative, and the platform books it in `platform.fx_rounding` (§8.11).
+- **Rounding per order (AP D34):** `commission`, the restaurant-funded discount posted to the restaurant's account, `order_pay`, `waiting_pay` and `peak_bonus` are each rounded to the base currency's rounding unit, by its rounding mode (§8.6). `merchant_weekly_due`, `merchant_net` and `captain_pay` use the rounded amounts; `discount_total` and `customer_total` use the discount before this rounding, so the customer's price does not change. The platform books each difference in `platform.fx_rounding`. For example, with a unit of 5 a commission of 57.35 is posted as 55.
 - There is no tax line in V1 (§13).
 
 **Worked example** (base TRY, numbers for illustration):

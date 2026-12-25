@@ -36,5 +36,5 @@ At pickup the captain pays the restaurant the **full items value** in cash, with
 4. **Built for a busy counter.** One main action per card, large tap targets, almost no typing. A cashier with flour on their hands can accept an order with one tap.
 5. **Works on unstable internet.** Commands retry safely and never apply twice. The connection state is always visible (§4.7).
 6. **Customer privacy.** The restaurant never sees the customer's phone number, last name or full address. It sees the first name and the neighbourhood only.
-7. **Money is for owners.** Cashiers see the items and their value, because they receive the cash. Commission, net amounts, the account, statements and reports are visible to owners only (R10).
+7. **Money is for owners.** Cashiers see the items and their value, because they receive the cash. Commission, net amounts, the account, statements and reports are visible to owners only (R10), except the total received from captains today (R25).
 8. **Every action is attributed.** Every command records the user, the device and the time. Admins see these in the order timeline and the restaurant change log (AP §9.3.1 and AP §9.6.4).

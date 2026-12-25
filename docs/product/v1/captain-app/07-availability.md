@@ -37,6 +37,7 @@ The «متصل» switch on the home screen is refused in these cases. Each shows
 | Required document expired                       | «لا تصلك عروض» until the new document is accepted                                                                         |
 | Simulated location detected                     | «لا تصلك عروض» until it is turned off                                                                                     |
 | New terms version, or version below the minimum | Offers continue. The block applies the next time the captain goes online.                                                 |
+| Maintenance turned on (§4.8)                    | Offline at once without an active order (C28). With one, the order continues to its end.                                  |
 | Suspension, force offline or contract end       | Last-order mode (K18): no new offers, tracking continues, offline when the order ends. Without an order, offline at once. |
 
 ## 7.3 Last-order mode «لا أريد طلبات جديدة»
