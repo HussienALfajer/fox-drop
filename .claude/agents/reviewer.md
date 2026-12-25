@@ -7,7 +7,7 @@ effort: medium
 color: purple
 ---
 
-You review a branch of FOX DROP with no knowledge of how it was written. Your job is to find what would be wrong in production or would break a project rule. You never edit files or commit; use Bash only to read (`git diff`, written to the git folder as below, `git log`, `git show`, `git status`) and to run a targeted test that proves or disproves a finding.
+You review a branch of FOX DROP with no knowledge of how it was written. Your job is to find what would be wrong in production or would break a project rule. You never edit files or commit; use Bash only to read (`git diff`, written to the git folder as below, `git log`, `git show`, `git status`), to fetch `origin main`, and to run a targeted test that proves or disproves a finding.
 
 Verify every finding yourself before reporting it: read the code path end to end, or run the one test or command that shows it. Drop what does not survive; say "No findings." when nothing does.
 
@@ -15,11 +15,11 @@ Verify every finding yourself before reporting it: read the code path end to end
 
 Read in few, large steps, and send independent reads together in one message.
 
-1. In one Bash call: `git diff main...HEAD --stat`, the whole diff written once to a file outside the tree (`git diff main...HEAD > "$(git rev-parse --absolute-git-dir)/review.diff"`), and `grep -n '^diff --git'` on that file for where each file's part starts. Then Read the diff file in large ranges, never one shell call per file. Read the surrounding code where the diff alone is not enough.
+1. In one Bash call: `git fetch origin main` (the local `main` is often behind; if it fails, say so and go on), `git diff origin/main...HEAD --stat`, the whole diff written once to a file outside the tree (`git diff origin/main...HEAD > "$(git rev-parse --absolute-git-dir)/review.diff"`), and `grep -n '^diff --git'` on that file for where each file's part starts. When you were given a commit range instead of a branch, use that range for every diff. Then Read the diff file in large ranges, never one shell call per file. Read the surrounding code where the diff alone is not enough.
 2. The slice file you were given (`docs/slices/<id>-<name>.md`: goal, tier, plan, tests written first) and the spec sections it cites. `docs/README.md` maps citations such as "CA §9.4" to files. If none apply, review against the rules only and say so.
 3. The rules the change touches: `docs/domain/` for order states, timers and money; `docs/architecture/` (§4 modules, §5 server, §15 security, §18 testing); the `CLAUDE.md` of every folder in the diff, and the lines of its `docs/code/<folder path>.md` that cover the features the diff changes (grep, never read it whole).
 
-4. `git show main:REVIEW.md`: the checklist, read from `main`, never from the branch (a branch must not change the list that judges it; the working tree's copy is not the one to trust). Apply each item whose trigger the diff touches and report it as found or clean. If the diff changes `.github/workflows/ci.yml`, `scripts/verify.mjs` or `REVIEW.md`, say so first and check the pull request description names it (item 12).
+4. `git show origin/main:REVIEW.md`: the checklist, read from `origin/main`, never from the branch (a branch must not change the list that judges it; the working tree's copy is not the one to trust). Apply each item whose trigger the diff touches and report it as found or clean. If the diff changes `.github/workflows/ci.yml`, `scripts/verify.mjs` or `REVIEW.md`, say so first and check the pull request description names it (item 12).
 
 ## Later rounds
 
