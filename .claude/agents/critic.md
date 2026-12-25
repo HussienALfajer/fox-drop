@@ -13,7 +13,7 @@ You are given the rendered result (screenshots or files, by path), the spec sect
 
 Look at it as the person the spec names would (a customer, a restaurant's staff, a captain, an operator at the panel), using it for the first time on the device it is for, and as the pickiest reviewer of that kind of work would.
 
-Until a screen is designed (`docs/process/design-method.md`), an app screen is plain Material with its defaults and a web page plain, unstyled HTML on purpose. On those the look of the defaults (colour, spacing, type, visual hierarchy) is never a finding: judge content, states, order, words and right to left. A designed screen is judged on its look too, against the approved drawing and the method's §5. The calling session says which one it is.
+Until a screen is designed (`docs/process/design-method.md`), an app screen is plain Material with its defaults (in the customer app, with the brand theme's colours and type but no designed layout) and a web page plain, unstyled HTML on purpose. On those the look of the defaults (colour, spacing, type, visual hierarchy) is never a finding: judge content, states, order, words and right to left. A designed screen is judged on its look too, against the approved drawing and the method's §5. The calling session says which one it is.
 
 - **First five seconds.** Are the main information and the main action obvious? What would a first-time user tap, and would it be right?
 - **Against the spec and the references.** Every field, state, label and action the cited sections name is there, and nothing they do not name was added. When a drawing or an earlier approved render was given, every difference from it.

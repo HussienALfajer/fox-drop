@@ -928,4 +928,20 @@ describe('session end', () => {
     assert.equal(result.status, 0);
     assert.match(result.stderr, /1 uncommitted change/);
   });
+
+  it('warns about a left red phase or locked tests, not about an emptied list', () => {
+    const repo = path.join(scratch, 'end-state');
+    const state = path.join(repo, '.claude', 'state');
+    mkdirSync(state, { recursive: true });
+    spawnSync('git', ['init', '--quiet'], { cwd: repo });
+    const run = () =>
+      runScript('session-end.mjs', { cwd: repo }, { CLAUDE_PROJECT_DIR: repo }).stderr;
+
+    writeFileSync(path.join(state, 'locked-tests.txt'), '\n');
+    assert.doesNotMatch(run(), /locked-tests/);
+    writeFileSync(path.join(state, 'locked-tests.txt'), 'apps/server/a.test.ts\n');
+    assert.match(run(), /locked-tests\.txt is still there/);
+    writeFileSync(path.join(state, 'red-phase'), '');
+    assert.match(run(), /red-phase is still there/);
+  });
 });
