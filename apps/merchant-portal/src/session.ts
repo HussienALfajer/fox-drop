@@ -63,6 +63,7 @@ export const codeRefusals = [
   'resend_wait',
   'hourly_limit',
   'daily_limit',
+  'abroad_limit',
   'ip_limit',
   'not_on_whatsapp',
   'unavailable',

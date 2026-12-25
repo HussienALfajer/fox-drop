@@ -71,6 +71,7 @@ On a real phone: a Syrian and a Turkish number, a wrong code, a late code, airpl
 
 ## Notes for the next session
 
+- Start with `SignInController.requestCode` (D.16a's security review, low): let it ask for the number in `state.reading` instead of taking the field's text, so a code can only go to the number shown. Today a malformed paste (`+34 0044 7402 234567`, then a country picked) can still ask for another number than the one shown, and so would a screen that passes `reading.national` without a pick. It changes the method's signature and its tests in `packages/core_auth`, outside the file list above.
 - The captain and restaurant screens are deferred whole (owner, 2026-12-25); 1.14h keeps waiting for them.
 - «أكمل بياناتك» (CU §5.3) needs its own drawing by the design method. It does not hold this slice back: today's screen serves, with the theme, and is the next to draw.
 - The guest's «طلباتي» and «حسابي» with the `key` fox are not in this slice: those screens are not drawn.

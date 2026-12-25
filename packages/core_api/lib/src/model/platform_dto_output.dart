@@ -20,6 +20,7 @@ part 'platform_dto_output.g.dart';
 /// * [maintenanceMessage] - The maintenance message, when set.
 /// * [maintenanceReturnsAt] - When maintenance is expected to end, while maintenance is on and the time is still ahead.
 /// * [hours]
+/// * [phoneDefaultCountry] - The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).
 @BuiltValue()
 abstract class PlatformDtoOutput
     implements Built<PlatformDtoOutput, PlatformDtoOutputBuilder> {
@@ -50,6 +51,11 @@ abstract class PlatformDtoOutput
 
   @BuiltValueField(wireName: r'hours')
   PlatformDtoOutputHours? get hours;
+
+  /// The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).
+  @BuiltValueField(wireName: r'phoneDefaultCountry')
+  PlatformDtoOutputPhoneDefaultCountryEnum? get phoneDefaultCountry;
+  // enum phoneDefaultCountryEnum {  SY,  TR,  };
 
   PlatformDtoOutput._();
 
@@ -120,6 +126,13 @@ class _$PlatformDtoOutputSerializer
       yield serializers.serialize(
         object.hours,
         specifiedType: const FullType(PlatformDtoOutputHours),
+      );
+    }
+    if (object.phoneDefaultCountry != null) {
+      yield r'phoneDefaultCountry';
+      yield serializers.serialize(
+        object.phoneDefaultCountry,
+        specifiedType: const FullType(PlatformDtoOutputPhoneDefaultCountryEnum),
       );
     }
   }
@@ -221,6 +234,18 @@ class _$PlatformDtoOutputSerializer
           if (valueDes == null) continue;
           result.hours.replace(valueDes);
           break;
+        case r'phoneDefaultCountry':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(
+                      PlatformDtoOutputPhoneDefaultCountryEnum,
+                    ),
+                  )
+                  as PlatformDtoOutputPhoneDefaultCountryEnum?;
+          if (valueDes == null) continue;
+          result.phoneDefaultCountry = valueDes;
+          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -271,4 +296,24 @@ class PlatformDtoOutputUpdateNeedEnum extends EnumClass {
       _$platformDtoOutputUpdateNeedEnumValues;
   static PlatformDtoOutputUpdateNeedEnum valueOf(String name) =>
       _$platformDtoOutputUpdateNeedEnumValueOf(name);
+}
+
+/// The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).
+class PlatformDtoOutputPhoneDefaultCountryEnum extends EnumClass {
+  @BuiltValueEnumConst(wireName: r'SY')
+  static const PlatformDtoOutputPhoneDefaultCountryEnum SY =
+      _$platformDtoOutputPhoneDefaultCountryEnum_SY;
+  @BuiltValueEnumConst(wireName: r'TR')
+  static const PlatformDtoOutputPhoneDefaultCountryEnum TR =
+      _$platformDtoOutputPhoneDefaultCountryEnum_TR;
+
+  static Serializer<PlatformDtoOutputPhoneDefaultCountryEnum> get serializer =>
+      _$platformDtoOutputPhoneDefaultCountryEnumSerializer;
+
+  const PlatformDtoOutputPhoneDefaultCountryEnum._(String name) : super(name);
+
+  static BuiltSet<PlatformDtoOutputPhoneDefaultCountryEnum> get values =>
+      _$platformDtoOutputPhoneDefaultCountryEnumValues;
+  static PlatformDtoOutputPhoneDefaultCountryEnum valueOf(String name) =>
+      _$platformDtoOutputPhoneDefaultCountryEnumValueOf(name);
 }

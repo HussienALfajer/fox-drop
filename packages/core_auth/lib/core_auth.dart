@@ -6,6 +6,7 @@ export 'src/app_check.dart';
 export 'src/auth_party.dart';
 export 'src/auth_scope.dart';
 export 'src/client.dart';
+export 'src/countries.dart';
 export 'src/phone.dart';
 export 'src/phone_rules.dart';
 export 'src/reads.dart';

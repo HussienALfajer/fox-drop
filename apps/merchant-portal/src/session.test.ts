@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { phoneOf, signInResultOf, whatsappLink } from './session.js';
+import ar from './locales/ar.json';
+import { codeRefusals, phoneOf, signInResultOf, whatsappLink } from './session.js';
 
 vi.mock('./api.js', () => ({ api: {} }));
 
@@ -17,6 +18,15 @@ describe('a refused code', () => {
       status: 'wrong_code',
       attemptsLeft: 2,
     });
+  });
+});
+
+// Slice D.16a: the portal shows the cap on codes abroad with its own words.
+describe('a refused code request', () => {
+  it('has words for every refusal, abroad_limit included', () => {
+    expect(codeRefusals).toContain('abroad_limit');
+    expect(Object.keys(ar.signIn.refusal).sort()).toEqual([...codeRefusals].sort());
+    expect(ar.signIn.refusal.abroad_limit).not.toBe(ar.signIn.refusal.daily_limit);
   });
 });
 

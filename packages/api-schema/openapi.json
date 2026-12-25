@@ -12905,7 +12905,7 @@
             "name": "latitude",
             "required": false,
             "in": "query",
-            "description": "The selected point (CU §7.1), with longitude: the platform hours of its city.",
+            "description": "The selected point (CU §7.1), with longitude: the platform hours and the phone country of its city.",
             "schema": {
               "minLength": 1,
               "type": "string"
@@ -25403,6 +25403,14 @@
               "opensAt"
             ],
             "additionalProperties": false
+          },
+          "phoneDefaultCountry": {
+            "type": "string",
+            "description": "The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).",
+            "enum": [
+              "SY",
+              "TR"
+            ]
           }
         },
         "required": [
