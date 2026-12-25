@@ -1,0 +1,31 @@
+# Temporary: tries scripts/cloud-setup.sh on a clean Ubuntu 24.04. Removed before the merge.
+name: cloud-try
+on:
+  push:
+    branches: [chore/cloud-environment]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The setup script
+        run: time sudo bash scripts/cloud-setup.sh
+      - name: What it leaves
+        run: |
+          sudo du -sh /opt/foxdrop
+          ls -l /dev/kvm || true
+          nproc
+          free -g | head -2
+      - name: The start of a session
+        run: time foxdrop-start
+      - name: A database test, a widget test and the format checks
+        run: |
+          export PATH="/opt/foxdrop/node/bin:/opt/foxdrop/flutter/bin:$PATH"
+          time pnpm --filter @fox-drop/server test src/database/migrations.test.ts
+          time node scripts/verify.mjs format
+          cd apps/customer && time flutter test $(ls test/*_test.dart | head -3)
