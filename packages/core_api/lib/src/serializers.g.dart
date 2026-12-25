@@ -2085,6 +2085,7 @@ Serializers _$serializers =
           ..add(OrderContactDtoOutput.serializer)
           ..add(PlatformDtoOutput.serializer)
           ..add(PlatformDtoOutputHours.serializer)
+          ..add(PlatformDtoOutputPhoneDefaultCountryEnum.serializer)
           ..add(PlatformDtoOutputUpdateNeedEnum.serializer)
           ..add(PushTokenDto.serializer)
           ..add(PushTokenDtoPlatformEnum.serializer)

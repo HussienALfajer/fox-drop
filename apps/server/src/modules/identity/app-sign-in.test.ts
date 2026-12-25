@@ -413,6 +413,189 @@ describe('the request limits (architecture §8.3.3 item 2, AP Appendix A)', () =
   });
 });
 
+// Slice D.16a (owner decisions 2026-11-28, 2026-12-25): one count of the codes
+// to every number outside Syria and Turkey, for the three apps together.
+describe('the cap on codes abroad (otp.abroad_daily_max, architecture §8.3.3 item 2)', () => {
+  const HOUR = 60 * MINUTE;
+
+  async function withCap(max: number, run: () => Promise<void>) {
+    await changeSetting('otp.abroad_daily_max', max);
+    try {
+      await run();
+    } finally {
+      await changeSetting('otp.abroad_daily_max', 100);
+    }
+  }
+
+  it('holds across numbers, devices, addresses and apps, with the time until a place opens', async () => {
+    await withCap(2, async () => {
+      const start = new Date();
+      await request(newGermanPhone(), randomUUID(), start, '198.51.100.20');
+      await signIn.requestCode(
+        { party: 'captain', phone: newGermanPhone(), deviceId: randomUUID(), join: true },
+        { ...context, ipAddress: '198.51.100.21' },
+        new Date(start.getTime() + HOUR),
+      );
+      const later = new Date(start.getTime() + 2 * HOUR);
+      expect(
+        await refusal(request(newGermanPhone(), randomUUID(), later, '198.51.100.22')),
+      ).toEqual({ refusal: 'abroad_limit', retryAfterSec: 22 * 60 * 60 });
+      // A rolling day: the first code's place opens 24 hours after it.
+      const nextDay = new Date(start.getTime() + 24 * HOUR);
+      expect(await refusal(request(newGermanPhone(), randomUUID(), nextDay))).toBe('accepted');
+      expect(await refusal(request(newGermanPhone(), randomUUID(), nextDay))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+    });
+  });
+
+  it('leaves Syria and Turkey alone, and does not count them', async () => {
+    await withCap(1, async () => {
+      const now = new Date();
+      const turkish = `+90532${randomInt(10_000_000).toString().padStart(7, '0')}`;
+      await request(newPhone(), randomUUID(), now);
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toBe('accepted');
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+      expect(await refusal(request(newPhone(), randomUUID(), now))).toBe('accepted');
+      expect(await refusal(request(turkish, randomUUID(), now))).toBe('accepted');
+    });
+  });
+
+  it("answers the person's own limit first when both are reached", async () => {
+    await withCap(3, async () => {
+      const phone = newGermanPhone();
+      const start = new Date();
+      for (let i = 0; i < 3; i += 1) {
+        await request(phone, randomUUID(), new Date(start.getTime() + i * 61 * MINUTE));
+      }
+      const later = new Date(start.getTime() + 4 * HOUR);
+      expect(await refusal(request(phone, randomUUID(), later))).toMatchObject({
+        refusal: 'daily_limit',
+      });
+      expect(await refusal(request(newGermanPhone(), randomUUID(), later))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+    });
+  });
+
+  it('takes nothing from the person when it refuses', async () => {
+    const phone = newGermanPhone();
+    const deviceId = randomUUID();
+    const now = new Date();
+    await withCap(1, async () => {
+      await request(newGermanPhone(), randomUUID(), now);
+      for (let i = 0; i < 4; i += 1) {
+        expect(await refusal(request(phone, deviceId, now))).toMatchObject({
+          refusal: 'abroad_limit',
+        });
+      }
+    });
+    // Neither the resend wait nor the hourly limit was spent.
+    expect(await refusal(request(phone, deviceId, now))).toBe('accepted');
+  });
+
+  it('gives a place back when no code was sent', async () => {
+    await withCap(1, async () => {
+      const now = new Date();
+      const send = vi.spyOn(sender, 'send');
+      try {
+        send.mockResolvedValueOnce('not_on_whatsapp');
+        expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+          refusal: 'not_on_whatsapp',
+        });
+        send.mockResolvedValueOnce('unavailable');
+        expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+          refusal: 'unavailable',
+        });
+      } finally {
+        send.mockRestore();
+      }
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toBe('accepted');
+    });
+  });
+
+  it('answers a number of no captain as any other, so it tells nothing (§8.3.2)', async () => {
+    await withCap(1, async () => {
+      const now = new Date();
+      const unknownCaptain = () =>
+        signIn.requestCode(
+          { party: 'captain', phone: newGermanPhone(), deviceId: randomUUID() },
+          context,
+          now,
+        );
+      expect(await refusal(unknownCaptain())).toBe('accepted');
+      expect(await refusal(unknownCaptain())).toMatchObject({ refusal: 'abroad_limit' });
+    });
+  });
+
+  // D.16a's security review; owner decision 2026-12-25.
+  it("counts a captain's sign-in apart, so requests that send nothing close no other app", async () => {
+    await withCap(2, async () => {
+      const now = new Date();
+      const captain = (join?: boolean) =>
+        signIn.requestCode(
+          { party: 'captain', phone: newGermanPhone(), deviceId: randomUUID(), join },
+          context,
+          now,
+        );
+      await captain();
+      await captain();
+      expect(await refusal(captain())).toMatchObject({ refusal: 'abroad_limit' });
+      // The customers' count is untouched; «انضم ككابتن», which sends to any
+      // number, shares it.
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toBe('accepted');
+      expect(await refusal(captain(true))).toBe('accepted');
+      expect(await refusal(captain(true))).toMatchObject({ refusal: 'abroad_limit' });
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+    });
+  });
+
+  it('lets no more than the cap through at once', async () => {
+    await withCap(3, async () => {
+      const now = new Date();
+      const answers = await Promise.all(
+        Array.from({ length: 10 }, () => refusal(request(newGermanPhone(), randomUUID(), now))),
+      );
+      expect(answers.filter((answer) => answer === 'accepted')).toHaveLength(3);
+      expect(
+        answers.filter((answer) => (answer as { refusal?: string }).refusal === 'abroad_limit'),
+      ).toHaveLength(7);
+    });
+  });
+
+  it('applies a changed setting at the next request', async () => {
+    const now = new Date();
+    await request(newGermanPhone(), randomUUID(), now);
+    await withCap(1, async () => {
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toMatchObject({
+        refusal: 'abroad_limit',
+      });
+      await changeSetting('otp.abroad_daily_max', 2);
+      expect(await refusal(request(newGermanPhone(), randomUUID(), now))).toBe('accepted');
+    });
+  });
+
+  it('answers 429 with abroad_limit and Retry-After on the route', async () => {
+    await withCap(1, async () => {
+      await request(newGermanPhone(), randomUUID(), new Date());
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/customer/auth/code',
+        payload: { phone: newGermanPhone(), deviceId: randomUUID() },
+      });
+      expect(response.statusCode).toBe(429);
+      expect(response.json()).toMatchObject({ error: 'abroad_limit' });
+      const retryAfter = Number(response.headers['retry-after']);
+      expect(retryAfter).toBeGreaterThan(23 * 60 * 60);
+      expect(retryAfter).toBeLessThanOrEqual(24 * 60 * 60);
+    });
+  });
+});
+
 describe('the request limits under parallel requests', () => {
   it('let no more than otp.ip_hourly_max through at once', async () => {
     await changeSetting('otp.ip_hourly_max', 3);

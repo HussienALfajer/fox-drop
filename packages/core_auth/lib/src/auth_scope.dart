@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'app_check.dart';
 import 'auth_party.dart';
+import 'countries.dart';
 import 'reads.dart';
 import 'session.dart';
 import 'sign_in.dart';
@@ -17,8 +18,8 @@ typedef StableDeviceId = Future<String?> Function();
 Future<String?> noStableDeviceId() async => null;
 
 /// One app's sign-in and session providers. An app makes one, as a top-level
-/// `final`, with its [AuthParty]; tests override [store], [launch] and
-/// [appCheck].
+/// `final`, with its [AuthParty]; tests override [store], [device], [launch]
+/// and [appCheck].
 class AuthScope {
   AuthScope({
     required AuthParty Function(Ref ref) party,
@@ -68,6 +69,25 @@ class AuthScope {
   final stableDeviceId = Provider<StableDeviceId>((ref) => noStableDeviceId);
 
   final store = Provider<SecureStore>((ref) => PlatformSecureStore());
+
+  /// The device's values that are not secret: [lastCountry].
+  final device = Provider<DeviceStore>((ref) => PreferencesDeviceStore());
+
+  /// The country the app starts the phone field with when no number was used
+  /// on this device: none by default; the customer app overrides it with the
+  /// `phoneDefaultCountry` of its selected point (CU §5.2 item 1). It may
+  /// arrive late.
+  final defaultCountry = Provider<String?>((ref) => null);
+
+  late final lastCountry = AsyncNotifierProvider<LastCountry, String?>(
+    () => LastCountry(this),
+  );
+
+  /// The country the phone field starts with: the last one used, then the one
+  /// the app was given, then Syria.
+  late final startingCountry = Provider<String>(
+    (ref) => ref.watch(lastCountry).value ?? ref.watch(defaultCountry) ?? 'SY',
+  );
 
   /// Opens a `tel:` or WhatsApp link; false when nothing could open it.
   final launch = Provider<Future<bool> Function(Uri)>(

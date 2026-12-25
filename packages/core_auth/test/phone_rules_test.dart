@@ -63,6 +63,34 @@ void main() {
     expect(foxGroupDigits('9441'), '9441');
   });
 
+  // Slice D.16a: the places not typed yet.
+  test('gives how many digits a number of a country takes', () {
+    expect(foxPhoneLength('SY'), 9);
+    expect(foxPhoneLength('TR'), 10);
+    // Several lengths: the shortest, as «missing» counts.
+    expect(foxPhoneLength('DE'), 10);
+    expect(foxPhoneLength('LB'), 7);
+    expect(foxPhoneLength('XX'), isNull);
+  });
+
+  test('the length agrees with the digits a short number misses', () {
+    for (final (country, typed) in [
+      ('SY', '944'),
+      ('TR', '532'),
+      ('DE', '151'),
+      ('LB', '3'),
+      ('US', '212'),
+    ]) {
+      final read = foxReadPhone(typed, country);
+      expect(read.problem, FoxPhoneProblem.missingDigits, reason: country);
+      expect(
+        read.national.length + read.missing!,
+        foxPhoneLength(country),
+        reason: country,
+      );
+    }
+  });
+
   test('knows every region’s calling code', () {
     expect(foxCallingCode('SY'), '963');
     expect(foxCallingCode('TR'), '90');

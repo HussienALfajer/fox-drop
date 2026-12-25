@@ -8721,6 +8721,11 @@ export interface components {
                 /** @description While closed, the next opening; null when open or when none is scheduled. */
                 opensAt: string | null;
             };
+            /**
+             * @description The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).
+             * @enum {string}
+             */
+            phoneDefaultCountry?: "SY" | "TR";
         };
         MerchantRestaurantDto_Output: {
             /** Format: uuid */
@@ -30848,7 +30853,7 @@ export interface operations {
             query: {
                 /** @description The app version, such as 1.4.0. */
                 version: string;
-                /** @description The selected point (CU §7.1), with longitude: the platform hours of its city. */
+                /** @description The selected point (CU §7.1), with longitude: the platform hours and the phone country of its city. */
                 latitude?: string;
                 longitude?: string;
             };

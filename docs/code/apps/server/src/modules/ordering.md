@@ -783,5 +783,5 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 
 ## The customer's GET platform (slice D.11a)
 
-- `customer-platform.controller.ts` serves `GET /v1/customer/platform`: settings' `platformAnswer`, plus `hours` (`{open, opensAt}` by `platformOpening`) for the city `GeoService.locate` finds at the optional point (`latitude` and `longitude`, both or neither, else `400`).
+- `customer-platform.controller.ts` serves `GET /v1/customer/platform`: settings' `platformAnswer`, plus `hours` (`{open, opensAt}` by `platformOpening`) for the city `GeoService.locate` finds at the optional point (`latitude` and `longitude`, both or neither, else `400`), and `phoneDefaultCountry` (slice D.16a), the `customer.phone_default_country` of the same city, absent while it has none. A point outside every zone takes the nearest city's, as `locate` does.
   No point or no city: no `hours`. It lives here because settings cannot read geo.
