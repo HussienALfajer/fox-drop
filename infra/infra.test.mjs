@@ -95,12 +95,21 @@ test("Centrifugo runs development's image and calls this environment's API", () 
 });
 
 test('nginx replaces X-Forwarded-For with the address it sees', () => {
-  // The API trusts exactly one hop; appending would let a client pick its address.
+  // The API believes the header from nginx, so only the address nginx saw may be in it.
   for (const file of readdirSync(new URL('nginx/', import.meta.url))) {
     const directives = read(`nginx/${file}`).replace(/#.*$/gm, '');
     assert.doesNotMatch(directives, /\$proxy_add_x_forwarded_for/, file);
   }
   assert.match(read('nginx/proxy.conf'), /^proxy_set_header X-Forwarded-For \$remote_addr;$/m);
+});
+
+test("Docker picks the gateways of the API's networks", () => {
+  // The API trusts the first address of each of its networks as nginx's
+  // (apps/server/src/http/trusted-proxies.ts), which a gateway set here may not be.
+  assert.equal(compose.services.api.network_mode, undefined);
+  for (const name of compose.services.api.networks) {
+    assert.equal(compose.networks[name]?.ipam, undefined, name);
+  }
 });
 
 test('every environment names the settings compose.yaml and nginx need', () => {

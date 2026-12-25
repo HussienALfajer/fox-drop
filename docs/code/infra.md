@@ -30,8 +30,11 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
   Docker bypasses the firewall.
   The server's other sites use ports 3000 to 3073;
   FOX DROP staging uses 3110 to 3116 (3113 is Centrifugo, behind nginx's `/connection/websocket`; 3114 is Garage's S3 API, behind `/public-media/` on the panel's host; 3115 is imgproxy, behind `/media/`; 3116 is Garage's website endpoint, behind `/maps/`).
-- **One hop of proxy:** nginx sets `X-Forwarded-For $remote_addr` (replacing), and the API trusts exactly one hop (`trustProxy: 1` in `apps/server/src/http/create-api-app.ts`).
-  Never `$proxy_add_x_forwarded_for`, never `trustProxy: true`.
+- **The client's address:** nginx sets `X-Forwarded-For $remote_addr` (replacing), and the API believes the header only from nginx (`trustedProxies` in `apps/server/src/http/trusted-proxies.ts`).
+  nginx runs on the host and connects to `127.0.0.1:<API_PORT>`; Docker hands that connection to the container from the gateway of one of its two networks, and picks which (measured on Docker 29.2, 2026-12-25: the `osrm` one).
+  Docker also numbers the networks itself, so no address is written down: the API trusts the first address of each network it is on, which is the gateway Docker gives a network without an `ipam` setting (a test keeps it so).
+  The other containers, Centrifugo included, are not trusted.
+  Never `$proxy_add_x_forwarded_for`, never `trustProxy: true`, and never a hop count: since 5.12.1 Fastify ignores one silently (GHSA-3m5p-2c4r-xxw2), and every client would share nginx's address in the limits, the sessions and the audit log.
 - **Isolation (§17.2):** each environment has its own system user (`foxdrop-<env>`, which the server containers run as), Compose project, network, volume, database, environment file and certificate.
   FOX DROP never uses the server's own PostgreSQL or Redis.
 - **Memory limits** on every container: the server is shared with the owner's other sites (§22 item 10).
