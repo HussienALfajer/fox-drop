@@ -67,10 +67,16 @@ export class PlatformDto extends createZodDto(
       .describe(
         "The customer app only, given a point: the platform hours of the point's city (CU §4.7).",
       ),
+    phoneDefaultCountry: z
+      .enum(['SY', 'TR'])
+      .optional()
+      .describe(
+        "The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).",
+      ),
   }),
 ) {}
 
-// The answer every app shares, without the hours.
+// The answer every app shares, without what the customer's point adds.
 export async function platformAnswer(
   settings: SettingsService,
   app: PlatformApp,
