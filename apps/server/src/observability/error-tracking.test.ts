@@ -28,6 +28,23 @@ describe('scrubEvent', () => {
     });
   });
 
+  it("drops the server's own calls, whose addresses hold customers' points", () => {
+    const event: ErrorEvent = {
+      type: undefined,
+      breadcrumbs: [
+        {
+          category: 'http',
+          data: { url: 'http://osrm-car:5000/route/v1/driving/37.0463,36.5866;37.0518,36.5901' },
+        },
+        { category: 'console', message: 'the worker started' },
+      ],
+    };
+
+    expect(scrubEvent(event).breadcrumbs).toEqual([
+      { category: 'console', message: 'the worker started' },
+    ]);
+  });
+
   it('redacts secrets and phone numbers anywhere else', () => {
     const event: ErrorEvent = {
       type: undefined,

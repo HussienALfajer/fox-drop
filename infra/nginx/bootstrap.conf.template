@@ -4,7 +4,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name ${ADMIN_HOST} ${PORTAL_HOST} ${API_HOST};
-    access_log /var/log/nginx/foxdrop-${FOXDROP_ENV}.access.log;
+    access_log /var/log/nginx/foxdrop-${FOXDROP_ENV}.access.log foxdrop;
     error_log /var/log/nginx/foxdrop-${FOXDROP_ENV}.error.log warn;
     location ^~ /.well-known/acme-challenge/ { root /var/www/foxdrop-acme; }
     location / { return 404; }
