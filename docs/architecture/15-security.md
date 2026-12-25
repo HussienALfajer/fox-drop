@@ -75,9 +75,11 @@ What is protected, from whom, and which control answers each. It names kinds of 
 
 **Risks accepted:** those of [§22](22-risks-and-open-items.md), for the reasons given there: WhatsApp as the only code channel, and its terms (items 1 and 2), hosting without Cloudflare (item 9), and one shared server without a standby (item 10). A limit that a cited section records as decided is settled too, such as those of App Check (§8.3.3), root and jailbreak signals that do not block (§14.3) and a pickup confirmed by its timer (RA R20).
 
-**For the owner to decide** (raised on 2026-12-25, not accepted; an answer goes to §2 or §22 and leaves this list):
+**Decided by the owner on 2026-12-25.** The first, second and fourth are still to be built ([backlog](../backlog.md)):
 
-1. **The phone as the only proof of who someone is.** The apps and the owner portal sign in with a code sent to a number, and an app's session does not expire with inactivity. Whoever takes over the number, or holds the phone unlocked, is that person until somebody reports it.
-2. **An agreement that no check sees.** The controls above set one party against another. AP D1 lets the dispatcher hold OPS and FIN at first, so one person can change an order and record its cash; and a captain who agrees with a cashier or a customer leaves no dispute behind. No section asks anybody to look for either.
-3. **One break-in reaches everything.** §22 item 10 accepts the shared server's outages, not a break-in: the owner's other sites and the customers' data meet on one machine, and whoever can merge to `main` can act on it (`docs/code/infra.md`).
-4. **How long delivery points are kept.** A captain's track is kept 90 days (§7.3). An order keeps its delivery address, after its customer's account is closed too (AP §8.8, owner decision 2026-11-28), and no section sets an end date.
+1. **The phone as the only proof of who someone is.** Whoever takes over a number, or holds a phone unlocked, is that person until somebody reports it. The money screens of the captain and of a restaurant's owner will ask for a PIN or a biometric check; the customer app stays as it is.
+2. **An agreement that no check sees:** one person who holds OPS and FIN (AP D1), or a captain who agrees with a cashier or a customer. The owner will review once a week, in the panel, the orders one person both changed and took the cash for, and the cases that repeat between the same captain and restaurant or customer.
+3. **One break-in reaches everything.** Production stays on the shared server, with a review of its protection before launch (§22 item 10).
+4. **How long delivery points are kept.** An order's exact point and address are deleted after 90 days (AP §8.8).
+
+A risk that nobody has accepted is added here as «for the owner to decide», never as accepted.
