@@ -542,11 +542,15 @@ function checkInstructionSizes() {
 const SCRIPT_TESTS = {
   name: 'Claude Code hooks and scripts',
   command:
-    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/fetch-fonts.test.mjs',
+    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/fetch-fonts.test.mjs scripts/raw-values.test.mjs scripts/fox-layers.test.mjs scripts/fox-layers-refusals.test.mjs',
 };
 
 function formatSteps(files) {
-  const steps = [{ name: 'Instruction file sizes', check: checkInstructionSizes }, SCRIPT_TESTS];
+  const steps = [
+    { name: 'Instruction file sizes', check: checkInstructionSizes },
+    SCRIPT_TESTS,
+    { name: 'Design values', command: 'node scripts/raw-values.mjs' },
+  ];
   if (!files) return [...steps, { name: 'Prettier', command: 'pnpm exec prettier --check .' }];
   const present = files.filter((file) => existsSync(file)).map((file) => `"${file}"`);
   const prettierConfig = files.some((file) => /^\.prettier|^package\.json$/.test(file));
@@ -741,6 +745,8 @@ async function dartWorkspace() {
   const missing = ['apps', 'packages', 'tools']
     .filter((dir) => existsSync(dir))
     .flatMap((dir) => readdirSync(dir).map((name) => `${dir}/${name}`))
+    // A component package's workshop lies inside it.
+    .flatMap((dir) => [dir, `${dir}/widgetbook`])
     .filter((dir) => existsSync(path.join(dir, 'pubspec.yaml')) && !known.has(normal(dir)));
   if (missing.length > 0)
     throw new StepFailure(`Not in the root pubspec.yaml workspace: ${missing.join(', ')}`);

@@ -1,0 +1,5 @@
+/// The fox, for the workshop (`packages/core_ui/widgetbook`).
+library;
+
+export 'src/fox/fox.dart';
+export 'src/fox/fox_scene.dart' show FoxScene;

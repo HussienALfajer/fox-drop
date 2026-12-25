@@ -43,6 +43,14 @@ Tests written first (locked in the red phase):
 
 Checkpoints: the red phase; the phone step; the code step; routes and return; the icon; spec and evidence.
 
+To ask the owner before building (found while building D.16b):
+
+- The fox smiles in `code-wrong` and `offline`, and the brand's rule says never beside an error. Keep the approved drawings, or draw two new faces.
+- `offline` stands for a failure of our server too, though it shows the customer's own connection cut.
+- The waves over `offline` almost disappear on the night ground, and they are what moves there: draw them light at night, or leave them.
+- The closed code cells are very faint, as in the approved drawing.
+- The country search with no result only says so; it could say what to try.
+
 ## Stopped at
 
 Not started. Before building, a second fresh session critiques this plan (T0).

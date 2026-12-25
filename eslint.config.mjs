@@ -17,6 +17,8 @@ export default tseslint.config(
       '**/playwright-report/',
       // Other sessions' git worktrees (gitignored): their own checkouts, linted there.
       '.claude/worktrees/',
+      // Local working files (gitignored), such as a design's prototype.
+      '.claude/state/',
     ],
   },
   js.configs.recommended,
