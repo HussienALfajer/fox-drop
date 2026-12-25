@@ -38,9 +38,9 @@ For each slice copy `docs/slices/_template.md` to `docs/slices/<id>-<kebab-title
 
 ## 4. Present and stop
 
-Show the owner, in Arabic: the slices in order (one line each: what it delivers, its tier, its file count, what the owner can try), and the open items that need an answer. Wait for approval or changes.
+A T0 slice's plan is critiqued first, in this session: start a fresh `reviewer` agent (effort `high`) with the slice file and the spec sections, asked to refute the plan and not to review a branch: rules missed, wrong order, an untested case, a size over the limit. Fix what is real, write its findings and what became of each into the slice file, and tell the owner in one line what it changed.
 
-For a T0 slice, a second fresh session critiques the plan before it is built (its first message: `راجع خطة الشريحة <id> في docs/slices/... وانقدها قبل البناء`); its findings go into the slice file.
+Show the owner, in Arabic: the slices in order (one line each: what it delivers, its tier, its file count, what the owner can try), and the open items that need an answer. Wait for approval or changes.
 
 ## 5. Record
 

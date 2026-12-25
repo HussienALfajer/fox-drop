@@ -22,6 +22,6 @@ The customer, captain and restaurant apps, in the Dart pub workspace (architectu
 - **Server address:** `--dart-define=API_BASE_URL=http://<address>:3000`. A release build refuses to start without it. No key or secret in the app (E7): every `--dart-define` ships in it. Never hand out a release build signed with the debug key.
 - **Native folders:** `android/`, `ios/` and `windows/` come from `flutter create`; edit them only for a reason stated in a comment.
 - **Arabic, right to left (AP §4.7):** every user-facing string is a getter of `AppLocalizations` from `core_l10n` (`packages/core_l10n/CLAUDE.md`); never a literal in a widget. Use `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end`, never `left`/`right`. Only the launcher name and the system's permission texts stay outside ARB (`AndroidManifest.xml`, `Info.plist`).
-- **Look:** unstyled until designed (`docs/process/design-method.md`).
+- **Look:** unstyled until designed; customer app: themed (`core_ui`).
 - **Pinned SDK:** `dart` and `flutter` are `.fvm/flutter_sdk`: first on `PATH` in Bash (SessionStart hook); in PowerShell, the prefix the shell guard gives.
 - **Run and test** from the app's folder, after `docker compose up --detach` and the server on port 3000: `flutter run` (`-d windows` for the restaurant app), `flutter test` and `dart analyze --fatal-infos`.
