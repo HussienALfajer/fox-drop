@@ -43,5 +43,5 @@ No Cloudflare (blocked in Syria) and no CDN in V1 (T9):
 - TLS from Let's Encrypt, with a `CAA` record that allows only it; HSTS on the web (§15.3).
 - **Rate limits** in two layers: per-IP limits in nginx (`limit_req`) on the sign-in and code routes, and the server's limits in Valkey (§5.7).
 - nginx sets `X-Forwarded-For` to the client address it sees (replacing, never appending), and the API trusts exactly that one hop, so sessions, limits and the audit log record the real client address.
-- fail2ban on SSH and on repeated refusals in the nginx logs, the error log's only outside the customer routes (§15.3), where the rate limit alone answers a flood; the provider's network-level DDoS protection.
+- fail2ban on SSH and on repeated refusals in the nginx logs, the error log's only outside the customer routes (§15.3); the provider's network-level DDoS protection.
 - The admin panel MAY be restricted further with an IP allow-list in nginx.

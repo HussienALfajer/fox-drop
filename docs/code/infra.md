@@ -77,14 +77,14 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
   The sign-in routes and every other product keep theirs, whole request lines included: no customer's point passes there.
   The web image's own nginx writes no access log (`web/spa.conf`): the server's already has each request.
   A route outside `/v1/customer/` that takes a `latitude` in its query fails a test, apart from the panel's fee preview (a point the operator picks).
-  `osrm-routed` logs every request at its own level and a refused one at `WARNING`, and a request's path is the two points: the shared OSRM runs at `--verbosity ERROR` (a test).
+  `osrm-routed` logs every request at its own level, and at `WARNING` one that fails inside the engine, and a request's path is the two points: the shared OSRM runs at `--verbosity ERROR` (a test).
   In the server, `src/logging/redact.ts` takes the values out of a failed query, and `scrubEvent` drops the server's own calls (OSRM's addresses) from what goes to Sentry.
 
 ## Before deploying
 
 What the changes here since the last provisioning need, as a slice file's section of the same name; remove an item once staging has it.
 
-- **Logs without the query (2026-12-25):** run `provision.sh staging`; a deploy alone changes nothing. It installs `/etc/nginx/conf.d/foxdrop-log-format.conf` and restarts OSRM with its quieter level.
+- **Logs without the query (2026-12-25):** a deploy and a run of `provision.sh staging`, in any order. The deploy brings what is in the images: failed queries logged without their values, Sentry without the server's own calls, the web image without its access log. The run brings the rest: `/etc/nginx/conf.d/foxdrop-log-format.conf` with the site that uses it, and OSRM at its quieter level.
   OSRM's image moved from 6.0.0 to 26.4.0 (2026-11-09), which refuses data the older one built. If the server's data is that old, the run ends with an error at its last step, OSRM, with nginx already in place: run `foxdrop-osrm-build` straight after. Until then distances are the straight line × 1.3.
 
 ## To check on staging

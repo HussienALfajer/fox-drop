@@ -42,8 +42,9 @@ const PHONE_PATTERNS = [
 ];
 
 // Drizzle ends a failed query's message with the query's values, which may
-// hold line breaks: everything up to the first line of the stack.
-const QUERY_VALUES = /(Failed query: [^]*?\nparams: )[^]*?(?=\n\s+at |$)/g;
+// hold line breaks: everything up to the first line of the stack, by its exact
+// indent, since a value may hold « at » on a line of its own.
+const QUERY_VALUES = /(Failed query: [^]*?\nparams: )[^]*?(?=\n {4}at |$)/g;
 
 // Error codes such as ECONNREFUSED or FST_ERR_VALIDATION stay readable.
 const ERROR_CODE = /^[A-Z][A-Z0-9_]*$/;

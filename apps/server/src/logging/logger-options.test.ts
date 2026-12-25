@@ -108,7 +108,7 @@ describe('structured logs', () => {
     logger.error(
       new DrizzleQueryError(
         'select "id" where st_covers($1, $2)',
-        [37.0463, 'شارع ١\n36.5866'],
+        [37.0463, 'شارع ١\n at the blue door', 36.5866],
         cause,
       ),
     );
