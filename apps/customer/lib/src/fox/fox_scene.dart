@@ -34,6 +34,17 @@ enum FoxScene {
   /// Too many codes or too many tries.
   codeAttemptsSpent('code-attempts-spent', FoxMove.bow, held: 0),
 
+  /// The service that sends the codes is down.
+  codeNotSent('code-not-sent', FoxMove.bow, held: 0),
+
+  /// The server could not verify that this is the real app.
+  appNotVerified(
+    'app-not-verified',
+    FoxMove.bow,
+    held: 0,
+    stands: {_Stand.beside},
+  ),
+
   /// The code was sent, and while it is typed.
   codeSent(
     'code-sent',
@@ -59,6 +70,9 @@ enum FoxScene {
     held: 600,
     stands: {_Stand.beside, _Stand.behindMessage},
   ),
+
+  /// The time of the code ran out.
+  codeExpired('code-expired', FoxMove.bow, held: 0, stands: {_Stand.beside}),
 
   /// The number is verified.
   numberVerified(

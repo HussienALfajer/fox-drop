@@ -11,6 +11,21 @@ describe('rawValues', () => {
     assert.equal(found('final c = const Color.fromARGB(255, 1, 2, 3);').length, 1);
     assert.equal(found('color: Colors.white,').length, 1);
     assert.equal(found('color: CupertinoColors.systemRed,').length, 1);
+    assert.equal(found('codes.map(Color.new)').length, 1);
+    assert.equal(found('HSLColor.fromAHSL(1, 20, 1, 0.5).toColor()').length, 1);
+    assert.equal(found('HSVColor.fromAHSV(1, 20, 1, 0.5).toColor()').length, 1);
+  });
+
+  it('refuses a raw size on either side of a choice', () => {
+    for (const line of [
+      'SizedBox(width: wide ? 200 : 100)',
+      'SizedBox(width: wide ? 200 : FoxSize.touch)',
+      'SizedBox(width: wide ? FoxSize.touch : 100)',
+      'FoxType.body.copyWith(fontSize: big ? 20 : 17)',
+    ])
+      assert.equal(found(line).length, 1, line);
+    assert.deepEqual(found('SizedBox(width: wide ? 0 : FoxSize.touch)'), []);
+    assert.deepEqual(found('SizedBox(width: wide ? FoxSize.touch : 0)'), []);
   });
 
   it('refuses a raw size', () => {
@@ -28,6 +43,7 @@ describe('rawValues', () => {
       'Size(48, 48)',
       'Size.square(48)',
       'BoxConstraints(minHeight: 48)',
+      'IconButton(iconSize: 24)',
       'EdgeInsets.symmetric(\n  horizontal: 16,\n)',
     ])
       assert.equal(found(line).length, 1, line);

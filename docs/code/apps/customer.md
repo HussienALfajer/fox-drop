@@ -13,7 +13,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **His files:** `node scripts/fox-layers.mjs` cuts each drawing of `docs/brand/character/scenes/` into layers in `assets/fox/`; its test fails when they are stale. Never edit them. `fox_parts.dart` draws what follows the digits (the dots on his phone, the places of a short number, the dots of the message, the stars) in the drawings' frame of 1024.
 - **Compiled at build time:** `vector_graphics_compiler` is an asset transformer in the pubspec, so the phone reads no XML. The files keep their `.svg` names and hold compiled bytes.
 - **Drawn once:** he is laid out at one fixed size and only transformed to the size he is given, because `vector_graphics` keeps a picture per layout size and each costs about 230 shapes.
-- **Changing scene:** where he stands alike in two drawings one takes the place of the other; else the old one sinks and the new one rises, outside his square, so the screen covers or clips what is under his ground. The drawings he can change to in place are read ahead.
+- **Changing scene:** where he stands alike in two drawings one takes the place of the other; else the old one sinks and the new one rises, outside his square, so the screen covers or clips what is under his ground. The drawings he can change to in place stay read, so he never leaves an empty stage. Two clocks move him, one for taking the stage and one for what he does in place: something that happens while he rises neither brings him up at once nor brings back the one who left.
 - **At rest** nothing asks for a frame. He blinks by a timer, stopped while his screen or the app is hidden, and stands still under reduced motion.
 
 ## Layout

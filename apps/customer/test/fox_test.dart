@@ -27,12 +27,27 @@ Widget _stage(
   ),
 );
 
-/// Lets the drawings load, which happens outside the test's clock.
+/// Whether his drawing has come and is on the stage.
+bool _drawn() => find
+    .descendant(
+      of: find.byKey(Fox.drawingKey),
+      matching: find.byType(FittedBox),
+    )
+    .evaluate()
+    .isNotEmpty;
+
+/// Waits until his drawing is there: it loads outside the test's clock.
 Future<void> _load(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
-  await tester.pump();
+  final waited = Stopwatch()..start();
+  while (!_drawn()) {
+    if (waited.elapsed > const Duration(seconds: 20)) {
+      fail('his drawing never came');
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
 }
 
 /// Runs the clock until nothing asks for a frame, and says for how long.
@@ -68,7 +83,7 @@ Object _picture(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('each scene loads its layers', (tester) async {
+  testWidgets('each scene shows its own drawing', (tester) async {
     for (final scene in FoxScene.values) {
       await tester.pumpWidget(_stage(scene));
       await _load(tester);

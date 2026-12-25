@@ -64,7 +64,17 @@ void main() {
   });
 
   testWidgets('an icon takes the colour of the text around it', (tester) async {
-    await tester.pumpWidget(stage(const FoxIcon(FoxGlyph.check)));
+    for (final color in [FoxColors.day.ok, FoxColors.day.bad]) {
+      await tester.pumpWidget(
+        stage(
+          DefaultTextStyle(
+            style: FoxType.body.copyWith(color: color),
+            child: const FoxIcon(FoxGlyph.check),
+          ),
+        ),
+      );
+      expect(find.byType(FoxIcon), paints..path(color: color));
+    }
     // Drawn, never read out: what it means is in the text beside it.
     expect(
       find.descendant(

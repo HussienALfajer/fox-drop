@@ -26,7 +26,7 @@ const RULES = [
   {
     what: 'a colour',
     pattern:
-      /\bColor(?:\.(?:fromARGB|fromRGBO|from|new))?\(|\bHS[LV]Color\.\w+|\b(?:Cupertino)?Colors\.\w+/g,
+      /\bColor(?:\.(?:fromARGB|fromRGBO|from))?\(|\bColor\.new\b|\bHS[LV]Color\.\w+|\b(?:Cupertino)?Colors\.\w+/g,
   },
   {
     what: 'a text style',

@@ -1,5 +1,4 @@
 import 'package:core_ui/core_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +102,12 @@ void main() {
     await tester.pumpWidget(at(FoxCodeState.closed));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isFalse);
+    // Nor does a tap bring the keyboard back to type with.
+    await tester.tap(find.byType(FoxCodeField), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    expect(controller.text, '4');
   });
 
   testWidgets('a screen reader meets one text field with its name and value', (

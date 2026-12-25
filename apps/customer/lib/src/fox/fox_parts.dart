@@ -62,8 +62,11 @@ class FoxTypedPainter extends CustomPainter {
       case FoxScene.numberNotOnWhatsapp ||
           FoxScene.offline ||
           FoxScene.codeAttemptsSpent ||
+          FoxScene.codeNotSent ||
+          FoxScene.appNotVerified ||
           FoxScene.codeNotArrived ||
-          FoxScene.codeWrong:
+          FoxScene.codeWrong ||
+          FoxScene.codeExpired:
         break;
     }
     canvas.restore();
