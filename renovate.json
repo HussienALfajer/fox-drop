@@ -52,6 +52,16 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Majors that wait for another tool, approved on the dependency dashboard once docs/backlog.md («Major updates that wait») says they can move: built_collection 6 (built_value_generator), permission_handler 13 (Android SDK 37) and the Android Gradle plugin 9 in core_alerts' own build script (the apps' plugin version).",
+      "matchPackageNames": [
+        "built_collection",
+        "permission_handler",
+        "com.android.tools.build:gradle"
+      ],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Runtimes move once a quarter, on staging first (architecture §19.4).",
       "matchDepNames": ["node", "flutter", "dart"],
       "groupName": "runtimes",
