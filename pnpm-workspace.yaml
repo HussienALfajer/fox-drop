@@ -13,4 +13,16 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 
+# Packages with a published advisory whose parent has no release that takes
+# the fixed version. Remove a line once its parent does (`pnpm why <package>`).
+overrides:
+  # exceljs 4.4.0 (its latest, 2023) asks for uuid 8 and unzipper 0.10:
+  # GHSA-w5hq-g745-h8pq and GHSA-2756-j7rr-9464. The server uses neither
+  # flaw: exceljs calls only uuid's v4, and reads a workbook with jszip.
+  exceljs>uuid: 11.1.1
+  exceljs>unzipper: 0.12.5
+  # Development only: drizzle-kit's esbuild-kit asks for esbuild 0.18
+  # (GHSA-67mh-4wv8-2f99).
+  '@esbuild-kit/core-utils>esbuild': 0.25.12
+
 engineStrict: true
