@@ -33,7 +33,7 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
 - **The client's address:** nginx sets `X-Forwarded-For $remote_addr` (replacing), and the API believes the header only from nginx (`trustedProxies` in `apps/server/src/http/trusted-proxies.ts`).
   nginx runs on the host and connects to `127.0.0.1:<API_PORT>`; Docker hands that connection to the container from the gateway of one of its two networks, and picks which (measured on Docker 29.2, 2026-12-25: the `osrm` one).
   Docker also numbers the networks itself, so no address is written down: the API trusts the first address of each network it is on, which is the gateway Docker gives a network without an `ipam` setting (a test keeps it so).
-  The other containers, Centrifugo included, are not trusted.
+  The other containers, Centrifugo included, are not trusted; a process on the host that calls `127.0.0.1:<API_PORT>` itself still is, since its address is nginx's.
   Never `$proxy_add_x_forwarded_for`, never `trustProxy: true`, and never a hop count: since 5.12.1 Fastify ignores one silently (GHSA-3m5p-2c4r-xxw2), and every client would share nginx's address in the limits, the sessions and the audit log.
 - **Isolation (§17.2):** each environment has its own system user (`foxdrop-<env>`, which the server containers run as), Compose project, network, volume, database, environment file and certificate.
   FOX DROP never uses the server's own PostgreSQL or Redis.

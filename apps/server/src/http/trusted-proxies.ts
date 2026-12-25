@@ -6,9 +6,10 @@ import type { NetworkInterfaceInfo } from 'node:os';
 // published on 127.0.0.1, so its requests arrive from the gateway of one of
 // the container's Docker networks. Docker picks which one and numbers the
 // networks itself, so the gateways are read from the container's own
-// interfaces: a network's gateway is its first address. The other containers
-// on those networks are not trusted. Loopback is the container itself, and
-// the tests.
+// interfaces: a network's gateway is its first address. That address stands
+// for the whole host, so any process there that reaches the published port is
+// believed too; the other containers on those networks are not. Loopback is
+// the container itself, and the tests.
 export function trustedProxies(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): string[] {
   const gateways = Object.values(interfaces)
     .flatMap((addresses) => addresses ?? [])

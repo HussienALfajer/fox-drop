@@ -11,6 +11,12 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by the Fastify 5.12 update's security review (2026-12-25), all before launch:
+
+- **A lost client address is silent** (T0): if nginx's requests ever reach the API from an address it does not trust, every client shares that address in the limits, the sessions and the audit log, and the deploy stays green. Only the check in `docs/runbooks/staging-cycle.md` («Before the run») shows it. Log one warning when a request carries `X-Forwarded-For` from an untrusted peer, without the header's value.
+- **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
+- **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
+
 Left by D.16c (2026-12-25):
 
 - **Full stops under the sign-in's fields** (critique; T2): sentences of one kind end with a stop or without one («تعذّر إرسال الرمز الآن، حاول بعد قليل.» beside «تعذّر الاتصال بالخادم، حاول مرة أخرى»). Both are approved wordings that the apps share and tests pin: choose one rule in `app_ar.arb` with the captain's or the restaurant's sign-in screen.
