@@ -1,6 +1,6 @@
 # D.16b The sign-in's components, drawings and fox
 
-Status: Planned · Tier: T2, its changes to `scripts/verify.mjs` and `classify-changes.mjs` reviewed as T0 (CI) · Branch: `feat/sign-in-components`
+Status: Done · Tier: T2, its changes to `scripts/verify.mjs` and `classify-changes.mjs` reviewed as T0 (CI) · Branch: `feat/sign-in-components`
 Spec: [design method](../process/design-method.md) §3 to §5; [brand](../brand/README.md) «Which drawing a screen uses», «How the fox moves»; CU §5.2 items 1 to 6 · Definition of done: design method §5 for each component
 
 ## Goal
@@ -69,13 +69,16 @@ Tests written first (locked in the red phase of each checkpoint):
 
 ## Stopped at
 
-All four checkpoints are built. The owner approved the three new pictures on 2026-12-25, with two corrections, and the change of four locked tests. Next: the second review round, the whole check, the pull request.
+Done; its pull request carries everything.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`:
-- The workshop by day and by night, and each drawing beside the approved prototype (outside the repository):
-- `critic` on the workshop and the new drawings; `reviewer`:
+- `pnpm verify`, whole, since `scripts/verify.mjs` changed: every step passed, the server's and the Flutter tests included.
+- The workshop, by day and by night, looked at as rendered: every component state, the twelve scenes, the three new ones arriving, a repeated mistake, typing and deleting in both fields. No test builds or opens it: it is only analysed.
+- `reviewer` on the code, three rounds: one blocking defect found in the second (a repeated mistake restarted what he holds) and fixed with a test. `reviewer` on the scripts at high, three rounds: the last without findings. `security-reviewer`: no findings. `critic`, two rounds: nothing high or medium left; what is the owner's to decide is listed in [D.16c](D.16c-customer-sign-in-screen.md).
+- The asset transformer works in `flutter test`, in the web build and in a release APK built on this machine.
+- Four locked tests were changed with the owner's yes (2026-12-25), none weaker.
+- Differences from the plan: the badge of `code-not-sent` does not move, since its edge is one shape with the edge of the fox; `scripts/fox-layers-refusals.test.mjs` is one more file.
 
 ## Before deploying
 
