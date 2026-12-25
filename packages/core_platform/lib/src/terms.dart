@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:core_api/core_api.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app's terms and privacy as the server answered them (AP §9.13): the
 /// version in force and whether the signed-in account still has to accept

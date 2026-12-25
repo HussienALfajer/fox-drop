@@ -9,7 +9,7 @@ import 'package:customer/src/location/position.dart';
 import 'package:customer/src/checkout/quote.dart';
 import 'package:customer/src/profile/profile.dart';
 import 'package:customer/src/router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -176,6 +176,22 @@ Map<String, Object?> _order() => {
       'directions': null,
     },
   },
+};
+
+/// A saved address at the phone's point, so checkout preselects it.
+const _nearAddress = {
+  'location': {'latitude': 36.5866, 'longitude': 37.0463},
+  'label': 'home',
+  'customLabel': null,
+  'street': 'شارع القلعة، بناء 4',
+  'floor': null,
+  'landmark': 'قرب جامع النور',
+  'contactPhone': null,
+  'recipientName': null,
+  'directions': null,
+  'id': _addressId,
+  'isDefault': true,
+  'neighbourhood': 'الحي الشمالي',
 };
 
 /// A customer with two large shawarmas in the cart, on checkout.
@@ -349,17 +365,82 @@ void main() {
     await app.done(tester);
   });
 
-  // No sign-in screen yet: a guest's «تأكيد الطلب» stays on checkout, what
-  // they typed kept, and orders nothing.
-  testWidgets('a guest at «تأكيد الطلب» stays and orders nothing', (
+  // CU-1 (CU §5.1): «تأكيد الطلب» asks a guest to sign in and brings them back
+  // with the cart and the address; the quote is the account's, and only a
+  // second tap orders.
+  testWidgets('a guest at «تأكيد الطلب» signs in, returns, then orders', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      signedIn: false,
+      before: (app) {
+        app.signInAnswers();
+        app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]);
+      },
+    );
+    await _fillAddress(tester);
+    await _confirm(tester);
+    expect(find.text('أكّد رقمك وبياناتك ليكتمل طلبك'), findsOneWidget);
+    // The order that waits: the restaurant and the total.
+    expect(find.text('مطعم الشام'), findsOneWidget);
+    expect(find.text('140 ₺'), findsOneWidget);
+
+    final quotes = app.server.to('/v1/customer/quote').length;
+    await app.signIn(tester);
+    expect(find.text('تم التحقق من رقمك'), findsOneWidget);
+    expect(find.text('سنعيدك إلى طلبك فوراً'), findsOneWidget);
+    await app.leaveSignIn(tester);
+
+    expect(find.text('شارع القلعة، بناء 4'), findsOneWidget);
+    expect(find.text('قرب جامع النور'), findsOneWidget);
+    expect(app.server.to('/v1/customer/quote').length, greaterThan(quotes));
+    expect(
+      app.server.to('/v1/customer/quote').last.headers['Authorization'],
+      'Bearer access-1',
+    );
+    expect(app.server.to('/v1/customer/orders'), isEmpty);
+
+    await _confirm(tester);
+    final body = app.bodyOf('/v1/customer/orders');
+    expect((body['unsavedAddress'] as Map)['landmark'], 'قرب جامع النور');
+    expect((body['lines'] as List).single['quantity'], 2);
+    await app.done(tester);
+  });
+
+  testWidgets('a new account at checkout goes through its details', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      signedIn: false,
+      before: (app) => app.signInAnswers(fresh: true),
+    );
+    await _fillAddress(tester);
+    await _confirm(tester);
+    await app.signIn(tester);
+    expect(find.text('بقيت بياناتك، ثم نعيدك إلى طلبك'), findsOneWidget);
+    await app.leaveSignIn(tester);
+
+    final at = app.container.read(routerProvider).state.uri;
+    expect(at.path, '/complete-profile');
+    expect(at.queryParameters['from'], '/checkout');
+    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    await app.done(tester);
+  });
+
+  testWidgets('closing the sign-in keeps the cart and the address', (
     tester,
   ) async {
     final app = await _checkout(tester, signedIn: false);
     await _fillAddress(tester);
     await _confirm(tester);
+    await tester.tap(find.bySemanticsLabel('إغلاق'));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('confirm-order')), findsOneWidget);
     expect(find.text('قرب جامع النور'), findsOneWidget);
+    expect(app.device.values['cart'], isNotNull);
     expect(app.server.to('/v1/customer/orders'), isEmpty);
     await app.done(tester);
   });
@@ -563,22 +644,7 @@ void main() {
   testWidgets('a saved address near the point is preselected', (tester) async {
     final app = await _checkout(
       tester,
-      addresses: [
-        {
-          'location': {'latitude': 36.5866, 'longitude': 37.0463},
-          'label': 'home',
-          'customLabel': null,
-          'street': 'شارع القلعة، بناء 4',
-          'floor': null,
-          'landmark': 'قرب جامع النور',
-          'contactPhone': null,
-          'recipientName': null,
-          'directions': null,
-          'id': _addressId,
-          'isDefault': true,
-          'neighbourhood': 'الحي الشمالي',
-        },
-      ],
+      addresses: [_nearAddress],
       before: (app) =>
           app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
     );
@@ -590,6 +656,95 @@ void main() {
     expect(body['unsavedAddress'], isNull);
     final quote = app.bodyOf('/v1/customer/quote', index: 1);
     expect(quote['location'], {'latitude': 36.5866, 'longitude': 37.0463});
+    await app.done(tester);
+  });
+
+  // CU §10.3 item 1: the addresses answer 5 s late, after what the customer
+  // did meanwhile; only a choice of the address keeps theirs.
+  for (final (did, act, preselected) in [
+    ('nothing', (WidgetTester tester) async {}, true),
+    (
+      'a note typed',
+      (WidgetTester tester) =>
+          tester.enterText(find.byKey(const Key('order-note')), 'بدون مخلل'),
+      true,
+    ),
+    ('an address typed', _fillAddress, false),
+    (
+      'the pin moved',
+      (WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('adjust-pin')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm-pin')));
+        await tester.pumpAndSettle();
+      },
+      false,
+    ),
+  ]) {
+    testWidgets('a saved address read late, after $did: '
+        '${preselected ? 'preselected' : 'the customer’s choice stays'}', (
+      tester,
+    ) async {
+      final app = await _checkout(
+        tester,
+        position: FakePositionSource((
+          fix: const PositionFix(azaz, 250),
+          failure: null,
+        )),
+        before: (app) => app.server.on('/v1/customer/addresses', [
+          const FakeAnswer.none(),
+          FakeAnswer(200, {
+            'addresses': [_nearAddress],
+          }),
+        ]),
+      );
+      final street = find.byKey(const Key('address-street'));
+      expect(street, findsOneWidget);
+      await act(tester);
+      expect(app.server.to('/v1/customer/addresses'), hasLength(1));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(app.server.to('/v1/customer/addresses'), hasLength(2));
+      expect(street, preselected ? findsNothing : findsOneWidget);
+      await app.done(tester);
+    });
+  }
+
+  testWidgets('a quote that failed is asked again from the cart', (
+    tester,
+  ) async {
+    final app = await _checkout(tester, quotes: [const FakeAnswer.none()]);
+    app.container.read(routerProvider).go('/cart');
+    await tester.pumpAndSettle();
+    app.server.on('/v1/customer/quote', [
+      FakeAnswer(200, _quote(minimumReached: false)),
+    ]);
+    await tester.tap(find.byKey(const Key('cart-quote-retry')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cart-quote-retry')), findsNothing);
+    final next = tester.widget<FilledButton>(
+      find.byKey(const Key('cart-continue')),
+    );
+    expect(next.onPressed, isNull);
+    await app.done(tester);
+  });
+
+  testWidgets('the preset notes come once Content answers (CU §10.3)', (
+    tester,
+  ) async {
+    late final List<FakeAnswer> content;
+    final app = await _checkout(
+      tester,
+      before: (app) {
+        content = app.server.routes['/v1/customer/content']!;
+        app.server.on('/v1/customer/content', [const FakeAnswer.none()]);
+      },
+    );
+    expect(find.text('اتصل بي عند الوصول'), findsNothing);
+    app.server.on('/v1/customer/content', content);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.text('اتصل بي عند الوصول'), findsOneWidget);
     await app.done(tester);
   });
 
@@ -767,6 +922,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.bodyOf('/v1/customer/terms/accept'), {'version': 2});
     expect(find.text('وافق على الشروط الجديدة لتتمكن من الطلب'), findsNothing);
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+    await app.done(tester);
+  });
+
+  // CU §5.3, §10.6: the profile could not be read, so the router let the
+  // customer reach checkout, and the server refuses the order.
+  testWidgets('missing details open «أكمل بياناتك», then a new quote', (
+    tester,
+  ) async {
+    const missing = FakeAnswer(200, {
+      'completed': false,
+      'profile': null,
+      'phone': '+963944123456',
+    });
+    final app = await _checkout(
+      tester,
+      before: (app) => app.server.on('/v1/customer/profile', [
+        const FakeAnswer(503, {'error': 'unavailable'}),
+      ]),
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'details_missing', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    // As the customer opens it: pushed over the cart, over home.
+    final router = app.container.read(routerProvider)..go('/');
+    await tester.pumpAndSettle();
+    router.push('/cart');
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cart-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
+
+    // Still unread: checkout says so and stays.
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر الاتصال بالخادم'), findsOneWidget);
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+
+    app.server.on('/v1/customer/profile', [missing]);
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-first-name')), findsOneWidget);
+
+    app.server.on('/v1/customer/quote', [FakeAnswer(200, _quote())]);
+    app.completedProfile();
+    await tester.enterText(find.byKey(const Key('profile-first-name')), 'سارة');
+    await tester.tap(find.text('أنثى'));
+    await tester.tap(find.byKey(const Key('profile-terms')));
+    await tester.pump();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-order')), findsOneWidget);
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);
+    await app.done(tester);
+  });
+
+  testWidgets('details completed elsewhere only ask a new quote', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'details_missing', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    app.server.on('/v1/customer/quote', [FakeAnswer(200, _quote())]);
+    await tester.tap(find.text('إكمال البيانات'));
+    await tester.pumpAndSettle();
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);
     expect(find.byKey(const Key('confirm-order')), findsOneWidget);
     await app.done(tester);
   });

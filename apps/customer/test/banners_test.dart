@@ -3,7 +3,7 @@ import 'package:core_auth/testing.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/category_screen.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';

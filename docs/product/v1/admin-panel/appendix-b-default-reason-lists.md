@@ -29,7 +29,7 @@
 | Captain violation types (owner decision 2026-11-19)   | «تأخير متكرر» · «سوء معاملة الزبون» · «طلب مبلغ أكثر من التطبيق» · «عدم ارتداء الخوذة» · «إهمال التغليف» · «أخرى» (with its text)                                                                                                           |
 | Severe captain violations (owner decision 2026-11-19) | «سرقة» · «تحرش» · «عنف». The ladder suggests «إنهاء التعاقد» at once (§9.7.6)                                                                                                                                                               |
 
-Added by design phase 4 part (d) (owner decision 11, 2026-12-04): actions that had no list take preset chips plus «سبب آخر» with a required text. Proposed until each screen's slice.
+Added on 2026-12-04 (owner): actions that had no list take preset chips plus «سبب آخر» with a required text. Proposed until each screen's slice.
 
 | List                               | Default reasons                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- |

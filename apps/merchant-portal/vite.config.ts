@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -9,19 +8,21 @@ import { defineConfig } from 'vitest/config';
 // from imgproxy under /media and go to the storage under /public-media, and
 // the report photos under /private-docs, with the Host unchanged, since the
 // server signs them for this origin (MERCHANT_PORTAL_URL, architecture §5.8).
-// In production the edge does all five.
+// In production the edge does all five. The ports are compose.yaml's;
+// scripts/local-run.mjs sets others.
+const { API_PORT = 3000, CENTRIFUGO_PORT = 8000, IMGPROXY_PORT = 8088 } = process.env;
+const storage = `http://localhost:${process.env.STORAGE_PORT ?? 3900}`;
 const api = {
-  '/v1': 'http://localhost:3000',
-  '/connection/websocket': { target: 'ws://localhost:8000', ws: true },
-  '/media': 'http://localhost:8088',
+  '/v1': `http://localhost:${API_PORT}`,
+  '/connection/websocket': { target: `ws://localhost:${CENTRIFUGO_PORT}`, ws: true },
+  '/media': `http://localhost:${IMGPROXY_PORT}`,
   // Vite's short form would rewrite the Host, which the signature covers.
-  '/public-media': { target: 'http://localhost:3900', changeOrigin: false },
-  '/private-docs': { target: 'http://localhost:3900', changeOrigin: false },
+  '/public-media': { target: storage, changeOrigin: false },
+  '/private-docs': { target: storage, changeOrigin: false },
 };
 
 export default defineConfig({
-  // Tailwind builds src/styles.css from the design tokens (packages/design-tokens).
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   server: { port: 5174, strictPort: true, proxy: api },
   preview: { port: 4174, strictPort: true, proxy: api },
   // e2e/ holds the Playwright tests.

@@ -9,16 +9,19 @@ import '../terms.dart';
 /// The signed-in customer's details (CU §5.3) and own number (read-only in
 /// «حسابي», CU §13); null for a guest. The server answers `completed: false`
 /// until the first save, so an app that stopped before «أكمل بياناتك» shows
-/// it again.
-final profileProvider = FutureProvider<CustomerProfileDtoOutput?>((ref) async {
-  final session = await ref.watch(customerAuth.session.future);
-  if (session is! SignedIn) return null;
-  final response = await ref
-      .watch(coreApiProvider)
-      .getCustomerApi()
-      .customerProfileProfile();
-  return response.data;
-});
+/// it again. The router waits for it to ask for the details, so a failed read
+/// is read again.
+final profileProvider = FutureProvider<CustomerProfileDtoOutput?>(
+  (ref) => ref.readAgainOnFailure(() async {
+    final session = await ref.watch(customerAuth.session.future);
+    if (session is! SignedIn) return null;
+    final response = await ref
+        .watch(coreApiProvider)
+        .getCustomerApi()
+        .customerProfileProfile();
+    return response.data;
+  }),
+);
 
 // Arabic letters with their marks, and Latin letters (CU §5.3).
 final _nameCharacters = RegExp(r'^[A-Za-zء-غف-يً-ٰٟٱ-ۓ \-]+$');

@@ -40,9 +40,9 @@ export const NATIVE_PACKAGES = ['packages/core_alerts'];
 
 const DOCS = /(.*\.md$|^docs\/)/;
 // CI runs the Dart jobs for its workflow and for the check engine: verify.mjs
-// and every script it runs or imports; and for the font fetch its flutter job runs.
+// and every script it runs or imports.
 const DART =
-  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs$|^scripts\/fonts\.(mjs|sha256)$)/;
+  /(\.dart$|\.arb$|(^|\/)(pubspec\.(yaml|lock)|analysis_options\.yaml|l10n\.yaml|dart_test\.yaml)$|^(apps\/(customer|captain|merchant)|packages\/core_[a-z0-9_]+)\/|^\.fvmrc$|^\.github\/workflows\/ci\.yml$|^scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|raw-values|server-test-readers|outside-reads)\.mjs$)/;
 // What can break a native release build that the Dart tests cannot see: a
 // native project, a resolved dependency (the lock file), a package with
 // native code, the pinned Flutter. A pubspec.yaml whose change leaves the
@@ -61,18 +61,10 @@ const DART_ONLY =
 const CONTRACT =
   /^(scripts\/generate-api\.mjs|openapitools\.json|apps\/server\/scripts\/write-openapi\.mjs|apps\/server\/src\/http\/|packages\/(api-schema|core_api)\/)|^apps\/server\/src\/.*\.controller\.ts$/;
 const SERVER_SOURCE = /^apps\/server\/src\/.*\.ts$/;
-const TOKENS = 'packages/design-tokens/';
-// What the design tokens' build writes besides its own package (verify.mjs, tokensSteps).
-export const TOKEN_OUTPUTS = [
-  'packages/design-tokens/generated',
-  'packages/core_theme/lib/src/generated',
-  'packages/core_theme/test/generated',
-  'packages/core_ui/lib/src/generated',
-];
 // The check engine: CI's workflow, Turborepo's task graph, verify.mjs and the
 // scripts it runs or imports. A change to one runs every CI job (ciJobs).
 export const CHECK_ENGINE =
-  /^(\.github\/workflows\/ci\.yml|turbo\.json|scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|server-test-readers|outside-reads)\.mjs)$/;
+  /^(\.github\/workflows\/ci\.yml|turbo\.json|scripts\/(verify(-support|-watchdog)?|classify-changes|green-tree|raw-values|server-test-readers|outside-reads)\.mjs)$/;
 
 // The files outside a package that a package's Turborepo task reads, from
 // turbo.json (`$TURBO_ROOT$/…`, which turbo-inputs.test.mjs keeps complete):
@@ -110,7 +102,6 @@ export const NOT_HAND_WRITTEN = [
   /\.freezed\.dart$/i,
   /\.mocks\.dart$/i,
   /(^|\/)migrations\/meta\/[^/]+\.json$/i,
-  /^packages\/design-tokens\/tokens\//i,
   /\.(png|jpe?g|gif|webp|ico|svg|ttf|otf|woff2?)$/i,
   /(^|\/)__snapshots__\/|\.snap$/i,
 ];
@@ -156,13 +147,6 @@ export function classify(files, read = readText) {
       CONTRACT.test(file) ||
       (SERVER_SOURCE.test(file) && !file.endsWith('.test.ts') && declaresSchema(read(file))),
   );
-  // What the design tokens' outputs are generated from (the package's tokens, build and pins),
-  // and the outputs themselves, so that a stale one is regenerated and caught.
-  const tokens = files.some(
-    (file) =>
-      (file.startsWith(TOKENS) && !DOCS.test(file)) ||
-      TOKEN_OUTPUTS.some((output) => file.startsWith(`${output}/`)),
-  );
   return {
     code,
     dart,
@@ -171,7 +155,6 @@ export function classify(files, read = readText) {
     typescript,
     server,
     contract,
-    tokens,
     dartScope: dartScope(files),
   };
 }

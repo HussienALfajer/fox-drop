@@ -1,19 +1,24 @@
 name: core_ui
-description: The shared widgets of the FOX DROP Flutter apps, built on core_theme (docs/design/).
+description: The look of the FOX DROP Flutter apps, generated values and theme (docs/process/design-method.md).
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
 
 resolution: workspace
 
 dependencies:
-  core_theme: any
   flutter:
     sdk: flutter
+  material_ui: 1.11.1
 
 dev_dependencies:
   alchemist: 0.15.0
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  assets:
+    # A folder, not named files: a clone has only its README.md.
+    - fonts/

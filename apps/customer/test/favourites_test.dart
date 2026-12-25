@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:core_auth/testing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -14,17 +14,32 @@ bool _full(WidgetTester tester, String id) =>
 // CU §9.6, U18 (slice 2.28b): the heart on cards and pages, a guest signing
 // in first, and «المفضلة» in «حسابي».
 void main() {
-  // Until the sign-in screen is built, a guest's heart saves nothing.
-  testWidgets('a guest who taps a heart saves nothing', (tester) async {
-    final app = await browsingApp(tester);
-    await tester.tap(_heart(shamId));
-    await tester.pumpAndSettle();
-    expect(app.server.to('/v1/customer/favourites/$shamId'), isEmpty);
-    // The guest stays where they were, the heart still empty.
-    expect(_heart(shamId), findsOneWidget);
-    expect(_full(tester, shamId), isFalse);
-    await app.done(tester);
-  });
+  for (final page in [false, true]) {
+    testWidgets('a guest who taps a heart on ${page ? 'the page' : 'a card'} '
+        'signs in and returns there', (tester) async {
+      final app = await browsingApp(
+        tester,
+        before: (app) => app.signInAnswers(),
+      );
+      if (page) await openSham(tester);
+      await tester.tap(_heart(shamId));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('سجّل الدخول لتحفظ مطعم الشام في مفضلتك'),
+        findsOneWidget,
+      );
+      await app.signIn(tester);
+      expect(find.text('سنعيدك إلى حيث كنت'), findsOneWidget);
+      await app.leaveSignIn(tester);
+
+      // Back where they were, the heart still theirs to tap.
+      expect(_heart(shamId), findsOneWidget);
+      expect(_full(tester, shamId), isFalse);
+      expect(find.text('شاورما دجاج'), page ? findsOneWidget : findsNothing);
+      expect(app.server.to('/v1/customer/favourites/$shamId'), isEmpty);
+      await app.done(tester);
+    });
+  }
 
   testWidgets('hearts a card at once and the page shows it', (tester) async {
     final app = await browsingApp(

@@ -20,6 +20,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService, RestaurantStatusService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { rejectionProblem } from './order-commands.js';
 
 // RA §8.6, §8.15; AP §9.3.2; CU §11.9: the restaurant rejects a placed order
@@ -156,17 +157,8 @@ async function signedIn(
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
-  // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
-    await app.inject({
-      method: 'POST',
-      url: `/v1/${party}/terms/accept`,
-      headers: { authorization: `Bearer ${answer.json().accessToken}` },
-      payload: { version: 1 },
-    });
-  }
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
+  if (party === 'customer') await completeDetails(app, headers);
   if (party === 'merchant') {
     const named = await app.inject({
       method: 'PUT',

@@ -99,20 +99,8 @@ describe('checkEdit', () => {
       'pubspec.lock',
       'apps/server/migrations/meta/_journal.json',
       'apps/server/migrations/meta/0150_snapshot.json',
-      // written by scripts/figma/save-tokens.mjs from the export of «Fox Drop · Tokens»
-      'packages/design-tokens/tokens/color.light.json',
-      'packages/design-tokens/generated/tokens.css',
     ])
       assert.match(checkEdit(p, branchOnly) ?? '', /generated/, p);
-    assert.equal(checkEdit('packages/design-tokens/build.mjs', merged), null);
-  });
-
-  it('refuses the raw-values allowlist, written by its script only', () => {
-    assert.match(
-      checkEdit('scripts/raw-values.allowlist.json', branchOnly) ?? '',
-      /raw-values\.mjs --write/,
-    );
-    assert.equal(checkEdit('scripts/raw-values.mjs', merged), null);
   });
 
   it('protects merged migrations but not ones still on the branch', () => {
@@ -266,6 +254,143 @@ describe('checkBash', () => {
     'git worktree remove .claude/worktrees/a && rm -f .claude/worktrees/a/.fvm/flutter_sdk',
     'rm -rf .claude/worktrees/a/.fvm/flutter_sdk/ && git worktree remove .claude/worktrees/a',
     'Remove-Item .claude\\worktrees\\a\\.fvm\\flutter_sdk; git worktree remove .claude/worktrees/a',
+    // uncommitted work thrown away
+    'git reset --hard',
+    'git reset -q --hard origin/main',
+    'git -C D:/fox-drop reset --hard HEAD~1',
+    'git -c a=b reset HEAD --hard',
+    'git.exe reset --hard',
+    'cd apps && git reset --hard',
+    'timeout 60 git reset --hard',
+    'bash -c "git reset --hard"',
+    'if ($?) { git reset --hard }',
+    'if true; then git reset --hard; fi',
+    'for d in a b; do git -C $d reset --hard; done',
+    '(cd apps && git reset --hard)',
+    'git clean -fd',
+    'git clean -fdxq -- packages/x',
+    'git clean -d --force',
+    'git clean -fdx packages/core_api',
+    'git clean -fd packages/core_api apps/admin',
+    'git clean -fd packages/core_api/../../apps',
+    'git -c clean.requireForce=false clean -d',
+    'git checkout .',
+    'git checkout -- .',
+    'git checkout HEAD -- .',
+    'git checkout -- ./',
+    'git checkout -- :/',
+    'git checkout -- "*"',
+    'git checkout -f main',
+    'git checkout --force main',
+    'git switch --discard-changes main',
+    'git switch -f main',
+    'git restore .',
+    'git restore --staged --worktree .',
+    'git restore -SW .',
+    'git restore --source=HEAD~1 :/',
+    'git stash drop',
+    'git stash drop stash@{0}',
+    'git stash clear',
+    'rm -rf .git',
+    'rm -r D:/fox-drop/.git/',
+    'Remove-Item -Recurse -Force .git',
+    'Remove-Item .git -Recurse',
+    'cmd /c rd /s /q .git',
+    // GitHub's own protection, and what GitHub does not give back
+    'gh pr merge 1 --admin --squash',
+    'gh pr merge --squash --admin 1',
+    'gh repo delete o/r --yes',
+    'gh -R o/r secret delete X',
+    'gh secret remove X',
+    'gh release delete v1 --yes',
+    'gh api -X DELETE repos/o/r/branches/main/protection',
+    'gh api --method=DELETE repos/o/r/git/refs/heads/x',
+    'gh api -XDELETE repos/o/r/environments/staging',
+    'gh api --method delete repos/o/r',
+    'gh api -X PUT repos/o/r/branches/main/protection --input -',
+    'gh api repos/o/r/branches/main/protection/required_status_checks -X PATCH --input x.json',
+    'gh api repos/o/r/rulesets -f name=x',
+    'gh api -X PUT "repos/o/r/rulesets/1" --input x.json',
+    // the volumes and containers of every project on this machine
+    'docker volume rm fox-drop_postgres-data',
+    'docker volume prune -f',
+    'docker system prune -af --volumes',
+    'docker compose down -v',
+    'docker compose --profile osrm down --volumes',
+    'docker compose -f compose.yaml down --remove-orphans -v',
+    'docker-compose down -v',
+    'docker --context default volume rm x',
+    // a server reached from inside another shell, where the ask rule of settings.json cannot see it
+    'bash -c "ssh vertex ls"',
+    "powershell -Command 'ssh vertex ls'",
+    'cmd /c scp x vertex:/tmp',
+    'cmd //c "ssh vertex ls"',
+    'bash --login -c "ssh vertex ls"',
+    'powershell -NoProfile -ExecutionPolicy Bypass -Command "ssh vertex ls"',
+    'eval "ssh vertex ls"',
+    // spellings of ssh the ask rule does not match
+    'ssh.exe vertex ls',
+    '/usr/bin/ssh vertex ls',
+    'C:/Windows/System32/OpenSSH/ssh.exe vertex ls',
+    '& "C:\\Windows\\System32\\OpenSSH\\ssh.exe" vertex ls',
+    'env ssh vertex ls',
+    'winpty ssh vertex ls',
+    'wsl ssh vertex ls',
+    'FOO=1 ssh vertex ls',
+    'echo a | xargs -n 1 ssh vertex',
+    // short quoted words around a command do not hide it (reviews of 2026-12-23)
+    'cd "D:/fox-drop" && git reset --hard && echo "done"',
+    'git status; echo "---"; git clean -fd; echo "---"',
+    'git -C "D:/fox-drop" reset --hard "origin/main"',
+    'cd "D:/fox-drop" && docker compose down -v && echo "done"',
+    'cd "D:/fox-drop" && gh pr merge 1 --admin && echo "ok"',
+    'cd "D:/fox-drop" && npm install && echo "ok"',
+    "echo \"it's\"; git reset --hard; echo 'x y'",
+    // a command written over several lines
+    'git reset \\\n --hard origin/main',
+    'gh pr merge 5 \\\n  --squash \\\n  --admin',
+    'gh api \\\n  --method DELETE \\\n  -H "Accept: application/json" \\\n  /repos/o/r/branches/main/protection',
+    'docker compose down \\\r\n  -v',
+    'gh api `\n -X DELETE `\n repos/o/r/rulesets/1',
+    // blocks without spaces, and inner shells with options
+    'if ($?) {git reset --hard}',
+    'try {git clean -fd} catch {}',
+    'if($?){git reset --hard}',
+    'if ($LASTEXITCODE -eq 0){git reset --hard}',
+    '1..2 | %{git reset --hard}',
+    '&{git clean -fd}',
+    // a Windows path's last backslash does not join the next line
+    'cd D:\\fox-drop\\\nnpm install',
+    'Get-ChildItem D:\\fox-drop\\\r\nnpx -y x',
+    'cd D:\\fox-drop\\\ngit reset --hard',
+    'gh api -X PUT "repos/$REPO/pulls/$PR/merge"',
+    'git reset HEAD@{1} --hard',
+    'cmd //c "rd /s /q .git"',
+    'powershell -ExecutionPolicy Bypass -Command "git reset --hard"',
+    // more ways to lose uncommitted work
+    'git worktree remove --force .claude/worktrees/agent-x',
+    'rm -f .claude/worktrees/a/.fvm/flutter_sdk && git worktree remove --force .claude/worktrees/a',
+    'rm -f .claude/worktrees/a/.fvm/flutter_sdk && git worktree remove -f .claude/worktrees/a',
+    'git clean -fd -enode_modules',
+    'git checkout -- ..',
+    'git restore ../..',
+    'git rm -rf .',
+    'git reset --merge',
+    'rm -rf .git/*',
+    // more of what guards the repository on GitHub
+    'gh pr merge 1 --admin=true',
+    'gh api --method="DELETE" repos/o/r',
+    'gh api -X PUT repos/o/r/pulls/1/merge -f merge_method=squash',
+    'gh api graphql -f query="mutation { deleteBranchProtectionRule(input: {}) { x } }"',
+    'gh api -X PUT repos/o/r/actions/permissions -F enabled=false',
+    'gh api -X PUT repos/o/r/environments/production --input x.json',
+    'gh workflow disable ci.yml',
+    'gh variable delete X',
+    'gh run delete 1',
+    'gh issue delete 1 --yes',
+    'gh release delete-asset v1 x',
+    'docker compose down --volumes=true',
+    'docker --log-level debug volume rm x',
   ];
   for (const cmd of refused) it(`refuses: ${cmd}`, () => assert.notEqual(checkBash(cmd), null));
 
@@ -332,13 +457,76 @@ describe('checkBash', () => {
     'ls D:/flutter',
     // a worktree's SDK link removed first, and deletes inside a worktree
     'rm -f .claude/worktrees/a/.fvm/flutter_sdk && git worktree remove .claude/worktrees/a',
-    'rm -f "D:/fox-drop/.claude/worktrees/a/.fvm/flutter_sdk"; git worktree remove --force D:/fox-drop/.claude/worktrees/a',
+    'rm -f "D:/fox-drop/.claude/worktrees/a/.fvm/flutter_sdk"; git worktree remove D:/fox-drop/.claude/worktrees/a',
     'unlink .claude/worktrees/a/.fvm/flutter_sdk && rm -rf .claude/worktrees/a',
     'cmd /c rmdir "D:\\fox-drop\\.claude\\worktrees\\a\\.fvm\\flutter_sdk"; git worktree remove D:/fox-drop/.claude/worktrees/a',
     'rm -rf .claude/worktrees/a/node_modules/.cache',
     'git worktree list',
     'git worktree prune',
     'git worktree add .claude/worktrees/b -b feat/b',
+    // the everyday neighbours of the commands that cannot be undone
+    'git reset',
+    'git reset --soft HEAD~1',
+    'git reset --keep origin/main',
+    'git reset HEAD apps/admin/src/api.ts',
+    'git clean -n',
+    'git clean -ndx',
+    'git clean --dry-run -d',
+    'git clean -fdq packages/core_api',
+    'git clean -fd -- packages/core_api/',
+    'git checkout -- packages/core_api',
+    'git checkout -- .fvmrc .gitignore',
+    'git checkout origin/main -- docs/roadmap.md',
+    'git checkout main',
+    'git checkout -b fix/x',
+    'git switch main',
+    'git switch -c feat/force',
+    'git restore apps/admin/src/api.ts',
+    'git restore --staged .',
+    'git restore -S .',
+    'git stash',
+    'git stash -u',
+    'git stash pop',
+    'git stash list',
+    'git branch -D feat/x',
+    'rm -rf dist',
+    'rm -rf .github/x',
+    'rm -f .git/index.lock',
+    'ls .git',
+    'gh pr merge 1 --auto --squash --delete-branch',
+    'gh pr view 1 --json state',
+    'gh secret list',
+    'gh api repos/o/r/branches/main/protection',
+    'gh api repos/o/r/rulesets',
+    'gh api -X POST repos/o/r/issues/1/comments -f body=x',
+    'docker compose down',
+    'docker compose up --detach',
+    'docker compose run --rm osrm-build',
+    'docker run -v x:/data busybox ls',
+    'docker volume ls -q',
+    'docker rm -f x',
+    'grep -rn "git reset --hard" docs',
+    "rg 'docker volume prune' .claude",
+    'git log --grep "git clean -fd"',
+    'git commit -m "docs: git reset --hard is refused"',
+    'ssh vertex ls', // the ask rule of settings.json stops it, not the guard
+    'git archive "$commit" infra | ssh vertex "rm -rf /root/x && mkdir /root/x"',
+    'if true; then ssh vertex ls; fi',
+    'xargs grep -l ssh',
+    'timeout 5 grep ssh docs/README.md',
+    'which ssh',
+    'eval "$(fnm env --shell bash)"',
+    'git clean -fd packages/core_api/lib',
+    'git clean -fd D:/fox-drop/packages/core_api',
+    'rm -rf /tmp/clone/.git',
+    'git rm --cached -r .',
+    'git stash push -m "a" && git switch main && echo "ok"',
+    'cd "D:/fox-drop" && echo "git reset --hard is refused" && echo "ok"',
+    'gh api graphql -f query="query { repository { id } }"',
+    'gh pr edit 1 --remove-label x',
+    'find . -name x -exec echo {} +',
+    'ls ~/.ssh',
+    'bash -c "ls ~/.ssh"',
   ];
   for (const cmd of allowed) it(`allows: ${cmd}`, () => assert.equal(checkBash(cmd), null));
 });
@@ -350,6 +538,16 @@ const runScript = (name, event, env = {}) =>
     encoding: 'utf8',
     env: { ...process.env, ...env },
   });
+
+describe('the permission rules', () => {
+  const { permissions } = JSON.parse(readFileSync(path.join(hooks, '..', 'settings.json'), 'utf8'));
+
+  it('ask the owner before a server is reached, in both shells', () => {
+    for (const tool of ['Bash', 'PowerShell'])
+      for (const program of ['ssh', 'scp', 'sftp', 'rsync'])
+        assert.ok(permissions.ask.includes(`${tool}(${program} *)`), `${tool} ${program}`);
+  });
+});
 
 describe('the guard scripts', () => {
   it('refuse an unreadable event (fail closed)', () => {
@@ -369,6 +567,36 @@ describe('the guard scripts', () => {
     );
     assert.equal(edit.status, 2);
     assert.match(edit.stderr, /generated/);
+  });
+
+  it('ask the owner before an edit outside the project folder, and only there', () => {
+    const root = path.join(scratch, 'project');
+    mkdirSync(root, { recursive: true });
+    const edit = (file) =>
+      runScript(
+        'guard-edits.mjs',
+        { tool_name: 'Write', cwd: root, tool_input: { file_path: file } },
+        { CLAUDE_PROJECT_DIR: root },
+      );
+    // a sibling whose name only starts like the project's is outside too
+    for (const file of [path.join(scratch, 'x.md'), `${root}-old/x.md`, '../x.md']) {
+      const { status, stdout } = edit(file);
+      assert.equal(status, 0, file);
+      assert.equal(JSON.parse(stdout).hookSpecificOutput.permissionDecision, 'ask', file);
+    }
+    for (const file of [path.join(root, 'docs/x.md'), 'docs/x.md'])
+      assert.equal(edit(file).stdout, '', file);
+
+    // a link inside the project that leads out of it
+    const shared = path.join(scratch, 'shared-sdk');
+    mkdirSync(shared);
+    symlinkSync(shared, path.join(root, 'sdk'), 'junction');
+    assert.match(edit(path.join(root, 'sdk', 'new', 'x.md')).stdout, /"ask"/);
+
+    // a protected file is refused, never offered to the owner as only "outside"
+    const lockfile = edit(path.join(scratch, 'pnpm-lock.yaml'));
+    assert.equal(lockfile.status, 2);
+    assert.equal(lockfile.stdout, '');
   });
 
   it('read the locked tests from .claude/state', () => {
@@ -699,5 +927,21 @@ describe('session end', () => {
     const result = runScript('session-end.mjs', { cwd: repo }, { CLAUDE_PROJECT_DIR: repo });
     assert.equal(result.status, 0);
     assert.match(result.stderr, /1 uncommitted change/);
+  });
+
+  it('warns about a left red phase or locked tests, not about an emptied list', () => {
+    const repo = path.join(scratch, 'end-state');
+    const state = path.join(repo, '.claude', 'state');
+    mkdirSync(state, { recursive: true });
+    spawnSync('git', ['init', '--quiet'], { cwd: repo });
+    const run = () =>
+      runScript('session-end.mjs', { cwd: repo }, { CLAUDE_PROJECT_DIR: repo }).stderr;
+
+    writeFileSync(path.join(state, 'locked-tests.txt'), '\n');
+    assert.doesNotMatch(run(), /locked-tests/);
+    writeFileSync(path.join(state, 'locked-tests.txt'), 'apps/server/a.test.ts\n');
+    assert.match(run(), /locked-tests\.txt is still there/);
+    writeFileSync(path.join(state, 'red-phase'), '');
+    assert.match(run(), /red-phase is still there/);
   });
 });

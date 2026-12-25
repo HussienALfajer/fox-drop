@@ -1,7 +1,7 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'history.dart';

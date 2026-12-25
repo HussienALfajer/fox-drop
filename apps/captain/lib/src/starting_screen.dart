@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// While the stored session is read, before the first real screen.
 class StartingScreen extends StatelessWidget {

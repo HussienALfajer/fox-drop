@@ -36,13 +36,7 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 
-import {
-  changedFiles,
-  classify,
-  READ_BY_SERVER_TESTS,
-  TOKEN_OUTPUTS,
-  turboScope,
-} from './classify-changes.mjs';
+import { changedFiles, classify, READ_BY_SERVER_TESTS, turboScope } from './classify-changes.mjs';
 import { recordGreen, treeState } from './green-tree.mjs';
 import { serverTestScope } from './server-test-readers.mjs';
 import {
@@ -548,16 +542,14 @@ function checkInstructionSizes() {
 const SCRIPT_TESTS = {
   name: 'Claude Code hooks and scripts',
   command:
-    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/figma/save-tokens.test.mjs scripts/figma/registry.test.mjs scripts/raw-values.test.mjs scripts/fonts.test.mjs',
+    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/fetch-fonts.test.mjs scripts/raw-values.test.mjs scripts/fox-layers.test.mjs scripts/fox-layers-refusals.test.mjs',
 };
 
 function formatSteps(files) {
   const steps = [
     { name: 'Instruction file sizes', check: checkInstructionSizes },
-    // A new raw colour, size or text style in the apps' code (docs/design/rules.md "Code"):
-    // a check, run as a command, not part of the check engine (classify-changes).
-    { name: 'Raw design values', command: 'node scripts/raw-values.mjs' },
     SCRIPT_TESTS,
+    { name: 'Design values', command: 'node scripts/raw-values.mjs' },
   ];
   if (!files) return [...steps, { name: 'Prettier', command: 'pnpm exec prettier --check .' }];
   const present = files.filter((file) => existsSync(file)).map((file) => `"${file}"`);
@@ -625,22 +617,6 @@ const contractSteps = () =>
     // 4 min on 2026-11-25 (the server's build, then the Java generator); the
     // Dart half is skipped when the document is unchanged (generate-api.mjs).
     { paths: ['apps/server', 'packages/api-schema', 'packages/core_api', ...ROOT_FILES] },
-  );
-
-// docs/design/README.md "Method": the committed CSS of the design tokens, the
-// Dart of core_theme and the icons of core_ui must match their JSON
-// (packages/design-tokens). Seconds; no Dart SDK needed. TOKEN_OUTPUTS comes
-// from classify-changes.mjs, which runs the step when one of them changes.
-const tokensSteps = () =>
-  generated(
-    'Generate the design tokens',
-    'pnpm --filter @fox-drop/design-tokens generate',
-    '.',
-    TOKEN_OUTPUTS.join(' '),
-    'A file generated from the design tokens was stale (the CSS in' +
-      ' packages/design-tokens/generated, or the generated Dart of core_theme or' +
-      ' core_ui). It is regenerated now: review and commit it.',
-    { paths: ['packages/design-tokens', ...TOKEN_OUTPUTS, ...ROOT_FILES] },
   );
 
 // Architecture §11.2: the committed localizations must match the ARB files.
@@ -769,6 +745,8 @@ async function dartWorkspace() {
   const missing = ['apps', 'packages', 'tools']
     .filter((dir) => existsSync(dir))
     .flatMap((dir) => readdirSync(dir).map((name) => `${dir}/${name}`))
+    // A component package's workshop lies inside it.
+    .flatMap((dir) => [dir, `${dir}/widgetbook`])
     .filter((dir) => existsSync(path.join(dir, 'pubspec.yaml')) && !known.has(normal(dir)));
   if (missing.length > 0)
     throw new StepFailure(`Not in the root pubspec.yaml workspace: ${missing.join(', ')}`);
@@ -872,7 +850,6 @@ async function verifyChanged(since) {
 
   await sequence(formatSteps(files));
   if (touched.contract) await sequence(contractSteps());
-  if (touched.tokens) await sequence(tokensSteps());
 
   // The changed packages and every package that depends on one, committed or
   // not, and the packages whose tasks read a changed file outside them, which
@@ -993,8 +970,7 @@ async function verifyParts() {
       `verify: ${[...parts].join(', ')}; each step's whole output goes to ${shown(runDir)}`,
     );
   if (parts.has('contract')) await sequence(contractSteps());
-  // The design tokens' generator runs in seconds: with the format checks, on every change.
-  if (parts.has('format')) await sequence([...tokensSteps(), ...formatSteps(null)]);
+  if (parts.has('format')) await sequence(formatSteps(null));
 
   const typescript = parts.has('typescript');
   await together([

@@ -25,6 +25,7 @@ import { DATABASE } from '../../database/database.module.js';
 import { Jobs } from '../../jobs/jobs.module.js';
 import { AlertsService } from '../notifications/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { OrderAlerts } from './order-alerts.js';
 
 // CA §9.9, CU §11.7, AP §9.1.3 (slice 2.13d; owner decisions 2026-11-11):
@@ -159,10 +160,12 @@ async function appSignIn(party: 'customer' | 'merchant' | 'captain', phone: stri
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  if (party !== 'merchant') {
+  if (party === 'customer') {
+    await completeDetails(app, { authorization: `Bearer ${answer.json().accessToken}` });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

@@ -4,7 +4,7 @@ import 'package:captain/src/device_check/device_check.dart';
 import 'package:captain/src/device_check/device_check_screen.dart';
 import 'package:core_alerts/core_alerts.dart';
 import 'package:core_auth/testing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 

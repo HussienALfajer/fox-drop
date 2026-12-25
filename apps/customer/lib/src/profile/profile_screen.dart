@@ -1,8 +1,9 @@
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../router.dart';
 import 'profile.dart';
 
 /// «أكمل بياناتك» (CU §5.3), after a new account's first sign-in; then the
@@ -77,7 +78,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     ref.listen(profileSaveProvider, (previous, next) {
-      if (next is ProfileSaved) context.go(widget.from);
+      if (next is! ProfileSaved) return;
+      widget.editing
+          ? context.go(widget.from)
+          : returnTo(GoRouter.of(context), widget.from);
     });
     final state = ref.watch(profileSaveProvider);
     final problems = state is ProfileEditing

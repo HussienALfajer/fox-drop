@@ -37,10 +37,7 @@ class _Harness {
       refreshRetryWindow: const Duration(milliseconds: 60),
       refreshRetryPause: const Duration(milliseconds: 25),
     );
-    container = ProviderContainer(
-      overrides: [scope.store.overrideWithValue(store)],
-      retry: (retryCount, error) => null,
-    );
+    container = appContainer(overrides: [scope.store.overrideWithValue(store)]);
     app = server.client();
     app.dio.interceptors.add(
       AuthInterceptor(() => container.read(scope.session.notifier), app.dio),

@@ -8,7 +8,7 @@ import 'package:captain/src/work/order_view.dart';
 import 'package:captain/src/work/work.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -192,6 +192,9 @@ void main() {
     );
     await app.pump(tester);
     await app.live(tester);
+    // The ring starts and stops at a second's check.
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.ringer.ringing, isTrue);
 
     // Accept: the order becomes the active one, step 1.
     app.server.on('/v1/captain/offers/$offerId/accept', [
@@ -206,6 +209,7 @@ void main() {
     final accept = app.server.to('/v1/captain/offers/$offerId/accept').single;
     expect(accept.headers['Idempotency-Key'], isNotEmpty);
     expect(find.text('عرض جديد'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
     expect(app.ringer.ringing, isFalse);
     expect(find.text('الخطوة 1 من 4: إلى المطعم'), findsOneWidget);
     expect(find.text('الطلب #10423 · الأصناف: 2'), findsOneWidget);

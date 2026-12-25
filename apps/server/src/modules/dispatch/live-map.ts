@@ -89,15 +89,19 @@ export class LiveMap {
       this.merchants.listRows(cityId),
       this.assignments.active(cityId),
     ]);
-    const states = await Promise.all(
-      rows.map(async (row) =>
-        row.location === null || row.accountStatus === 'draft' || row.accountStatus === 'terminated'
-          ? null
-          : this.restaurantState(row.id, now),
-      ),
+    const states = await this.restaurantStates(
+      rows
+        .filter(
+          (row) =>
+            row.location !== null &&
+            row.accountStatus !== 'draft' &&
+            row.accountStatus !== 'terminated',
+        )
+        .map((row) => row.id),
+      now,
     );
-    const restaurants = rows.flatMap((row, index): MapRestaurant[] => {
-      const state = states[index];
+    const restaurants = rows.flatMap((row): MapRestaurant[] => {
+      const state = states.get(row.id);
       return state && row.location
         ? [{ id: row.id, name: row.nameAr, location: row.location, state }]
         : [];
@@ -149,19 +153,27 @@ export class LiveMap {
     }));
   }
 
-  // The restaurant's colour now; null (left out) when its state cannot be
-  // read, so one restaurant never hides the map.
-  private async restaurantState(
-    restaurantId: string,
+  // The restaurants' colours now, read together; none when the states cannot
+  // be read, so the captains and the orders stay on the map.
+  private async restaurantStates(
+    restaurantIds: string[],
     now: Date,
-  ): Promise<MapRestaurantState | null> {
+  ): Promise<Map<string, MapRestaurantState>> {
     try {
-      const { state } = (await this.merchants.storefrontState(restaurantId, now)).state;
-      if (state === 'draft' || state === 'terminated') return null;
-      return state;
+      const states = await this.merchants.storefrontStates(restaurantIds, now);
+      return new Map(
+        [...states].flatMap(
+          ([
+            id,
+            {
+              state: { state },
+            },
+          ]) => (state === 'draft' || state === 'terminated' ? [] : [[id, state] as const]),
+        ),
+      );
     } catch (error) {
-      this.logger.warn({ err: error, restaurantId }, 'a map restaurant was left out');
-      return null;
+      this.logger.warn({ err: error }, 'the map restaurants were left out');
+      return new Map();
     }
   }
 

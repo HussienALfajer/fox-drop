@@ -1,7 +1,7 @@
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/orders/order_screen.dart';
 import 'package:customer/src/router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -98,12 +98,19 @@ void main() {
     expect(find.text('لا توجد إشعارات'), findsOneWidget);
   });
 
-  // Until the sign-in screen is built, a guest stays home.
-  testWidgets('a guest is sent home', (tester) async {
-    final app = TestApp();
+  testWidgets('a guest signs in, then sees them', (tester) async {
+    final app = TestApp()..signInAnswers();
+    app.server.on('/v1/customer/notifications', [
+      const FakeAnswer(200, {'notifications': <Object>[]}),
+    ]);
     await app.pump(tester);
     app.container.read(routerProvider).go('/notifications');
     await tester.pumpAndSettle();
-    expect(_location(app), '/');
+    expect(find.text('سجّل الدخول لترى إشعاراتك'), findsOneWidget);
+    expect(app.server.to('/v1/customer/notifications'), isEmpty);
+    await app.signIn(tester);
+    await app.leaveSignIn(tester);
+    expect(_location(app), '/notifications');
+    expect(find.text('لا توجد إشعارات'), findsOneWidget);
   });
 }

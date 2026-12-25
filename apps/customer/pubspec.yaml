@@ -19,6 +19,7 @@ dependencies:
   core_realtime: any
   core_storage: any
   core_time: any
+  core_ui: any
   dio: 5.11.1
   flutter:
     sdk: flutter
@@ -27,13 +28,22 @@ dependencies:
   geolocator: 14.0.2
   go_router: 18.1.3
   image_picker: 1.2.4
+  material_ui: 1.11.1
+  vector_graphics: 1.3.2
 
 dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+  vector_graphics_compiler: 1.3.10
 
 flutter:
   # Android's development flavor for `flutter run` (architecture §11.4).
   default-flavor: development
   uses-material-design: true
+  assets:
+    # The fox's layers (node scripts/fox-layers.mjs), compiled when the app is
+    # built, so the phone reads no XML.
+    - path: assets/fox/
+      transformers:
+        - package: vector_graphics_compiler

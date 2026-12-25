@@ -33,9 +33,9 @@ class ThisDevice {
 class ThisDeviceNotifier extends AsyncNotifier<ThisDevice?> {
   @override
   Future<ThisDevice?> build() async {
-    // A report that failed (offline at start) is sent again once the
-    // restaurant's channel is back, so the server never keeps an old version
-    // that would count this device out (RA §4.2, §4.6).
+    // A report that failed (offline at start) is sent again, at the latest
+    // once the restaurant's channel is back, so the server never keeps an old
+    // version that would count this device out (RA §4.2, §4.6).
     ref.listen(boardProvider, (previous, next) {
       final live = next.value?.live == true;
       final wasLive = previous?.value?.live == true;
@@ -43,7 +43,7 @@ class ThisDeviceNotifier extends AsyncNotifier<ThisDevice?> {
     });
     final session = await ref.watch(merchantSessionProvider.future);
     if (session == null || !session.deviceNamed) return null;
-    return _report(null);
+    return ref.readAgainOnFailure(() => _report(null));
   }
 
   Future<ThisDevice> _report(bool? ringing) async {
@@ -108,6 +108,9 @@ final ringsHereProvider = Provider<bool>(
 /// device, and stops at sign-out (so a reboot starts it only for a
 /// signed-in device). Watched by `MerchantApp`.
 final receivingProvider = Provider<void>((ref) {
+  // Every start reports the device, and a failed report is sent again: with
+  // nothing listening, the first ring would be its first read.
+  ref.listen(thisDeviceProvider, (previous, next) {});
   final alerts = ref.watch(alertsProvider);
   ref.listen(merchantAuth.session, (previous, next) {
     final session = next.value;

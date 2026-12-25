@@ -1,7 +1,8 @@
 /* AP §9.10.3: a desk receipt prints on an 80 mm thermal roll or on A4.
    Only the paper and what prints are set here; the receipt's look waits
    for the design (owner decision 2026-11-12). */
-/* The roll's length is the printer driver's: only the width is set. */
+/* No `size`: CSS takes no width without a length, and the roll's length is
+   the printer driver's. 72 mm is what an 80 mm roll leaves between margins. */
 @page thermal {
   margin: 4mm;
 }
@@ -21,22 +22,30 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  /* The receipt stays in the flow: Chromium ignores `page` on a positioned
+     box and prints on the browser's own paper. What is neither the receipt
+     nor around it takes no room, so it adds no blank page. */
+  body:has(.receipt) {
+    margin: 0;
   }
 
-  .receipt,
-  .receipt * {
-    visibility: visible;
-  }
-
-  .receipt {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
+  body:has(.receipt) :not(.receipt, .receipt *, :has(.receipt)) {
+    display: none;
   }
 
   .no-print {
     display: none;
+  }
+
+  /* The four columns of a captain's receipt are wider than the roll at the
+     normal size, and what passes its edge is cut: a remaining 45.00 printed
+     as 5.00. */
+  .paper-thermal table {
+    font-size: 11px;
+  }
+
+  /* An entry never splits between two pages. */
+  .receipt tr {
+    break-inside: avoid;
   }
 }

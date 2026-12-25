@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_platform/core_platform.dart';
 import 'package:core_realtime/core_realtime.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

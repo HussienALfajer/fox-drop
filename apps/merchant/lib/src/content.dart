@@ -1,17 +1,20 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api.dart';
 
 /// RA Appendix C, AP Appendix B: the restaurant app's reason lists of
 /// Content and its FAQ (`GET /v1/merchant/content`, RA §15). Read once and
-/// kept; a failed read is read again when a list is next needed
-/// (`ref.invalidate` on this provider), and the screens fall back to the
-/// built-in labels.
+/// kept; a failed read is read again after 30 seconds and when a list is next
+/// needed (`ref.invalidate` on this provider), and the screens fall back to
+/// the built-in labels.
 final merchantContentProvider = FutureProvider<MerchantContentDtoOutput>(
-  (ref) async =>
-      (await ref.watch(coreApiProvider).getMerchantApi().merchantContentGet())
-          .data!,
+  (ref) => ref.readAgainOnFailure(
+    () async =>
+        (await ref.watch(coreApiProvider).getMerchantApi().merchantContentGet())
+            .data!,
+  ),
 );
 
 /// The active rejection reasons (the closed list `merchant_rejection`),

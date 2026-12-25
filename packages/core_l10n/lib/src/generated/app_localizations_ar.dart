@@ -78,19 +78,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get phoneValid => 'الرقم صحيح';
-
-  @override
-  String get phoneClear => 'مسح الرقم';
-
-  @override
   String get countrySheetTitle => 'اختر الدولة';
 
   @override
   String get countrySheetClose => 'إغلاق';
-
-  @override
-  String get countrySearchClear => 'مسح';
 
   @override
   String get countrySearch => 'ابحث باسم الدولة أو رمزها';
@@ -99,13 +90,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get countryPinned => 'الأكثر استعمالاً';
 
   @override
-  String get countryLastUsed => 'آخر ما استعملته';
-
-  @override
   String get countryAll => 'كل الدول';
 
   @override
-  String get countryNone => 'لا دولة بهذا الاسم أو الرمز';
+  String get countryNone =>
+      'لا دولة بهذا الاسم أو الرمز. جرّب جزءاً من اسمها بالعربية أو الإنجليزية، أو رمز الاتصال مثل 963.';
 
   @override
   String get signInSendCode => 'إرسال الرمز';
@@ -124,10 +113,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInCodeLabel => 'الرمز';
 
   @override
-  String get signInConfirm => 'تأكيد';
-
-  @override
-  String get signInPasteCode => 'لصق الرمز';
+  String signInPasteCode(String code) {
+    return 'لصق الرمز $code';
+  }
 
   @override
   String get signInResend => 'إعادة الإرسال';
@@ -151,23 +139,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String customerCheckoutStepOf(int current, int total, String name) {
-    return 'الخطوة $current من $total: $name';
-  }
-
-  @override
   String get signInEditPhone => 'تعديل الرقم';
 
   @override
   String get signInNotOnWhatsapp => 'هذا الرقم غير مسجّل على واتساب';
 
   @override
+  String get signInWriteAnotherNumber =>
+      'هذا الرقم غير مسجّل على واتساب، اكتب رقماً آخر';
+
+  @override
   String get signInDailyLimit =>
       'تجاوزت عدد المحاولات المسموح، حاول غداً أو تواصل مع الدعم';
 
   @override
+  String get signInAbroadLimit =>
+      'بلغنا حدّ الرموز اليومي للأرقام خارج سوريا وتركيا. حاول غداً، أو استعمل رقماً سورياً أو تركياً.';
+
+  @override
   String signInTryLater(int minutes) {
-    return 'طلبات كثيرة، حاول بعد $minutes دقيقة';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'طلبات كثيرة، حاول بعد $minutes دقيقة',
+      few: 'طلبات كثيرة، حاول بعد $minutes دقائق',
+      two: 'طلبات كثيرة، حاول بعد دقيقتين',
+      one: 'طلبات كثيرة، حاول بعد دقيقة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -203,22 +202,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInError => 'تعذّر الاتصال بالخادم، حاول مرة أخرى';
 
   @override
-  String get signInPhoneIntro =>
-      'أدخل رقم جوالك عليه واتساب، وسنرسل لك رمز الدخول';
+  String get signInCheckFailed =>
+      'تعذّر التحقق الآن بسبب عطل عندنا، وليس في رمزك. حاول مرة أخرى.';
+
+  @override
+  String get signInRetryCheck => 'إعادة المحاولة';
+
+  @override
+  String get signInPhoneHint => 'سنرسل لك رمزاً على واتساب';
+
+  @override
+  String get signInSending => 'جارٍ الإرسال';
+
+  @override
+  String get signInClose => 'إغلاق';
 
   @override
   String get signInAttemptsUsed =>
       'استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً';
 
   @override
+  String signInAttemptsUsedAnd(String reason) {
+    return 'استنفدت محاولات هذا الرمز. $reason';
+  }
+
+  @override
   String get signInAppCheckFailed =>
       'تعذّر التحقق من هذا التطبيق. حدّثه من المتجر وحاول مرة أخرى، أو تواصل مع الدعم.';
-
-  @override
-  String get signInStatusSent => 'أُرسل';
-
-  @override
-  String get signInStatusDelivered => 'وصل إلى واتساب';
 
   @override
   String get signInStatusChecking => 'جارٍ التحقق…';
@@ -384,8 +394,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل الدخول لتحفظ عناوينك وأكوادك ومفضلتك';
 
   @override
-  String get customerSignInReasonCheckout =>
-      'طلبك جاهز، بقي تأكيد رقمك وبياناتك';
+  String get customerSignInReasonCheckout => 'أكّد رقمك وبياناتك ليكتمل طلبك';
 
   @override
   String get customerSignInReturnCheckout => 'سنعيدك إلى طلبك فوراً';
@@ -394,60 +403,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerSignInReturnBack => 'سنعيدك إلى حيث كنت';
 
   @override
-  String customerSignInItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count صنفاً',
-      few: '$count أصناف',
-      two: 'صنفان',
-      one: 'صنف واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get customerSignInPhoneVerified => 'تم التحقق من رقمك';
 
   @override
   String get customerSignInNextDetails => 'بقيت بياناتك، ثم نعيدك إلى طلبك';
 
   @override
-  String get customerCheckoutStepPhone => 'رقمك';
-
-  @override
-  String get customerCheckoutStepDetails => 'بياناتك';
-
-  @override
-  String get customerCheckoutStepOrder => 'الطلب';
-
-  @override
-  String get customerSignInReasonOrdersLine =>
-      'تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة';
-
-  @override
-  String get customerSignInReasonAccountLine =>
-      'حساب واحد يحفظ كل شيء، على أي هاتف';
+  String get customerSignInNextDetailsBack =>
+      'بقيت بياناتك، ثم نعيدك إلى حيث كنت';
 
   @override
   String get customerSignInReasonAddresses => 'سجّل الدخول لتحفظ عناوينك';
 
   @override
-  String get customerSignInReasonAddressesLine =>
-      'اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة';
-
-  @override
   String get customerSignInReasonCodes => 'سجّل الدخول لترى أكوادك';
 
   @override
-  String get customerSignInReasonCodesLine => 'خصوماتك وعروضك في مكان واحد';
-
-  @override
   String get customerSignInReasonNotifications => 'سجّل الدخول لترى إشعاراتك';
-
-  @override
-  String get customerSignInReasonNotificationsLine =>
-      'حالة طلبك وعروضك، أولاً بأول';
 
   @override
   String customerSignInReasonFavourite(String restaurant) {
@@ -455,25 +427,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get customerSignInReasonFavouriteLine =>
-      'تجده في «المفضلة» متى عدت إليه';
-
-  @override
   String customerSignInReasonBannerCode(String code) {
     return 'سجّل الدخول لتستخدم الكود $code';
   }
 
   @override
-  String get customerSignInReasonBannerCodeLine =>
-      'يُحفظ في «أكوادي» ويُطبّق عند الدفع';
-
-  @override
   String get customerSignInReasonPriceReport =>
       'سجّل الدخول لتبلغ عن سعر مختلف';
-
-  @override
-  String get customerSignInReasonPriceReportLine =>
-      'نراجع البلاغ مع المطعم ونصحح السعر';
 
   @override
   String get customerSave => 'حفظ';
@@ -2341,6 +2301,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsFailed => 'تعذّر الاتصال بالخادم، حاول مرة أخرى';
+
+  @override
+  String get customerDetailsMissing => 'أكمل بياناتك لتتمكن من الطلب';
+
+  @override
+  String get customerDetailsComplete => 'إكمال البيانات';
 
   @override
   String get customerTermsPending => 'وافق على الشروط الجديدة لتتمكن من الطلب';

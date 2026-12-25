@@ -20,6 +20,7 @@ import {
 import { LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { ADMIN_HISTORY_EXPORT_MAX, OrderHistoryService } from './order-history.js';
 
 // AP §9.5 «سجل الطلبات» (slice 2.40): every order of the city by the filters,
@@ -155,12 +156,7 @@ async function signIn(party: 'customer' | 'merchant', phone: string) {
   expect(answer.statusCode).toBe(200);
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
   if (party === 'customer') {
-    await app.inject({
-      method: 'POST',
-      url: '/v1/customer/terms/accept',
-      headers,
-      payload: { version: 1 },
-    });
+    await completeDetails(app, headers);
   } else {
     await app.inject({
       method: 'PUT',

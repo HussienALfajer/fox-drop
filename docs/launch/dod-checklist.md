@@ -2,7 +2,7 @@
 
 Every item of the four V1 definitions of done (AP §14, RA §22, CA §19, CU §19), what proves it, and its state. Audited on 2026-11-21 from `main` at `9efb0adf`: the test titles first, then the bodies of every test the title search left as a gap (nothing was run for this audit; `pnpm verify` runs every test cited here). Update a row when its gap closes, and mark it «shown on staging» when the staging rehearsal (L.10) shows it.
 
-Rechecked on 2026-11-27 (repository inventory): every test file cited exists and every cited title matches its test, after four rows were brought up to date below. The apps' sign-in screen was deleted on 2026-11-27, so CU-1 is a gap again until that screen returns. The restaurant app's staff screen was deleted with it; owners still add and remove cashiers in the portal's «الموظفون» (2.45c), so RA-25 stays covered.
+Rechecked on 2026-11-27 (repository inventory): every test file cited exists and every cited title matches its test, after four rows were brought up to date below. The apps' sign-in screen was deleted on 2026-11-27; the customer's returned with D.16c, which closed CU-1. The restaurant app's staff screen was deleted with it; owners still add and remove cashiers in the portal's «الموظفون» (2.45c), so RA-25 stays covered.
 
 ## How to read it
 
@@ -18,8 +18,8 @@ Rechecked on 2026-11-27 (repository inventory): every test file cited exists and
 | AP    | 56   | 54      | 2         | 0           | 0          |
 | RA    | 36   | 34      | 2         | 0           | 0          |
 | CA    | 32   | 30      | 2         | 0           | 0          |
-| CU    | 28   | 25      | 2         | 1           | 0          |
-| Total | 152  | 143     | 8         | 1           | 0          |
+| CU    | 28   | 26      | 2         | 0           | 0          |
+| Total | 152  | 144     | 8         | 0           | 0          |
 
 A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-11, CA-18).
 
@@ -27,9 +27,7 @@ A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-
 
 ### Not built (build)
 
-L.1c (`feat/dod-offline-browsing`) built CU-28's cached browsing offline and the address save's `Idempotency-Key`. Since 2026-11-27:
-
-- **CU-1:** the sign-in at «تأكيد الطلب»; it returns with the sign-in screen, the first customer screen (`docs/roadmap.md`, Phase 0).
+L.1c (`feat/dod-offline-browsing`) built CU-28's cached browsing offline and the address save's `Idempotency-Key`, and D.16c the sign-in at «تأكيد الطلب» (CU-1). None is left.
 
 ### Built, test missing (test)
 
@@ -184,8 +182,8 @@ Shown on the Android phone and the iPhone.
 
 Shown on the Android phone and the iPhone.
 
-- **CU-1** (gap: build, since 2026-11-27): Guest browsing to the quote; sign-in at «تأكيد الطلب»; cart and address survive. The sign-in screen was deleted on 2026-11-27, so a guest's «تأكيد الطلب» stays: `customer/test/checkout_test.dart` › "a guest at «تأكيد الطلب» stays and orders nothing". Its two sign-in tests return with the screen.
-- **CU-2** (demo only): Syrian and Turkish numbers, 6-digit WhatsApp code, no-WhatsApp message, limits. `server/identity/app-sign-in.test.ts` › "is 6 digits, …", › "waits otp.resend_after_sec between two codes to one number"; `server/identity/otp-sender.test.ts` › "sends nothing to a number without WhatsApp, …". Owner, both phones: a real WhatsApp code.
+- **CU-1** (covered): Guest browsing to the quote; sign-in at «تأكيد الطلب»; cart and address survive. `customer/test/checkout_test.dart` › "a guest at «تأكيد الطلب» signs in, returns, then orders"; `customer/test/sign_in_screen_test.dart` › "who leads here" (every other place that asks).
+- **CU-2** (demo only): Syrian and Turkish numbers, 6-digit WhatsApp code, no-WhatsApp message, limits. `customer/test/sign_in_screen_test.dart` (every reading, refusal and limit); `server/identity/app-sign-in.test.ts` › "is 6 digits, …", › "waits otp.resend_after_sec between two codes to one number"; `server/identity/otp-sender.test.ts` › "sends nothing to a number without WhatsApp, …". Owner, both phones: a real WhatsApp code.
 - **CU-3** (covered): First name, gender, terms; birthday skippable; restaurants and captains never see them. `server/customers/customers.test.ts` › "are empty until completed, need the terms once, then change", › "refuse a birthday that is not past"; `server/ordering/place-order.test.ts` › "answers the restaurant's board, …" (its customer is exactly the first name and neighbourhood); `server/ordering/captain-customer-privacy.test.ts` › "leaves them out of the active order, the history, the ratings and the order events".
 - **CU-4** (covered): Zone check, «قريباً في منطقتك» with the vote, no-coverage message. `server/customers/customers.test.ts` › "tells the three cases apart", › "records one vote per device within 500 m, …"; `customer/test/location_test.dart` › "outside every zone, the customer votes for the area".
 - **CU-5** (covered): Address rules of §7.3. `server/customers/customers.test.ts` › "keep up to 10 and refuse another customer's", › "refuse moving a pin outside the zones on edit, …"; `customer/test/addresses_test.dart` › "at 10 addresses no more can be added"; `server/customers/customers.test.ts` › "refuse another number without a recipient, «آخر» without its name, and a pin outside the zones", › "refuse an address without its «بالقرب من», on adding and on editing".

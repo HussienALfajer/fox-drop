@@ -14,6 +14,7 @@ enum ProblemAction {
   addItems,
   changeAddress,
   retry,
+  completeDetails,
   showTerms,
 
   /// «إزالة» on a refused code (CU §10.4): the order goes without it.
@@ -114,6 +115,13 @@ List<ProblemView> problemViews(
           ProblemView(
             problem.message ?? l10n.customerCannotOrderNow,
             ProblemAction.none,
+          ),
+        );
+      case ProblemCode.detailsMissing:
+        views.add(
+          ProblemView(
+            l10n.customerDetailsMissing,
+            ProblemAction.completeDetails,
           ),
         );
       case ProblemCode.termsPending:

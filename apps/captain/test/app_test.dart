@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:captain/src/api.dart';
 import 'package:captain/src/auth.dart';
 import 'package:captain/src/joining/welcome_screen.dart';
@@ -5,7 +7,7 @@ import 'package:captain/src/router.dart';
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,6 +58,17 @@ void main() {
     await app.settle(tester);
 
     expect(find.text('الصفحة غير موجودة'), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('Material’s own labels are Arabic (AP §4.7)', (tester) async {
+    final app = TestApp();
+    app.work(availability: [availabilityJson()]);
+    await app.pump(tester);
+    unawaited(app.container.read(routerProvider).push('/faq'));
+    await app.settle(tester);
+
+    expect(find.byTooltip('رجوع'), findsOneWidget);
     await app.done(tester);
   });
 
