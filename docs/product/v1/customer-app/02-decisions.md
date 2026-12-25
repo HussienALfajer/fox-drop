@@ -98,6 +98,6 @@ Decided while the screens were being designed, kept in `docs/backlog.md` until 2
 
 **A rule this spec adds to them** (the owner may change it):
 
-| ID  | Rule                                                                         | Why                                         |
-| --- | ---------------------------------------------------------------------------- | ------------------------------------------- |
-| Q27 | The maximum order is compared with the items value before discounts (§10.2). | The minimum order is compared the same way. |
+| ID  | Rule                                                                                                                          | Why                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Q27 | The maximum order is compared with the items value before discounts, and is not re-checked after the order is placed (§10.2). | The minimum order works the same way. |

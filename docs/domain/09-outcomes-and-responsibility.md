@@ -29,9 +29,15 @@ Every order that ends after pickup gets an outcome. Every outcome except `normal
 
 **After an edit after pickup (owner decision 2026-11-10: nobody pays twice).** The outcome books from the pickup payment and counts the entries the edits after pickup already posted (AP §9.3.3). With the restaurant responsible, it returns the pickup payment less what those edits already debited it, and the commission reversals of those edits are undone, so the restaurant still ends with nothing from the order. With another party responsible, the commission is posted on the pickup's items value as at a delivery, and the loss amount is the merchant net of the items still in the order less the amount collected, since the removed items' cost was already borne by their edit's party.
 
-**«وهمي» on a customer with earlier orders (AP D33).** The outcome goes to OWN for approval.
+**«وهمي» on a customer with earlier orders (AP D33).** "Earlier orders" means at least one delivered order. The outcome goes to OWN for approval:
 
-**An amount to collect (owner decisions 2026-11-10).** Only a delivered outcome (`free`, or `damaged` delivered) may keep an amount for the customer to pay, below the order total; the order then waits «بانتظار تسجيل التحصيل» in its status until the captain or operations record the payment (K9). The outcome is posted from that payment as if the whole amount was collected: a gap within rounding goes to `platform.fx_rounding`, and a larger gap is a collection shortfall «نقص في التحصيل» on the order, which operations resolve by its own flow (§8.6), so the outcome's responsible party never bears it twice. Rule 3's "amount collected" is that amount; what is collected beyond the merchant net is delivery revenue.
+- **At once:** the order ends as `failed`, the captain is reimbursed and paid, and the commission is posted, as rules 1, 2 and 4 say.
+- **On approval:** the customer's side of rule 5 applies: the dues, the block and the strike, with the loss of trust (§8.8). The customer is told then.
+- **Until OWN decides**, the loss stays open on the order. If OWN refuses, they choose another outcome or responsible party.
+
+A customer without a delivered order gets all of it at once, without approval.
+
+**An amount to collect (owner decisions 2026-11-10).** Only a delivered outcome (`free`, or `damaged` delivered) may keep an amount for the customer to pay, below the order total; the order then waits «بانتظار تسجيل التحصيل» in its status until the captain or operations record the payment (K9). The outcome is posted from that payment as if the whole amount was collected: a gap within rounding goes to `platform.fx_rounding`, and a larger gap is a collection shortfall «نقص في التحصيل» on the order, which operations or finance resolve by its own flow (§8.6), so the outcome's responsible party never bears it twice. Rule 3's "amount collected" is that amount; what is collected beyond the merchant net is delivery revenue.
 
 **Preview:** the outcome dialog MUST list each entry that will be posted, with its amount, account and party, before the user confirms. For example: «سيُعاد للكابتن 400 ₺ (عهدة) ويُقيَّد له أجر 35 ₺ (مستحقات). تُسجَّل عمولة 60 ₺ على المطعم. سيُحظر الزبون حتى دفع 380 ₺.»
 
@@ -46,4 +52,4 @@ Every order that ends after pickup gets an outcome. Every outcome except `normal
 - If the customer is responsible, the late-cancel strike applies.
 - If no food was prepared, there is no money effect on the restaurant.
 - **The pickup payment:** the office always repays the captain for a cancelled pickup (captain-app spec C22). What the restaurant did not return is posted as §8.1 says, so the captain's custody goes negative and the desk reimburses it.
-- **Captain:** if a captain was assigned and had already arrived at the restaurant, OPS MAY tick «تعويض الكابتن» (compensate the captain). This posts `earn.order_pay` equal to the order's base pay, booked to `platform.operating_cost`. There is no automatic pay otherwise.
+- **Captain:** if a captain was assigned and had already arrived at the restaurant, the server posts `earn.order_pay` equal to the order's base pay, booked to `platform.operating_cost`, unless the captain is the responsible party (captain-app spec C32). There is no pay for a cancellation before the arrival.

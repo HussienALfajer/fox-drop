@@ -8,7 +8,7 @@
 3. **After 15 minutes and three pings:** the button «الزبون لا يستجيب» appears. Pressing it tells OPS (AP §9.1.3, «زبون لا يرد») and shows «العمليات تراجع الطلب — انتظر تعليماتهم».
 4. **OPS decide:**
    - «انتظر» (wait), with a message
-   - or end the order with an outcome: `fake` or `failed_other` (AP §8.9)
+   - or end the order with an outcome: `fake` or `failed_other` (AP §8.9). For a customer with earlier orders, `fake` also ends the order at once; only the customer's side waits for the owner (AP D33)
 
    The captain sees the result and the food instruction (§9.12). A captain who followed these steps is paid for the order in full (C20): «اتبعت الخطوات، فلك أجر الطلب كاملاً.» There is no waiting pay for the time at the door (C23).
 

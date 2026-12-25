@@ -38,7 +38,7 @@ Custody can be negative: for example when a platform discount code is larger tha
 
 ## 10.4 Cash limit (AP D10)
 
-- Each captain has a limit set by finance. The app shows it on the custody screen and as a bar on the home screen.
+- Each captain has a limit set by finance. The app shows it on the custody screen and as a bar on the home screen. It counts the net of all currencies at today's rate (C31, AP §8.5.3).
 - At `captain.custody_warn_pct` (80%), an amber banner and a push: «اقتربت من حد العهدة. سلّم النقد قريباً.»
 - At 100%, the captain gets no new offers until they hand in (§7.1). A current order always continues.
 

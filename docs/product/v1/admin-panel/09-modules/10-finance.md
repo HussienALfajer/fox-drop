@@ -58,7 +58,7 @@ The cash desk is used at the office counter. Every transaction gets a numbered r
 3. **«تسوية المطاعم»** (restaurant settlement, Saturdays):
    - Lists every restaurant with a non-zero account balance: the week's commission, restaurant-funded discounts, exceptions and the total due. Overdue restaurants are shown first.
    - Opening a restaurant shows its weekly statement (§8.7), entry by entry.
-   - Record the settlement: the amount collected from the restaurant per currency (or paid to it, if the balance is positive), the method («في المكتب» or «زيارة ميدانية» plus the staff member), and the receipt.
+   - Record the settlement: the amount collected from the restaurant per currency (or paid to it, if the balance is positive), converted at the statement's own rate (§8.7), the method («في المكتب» or «زيارة ميدانية» plus the staff member), and the receipt.
    - A partial payment is allowed. The rest stays on the account and counts as overdue.
    - **Field visit:**
      - If the visitor is an OWN or FIN user, they record the payment on the spot from their phone, in a field drawer session opened with a zero float. The receipt is issued and reaches the restaurant app immediately. They close the field session when they hand the cash to the office.
@@ -73,8 +73,8 @@ The cash desk is used at the office counter. Every transaction gets a numbered r
 - Every desk user opens a drawer session with an opening float counted per currency. Every transaction belongs to the open session. A user can have one office session and one field session (§9.10.3, field visit) open at a time.
 - **Close «إقفال الصندوق»:**
   - the count is blind (D30): the user enters the counted cash per currency before the system shows the expected cash, on this screen or on the session's
-  - the system then shows the expected cash and the variance per currency
-  - the user may count again once; the second count is final
+  - when the count does not match, the system says so per currency without the figure, and the user counts once more
+  - the system then shows the expected cash and the variance of the last count
   - any variance is recorded with a note
   - only the close is blind: the daily hand-in and the settlements show the expected amounts
 - A session cannot be closed while a transaction is unconfirmed.

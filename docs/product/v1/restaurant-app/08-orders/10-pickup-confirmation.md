@@ -20,7 +20,7 @@
 5. **No answer (R20):** the server confirms the pickup automatically, and the timeline records «تأكيد تلقائي» (automatic confirmation).
    - The `order.pickup_confirm_timeout_sec` (60) seconds start when the first device of the restaurant opens the request.
    - The count stops during a dispute: while a device has the wrong-amount form open, until it is sent or closed (S21).
-   - A request never waits more than `order.pickup_request_max_min` (3) minutes from when the captain sent it, opened or not, its count stopped or not.
+   - A request never waits more than `order.pickup_request_max_min` (3) minutes from when the captain sent it, opened or not. It is then confirmed even with the wrong-amount form open, and the restaurant can still dispute it (item 8).
 6. **Dispute before confirmation:**
    1. The user taps «المبلغ غير صحيح» and enters what the restaurant actually received, as currency lines prefilled with the captain's lines.
    2. The request is rejected, and the order stays in its status.

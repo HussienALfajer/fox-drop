@@ -65,6 +65,7 @@ Added on 2026-12-04 (owner): the panel had no home for its alert, dialog, banner
 | Captain hand-in      | named «توريد»: «بانتظار التوريد» · «تأكيد التوريد» · «توريد اختياري» (under the limit) · «المتوقع» · «يسلّم للمكتب {a}» · «يستلم من المكتب {b}» · «ما سُلّم فعلاً» · «مطابق.» |
 | Draft under an alert | «المسودة محفوظة: {a} مُدخلة من {b} متوقعة. لم يُسجَّل شيء.» · «العودة للتسليم»                                                                                                |
 | Blind close, step 1  | «عُدّ ما في الصندوق» · «أدخل ما تعدّه فعلاً. يظهر المتوقع بعد العدّ.» (D30)                                                                                                   |
+| Blind close, recount | «العدّ لا يطابق. عُدّ مرة ثانية.» once, without the figure (proposed; settled with its slice; D30)                                                                            |
 | Blind close, step 2  | «ناقص {a}» · «زائد {a}» · «مطابق» · «يُفتح فرق للمراجعة عند المالية ({name}).»                                                                                                |
 | Blind close, step 3  | «ما يبقى للغد» · the float kept per currency, the rest «للمالك» with a receipt · «إقفال الصندوق وطباعة إيصال التسليم للمالك»                                                  |
 | Offboarding blocked  | «لا يمكن إنهاء العمل الآن: على {captain} {lines} في عهدته.»                                                                                                                   |

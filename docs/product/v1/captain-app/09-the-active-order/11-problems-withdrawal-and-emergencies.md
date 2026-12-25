@@ -8,7 +8,7 @@
 - WhatsApp operations
 - report with a quick reason: «المطعم متأخر», «صنف ناقص», «مشكلة في مبلغ الاستلام», «العنوان خاطئ», «الزبون لا يرد», «حادث أو طارئ», «أخرى». «مشكلة في مبلغ الاستلام» opens a pickup-dispute ticket (§9.4).
 
-A report creates a ticket linked to the order, urgent while the order is active (AP §9.9.1). The captain can record a voice note instead of writing: «سجّل رسالة صوتية بدل الكتابة» (C27).
+A report creates a ticket linked to the order, urgent while the order is active (AP §9.9.1). The captain can record a voice note instead of writing: «سجّل رسالة صوتية بدل الكتابة» (C27). The app asks for the microphone at the first recording.
 
 **«لا أستطيع إكمال الطلب» (C5)** is inside «مشكلة»:
 
