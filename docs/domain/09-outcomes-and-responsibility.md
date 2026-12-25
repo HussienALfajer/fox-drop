@@ -32,8 +32,8 @@ Every order that ends after pickup gets an outcome. Every outcome except `normal
 **«وهمي» on a customer with earlier orders (AP D33).** "Earlier orders" means at least one delivered order. The outcome goes to OWN for approval:
 
 - **At once:** the order ends as `failed`, the captain is reimbursed and paid, and the commission is posted, as rules 1, 2 and 4 say.
-- **On approval:** the customer's side of rule 5 applies: the dues, the block and the strike, with the loss of trust (§8.8). The customer is told then.
-- **Until OWN decides**, the loss stays open on the order. If OWN refuses, they choose another outcome or responsible party.
+- **On approval:** the customer's side of rule 5 applies: the dues, the block and the strike, with the loss of trust (§8.8). The customer sees the failed order at once, and hears of the dues and the block only now.
+- **Until OWN decides**, the loss stays open on the order. If OWN refuses, they choose another outcome or responsible party: the server reverses the entries already posted that it does not have, then posts its own, as in "Changing an outcome" below.
 
 A customer without a delivered order gets all of it at once, without approval.
 

@@ -66,7 +66,7 @@ The proposal is always one line, and it is always within the tolerance. The capt
 
 - **Today and this week:** the earnings so far, the number of orders, and the online hours.
 - **Each order:**
-  - base pay (including the first km), distance pay, «إكمال للحد الأدنى» when the minimum pay applies, waiting pay, peak bonus
+  - base pay (including the first km), distance pay, «إكمال للحد الأدنى» when the minimum pay applies, waiting pay, peak bonus, and «تقريب» when the parts do not add up to the rounded pay (AP D34)
   - the total for that order
 - **Other entries:**
   - bonuses (`earn.bonus`), with the reason

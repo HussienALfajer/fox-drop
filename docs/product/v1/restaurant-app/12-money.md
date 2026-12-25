@@ -44,7 +44,7 @@ With a 20 restaurant-funded item discount, the captain still pays 400. The commi
 ## 12.4 Settlement and receipts
 
 - V1 has no payment inside the app; electronic payments are V5. The owner pays at the office or to a visiting FOX DROP staff member (AP §9.10.3).
-- **Payment:** in any accepted currency, converted at the statement's own rate (R26), or at the current rate when no issued statement is unpaid (S22). Partial payments are allowed, and the rest stays due.
+- **Payment:** in any accepted currency, converted at the statement's own rate (R26). An unpaid balance carried into a later statement takes that statement's rate. The payment is converted at the current rate when no issued statement is unpaid (S22). Partial payments are allowed, and the rest stays due.
 - **Receipt:** each payment gets a numbered receipt that appears in the app, with the number, amounts per currency, method («في المكتب» or «زيارة ميدانية»), staff member and time.
   - When the visitor holds the OWN or FIN role, the receipt appears at once.
   - Otherwise it appears when the cash reaches the desk (AP §9.10.3).

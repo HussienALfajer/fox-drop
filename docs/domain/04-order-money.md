@@ -34,7 +34,7 @@ platform_margin     = commission + delivery_fee − platform_funded_discount
 - `custody_delta` is usually small and can be negative, for example when a platform code is larger than the delivery fee. A negative custody is reimbursed at the desk (§8.5.1).
 - The captain must carry enough cash to pay the full items value at pickup. The captain app shows the pickup payment on every offer before the captain accepts.
 - `rounding_adjustment` comes from rounding the customer total to the base currency's rounding unit (§8.6). It may be positive or negative, and the platform books it in `platform.fx_rounding` (§8.11).
-- **Rounding per order (AP D34):** `commission`, `merchant_funded_discount`, `order_pay`, `waiting_pay` and `peak_bonus` are each rounded to the base currency's rounding unit, by its rounding mode (§8.6). The formulas above use the rounded amounts, and the platform books each difference in `platform.fx_rounding`. For example, with a unit of 5 a commission of 57.35 is posted as 55.
+- **Rounding per order (AP D34):** `commission`, the restaurant-funded discount posted to the restaurant's account, `order_pay`, `waiting_pay` and `peak_bonus` are each rounded to the base currency's rounding unit, by its rounding mode (§8.6). `merchant_weekly_due`, `merchant_net` and `captain_pay` use the rounded amounts; `discount_total` and `customer_total` use the discount before this rounding, so the customer's price does not change. The platform books each difference in `platform.fx_rounding`. For example, with a unit of 5 a commission of 57.35 is posted as 55.
 - There is no tax line in V1 (§13).
 
 **Worked example** (base TRY, numbers for illustration):

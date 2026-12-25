@@ -16,7 +16,7 @@ The restaurant receives the full items value in cash at pickup, so during the we
 - **Settlement day:** `merchant.settlement_weekday` (Saturday, a business day, §4.3).
 - **Statement cutoff:** the weekly statement closes at the business-day cutoff that starts the settlement day (Saturday 06:00 by default). It covers every entry since the previous statement closed. Entries posted after the cutoff, such as orders finished on Saturday, go to next week's statement.
 - **Amount due** = the statement total + any unpaid balance from earlier statements.
-- **Settlement method:** «في المكتب» (at the office) or «زيارة ميدانية» (field visit), recording the staff member who visited. Payment can be in any accepted currency, converted at the exchange rate fixed when the latest statement was issued, whatever the day of the payment (restaurant-app spec R26). When no issued statement is unpaid, the current rate applies. Payments can be recorded on any day, and partial payments are allowed.
+- **Settlement method:** «في المكتب» (at the office) or «زيارة ميدانية» (field visit), recording the staff member who visited. Payment can be in any accepted currency, converted at the exchange rate fixed when the latest statement was issued, whatever the day of the payment (restaurant-app spec R26); a balance carried from an earlier statement takes it too (S22). When no issued statement is unpaid, the current rate applies. Payments can be recorded on any day, and partial payments are allowed.
 - **Weekly statement:** generated at the cutoff and visible in the restaurant app. It lists:
   - each order: items value received from the captain, commission, restaurant-funded discount
   - exceptions (credits and debits) with the order number and reason

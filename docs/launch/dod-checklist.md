@@ -15,11 +15,11 @@ Rechecked on 2026-11-27 (repository inventory): every test file cited exists and
 
 | Spec  | Rows | Covered | Demo only | Gap (build) | Gap (test) |
 | ----- | ---- | ------- | --------- | ----------- | ---------- |
-| AP    | 56   | 47      | 1         | 8           | 0          |
+| AP    | 56   | 48      | 1         | 7           | 0          |
 | RA    | 36   | 30      | 2         | 4           | 0          |
 | CA    | 32   | 21      | 2         | 9           | 0          |
 | CU    | 28   | 24      | 2         | 2           | 0          |
-| Total | 152  | 122     | 7         | 23          | 0          |
+| Total | 152  | 123     | 7         | 22          | 0          |
 
 A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-11, CA-18).
 
@@ -29,7 +29,7 @@ A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-
 
 L.1c (`feat/dod-offline-browsing`) built CU-28's cached browsing offline and the address save's `Idempotency-Key`, and D.16c the sign-in at «تأكيد الطلب» (CU-1).
 
-The owner's decisions of 2026-12-02 to 2026-12-09 entered the specs on 2026-12-25 and changed 22 rows, whose tests still cover the rest of each item: AP-1, AP-7, AP-8, AP-20, AP-21 (its printing still needs a demonstration), AP-22, AP-28, RA-9, RA-11b, RA-14, RA-22, CA-9, CA-11, CA-18, CA-18b, CA-20, CA-23, CA-24, CA-27, CA-28, CU-12 and CU-28. AP-6 was found open in the same check: its panel buttons were never built. Each row ends with what is not built; the work waits in [the backlog](../backlog.md), «Product and server work not yet in a slice».
+The owner's decisions of 2026-12-02 to 2026-12-09 entered the specs on 2026-12-25 and changed 21 rows, whose tests still cover the rest of each item: AP-1, AP-7, AP-8, AP-20, AP-21 (its printing still needs a demonstration), AP-22, RA-9, RA-11b, RA-14, RA-22, CA-9, CA-11, CA-18, CA-18b, CA-20, CA-23, CA-24, CA-27, CA-28, CU-12 and CU-28. AP-6 was found open in the same check: its panel buttons were never built. Each row ends with what is not built; the work waits in [the backlog](../backlog.md), «Product and server work not yet in a slice».
 
 ### Built, test missing (test)
 
@@ -72,7 +72,7 @@ To build before the staging rehearsal (L.10); they are in `docs/roadmap.md` unde
 - **AP-25** (covered): Promo codes: every §9.11.1 field, new-user rule, daily budget cap. `server/marketing/promo-discount.test.ts` › "takes a new user only, once per number and device"; `server/marketing/promo-code-uses.test.ts` › "pauses for the rest of the business day once the day's cost reaches the cap"; `admin/e2e/promo-codes.spec.ts` › "creates a code, lists it and pauses it".
 - **AP-26** (covered): Mass push to each audience, now or scheduled, audience size first. `server/marketing/mass-pushes.test.ts` › "sends now to the audience confirmed, once per key, …", › "schedules a push to those who never ordered, …"; `admin/src/mass-pushes.test.ts` › "sends now to everyone, …". Receipt on a phone shown on staging.
 - **AP-27** (covered): Preview calculators for zones, fees, pay tables; peak bonus off by default. `server/ordering/admin-delivery-fees.test.ts` › "lets the owner change the city's rule and preview it, …"; `server/ordering/admin-pay-tables.test.ts` › "publishes a table 7 days ahead, …, and previews it"; `server/captains/peak-bonus.service.test.ts` › "is off until the owner saves it (D15)", › "enables at once and pays by the restaurant zone, the largest window". AP §9.12 defines only the fee calculator (which answers with the zone, or that the restaurant does not deliver there) and the pay-table one; no separate zone calculator.
-- **AP-28** (gap, build): Every Appendix A setting editable by the right roles and audited. `server/settings/catalogue.test.ts` › "has every key of Appendix A and no other"; `server/settings/settings.controller.test.ts` › "shows OWN every setting, by group, …", › "lets OWN find a setting it edited, with the diff, …"; `admin/e2e/settings.spec.ts` › "edits a setting of each group and restores a default". Not built: the settings `order.pickup_request_max_min`, `order.max_items_value` and `captain.ambulance_phone`.
+- **AP-28** (covered): Every Appendix A setting editable by the right roles and audited. `server/settings/catalogue.test.ts` › "has every key of Appendix A and no other"; `server/settings/settings.controller.test.ts` › "shows OWN every setting, by group, …", › "lets OWN find a setting it edited, with the diff, …"; `admin/e2e/settings.spec.ts` › "edits a setting of each group and restores a default".
 - **AP-29** (covered): The audit log records every write and sensitive view and cannot be modified. `server/audit/audit.test.ts` › "records a write with its actor, context and changed fields", › "records a sensitive view without changes", › "creates the next partition, append-only like the others".
 - **AP-30** (covered): Every §9.17 report renders and exports to Excel with Arabic headers. `server/reporting/reports.test.ts` › "reads every report of the period …"; `server/reporting/report-workbook.test.ts` › "writes each table with its Arabic header and typed cells"; `admin/e2e/reports.spec.ts` › "shows a report as tables and exports it".
 - **AP-31a** (covered): Alerts «صنف نفد بعد القبول», «خلاف على مبلغ الاستلام», «مطعم مفتوح بلا جهاز استقبال», «تغيير أسعار كبير». `server/ordering/order-alerts.test.ts` › "raises «صنف نفد بعد القبول» while an item report is open (RA §8.12)", › "keeps «خلاف على مبلغ الاستلام» until the pickup, …"; `server/notifications/receiving-sweep.test.ts` › "sees the devices on the channel, alerts after 5 minutes without one and clears"; `server/merchants/merchant-menu-owner.test.ts` › "raises «تغيير أسعار كبير» past 30% either way, once per edit (AP §9.1.3)".
