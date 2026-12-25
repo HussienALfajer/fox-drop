@@ -18,6 +18,7 @@ import {
 } from '../identity/index.js';
 import { MerchantsService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 
 // CU §12.3 «طلباتي» (slice 2.28b): the customer's orders, active first and
 // then past, newest first, in pages of 20, and the detail's timeline.
@@ -149,17 +150,8 @@ async function signedIn(
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
-  // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
-    await app.inject({
-      method: 'POST',
-      url: `/v1/${party}/terms/accept`,
-      headers: { authorization: `Bearer ${answer.json().accessToken}` },
-      payload: { version: 1 },
-    });
-  }
   const headers = { authorization: `Bearer ${answer.json().accessToken}` };
+  if (party === 'customer') await completeDetails(app, headers);
   if (party === 'merchant') {
     const named = await app.inject({
       method: 'PUT',

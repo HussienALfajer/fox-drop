@@ -1,5 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/account.dart';
@@ -227,8 +227,12 @@ class OrderScreen extends ConsumerWidget {
               // RA §8.7, R7: no extension; the link calls operations.
               TextButton(
                 onPressed: () async {
-                  final contact = await ref.read(merchantAuth.contact.future);
-                  final phone = contact.phone;
+                  final String? phone;
+                  try {
+                    phone = (await ref.read(merchantAuth.contact.future)).phone;
+                  } on Object {
+                    return show(const CommandFailed());
+                  }
                   if (phone == null) return;
                   await ref.read(merchantAuth.launch)(
                     Uri(scheme: 'tel', path: phone),

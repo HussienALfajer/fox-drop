@@ -2,8 +2,6 @@
 
 > Part of the [customer app spec](README.md) (CU). A bare "§n" here means CU §n.
 
-> **Owner, 2026-12-06 (design phase 5):** the cart and the checkout become one screen, without «متابعة»; the minimum-order rule then disables «إرسال الطلب». The layout is in [`docs/design/05-direction.md`](../../../design/05-direction.md). It applies when the styled flow is built; until then the app keeps the two screens below.
-
 ## 10.1 Cart (U8, Q9)
 
 - **One restaurant:** adding an item from another restaurant asks:
@@ -89,7 +87,8 @@ From top to bottom:
 
   | Check                                                            | Source        |
   | ---------------------------------------------------------------- | ------------- |
-  | App version, maintenance, terms accepted                         | §4.2, §4.7    |
+  | App version, maintenance                                         | §4.2, §4.7    |
+  | «أكمل بياناتك» saved, terms accepted                             | §5.3, §4.7    |
   | Platform hours and emergency stop                                | §4.7          |
   | Account state and the active-order limit                         | §5.5          |
   | Point inside an active zone and inside the restaurant's coverage | §7, §8.2      |

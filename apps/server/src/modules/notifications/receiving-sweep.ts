@@ -15,6 +15,7 @@ import {
   isReceiving,
   MerchantsService,
   ReceivingDevicesService,
+  type StorefrontState,
   withoutDeviceStep,
 } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
@@ -69,15 +70,26 @@ export class ReceivingSweep {
       const alertMinutes = await this.settings.get('merchant.no_device_alert_min', {
         cityId: city.id,
       });
-      for (const row of await this.merchants.listRows(city.id)) {
-        if (row.accountStatus === 'draft' || row.accountStatus === 'terminated') continue;
+      const rows = (await this.merchants.listRows(city.id)).filter(
+        (row) => row.accountStatus !== 'draft' && row.accountStatus !== 'terminated',
+      );
+      const states = await this.states(
+        rows.map((row) => row.id),
+        now,
+      );
+      for (const row of rows) {
         seen.add(row.id);
-        await this.restaurant(row, city.id, minVersion, alertMinutes, now).catch(
-          (error: unknown) => {
-            if (unread === 0) this.logger.warn({ err: error }, 'a restaurant was not read');
-            unread += 1;
-          },
-        );
+        await this.restaurant(
+          row,
+          city.id,
+          states.get(row.id),
+          minVersion,
+          alertMinutes,
+          now,
+        ).catch((error: unknown) => {
+          if (unread === 0) this.logger.warn({ err: error }, 'a restaurant was not read');
+          unread += 1;
+        });
       }
     }
     // Once per run: Centrifugo out of reach fails every restaurant alike.
@@ -98,9 +110,22 @@ export class ReceivingSweep {
     }
   }
 
+  // The restaurants' states at the run's moment, read together as listRows
+  // read them; none when they cannot be read, so the devices on the channels
+  // are still recorded.
+  private async states(restaurantIds: string[], now: Date): Promise<Map<string, StorefrontState>> {
+    try {
+      return await this.merchants.storefrontStates(restaurantIds, now);
+    } catch (error) {
+      this.logger.warn({ err: error }, "the restaurants' states were not read");
+      return new Map();
+    }
+  }
+
   private async restaurant(
     row: { id: string; nameAr: string },
     cityId: string,
+    storefront: StorefrontState | undefined,
     minVersion: string | null,
     alertMinutes: number,
     now: Date,
@@ -118,7 +143,8 @@ export class ReceivingSweep {
     const receiving = named.filter((device) =>
       isReceiving({ ...device, role: roles.get(device.deviceId) ?? null }, minVersion, now),
     ).length;
-    const state = (await this.merchants.storefrontState(row.id, now)).state.state;
+    if (storefront === undefined) throw new Error(`the state of restaurant ${row.id} is unknown`);
+    const { state } = storefront.state;
     const step = withoutDeviceStep({
       open: state === 'open' || state === 'busy',
       receiving,

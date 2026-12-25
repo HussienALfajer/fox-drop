@@ -1,12 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CategoriesService } from '../content/index.js';
-import {
-  estimateRange,
-  GeoRefusedError,
-  GeoService,
-  type Point,
-  tripMinutes,
-} from '../geo/index.js';
+import { estimateRange, GeoService, type Point, tripMinutes } from '../geo/index.js';
 import {
   type MenuCategory,
   type MenuItem,
@@ -21,11 +15,6 @@ import { BannersService, HOME_BANNERS_MAX, HomeSectionsService } from '../market
 import { SettingsService } from '../settings/index.js';
 import { CustomersService } from './customers.service.js';
 import { matchesSearch } from './search-text.js';
-
-// The trip of the estimate is measured as the delivery fee is, by the
-// motorbike's distance (owner decision 2026-11-06 for the fee), before any
-// captain is known.
-const ESTIMATE_VEHICLE = 'motorbike';
 
 // CU §11.9: «up to 5 similar restaurants» under a rejected or unanswered order.
 const SIMILAR_LIMIT = 5;
@@ -177,12 +166,8 @@ export class BrowsingService {
     if (place === null || place.zone === null) return [];
     const names = await this.categoryNames();
     if (categoryId !== undefined && !names.has(categoryId)) return [];
-    const listed = await this.listed(place.cityId, point, now, testAccount, names);
-    return ranked(
-      categoryId === undefined
-        ? listed
-        : listed.filter(({ restaurant }) => restaurant.categoryIds.includes(categoryId)),
-    ).map(({ card }) => card);
+    const listed = await this.listed(place.cityId, point, now, testAccount, names, categoryId);
+    return ranked(listed).map(({ card }) => card);
   }
 
   // CU §9.6 (slice 2.28b): «المفضلة», the favourites among the restaurants
@@ -336,8 +321,9 @@ export class BrowsingService {
     if (place === null || place.zone === null) return { place: null, restaurants: [], items: [] };
     const names = await this.categoryNames();
     const listed = ranked(await this.listed(place.cityId, point, now, testAccount, names));
-    const menus = await Promise.all(
-      listed.map(({ restaurant }) => this.merchants.menu(restaurant.id, now)),
+    const menus = await this.merchants.menus(
+      listed.map(({ card }) => card.id),
+      now,
     );
     const restaurants = listed
       .filter(({ card }) =>
@@ -349,8 +335,8 @@ export class BrowsingService {
       )
       .map(({ card }) => card);
     const items = listed
-      .flatMap(({ card }, index) =>
-        storefrontMenu(menus[index]!.categories)
+      .flatMap(({ card }) =>
+        storefrontMenu(menus.get(card.id)!.categories)
           .flatMap((category) => category.items)
           .filter((item) => matchesSearch(query, [item.name, item.description]))
           .map((item): SearchItem => ({
@@ -366,25 +352,35 @@ export class BrowsingService {
 
   // The cards of the restaurants that cover the point, in the restaurants'
   // own order (the sort weight, AP §9.6.5), with the trip each card
-  // measured; a restaurant suspended since it was listed is left out.
+  // measured; a restaurant suspended since it was listed is left out. With a
+  // category, only its restaurants, so no other one is measured.
   private async listed(
     cityId: string,
     point: Point,
     now: Date,
     testAccount: boolean,
     names: Map<string, string>,
+    categoryId?: string,
   ): Promise<Listed[]> {
+    const covering = await this.covering(cityId, point, now, testAccount);
+    const restaurants =
+      categoryId === undefined
+        ? covering
+        : covering.filter((restaurant) => restaurant.categoryIds.includes(categoryId));
+    const listed = await this.cards(cityId, restaurants, point, now, names);
+    return listed.filter(({ card }) => rank(card.state) !== null);
+  }
+
+  // The restaurants that cover the point, in their own order.
+  private async covering(
+    cityId: string,
+    point: Point,
+    now: Date,
+    testAccount: boolean,
+  ): Promise<Restaurant[]> {
     const ids = await this.merchants.coveringRestaurants(cityId, point, testAccount);
-    const listed = await Promise.all(
-      ids.map(async (id) => {
-        const restaurant = await this.merchants.restaurant(id, now);
-        if (restaurant === null) return null;
-        return { restaurant, ...(await this.measured(restaurant, point, now, names)) };
-      }),
-    );
-    return listed.filter(
-      (entry): entry is Listed => entry !== null && rank(entry.card.state) !== null,
-    );
+    const restaurants = await this.merchants.restaurantsById(ids, now);
+    return ids.flatMap((id) => restaurants.get(id) ?? []);
   }
 
   // CU §11.9: under a rejected or unanswered order, the open restaurants that
@@ -404,26 +400,22 @@ export class BrowsingService {
     if (shared.size === 0) return [];
     const place = await this.geo.locate(point);
     if (place === null || place.zone === null) return [];
-    const ids = await this.merchants.coveringRestaurants(place.cityId, point, testAccount);
-    const restaurants = await Promise.all(
-      ids.filter((other) => other !== id).map((other) => this.merchants.restaurant(other, now)),
-    );
-    const sameCategory = restaurants.filter(
-      (restaurant): restaurant is Restaurant =>
-        restaurant?.categoryIds.some((category) => shared.has(category)) ?? false,
+    const covering = await this.covering(place.cityId, point, now, testAccount);
+    const sameCategory = covering.filter(
+      (restaurant) =>
+        restaurant.id !== id && restaurant.categoryIds.some((category) => shared.has(category)),
     );
     // The state first, so only the open ones are priced and measured.
-    const states = await Promise.all(
-      sameCategory.map((restaurant) => this.merchants.storefrontState(restaurant.id, now)),
+    const states = await this.merchants.storefrontStates(
+      sameCategory.map((restaurant) => restaurant.id),
+      now,
     );
     const open = sameCategory
-      .filter((_, index) => states[index]!.state.state === 'open')
+      .filter((restaurant) => states.get(restaurant.id)!.state.state === 'open')
       .slice(0, SIMILAR_LIMIT);
-    const cards = await Promise.all(
-      open.map((restaurant) => this.card(restaurant, point, now, names)),
-    );
+    const listed = await this.cards(place.cityId, open, point, now, names);
     // A restaurant paused since its state was read is left out.
-    return cards.filter((card) => card.state.state.state === 'open');
+    return listed.map(({ card }) => card).filter((card) => card.state.state.state === 'open');
   }
 
   // AP §9.6.6 «معاينة كما يراها الزبون» (slice 2.31): the menu exactly as the
@@ -444,13 +436,14 @@ export class BrowsingService {
     const restaurant = await this.merchants.restaurant(id, now);
     if (restaurant === null || !seenByCustomer(restaurant, testAccount)) return null;
     const names = await this.categoryNames();
-    const [card, deliversHere, rule, menu] = await Promise.all([
-      this.card(restaurant, point, now, names),
+    const [[listed], deliversHere, rule, menu] = await Promise.all([
+      this.cards(restaurant.cityId, [restaurant], point, now, names),
       this.merchants.covers(id, point),
       // The restaurant's own rule, else the city's: the one the fee uses.
       this.feeRuleOf(restaurant.cityId, id),
       this.merchants.menu(id, now),
     ]);
+    const { card } = listed!;
     if (rank(card.state) === null) return null;
     return {
       ...card,
@@ -466,54 +459,60 @@ export class BrowsingService {
     };
   }
 
-  private async card(
-    restaurant: Restaurant,
+  // The cards of restaurants of one city, in their order, with the trip's
+  // metres each measured. Everything is read for all of them at once, so the
+  // statements do not grow with the restaurants
+  // (browsing-statements.test.ts).
+  private async cards(
+    cityId: string,
+    restaurants: Restaurant[],
     point: Point,
     now: Date,
     names: Map<string, string>,
-  ): Promise<RestaurantCard> {
-    return (await this.measured(restaurant, point, now, names)).card;
-  }
-
-  // The card and the trip's metres it measured.
-  private async measured(
-    restaurant: Restaurant,
-    point: Point,
-    now: Date,
-    names: Map<string, string>,
-  ): Promise<{ card: RestaurantCard; metres: number }> {
-    const { cityId } = restaurant;
-    const [state, speedKmh, bufferMin, priced] = await Promise.all([
-      this.merchants.storefrontState(restaurant.id, now),
+  ): Promise<Listed[]> {
+    const [states, speedKmh, bufferMin, fees] = await Promise.all([
+      this.merchants.storefrontStates(
+        restaurants.map((restaurant) => restaurant.id),
+        now,
+      ),
       this.settings.get('order.eta_speed_kmh', { cityId }),
       this.settings.get('order.eta_buffer_min', { cityId }),
-      this.fee(cityId, restaurant.id, restaurant.location, point),
+      // The card shows the fee before any item (CU §8.2), so a free-delivery
+      // threshold does not apply yet. Null while the city has no fee rule in
+      // its base currency.
+      this.geo.deliveryFees(cityId, restaurants, { to: point, itemsValue: 0n }),
     ]);
-    // A distance-band fee measured the same trip already.
-    const distance =
-      priced?.distance ??
-      (await this.geo.distance(restaurant.location, point, { vehicle: ESTIMATE_VEHICLE }));
-    const card: RestaurantCard = {
-      id: restaurant.id,
-      nameAr: restaurant.nameAr,
-      nameEn: restaurant.nameEn,
-      categories: restaurant.categoryIds.flatMap((category) => {
-        const name = names.get(category);
-        return name === undefined ? [] : [{ id: category, name }];
-      }),
-      logoKey: restaurant.logoKey,
-      coverKey: restaurant.coverKey,
-      estimate: estimateRange({
-        prepMin: restaurant.defaultPrepMin,
-        busyExtraMin: state.state.state === 'open' ? state.state.busyExtraMin : null,
-        tripMin: tripMinutes(distance.metres, speedKmh),
-        bufferMin,
-      }),
-      deliveryFee: priced === null ? null : { fee: priced.fee, free: priced.free },
-      state,
-      testMode: restaurant.accountStatus === 'test',
-    };
-    return { card, metres: distance.metres };
+    return restaurants.map((restaurant, index) => {
+      const state = states.get(restaurant.id)!;
+      // The trip of the estimate is measured as the delivery fee is, by the
+      // motorbike's distance (owner decision 2026-11-06 for the fee), before
+      // any captain is known.
+      const { distance, priced } = fees[index]!;
+      const card: RestaurantCard = {
+        id: restaurant.id,
+        nameAr: restaurant.nameAr,
+        nameEn: restaurant.nameEn,
+        categories: restaurant.categoryIds.flatMap((category) => {
+          const name = names.get(category);
+          return name === undefined ? [] : [{ id: category, name }];
+        }),
+        logoKey: restaurant.logoKey,
+        coverKey: restaurant.coverKey,
+        estimate: estimateRange({
+          prepMin: restaurant.defaultPrepMin,
+          busyExtraMin: state.state.state === 'open' ? state.state.busyExtraMin : null,
+          tripMin: tripMinutes(distance.metres, speedKmh),
+          bufferMin,
+        }),
+        deliveryFee: priced && {
+          fee: { amount: priced.fee, currency: priced.currency },
+          free: priced.free || priced.fee === 0n,
+        },
+        state,
+        testMode: restaurant.accountStatus === 'test',
+      };
+      return { card, restaurant, metres: distance.metres };
+    });
   }
 
   private async feeRuleOf(cityId: string, restaurantId: string) {
@@ -521,29 +520,6 @@ export class BrowsingService {
       (await this.geo.restaurantFeeRule(cityId, restaurantId)) ??
       (await this.geo.deliveryFeeRule(cityId))
     );
-  }
-
-  // The card shows the fee before any item (CU §8.2), so a free-delivery
-  // threshold does not apply yet. Null while the city has no fee rule in its
-  // base currency.
-  private async fee(cityId: string, restaurantId: string, from: Point, to: Point) {
-    try {
-      const { fee, currency, free, distance } = await this.geo.deliveryFee(cityId, {
-        restaurantId,
-        from,
-        to,
-        itemsValue: 0n,
-      });
-      return { fee: { amount: fee, currency }, free: free || fee === 0n, distance };
-    } catch (error) {
-      if (
-        error instanceof GeoRefusedError &&
-        (error.refusal === 'no_fee_rule' || error.refusal === 'fee_not_in_base_currency')
-      ) {
-        return null;
-      }
-      throw error;
-    }
   }
 }
 

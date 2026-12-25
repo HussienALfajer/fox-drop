@@ -20,6 +20,7 @@ import type { Database } from '../../database/database.js';
 import { SettingsService } from '../settings/index.js';
 import { type AlertCode, AlertsService } from '../notifications/index.js';
 import { ADMIN_SESSION_COOKIE, AdminSessionsService } from '../identity/index.js';
+import { completeDetails } from './customer-details.fixture.js';
 import { OrderAlerts, timerId } from './order-alerts.js';
 import { OrderTimers } from './order-timers.js';
 
@@ -133,14 +134,7 @@ async function placed(): Promise<{ id: string; placedAt: string }> {
     url: '/v1/customer/auth/sign-in',
     payload: { phone, deviceId, code },
   });
-  // CU §4.7: a customer orders once the terms in force (the seeded version 1)
-  // are accepted.
-  await app.inject({
-    method: 'POST',
-    url: '/v1/customer/terms/accept',
-    headers: { authorization: `Bearer ${signIn.json().accessToken}` },
-    payload: { version: 1 },
-  });
+  await completeDetails(app, { authorization: `Bearer ${signIn.json().accessToken}` });
   const lines = [{ itemId: item, optionIds: [], quantity: 1, note: null, knownUnitPrice: '12000' }];
   const quote = await app.inject({
     method: 'POST',

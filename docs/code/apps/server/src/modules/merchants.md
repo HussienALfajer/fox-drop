@@ -138,7 +138,11 @@ Restaurants, their account status, hours, operating state, coverage, minimum ord
   busy mode is a flag on open.
   Only `open` takes orders (`takesOrders`).
   `MerchantsService.operatingState(id, now)` reads its parts, and `storefrontState(id, now)` adds what customers see (CU §9.2): a holiday close's or an operations pause's message and, while closed by the schedule, the next opening (`nextOpening` in geo's `weekly-hours.ts`);
-  active orders come from the count the ordering module registers with `countActiveOrders` (0 until it does), since this module cannot read `ordering`.
+  active orders come from the count the ordering module registers with `countActiveOrders` (many restaurants in one statement; 0 until it does), since this module cannot read `ordering`.
+- **Lists read together** (2026-12-23): `restaurantsById(ids, at)`, `storefrontStates(ids, now, db)` and `menus(ids, now, executor)` answer a map by id in the same statements for one restaurant or a hundred, unknown ids left out.
+  `restaurant`, `storefrontState` and `menu` are the same reads of one id, so there is one rule for both.
+  Their statements run one after the other, since a command passes its transaction, which has one connection.
+  `customers/browsing-statements.test.ts`, `reporting/restaurant-statements.test.ts` and `notifications/receiving-sweep.test.ts` fail when a list's statements grow with its restaurants; the last two count them with `src/database/statements.fixture.ts`.
 - **Hours (RA §10):** `weekly_schedules` are versions, never changed;
   the newest is in force, and none is closed every day.
   A period is a weekday (0 Sunday to 6 Saturday) and two times in minutes after midnight on the city's clock (`GeoService.cityTimeZone`).

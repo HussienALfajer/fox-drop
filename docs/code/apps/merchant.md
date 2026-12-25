@@ -117,7 +117,7 @@ The restaurant app «تطبيق المطعم» (Android, Windows; architecture �
 
 ## Receiving (slice 2.42; RA §4.3–4.7, §14.2–14.3; owner decisions 2026-11-20)
 
-- `lib/src/receiving/`: `receiving.dart` holds `thisDeviceProvider` (`PUT /v1/merchant/device` with the app's version at every start once the device is named, answering the ring setting and the last check; `setRinging`, an owner's; `recordCheck`), `ringsHereProvider` (true until the server says off, so a failed read never silences a device), `receivingProvider` (the service while signed in, stopped at sign-out; watched by `MerchantApp`), and the device check's pure rules (`CheckItem`, `failedReadings`, `failedItems`, the 70% alarm volume) with `deviceReadingsProvider` (read again on every resume) and `deviceCheckBannerProvider`;
+- `lib/src/receiving/`: `receiving.dart` holds `thisDeviceProvider` (`PUT /v1/merchant/device` with the app's version at every start once the device is named, answering the ring setting and the last check; `setRinging`, an owner's; `recordCheck`), `ringsHereProvider` (true until the server says off, so a failed read never silences a device), `receivingProvider` (the service while signed in, stopped at sign-out; watched by `MerchantApp`; it also listens to `thisDeviceProvider`, without which no start would send the report), and the device check's pure rules (`CheckItem`, `failedReadings`, `failedItems`, the 70% alarm volume) with `deviceReadingsProvider` (read again on every resume) and `deviceCheckBannerProvider`;
   `prompts.dart` holds `deviceCheckPromptProvider` (the check over the board at the first sign-in of each installation, `device_check_done` in the device store) and `OfflineFrame`.
 - **«هذا الجهاز»** (`/device`, every user; a cashier's `open-this-device` floating button, an owner's first row of «الإعدادات»): «الرنين على هذا الجهاز» for an owner, «جهاز الكاشير يرن دائماً.» for a cashier, and «فحص الجهاز» with the last result.
   The terms' wait leaves `/device` open (`ownerScreenWaits`).
@@ -133,6 +133,7 @@ The restaurant app «تطبيق المطعم» (Android, Windows; architecture �
   A failed version report is sent again when the channel comes back.
   A queued command whose account is no longer signed in is dropped, never sent in another's name.
 - **The offline bar** (RA §4.7) is `OfflineFrame`, over every screen from `MaterialApp.builder`; the 30-second chime is `alertStep`'s.
+  A start without the server shows it too: the board waits for `merchantSessionProvider`, which is read again every 5 seconds until it is answered (before 2026-12-23 a device started during a 60-second outage never got an order again). The chime needs a board, so it does not play then.
 - **Tests:** every test container overrides `alertsProvider` with a `FakeAlerts` (`package:core_alerts/testing.dart`), since the real one calls the platform;
   `board_screen_test.dart` drives the ring's sound and text, the ring setting, the device check and a command a restart interrupted.
 - **Not yet:** the brands' screenshots (the design). The 8-hour lock is proved on a real phone (the owner).

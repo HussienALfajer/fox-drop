@@ -122,9 +122,9 @@ describe('the maintenance return time (CU §4.7, AP §9.14)', () => {
   });
 });
 
-describe('the platform hours at the selected point (CU §4.7)', () => {
-  const at = (point: Point) => `&latitude=${point.latitude}&longitude=${point.longitude}`;
+const at = (point: Point) => `&latitude=${point.latitude}&longitude=${point.longitude}`;
 
+describe('the platform hours at the selected point (CU §4.7)', () => {
   it('are absent without a point, and while no city has a zone', async () => {
     expect((await read('customer')).json()).not.toHaveProperty('hours');
     expect((await read('customer', at(centre))).json()).not.toHaveProperty('hours');
@@ -166,6 +166,37 @@ describe('the platform hours at the selected point (CU §4.7)', () => {
       expect((await read('captain', at(centre))).json()).not.toHaveProperty('hours');
     } finally {
       await settings.reset('platform.hours', { cityId: azaz }, bySystem);
+    }
+  });
+});
+
+// Slice D.16a: the country the sign-in's phone field starts with.
+describe("the phone field's country at the selected point (CU §5.2 item 1)", () => {
+  // Away from the zone the platform hours draw above.
+  const east = { latitude: 36.5866, longitude: 37.2463 };
+
+  it("is the city's customer.phone_default_country, and absent until the city sets it", async () => {
+    await app
+      .get(GeoService)
+      .createZone(azaz, { name: 'الشرق', area: square(east), active: true }, change);
+    expect((await read('customer', at(east))).json()).not.toHaveProperty('phoneDefaultCountry');
+    for (const country of ['TR', 'SY']) {
+      await settings.update('customer.phone_default_country', { cityId: azaz }, country, bySystem);
+      expect((await read('customer', at(east))).json()).toMatchObject({
+        phoneDefaultCountry: country,
+        hours: { open: true },
+      });
+    }
+  });
+
+  it("is absent without a point and for the other apps, and the nearest city's outside every zone", async () => {
+    await settings.update('customer.phone_default_country', { cityId: azaz }, 'TR', bySystem);
+    expect((await read('customer')).json()).not.toHaveProperty('phoneDefaultCountry');
+    // As the platform hours: GeoService.locate (CU §7.1).
+    const outside = await read('customer', at({ latitude: 40, longitude: 30 }));
+    expect(outside.json()).toMatchObject({ phoneDefaultCountry: 'TR' });
+    for (const party of ['captain', 'merchant']) {
+      expect((await read(party, at(east))).json()).not.toHaveProperty('phoneDefaultCountry');
     }
   });
 });

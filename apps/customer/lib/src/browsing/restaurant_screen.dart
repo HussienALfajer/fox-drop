@@ -1,6 +1,6 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,6 +64,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
           if (page.value case final restaurant?)
             HeartButton(
               restaurantId: restaurant.id,
+              restaurantName: restaurant.nameAr,
               favourite: restaurant.favourite,
             ),
           if (cart != null)

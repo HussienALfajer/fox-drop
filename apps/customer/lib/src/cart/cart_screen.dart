@@ -1,5 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +24,8 @@ class CartScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(cartProvider).value;
     final cart = state?.cart;
-    final quote = ref.watch(quoteProvider).value;
+    final read = ref.watch(quoteProvider);
+    final quote = read.value;
     final now = ref.watch(clockProvider)();
     final belowMinimum = quote != null && !quote.minimumOrder.reached;
     return Scaffold(
@@ -46,11 +47,18 @@ class CartScreen extends ConsumerWidget {
                   _LineTile(index: index, line: line, cart: cart),
                 if (quote != null) ...[
                   for (final problem in problemViews(l10n, quote, cart, now))
-                    ProblemTile(
-                      problem: problem,
-                      enabled: !ref.watch(quoteProvider).isLoading,
-                    ),
+                    ProblemTile(problem: problem, enabled: !read.isLoading),
                   Thresholds(quote: quote),
+                ],
+                // As at checkout: without a quote the minimum and the changes
+                // are unknown.
+                if (read.hasError) ...[
+                  if (read.isLoading) const LinearProgressIndicator(),
+                  TextButton(
+                    key: const Key('cart-quote-retry'),
+                    onPressed: () => ref.invalidate(quoteProvider),
+                    child: Text(l10n.customerTryAgain),
+                  ),
                 ],
                 Padding(
                   padding: const EdgeInsetsDirectional.all(16),

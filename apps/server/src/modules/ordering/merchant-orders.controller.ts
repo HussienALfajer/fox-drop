@@ -94,7 +94,7 @@ const boardOrder = z.object({
       firstName: z
         .string()
         .nullable()
-        .describe('Null while the customer has not completed the account (CU §5.3).'),
+        .describe('Null for an order placed before the details were required (CU §5.3).'),
       neighbourhood: z.string(),
     })
     .describe('Never the phone number, the last name or the full address (RA §8.4).'),

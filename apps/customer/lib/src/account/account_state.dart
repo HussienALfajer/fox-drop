@@ -14,26 +14,27 @@ typedef Office = CustomerAccountStateDtoOutputOffice;
 /// the checked delivery point (the dues and the office are its city's) when
 /// it changes and when the banners return to the foreground. Null for a
 /// guest or without a checked point. The quote refuses ordering meanwhile,
-/// whatever this read says.
-final accountStateProvider = FutureProvider.autoDispose<AccountState?>((
-  ref,
-) async {
-  final signedIn = ref.watch(
-    customerAuth.session.select((state) => state.value is SignedIn),
-  );
-  final point = ref.watch(
-    deliveryPointProvider.select((p) => p is PointChecked ? p.point : null),
-  );
-  if (!signedIn || point == null) return null;
-  final answer = await ref
-      .watch(coreApiProvider)
-      .getCustomerApi()
-      .customerAccountStateRead(
-        latitude: '${point.latitude}',
-        longitude: '${point.longitude}',
-      );
-  return answer.data;
-});
+/// whatever this read says. No banner says that it failed, so it is read
+/// again.
+final accountStateProvider = FutureProvider.autoDispose<AccountState?>(
+  (ref) => ref.readAgainOnFailure(() async {
+    final signedIn = ref.watch(
+      customerAuth.session.select((state) => state.value is SignedIn),
+    );
+    final point = ref.watch(
+      deliveryPointProvider.select((p) => p is PointChecked ? p.point : null),
+    );
+    if (!signedIn || point == null) return null;
+    final answer = await ref
+        .watch(coreApiProvider)
+        .getCustomerApi()
+        .customerAccountStateRead(
+          latitude: '${point.latitude}',
+          longitude: '${point.longitude}',
+        );
+    return answer.data;
+  }),
+);
 
 /// The texts of the block banner (CU §5.5): for a duration, or until
 /// further notice.

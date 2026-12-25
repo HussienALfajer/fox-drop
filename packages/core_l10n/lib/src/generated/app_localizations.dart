@@ -202,18 +202,6 @@ abstract class AppLocalizations {
   /// **'الدولة: {country}، {code}. اضغط لتغييرها'**
   String phoneCountryChip(String country, String code);
 
-  /// The screen reader's name of the check mark beside a complete number (D.11 item 5).
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم صحيح'**
-  String get phoneValid;
-
-  /// The phone field's clear button (D.11 item 5).
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح الرقم'**
-  String get phoneClear;
-
   /// The title of the country list of the phone field (D.11 item 7).
   ///
   /// In ar, this message translates to:
@@ -225,12 +213,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get countrySheetClose;
-
-  /// Empties the country list's search (D.11 item 7).
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح'**
-  String get countrySearchClear;
 
   /// The country list's search field (D.11 item 7).
   ///
@@ -244,22 +226,16 @@ abstract class AppLocalizations {
   /// **'الأكثر استعمالاً'**
   String get countryPinned;
 
-  /// The country list's section of the last country used (D.11 item 7).
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر ما استعملته'**
-  String get countryLastUsed;
-
   /// The country list's section of every country, in Arabic order (D.11 item 7).
   ///
   /// In ar, this message translates to:
   /// **'كل الدول'**
   String get countryAll;
 
-  /// The country list's search found nothing (D.11 item 7).
+  /// The country list's search found nothing: it says what the search reads (D.16c).
   ///
   /// In ar, this message translates to:
-  /// **'لا دولة بهذا الاسم أو الرمز'**
+  /// **'لا دولة بهذا الاسم أو الرمز. جرّب جزءاً من اسمها بالعربية أو الإنجليزية، أو رمز الاتصال مثل 963.'**
   String get countryNone;
 
   /// Asks the server to send the code over WhatsApp.
@@ -286,17 +262,11 @@ abstract class AppLocalizations {
   /// **'الرمز'**
   String get signInCodeLabel;
 
-  /// Signs in with the code.
+  /// Types the 6-digit code found on the clipboard, on Android (CU §5.2 item 2).
   ///
   /// In ar, this message translates to:
-  /// **'تأكيد'**
-  String get signInConfirm;
-
-  /// Pastes a 6-digit code from the clipboard (CU §5.2 item 2).
-  ///
-  /// In ar, this message translates to:
-  /// **'لصق الرمز'**
-  String get signInPasteCode;
+  /// **'لصق الرمز {code}'**
+  String signInPasteCode(String code);
 
   /// Sends a new code (CU §5.2 item 2).
   ///
@@ -316,23 +286,23 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, =1{يمكنك طلب رمز جديد بعد ثانية واحدة} =2{يمكنك طلب رمز جديد بعد ثانيتين} few{يمكنك طلب رمز جديد بعد {seconds} ثوانٍ} other{يمكنك طلب رمز جديد بعد {seconds} ثانية}}'**
   String signInResendInSpoken(int seconds);
 
-  /// What the screen reader says for the checkout step line, read as one sentence (customer sign-in annotations, owner 2026-11-29).
-  ///
-  /// In ar, this message translates to:
-  /// **'الخطوة {current} من {total}: {name}'**
-  String customerCheckoutStepOf(int current, int total, String name);
-
   /// Back to the number (CU §5.2 item 2).
   ///
   /// In ar, this message translates to:
   /// **'تعديل الرقم'**
   String get signInEditPhone;
 
-  /// The number has no WhatsApp (CU §5.2, CA §4.9).
+  /// The number has no WhatsApp, where it cannot be changed, such as the account's own (CU §5.6, CA §4.9).
   ///
   /// In ar, this message translates to:
   /// **'هذا الرقم غير مسجّل على واتساب'**
   String get signInNotOnWhatsapp;
+
+  /// The number has no WhatsApp, at the sign-in's phone field (CU §5.2 item 1).
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم غير مسجّل على واتساب، اكتب رقماً آخر'**
+  String get signInWriteAnotherNumber;
 
   /// Past the daily limit of codes (CU §5.2 item 2).
   ///
@@ -340,10 +310,16 @@ abstract class AppLocalizations {
   /// **'تجاوزت عدد المحاولات المسموح، حاول غداً أو تواصل مع الدعم'**
   String get signInDailyLimit;
 
+  /// abroad_limit: the day's codes to numbers outside Syria and Turkey are used up for everyone (D.16a).
+  ///
+  /// In ar, this message translates to:
+  /// **'بلغنا حدّ الرموز اليومي للأرقام خارج سوريا وتركيا. حاول غداً، أو استعمل رقماً سورياً أو تركياً.'**
+  String get signInAbroadLimit;
+
   /// Past the hourly limit of the number or the network.
   ///
   /// In ar, this message translates to:
-  /// **'طلبات كثيرة، حاول بعد {minutes} دقيقة'**
+  /// **'{minutes, plural, =1{طلبات كثيرة، حاول بعد دقيقة واحدة} =2{طلبات كثيرة، حاول بعد دقيقتين} few{طلبات كثيرة، حاول بعد {minutes} دقائق} other{طلبات كثيرة، حاول بعد {minutes} دقيقة}}'**
   String signInTryLater(int minutes);
 
   /// A code is still open for the number.
@@ -400,11 +376,35 @@ abstract class AppLocalizations {
   /// **'تعذّر الاتصال بالخادم، حاول مرة أخرى'**
   String get signInError;
 
-  /// Under the number step's heading: says up front that the code comes over WhatsApp (customer sign-in, owner 2026-11-28).
+  /// Our server failed while it checked a typed code, which stays to be checked again (D.16c).
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رقم جوالك عليه واتساب، وسنرسل لك رمز الدخول'**
-  String get signInPhoneIntro;
+  /// **'تعذّر التحقق الآن بسبب عطل عندنا، وليس في رمزك. حاول مرة أخرى.'**
+  String get signInCheckFailed;
+
+  /// Checks the same code again after a failure that was not its own (D.16c).
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get signInRetryCheck;
+
+  /// Under the phone field: says up front that the code comes over WhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنرسل لك رمزاً على واتساب'**
+  String get signInPhoneHint;
+
+  /// What a screen reader says of the button while the code is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال'**
+  String get signInSending;
+
+  /// Leaves the sign-in, back to where the guest was.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get signInClose;
 
   /// attempts_used: five wrong tries of one code (customer sign-in, owner 2026-11-28).
   ///
@@ -412,31 +412,25 @@ abstract class AppLocalizations {
   /// **'استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً'**
   String get signInAttemptsUsed;
 
+  /// The code is closed and no new one was sent, with why (D.16c).
+  ///
+  /// In ar, this message translates to:
+  /// **'استنفدت محاولات هذا الرمز. {reason}'**
+  String signInAttemptsUsedAnd(String reason);
+
   /// app_check_failed; it can hit a genuine phone too (architecture §22 item 9), so it blames nobody (customer sign-in, owner 2026-11-28).
   ///
   /// In ar, this message translates to:
   /// **'تعذّر التحقق من هذا التطبيق. حدّثه من المتجر وحاول مرة أخرى، أو تواصل مع الدعم.'**
   String get signInAppCheckFailed;
 
-  /// The code's delivery status: sent to WhatsApp (customer sign-in; needs the server slice in the backlog).
-  ///
-  /// In ar, this message translates to:
-  /// **'أُرسل'**
-  String get signInStatusSent;
-
-  /// The code's delivery status, on WhatsApp's delivery receipt.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصل إلى واتساب'**
-  String get signInStatusDelivered;
-
-  /// The code's status after the sixth digit, while the server checks it.
+  /// Under the code after its sixth digit, while the server checks it.
   ///
   /// In ar, this message translates to:
   /// **'جارٍ التحقق…'**
   String get signInStatusChecking;
 
-  /// The code's delivery status after 15 s with no receipt.
+  /// Under the code once another can be asked for and nothing is typed (CU §5.2 item 2).
   ///
   /// In ar, this message translates to:
   /// **'لم يصل بعد؟ تأكد أن واتساب يعمل على هذا الرقم'**
@@ -718,71 +712,41 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لتحفظ عناوينك وأكوادك ومفضلتك'**
   String get customerGuestAccount;
 
-  /// The sign-in's title when checkout asked for it (owner 2026-11-29).
+  /// The sign-in's title when checkout asked for it (owner 2026-12-25).
   ///
   /// In ar, this message translates to:
-  /// **'طلبك جاهز، بقي تأكيد رقمك وبياناتك'**
+  /// **'أكّد رقمك وبياناتك ليكتمل طلبك'**
   String get customerSignInReasonCheckout;
 
-  /// The line under the checkout title.
+  /// The verified step's line when checkout asked for the sign-in.
   ///
   /// In ar, this message translates to:
   /// **'سنعيدك إلى طلبك فوراً'**
   String get customerSignInReturnCheckout;
 
-  /// The success header's line for every entry but checkout (2026-11-29).
+  /// The verified step's line for every other entry (2026-11-29).
   ///
   /// In ar, this message translates to:
   /// **'سنعيدك إلى حيث كنت'**
   String get customerSignInReturnBack;
 
-  /// The number of items on the waiting order in the sign-in.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =1{صنف واحد} =2{صنفان} few{{count} أصناف} other{{count} صنفاً}}'**
-  String customerSignInItems(int count);
-
-  /// The success of a new account, before «أكمل بياناتك».
+  /// The verified step's title (CU §5.2).
   ///
   /// In ar, this message translates to:
   /// **'تم التحقق من رقمك'**
   String get customerSignInPhoneVerified;
 
-  /// The line under customerSignInPhoneVerified.
+  /// The verified step's line for a new account from checkout: «أكمل بياناتك» comes next.
   ///
   /// In ar, this message translates to:
   /// **'بقيت بياناتك، ثم نعيدك إلى طلبك'**
   String get customerSignInNextDetails;
 
-  /// The checkout step line's second step, after customerCart.
+  /// The verified step's line for a new account from any other entry.
   ///
   /// In ar, this message translates to:
-  /// **'رقمك'**
-  String get customerCheckoutStepPhone;
-
-  /// The checkout step line's third step: «أكمل بياناتك».
-  ///
-  /// In ar, this message translates to:
-  /// **'بياناتك'**
-  String get customerCheckoutStepDetails;
-
-  /// The checkout step line's last step.
-  ///
-  /// In ar, this message translates to:
-  /// **'الطلب'**
-  String get customerCheckoutStepOrder;
-
-  /// The «طلباتي» reason's line (title customerGuestOrders).
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع طلبك لحظة بلحظة، وأعد طلب ما أحببت بلمسة'**
-  String get customerSignInReasonOrdersLine;
-
-  /// The «حسابي» reason's line (title customerGuestAccount).
-  ///
-  /// In ar, this message translates to:
-  /// **'حساب واحد يحفظ كل شيء، على أي هاتف'**
-  String get customerSignInReasonAccountLine;
+  /// **'بقيت بياناتك، ثم نعيدك إلى حيث كنت'**
+  String get customerSignInNextDetailsBack;
 
   /// The addresses reason's title.
   ///
@@ -790,23 +754,11 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لتحفظ عناوينك'**
   String get customerSignInReasonAddresses;
 
-  /// The addresses reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلب إلى البيت أو العمل دون كتابة العنوان كل مرة'**
-  String get customerSignInReasonAddressesLine;
-
   /// The «أكوادي» reason's title.
   ///
   /// In ar, this message translates to:
   /// **'سجّل الدخول لترى أكوادك'**
   String get customerSignInReasonCodes;
-
-  /// The «أكوادي» reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'خصوماتك وعروضك في مكان واحد'**
-  String get customerSignInReasonCodesLine;
 
   /// The notifications reason's title.
   ///
@@ -814,23 +766,11 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لترى إشعاراتك'**
   String get customerSignInReasonNotifications;
 
-  /// The notifications reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'حالة طلبك وعروضك، أولاً بأول'**
-  String get customerSignInReasonNotificationsLine;
-
   /// The heart's reason, with the restaurant's name.
   ///
   /// In ar, this message translates to:
   /// **'سجّل الدخول لتحفظ {restaurant} في مفضلتك'**
   String customerSignInReasonFavourite(String restaurant);
-
-  /// The heart's reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'تجده في «المفضلة» متى عدت إليه'**
-  String get customerSignInReasonFavouriteLine;
 
   /// A banner's code reason, with the code.
   ///
@@ -838,23 +778,11 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لتستخدم الكود {code}'**
   String customerSignInReasonBannerCode(String code);
 
-  /// A banner's code reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُحفظ في «أكوادي» ويُطبّق عند الدفع'**
-  String get customerSignInReasonBannerCodeLine;
-
   /// The «أبلغ عن سعر مختلف» reason's title.
   ///
   /// In ar, this message translates to:
   /// **'سجّل الدخول لتبلغ عن سعر مختلف'**
   String get customerSignInReasonPriceReport;
-
-  /// The «أبلغ عن سعر مختلف» reason's line.
-  ///
-  /// In ar, this message translates to:
-  /// **'نراجع البلاغ مع المطعم ونصحح السعر'**
-  String get customerSignInReasonPriceReportLine;
 
   /// Saves a form.
   ///
@@ -3867,6 +3795,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر الاتصال بالخادم، حاول مرة أخرى'**
   String get termsFailed;
+
+  /// The checkout problem while «أكمل بياناتك» is not saved (CU §10.6, Appendix C «Details missing»).
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل بياناتك لتتمكن من الطلب'**
+  String get customerDetailsMissing;
+
+  /// Opens «أكمل بياناتك» (CU Appendix C «Details missing» action).
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال البيانات'**
+  String get customerDetailsComplete;
 
   /// The customer's banner and checkout problem while a version is pending (CU §6.2 item 5, Appendix C «Terms pending»).
   ///

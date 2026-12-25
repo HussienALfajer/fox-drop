@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
@@ -21,9 +22,9 @@ const overdueResumeGap = Duration(minutes: 1);
 
 /// `GET /v1/merchant/account/overdue` (RA §6.3 item 7, §12.6; slice 2.19f):
 /// what an owner's amber banner shows; null for a cashier, signed out, when
-/// nothing is overdue, or while the read fails (the banner waits for the
-/// next read). Read at start, on a resume at least [overdueResumeGap] after
-/// the last read, and every [overdueRefresh].
+/// nothing is overdue, or while the read fails (it is read again soon). Read
+/// at start, on a resume at least [overdueResumeGap] after the last read, and
+/// every [overdueRefresh].
 final overdueProvider = FutureProvider<Overdue?>((ref) async {
   final owner = ref.watch(
     merchantSessionProvider.select(
@@ -43,11 +44,13 @@ final overdueProvider = FutureProvider<Overdue?>((ref) async {
     timer.cancel();
     lifecycle.dispose();
   });
-  final answer = await ref
-      .read(coreApiProvider)
-      .getMerchantApi()
-      .merchantAccountOverdue();
-  return answer.data!.overdue;
+  return ref.readAgainOnFailure(() async {
+    final answer = await ref
+        .read(coreApiProvider)
+        .getMerchantApi()
+        .merchantAccountOverdue();
+    return answer.data!.overdue;
+  });
 });
 
 extension OverdueTexts on AppLocalizations {

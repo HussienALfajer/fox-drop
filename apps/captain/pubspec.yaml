@@ -21,6 +21,7 @@ dependencies:
   # The welcome tour's mark on the device (CA §5.5, slice 2.35a).
   core_storage: any
   core_time: any
+  core_ui: any
   dio: 5.11.1
   flutter:
     sdk: flutter
@@ -32,6 +33,7 @@ dependencies:
   go_router: 18.1.3
   # «إبلاغ عن مشكلة» (CA §13, slice 2.24c): the report's photo.
   image_picker: 1.2.4
+  material_ui: 1.11.1
   package_info_plus: 10.2.2
   # «مشاركة كصورة» (CA §10.7, slice 2.18c): the statement shared as an image.
   share_plus: 13.3.1

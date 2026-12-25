@@ -1,5 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content.dart';
@@ -104,7 +104,8 @@ class _OrderProblemSheetState extends ConsumerState<OrderProblemSheet> {
                   onTap: () => _report(reason),
                 ),
             ],
-            AsyncError() => [
+            // Also while it is read again by itself, so the retry stays.
+            AsyncValue(hasError: true) => [
               ListTile(
                 title: Text(l10n.merchantReportTypesFailed),
                 trailing: TextButton(

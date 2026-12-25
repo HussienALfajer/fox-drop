@@ -1,21 +1,33 @@
 import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:customer/src/account/delete_account_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Slice D.11a: used-up attempts read as an expired code until D.11's code
-// screen gives them words of their own.
+// The closure's code is refused in the sign-in's words (slice D.16c).
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
-  test('attempts_used shows the expired-code message', () {
+  for (final (error, text) in [
+    ('attempts_used', 'استنفدت محاولات هذا الرمز، اطلب رمزاً جديداً'),
+    ('code_expired', 'انتهت صلاحية الرمز، اطلب رمزاً جديداً'),
+    ('hourly_limit', 'طلبات كثيرة، حاول بعد 5 دقائق'),
+  ]) {
+    test('$error has its own words', () {
+      expect(
+        deleteAccountMessage(
+          l10n,
+          AuthRefusal(error, status: 400, retryAfterSec: 300),
+        ),
+        text,
+      );
+    });
+  }
+
+  test('abroad_limit says why, and what to do', () {
     expect(
-      deleteAccountMessage(
-        l10n,
-        const AuthRefusal('attempts_used', status: 400, attemptsLeft: 0),
-      ),
-      l10n.signInCodeExpired,
+      deleteAccountMessage(l10n, const AuthRefusal('abroad_limit')),
+      l10n.signInAbroadLimit,
     );
   });
 }

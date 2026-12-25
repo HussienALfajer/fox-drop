@@ -40,9 +40,40 @@ _$platformDtoOutputUpdateNeedEnumValues =
       ],
     );
 
+const PlatformDtoOutputPhoneDefaultCountryEnum
+_$platformDtoOutputPhoneDefaultCountryEnum_SY =
+    const PlatformDtoOutputPhoneDefaultCountryEnum._('SY');
+const PlatformDtoOutputPhoneDefaultCountryEnum
+_$platformDtoOutputPhoneDefaultCountryEnum_TR =
+    const PlatformDtoOutputPhoneDefaultCountryEnum._('TR');
+
+PlatformDtoOutputPhoneDefaultCountryEnum
+_$platformDtoOutputPhoneDefaultCountryEnumValueOf(String name) {
+  switch (name) {
+    case 'SY':
+      return _$platformDtoOutputPhoneDefaultCountryEnum_SY;
+    case 'TR':
+      return _$platformDtoOutputPhoneDefaultCountryEnum_TR;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<PlatformDtoOutputPhoneDefaultCountryEnum>
+_$platformDtoOutputPhoneDefaultCountryEnumValues =
+    BuiltSet<PlatformDtoOutputPhoneDefaultCountryEnum>(
+      const <PlatformDtoOutputPhoneDefaultCountryEnum>[
+        _$platformDtoOutputPhoneDefaultCountryEnum_SY,
+        _$platformDtoOutputPhoneDefaultCountryEnum_TR,
+      ],
+    );
+
 Serializer<PlatformDtoOutputUpdateNeedEnum>
 _$platformDtoOutputUpdateNeedEnumSerializer =
     _$PlatformDtoOutputUpdateNeedEnumSerializer();
+Serializer<PlatformDtoOutputPhoneDefaultCountryEnum>
+_$platformDtoOutputPhoneDefaultCountryEnumSerializer =
+    _$PlatformDtoOutputPhoneDefaultCountryEnumSerializer();
 
 class _$PlatformDtoOutputUpdateNeedEnumSerializer
     implements PrimitiveSerializer<PlatformDtoOutputUpdateNeedEnum> {
@@ -79,6 +110,41 @@ class _$PlatformDtoOutputUpdateNeedEnumSerializer
   );
 }
 
+class _$PlatformDtoOutputPhoneDefaultCountryEnumSerializer
+    implements PrimitiveSerializer<PlatformDtoOutputPhoneDefaultCountryEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'SY': 'SY',
+    'TR': 'TR',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'SY': 'SY',
+    'TR': 'TR',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[
+    PlatformDtoOutputPhoneDefaultCountryEnum,
+  ];
+  @override
+  final String wireName = 'PlatformDtoOutputPhoneDefaultCountryEnum';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    PlatformDtoOutputPhoneDefaultCountryEnum object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => _toWire[object.name] ?? object.name;
+
+  @override
+  PlatformDtoOutputPhoneDefaultCountryEnum deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => PlatformDtoOutputPhoneDefaultCountryEnum.valueOf(
+    _fromWire[serialized] ?? (serialized is String ? serialized : ''),
+  );
+}
+
 class _$PlatformDtoOutput extends PlatformDtoOutput {
   @override
   final PlatformDtoOutputUpdateNeedEnum updateNeed;
@@ -94,6 +160,8 @@ class _$PlatformDtoOutput extends PlatformDtoOutput {
   final DateTime? maintenanceReturnsAt;
   @override
   final PlatformDtoOutputHours? hours;
+  @override
+  final PlatformDtoOutputPhoneDefaultCountryEnum? phoneDefaultCountry;
 
   factory _$PlatformDtoOutput([
     void Function(PlatformDtoOutputBuilder)? updates,
@@ -107,6 +175,7 @@ class _$PlatformDtoOutput extends PlatformDtoOutput {
     this.maintenanceMessage,
     this.maintenanceReturnsAt,
     this.hours,
+    this.phoneDefaultCountry,
   }) : super._();
   @override
   PlatformDtoOutput rebuild(void Function(PlatformDtoOutputBuilder) updates) =>
@@ -126,7 +195,8 @@ class _$PlatformDtoOutput extends PlatformDtoOutput {
         maintenance == other.maintenance &&
         maintenanceMessage == other.maintenanceMessage &&
         maintenanceReturnsAt == other.maintenanceReturnsAt &&
-        hours == other.hours;
+        hours == other.hours &&
+        phoneDefaultCountry == other.phoneDefaultCountry;
   }
 
   @override
@@ -139,6 +209,7 @@ class _$PlatformDtoOutput extends PlatformDtoOutput {
     _$hash = $jc(_$hash, maintenanceMessage.hashCode);
     _$hash = $jc(_$hash, maintenanceReturnsAt.hashCode);
     _$hash = $jc(_$hash, hours.hashCode);
+    _$hash = $jc(_$hash, phoneDefaultCountry.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -152,7 +223,8 @@ class _$PlatformDtoOutput extends PlatformDtoOutput {
           ..add('maintenance', maintenance)
           ..add('maintenanceMessage', maintenanceMessage)
           ..add('maintenanceReturnsAt', maintenanceReturnsAt)
-          ..add('hours', hours))
+          ..add('hours', hours)
+          ..add('phoneDefaultCountry', phoneDefaultCountry))
         .toString();
   }
 }
@@ -194,6 +266,13 @@ class PlatformDtoOutputBuilder
       _$this._hours ??= PlatformDtoOutputHoursBuilder();
   set hours(PlatformDtoOutputHoursBuilder? hours) => _$this._hours = hours;
 
+  PlatformDtoOutputPhoneDefaultCountryEnum? _phoneDefaultCountry;
+  PlatformDtoOutputPhoneDefaultCountryEnum? get phoneDefaultCountry =>
+      _$this._phoneDefaultCountry;
+  set phoneDefaultCountry(
+    PlatformDtoOutputPhoneDefaultCountryEnum? phoneDefaultCountry,
+  ) => _$this._phoneDefaultCountry = phoneDefaultCountry;
+
   PlatformDtoOutputBuilder() {
     PlatformDtoOutput._defaults(this);
   }
@@ -208,6 +287,7 @@ class PlatformDtoOutputBuilder
       _maintenanceMessage = $v.maintenanceMessage;
       _maintenanceReturnsAt = $v.maintenanceReturnsAt;
       _hours = $v.hours?.toBuilder();
+      _phoneDefaultCountry = $v.phoneDefaultCountry;
       _$v = null;
     }
     return this;
@@ -247,6 +327,7 @@ class PlatformDtoOutputBuilder
             maintenanceMessage: maintenanceMessage,
             maintenanceReturnsAt: maintenanceReturnsAt,
             hours: _hours?.build(),
+            phoneDefaultCountry: phoneDefaultCountry,
           );
     } catch (_) {
       late String _$failedField;

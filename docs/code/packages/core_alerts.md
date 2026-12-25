@@ -70,7 +70,7 @@ The native ringing layer of the restaurant app (architecture §11.2, §12.2; RA 
 ## Not yet
 
 - The partial wake lock is held while signed in, closed hours included: check Play's excessive wake lock vital at submission.
-  The colour launcher icon stands in for the notifications' monochrome icon (the design).
+  The colour launcher icon stands in for the notifications' monochrome icon in the captain and restaurant apps (the design). When their icon becomes adaptive, as the customer's is, it is opaque: give the notifications an icon of their own first.
 - The brands' screenshots in the device check (the design), the final sounds and the tray icon (the design).
   Windows' Focus Assist (Do Not Disturb) is not read.
   A Windows ring is proved on a real PC (the owner).

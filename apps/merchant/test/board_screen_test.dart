@@ -1,8 +1,10 @@
 import 'package:core_commands/core_commands.dart';
 import 'package:core_alerts/core_alerts.dart';
 import 'package:core_alerts/testing.dart';
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
@@ -10,7 +12,7 @@ import 'package:core_storage/core_storage.dart';
 import 'package:core_time/core_time.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,7 @@ import 'package:merchant/src/board/board_screen.dart';
 import 'package:merchant/src/board/commands.dart';
 import 'package:merchant/src/device.dart';
 import 'package:merchant/src/push.dart';
+import 'package:merchant/src/receiving/receiving.dart';
 import 'package:merchant/src/router.dart';
 
 import 'board_fixtures.dart';
@@ -162,7 +165,7 @@ class _Board {
         const FakeAnswer(200, {'updateNeed': 'none', 'maintenance': false}),
       ]);
     }
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -201,7 +204,6 @@ class _Board {
         ),
         ...overrides,
       ],
-      retry: (retryCount, error) => null,
     );
     container.read(boardCommandsProvider.notifier).backoff = (_) =>
         Duration.zero;
@@ -692,6 +694,28 @@ void main() {
       await app.done(tester);
     },
   );
+
+  testWidgets('the overdue banner comes after a read that failed', (
+    tester,
+  ) async {
+    final app = _Board(role: 'owner');
+    app.server.on('/v1/merchant/account/overdue', [
+      const FakeAnswer.none(),
+      const FakeAnswer(200, {
+        'overdue': {
+          'currency': 'TRY',
+          'amount': '5000',
+          'statementDate': '2026-11-07',
+        },
+      }),
+    ]);
+    await app.pump(tester, [FakeAnswer(200, boardJson([]))]);
+    expect(find.byKey(const Key('overdue-banner')), findsNothing);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overdue-banner')), findsOneWidget);
+    await app.done(tester);
+  });
 
   testWidgets('nothing overdue shows no banner and no line', (tester) async {
     final app = _Board(role: 'owner');
@@ -1725,6 +1749,91 @@ void main() {
     await app.up(tester);
     expect(find.text('طلب جديد #10001'), findsOneWidget);
     expect(app.ringer.ringing, isFalse);
+    await app.done(tester);
+  });
+
+  // RA §4.2, §4.6: the server keeps the version of the last report, and the
+  // channel may be up already when the report fails.
+  testWidgets('every start reports the device, again after a failure', (
+    tester,
+  ) async {
+    final app = _Board(role: 'owner');
+    app.server.on('/v1/merchant/device', [
+      const FakeAnswer.none(),
+      const FakeAnswer(200, {'ringing': false, 'check': null}),
+    ]);
+    await app.pump(tester, [FakeAnswer(200, boardJson([]))]);
+    expect(app.server.to('/v1/merchant/device'), hasLength(1));
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(app.server.to('/v1/merchant/device'), hasLength(2));
+    expect(app.container.read(ringsHereProvider), isFalse);
+    await app.done(tester);
+  });
+
+  // RA §8.7, R7.
+  testWidgets('«تحتاج وقتاً أطول؟» says that it failed, then calls', (
+    tester,
+  ) async {
+    final app = _Board();
+    final launched = <Uri>[];
+    app.server.on('/v1/merchant/contact', [const FakeAnswer.none()]);
+    await app.pump(
+      tester,
+      [
+        FakeAnswer(
+          200,
+          boardJson([
+            orderJson(status: 'accepted', acceptedAfter: Duration.zero),
+          ]),
+        ),
+      ],
+      overrides: [
+        merchantAuth.launch.overrideWithValue((uri) async {
+          launched.add(uri);
+          return true;
+        }),
+      ],
+    );
+    await app.up(tester);
+    app.container.read(routerProvider).push('/orders/$_orderId');
+    await tester.pumpAndSettle();
+    final button = find.text('تحتاج وقتاً أطول؟ اتصل بالعمليات');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر الإرسال، حاول مجدداً'), findsOneWidget);
+    app.server.on('/v1/merchant/contact', [
+      const FakeAnswer(200, {'phone': '+963944000000'}),
+    ]);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(launched, [Uri.parse('tel:+963944000000')]);
+    await app.done(tester);
+  });
+
+  // RA §15: Content is read again by itself every 30 s; the retry stays on
+  // the screen while it is.
+  testWidgets('the report types keep their retry while they are read again', (
+    tester,
+  ) async {
+    final app = _Board();
+    app.server.on('/v1/merchant/content', [const FakeAnswer.none()]);
+    await app.pump(tester, [FakeAnswer(200, boardJson([]))]);
+    await app.up(tester);
+    app.container.read(routerProvider).push('/support/report');
+    await tester.pumpAndSettle();
+    final failed = find.text('تعذّر تحميل أنواع البلاغات.');
+    expect(failed, findsOneWidget);
+    final reads = app.server.to('/v1/merchant/content').length;
+    final gate = app.server.gate = Completer<void>();
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(app.server.to('/v1/merchant/content'), hasLength(reads + 1));
+    expect(failed, findsOneWidget);
+    gate.complete();
+    app.server.gate = null;
+    await tester.pumpAndSettle();
     await app.done(tester);
   });
 

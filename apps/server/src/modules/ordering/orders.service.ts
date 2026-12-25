@@ -185,7 +185,9 @@ export class OrdersService implements OnModuleInit {
 
   // RA §7.4: the restaurant is busy at its maximum active orders.
   onModuleInit(): void {
-    this.merchants.countActiveOrders((restaurantId) => this.activeOrders.restaurant(restaurantId));
+    this.merchants.countActiveOrders((restaurantIds) =>
+      this.activeOrders.restaurants(restaurantIds),
+    );
     // AP §8.8, CU §5.6 (slice 2.25c): an active order refuses a closure.
     this.customers.useActiveOrders((accountId, executor) =>
       this.activeOrders.customerHasActive(accountId, executor),
@@ -798,6 +800,11 @@ export class OrdersService implements OnModuleInit {
                 itemsValue: order.money.itemsValue,
                 deliveryFee: order.money.deliveryFee,
               });
+        // AP §8.9: an outcome another party bears books no delivery fee, so it
+        // gives back the lower fee the restaurant's edits charged it, as
+        // `outcomeEntries` posts it.
+        if (frozen !== null && order.outcome !== null && order.outcome.responsible !== 'restaurant')
+          frozen.restaurantCharge -= frozen.feeCuts.restaurant;
         // AP §8.9: an outcome the restaurant bears takes the pickup payment
         // back; without its debit kept, the pickup less its own edits.
         const outcome = order.outcome?.responsible === 'restaurant' ? order.outcome : null;

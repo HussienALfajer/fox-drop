@@ -1,221 +1,178 @@
-import 'package:core_theme/core_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'fox_box_shape.dart';
-import 'fox_icon.dart';
+import 'generated/tokens.dart';
+import 'icons.dart';
+import 'press.dart';
 
-/// The tones of [FoxButton] (docs/design/06-components.md, "Button").
-enum FoxButtonTone {
+enum FoxButtonKind {
   /// The one main action of a screen.
-  primary,
+  main,
 
-  /// A strong action that is not the main one.
-  secondary,
+  /// An action beside it, such as sending the code again.
+  second,
 
-  /// A neutral action beside a filled one; the way back in a dialog.
-  outline,
-
-  /// A destructive action as it first appears in a screen.
-  danger,
-
-  /// Only the final confirmation of a destructive action, in a dialog.
-  dangerSolid,
-
-  /// A light action done in place. Never the main one.
-  text,
+  /// An underlined text, such as editing the number.
+  quiet,
 }
 
-/// The heights of [FoxButton]: 36, 44 and 52.
-enum FoxButtonSize { sm, md, lg }
-
-/// The registry's «Button»: a label, an optional leading [icon], six tones
-/// and three sizes. Disabled when [onPressed] is null; [loading] shows three
-/// dots and keeps the width. Pressed and focused come from the
-/// [statesController] (or from the user).
+/// A button with a text. A null [onPressed] shows it disabled; a [busyLabel]
+/// shows three dots in place of the text and takes no tap.
 class FoxButton extends StatelessWidget {
   const FoxButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.tone = FoxButtonTone.primary,
-    this.size = FoxButtonSize.sm,
-    this.icon,
-    this.loading = false,
-    this.statesController,
-    this.focusNode,
-    this.autofocus = false,
+    this.kind = FoxButtonKind.main,
+    this.glyph,
+    this.busyLabel,
+    this.wide = true,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final FoxButtonTone tone;
-  final FoxButtonSize size;
+  final FoxButtonKind kind;
+  final FoxGlyph? glyph;
 
-  /// Shown before the label, in the label's colour.
-  final FoxIconData? icon;
-  final bool loading;
-  final WidgetStatesController? statesController;
-  final FocusNode? focusNode;
-  final bool autofocus;
+  /// What a screen reader says while the button works, or null at rest.
+  final String? busyLabel;
+
+  /// Whether it fills the width it is given.
+  final bool wide;
 
   @override
-  Widget build(BuildContext context) => FoxPressable(
-    onPressed: onPressed,
-    blocked: loading,
-    statesController: statesController,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    builder: (context, states) => _draw(context, states),
-  );
-
-  Widget _draw(BuildContext context, Set<WidgetState> states) {
-    final colors = foxColorsOf(context);
-    final disabled = states.contains(WidgetState.disabled);
-    final pressed = !disabled && states.contains(WidgetState.pressed);
-    final look = _look(colors, pressed: pressed, disabled: disabled);
-    final direction = Directionality.of(context);
-    final (height, padding, style, iconSize) = switch (size) {
-      FoxButtonSize.sm => (
-        FoxSize.size36,
-        FoxSpace.space16,
-        FoxTextStyles.labelLg,
-        FoxSize.size20,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<FoxColors>()!;
+    final busy = busyLabel != null;
+    final off = onPressed == null && !busy;
+    final (ground, ink) = switch (kind) {
+      FoxButtonKind.quiet => (null, off ? colors.text2 : colors.text),
+      _ when off => (colors.sunken, colors.text2),
+      FoxButtonKind.main => (
+        theme.colorScheme.primary,
+        theme.colorScheme.onPrimary,
       ),
-      FoxButtonSize.md => (
-        FoxSize.size44,
-        FoxSpace.space20,
-        FoxTextStyles.titleSm,
-        FoxSize.size20,
-      ),
-      FoxButtonSize.lg => (
-        FoxSize.size52,
-        FoxSpace.space24,
-        FoxTextStyles.titleMd,
-        FoxSize.size24,
-      ),
+      FoxButtonKind.second => (colors.pick, colors.onPick),
     };
-    // The primary label is 16 bold at every size; the text tone keeps 16 at
-    // its sides at every size.
-    final textStyle = tone == FoxButtonTone.primary
-        ? FoxTextStyles.titleMd
-        : style;
-    final sides = tone == FoxButtonTone.text ? FoxSpace.space16 : padding;
-    return CustomPaint(
-      painter: FoxBoxPainter(
-        borderRadius: foxBoxRadius(
-          pressed ? FoxRadius.radiusXs : FoxRadius.radiusSm,
-          direction,
-        ),
-        ringRadius: foxBoxRadius(FoxRadius.radiusMd, direction),
-        fill: look.fill,
-        outline: look.outline,
-        ring: states.contains(WidgetState.focused)
-            ? colors.borderSelected
-            : null,
-      ),
-      child: SizedBox(
-        height: height,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: sides),
-          child: FoxLoadingSwap(
-            loading: loading,
-            color: look.label,
-            // A loose Flexible in a min-sized Row: in a narrow width a long
-            // label gives way with an ellipsis, in an unbounded one (a button
-            // in a Row) it takes its own width. The icon keeps its size at
-            // every text scale (a WidgetSpan would scale it).
-            content: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: FoxSpace.space8,
-              children: [
-                if (icon case final icon?)
-                  FoxIcon(
-                    icon,
-                    size: iconSize,
-                    glyph: look.label,
-                    ember: look.ember,
-                  ),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: textStyle.copyWith(color: look.label),
-                  ),
-                ),
-              ],
-            ),
+    final style = (kind == FoxButtonKind.main ? FoxType.name : FoxType.label)
+        .copyWith(
+          color: ink,
+          decoration: kind == FoxButtonKind.quiet && !off
+              ? TextDecoration.underline
+              : null,
+          decorationColor: ink,
+        );
+    final text = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: FoxSpace.sm,
+      children: [
+        if (glyph case final glyph?) FoxIcon(glyph, size: FoxSize.iconSm),
+        Flexible(child: Text(label, textAlign: TextAlign.center)),
+      ],
+    );
+    return FoxPress(
+      label: busyLabel ?? label,
+      onPressed: busy ? null : onPressed,
+      child: DefaultTextStyle(
+        style: style,
+        child: Container(
+          width: wide ? double.infinity : null,
+          constraints: BoxConstraints(
+            minWidth: FoxSize.touch,
+            minHeight: kind == FoxButtonKind.main
+                ? FoxSize.main
+                : FoxSize.touch,
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: kind == FoxButtonKind.quiet ? FoxSpace.sm : FoxSpace.xl,
+            vertical: FoxSpace.sm,
+          ),
+          decoration: BoxDecoration(
+            color: ground,
+            borderRadius: BorderRadius.circular(FoxRadius.full),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            // The text keeps its place under the dots, so the size stays.
+            child: busy
+                ? Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Visibility.maintain(visible: false, child: text),
+                      _Dots(ink),
+                    ],
+                  )
+                : text,
           ),
         ),
       ),
     );
   }
-
-  _Look _look(
-    FoxColors colors, {
-    required bool pressed,
-    required bool disabled,
-  }) {
-    if (disabled) {
-      return _Look(
-        fill: tone == FoxButtonTone.text ? null : colors.bgTrack,
-        label: colors.textSecondary,
-        ember: colors.textSecondary,
-      );
-    }
-    return switch (tone) {
-      // On an orange or red fill the icon is one colour (06-icons.md).
-      FoxButtonTone.primary => _Look(
-        fill: colors.bgBrand,
-        label: colors.textOnBrand,
-        ember: colors.textOnBrand,
-      ),
-      FoxButtonTone.secondary => _Look(
-        fill: colors.bgSelected,
-        label: colors.textOnSelected,
-        ember: colors.iconBrand,
-      ),
-      FoxButtonTone.outline => _Look(
-        fill: colors.bgSurface,
-        outline: colors.borderSelected,
-        label: colors.textPrimary,
-        ember: colors.iconBrand,
-      ),
-      // A status glyph takes a blue ember: the ember never takes a status
-      // colour.
-      FoxButtonTone.danger => _Look(
-        fill: colors.bgSurface,
-        outline: colors.borderDanger,
-        label: colors.textDanger,
-        ember: colors.textPrimary,
-      ),
-      FoxButtonTone.dangerSolid => _Look(
-        fill: colors.bgDanger,
-        label: colors.textOnDanger,
-        ember: colors.textOnDanger,
-      ),
-      // Without a fill, pressed shows the track and the label turns
-      // text/primary on it (06-components.md, "Shape and states").
-      FoxButtonTone.text => _Look(
-        fill: pressed ? colors.bgTrack : null,
-        label: pressed ? colors.textPrimary : colors.textAccent,
-        ember: colors.iconBrand,
-      ),
-    };
-  }
 }
 
-class _Look {
-  const _Look({
-    required this.label,
-    required this.ember,
-    this.fill,
-    this.outline,
-  });
+/// Three dots that rise one after the other while something is on its way.
+class _Dots extends StatefulWidget {
+  const _Dots(this.color);
 
-  final Color? fill;
-  final Color? outline;
-  final Color label;
-  final Color ember;
+  final Color color;
+
+  @override
+  State<_Dots> createState() => _DotsState();
+}
+
+class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
+  static const _count = 3;
+  late final _beat = AnimationController(
+    vsync: this,
+    duration: FoxMotion.close * 2,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _beat.reset();
+    } else if (!_beat.isAnimating) {
+      _beat.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    super.dispose();
+  }
+
+  /// Up and down once in a beat, each dot a sixth of it after the last.
+  double _lift(int dot) {
+    final at = (_beat.value - dot / 6) % 1;
+    return Curves.easeInOut.transform(1 - (2 * at - 1).abs());
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _beat,
+    builder: (context, _) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: FoxSpace.sm,
+      children: [
+        for (var dot = 0; dot < _count; dot++)
+          Transform.translate(
+            offset: _beat.isAnimating
+                ? Offset(0, FoxSpace.xs * (1 - 2 * _lift(dot)))
+                : Offset.zero,
+            child: Container(
+              width: FoxSpace.sm,
+              height: FoxSpace.sm,
+              decoration: BoxDecoration(
+                color: widget.color,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

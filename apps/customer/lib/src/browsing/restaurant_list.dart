@@ -1,5 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -85,7 +85,11 @@ class RestaurantTile extends ConsumerWidget {
           ?restaurantBadge(l10n, RestaurantState.ofCard(card.state), now),
         ].join(' · '),
       ),
-      trailing: HeartButton(restaurantId: card.id, favourite: card.favourite),
+      trailing: HeartButton(
+        restaurantId: card.id,
+        restaurantName: card.nameAr,
+        favourite: card.favourite,
+      ),
       onTap: () => context.push('/restaurants/${card.id}'),
     );
   }

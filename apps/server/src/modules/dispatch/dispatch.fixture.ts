@@ -161,12 +161,25 @@ export async function appSignIn(party: 'customer' | 'merchant' | 'captain', phon
     payload: { phone, deviceId, code },
   });
   expect(answer.statusCode).toBe(200);
-  // A customer orders (CU §4.7) and a captain goes online (K7) once the terms
-  // in force (the seeded version 1) are accepted.
-  if (party !== 'merchant') {
+  // A customer orders once «أكمل بياناتك» is saved with the terms in force (CU
+  // §5.3, §4.7), and a captain goes online once theirs are accepted (K7).
+  if (party === 'customer') {
+    await app.inject({
+      method: 'PUT',
+      url: '/v1/customer/profile',
+      headers: { authorization: `Bearer ${answer.json().accessToken}` },
+      payload: {
+        firstName: 'سامر',
+        lastName: null,
+        gender: 'male',
+        birthday: null,
+        acceptTerms: true,
+      },
+    });
+  } else if (party === 'captain') {
     await app.inject({
       method: 'POST',
-      url: `/v1/${party}/terms/accept`,
+      url: '/v1/captain/terms/accept',
       headers: { authorization: `Bearer ${answer.json().accessToken}` },
       payload: { version: 1 },
     });

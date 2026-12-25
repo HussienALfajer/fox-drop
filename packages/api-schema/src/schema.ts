@@ -8721,6 +8721,11 @@ export interface components {
                 /** @description While closed, the next opening; null when open or when none is scheduled. */
                 opensAt: string | null;
             };
+            /**
+             * @description The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).
+             * @enum {string}
+             */
+            phoneDefaultCountry?: "SY" | "TR";
         };
         MerchantRestaurantDto_Output: {
             /** Format: uuid */
@@ -13916,7 +13921,7 @@ export interface components {
             /** @description CU §10.6: every one blocks ordering; the texts are in Appendix C. */
             problems: {
                 /** @enum {string} */
-                code: "update_required" | "maintenance" | "platform_closed" | "outside_zones" | "not_covered" | "restaurant_closed" | "below_minimum_order" | "minimum_not_in_base_currency" | "delivery_unpriced" | "rates_unavailable" | "captain_pay_unset" | "one_order_at_a_time" | "active_order_limit" | "no_captain_nearby" | "terms_pending" | "emergency_stop" | "review_stop" | "dues_unpaid" | "account_blocked" | "promo_code" | "item_not_found" | "item_unavailable" | "option_not_found" | "option_unavailable" | "options_invalid" | "price_not_in_base_currency" | "price_changed";
+                code: "update_required" | "maintenance" | "platform_closed" | "outside_zones" | "not_covered" | "restaurant_closed" | "below_minimum_order" | "minimum_not_in_base_currency" | "delivery_unpriced" | "rates_unavailable" | "captain_pay_unset" | "one_order_at_a_time" | "active_order_limit" | "no_captain_nearby" | "details_missing" | "terms_pending" | "emergency_stop" | "review_stop" | "dues_unpaid" | "account_blocked" | "promo_code" | "item_not_found" | "item_unavailable" | "option_not_found" | "option_unavailable" | "options_invalid" | "price_not_in_base_currency" | "price_changed";
                 /** @description The cart line, for a line problem. */
                 line: number | null;
                 /** @description platform_closed: «FOX DROP يستقبل الطلبات من الساعة {الساعة}». */
@@ -14715,7 +14720,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };
@@ -14983,7 +14988,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };
@@ -15196,7 +15201,7 @@ export interface components {
                 readyAt: string | null;
                 /** @description Never the phone number, the last name or the full address (RA §8.4). */
                 customer: {
-                    /** @description Null while the customer has not completed the account (CU §5.3). */
+                    /** @description Null for an order placed before the details were required (CU §5.3). */
                     firstName: string | null;
                     neighbourhood: string;
                 };
@@ -20757,6 +20762,8 @@ export interface components {
                 orderId: string | null;
                 orderNumber: string | null;
             }[];
+            /** @description The cursor of the next 50 entries; null at the end. */
+            next: string | null;
         };
         AdminManualAdjustmentDto: {
             /** Format: uuid */
@@ -30846,7 +30853,7 @@ export interface operations {
             query: {
                 /** @description The app version, such as 1.4.0. */
                 version: string;
-                /** @description The selected point (CU §7.1), with longitude: the platform hours of its city. */
+                /** @description The selected point (CU §7.1), with longitude: the platform hours and the phone country of its city. */
                 latitude?: string;
                 longitude?: string;
             };
@@ -34563,6 +34570,8 @@ export interface operations {
         parameters: {
             query: {
                 cityId: string;
+                /** @description The `next` of the page before; none for the first page. */
+                cursor?: string;
             };
             header?: never;
             path?: never;

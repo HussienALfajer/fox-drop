@@ -6,7 +6,7 @@ import 'package:customer/src/account/addresses.dart';
 import 'package:customer/src/checkout/checkout.dart';
 import 'package:customer/src/location/delivery_point.dart';
 import 'package:customer/src/router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

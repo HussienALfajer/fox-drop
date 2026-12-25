@@ -6,7 +6,7 @@ import 'package:captain/src/joining/texts.dart';
 import 'package:captain/src/support/report_photo.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_l10n/core_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';

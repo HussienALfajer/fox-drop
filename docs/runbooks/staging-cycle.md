@@ -4,7 +4,7 @@ The run book of slice 1.14h (`docs/roadmap.md`): one order through its whole cyc
 
 Operating the server (deploys, secrets, the commands below) is in the `deploy` skill; this page only lists what the run needs.
 
-**Waiting for the sign-in screen (2026-11-27).** The apps' sign-in screen was deleted, so no staging app signs in until the new sign-in screen ships (`docs/roadmap.md`, 1.14h). Do not build or install staging APKs from `main` for this run before then; steps 2 to 4 need that screen.
+**Waiting for two sign-in screens (2026-12-25).** The customer app signs in again (D.16c): its staging APK can be built and tried from the first `main` that holds it. The captain and restaurant apps cannot sign in until their screens ship (`docs/roadmap.md`, 1.14h): do not build or install their staging APKs for this run before then; steps 2 to 4 need them.
 
 ## What the run needs
 

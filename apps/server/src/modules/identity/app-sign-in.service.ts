@@ -31,13 +31,15 @@ import { type DeviceSignature, WindowsDevicesService } from './windows-devices.s
 
 // A code request the server refuses (architecture §8.3.3 item 2, CU §5.2):
 // the resend wait, the hourly limit of a number, the daily limit of a number
-// or a device («تجاوزت عدد المحاولات المسموح…»), the hourly limit of an IP
-// address; no valid App Check token while one is required (§8.3.3 item 1);
-// or nothing could be sent.
+// or a device («تجاوزت عدد المحاولات المسموح…»), the daily cap on every
+// number abroad together (slice D.16a: not the person's own tries), the
+// hourly limit of an IP address; no valid App Check token while one is
+// required (§8.3.3 item 1); or nothing could be sent.
 export type CodeRequestRefusal =
   | 'resend_wait'
   | 'hourly_limit'
   | 'daily_limit'
+  | 'abroad_limit'
   | 'ip_limit'
   | 'app_check_failed'
   | 'not_on_whatsapp'
@@ -51,6 +53,11 @@ export class CodeRequestRefusedError extends Error {
     super(`code request refused: ${refusal}`);
   }
 }
+
+// One count for every number, device and app, but a captain's sign-in, which
+// has its own (requestCode says why).
+const ABROAD_KEY = 'identity:otp:abroad';
+const ABROAD_CAPTAINS_KEY = 'identity:otp:abroad:captains';
 
 type Tx = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 
@@ -149,8 +156,9 @@ export class AppSignInService {
     const numberKey = `identity:otp:number:${phoneHash}`;
     // Owner decision 2026-11-24: a number outside Syria and Turkey has a
     // daily limit of its own, on the same key and window.
+    const abroad = signsInAbroad(request.phone);
     const numberDailyMax = await this.settings.get(
-      signsInAbroad(request.phone) ? 'otp.number_daily_max_abroad' : 'otp.number_daily_max',
+      abroad ? 'otp.number_daily_max_abroad' : 'otp.number_daily_max',
     );
     const requesterLimits: Limit[] = [
       { key: numberKey, windowMs: DAY_MS, max: numberDailyMax },
@@ -161,6 +169,22 @@ export class AppSignInService {
       },
       { key: numberKey, windowMs: HOUR_MS, max: await this.settings.get('otp.number_hourly_max') },
     ];
+    // Owner decisions 2026-11-28 and 2026-12-25 (slice D.16a): one cap on all
+    // the codes abroad, against a script that sends one code to each of many
+    // foreign numbers. Checked last, so a person at their own limit hears it.
+    // A captain request that sends nothing counts too, as in every limit
+    // here: its answer must not tell the number is no captain's. So a
+    // captain's sign-in is counted apart (owner decision 2026-12-25), or
+    // requests that cost no message would close every app to foreign
+    // numbers; «انضم ككابتن», which sends to any number, shares the count.
+    if (abroad) {
+      requesterLimits.push({
+        key:
+          request.party === 'captain' && request.join !== true ? ABROAD_CAPTAINS_KEY : ABROAD_KEY,
+        windowMs: DAY_MS,
+        max: await this.settings.get('otp.abroad_daily_max'),
+      });
+    }
 
     // Every request the IP limit lets through counts towards it, those
     // refused later included; one it refuses does not, so a client that waits
@@ -258,8 +282,13 @@ export class AppSignInService {
 
       const reservation = await this.limits.reserve(requesterLimits, now);
       if (!reservation.reserved) {
+        const { key, windowMs } = reservation.limit;
         throw new CodeRequestRefusedError(
-          reservation.limit.windowMs === HOUR_MS ? 'hourly_limit' : 'daily_limit',
+          key === ABROAD_KEY || key === ABROAD_CAPTAINS_KEY
+            ? 'abroad_limit'
+            : windowMs === HOUR_MS
+              ? 'hourly_limit'
+              : 'daily_limit',
           reservation.retryAfterSec,
         );
       }

@@ -31,7 +31,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   The version counts the problems' refusals and the code.
   Every quote with a base currency also answers `availableCodes` («الأكواد المتاحة لك», `PromoCodeUsesService.available` for the same cart and customer) and `suggestedCode` (Q19, marketing's `suggestedCode`: «لديك كود يوفر عليك {المبلغ}: {الكود}», never applied, U11; slice 2.21d);
   neither changes the version.
-- **«أكوادي» (CU §12.4; slice 2.21d, `customer-codes.controller.ts`):** `GET /v1/customer/promo-codes?latitude=&longitude=` (`@AppSignedIn()`) finds the city of the selected point (`GeoService.locate`, as the emergency stop's read) and answers marketing's `mine` for the session's customer (`codeCustomer`), with each code's restaurants by name (only those customers see: active and visible), its active zones by name, its hours and the city's base `currency`;
+- **«أكوادي» (CU §12.4; slice 2.21d, `customer-codes.controller.ts`):** `GET /v1/customer/promo-codes?latitude=&longitude=` (`@AppSignedIn()`) finds the city of the selected point (`GeoService.locate`, as the emergency stop's read) and answers marketing's `mine` for the session's customer (`codeCustomer`), with each code's restaurants by name (only those customers see: active and visible; `MerchantsService.restaurantsById`, read together), its active zones by name, its hours and the city's base `currency`;
   a code whose restaurants or zones are all hidden or gone is left out, so a restricted code never reads as working everywhere;
   outside every city, or before the city has a base, no codes and `currency` null.
 - **Thresholds (CU §10.2):** the minimum order and the free-delivery threshold compare the items value before discounts;
@@ -41,7 +41,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 - **Checks (CU §10.6; owner decision 2026-11-06):** built: the app version (`app.customer.min_version` compared part by part, `versionBelow`, `update_required`) and maintenance, the platform hours (`platform.hours` on the city clock, `platform_closed` with the next opening), the zone (`outside_zones`) and the restaurant's coverage (`not_covered`), the restaurant's state (`restaurant_closed`, with the state in the answer, `busy` at its maximum active orders), the lines, the minimum order, a fee rule in the base currency (`delivery_unpriced`), a rate snapshot (`rates_unavailable`) and a captain pay table in force (`captain_pay_unset`, AP §9.12.5: without one no order could be delivered).
   Every problem blocks ordering, a refused code included.
   The route is `@AppSignedInOrGuest()`: a guest gets the quote without a token;
-  a signed-in customer's quote also checks their active orders (D23, CU §5.5, `ActiveOrders` in `active-orders.ts`: `placed` to `arrived`, against `customer.new_max_active_orders`, or `customer.trusted_max_active_orders` after `customer.trusted_after_delivered_orders` delivered), `one_order_at_a_time` for a new account and `active_order_limit` for a trusted one, the two texts of CU §5.5, and the customer terms in force (`terms_pending` while the account has not accepted them, CU §4.7; `TermsService.pending` from content), and the city's emergency stop (`emergency_stop`, with the stop's browsing message in the problem's `message`, AP §9.1.6).
+  a signed-in customer's quote also checks their active orders (D23, CU §5.5, `ActiveOrders` in `active-orders.ts`: `placed` to `arrived`, against `customer.new_max_active_orders`, or `customer.trusted_max_active_orders` after `customer.trusted_after_delivered_orders` delivered), `one_order_at_a_time` for a new account and `active_order_limit` for a trusted one, the two texts of CU §5.5, the details of CU §5.3 (`details_missing` while the account has no profile, owner decision 2026-12-23; `CustomersService.profile`) or, once they are saved, the customer terms in force (`terms_pending` while the account has not accepted them, CU §4.7; `TermsService.pending` from content; saving the details accepts them, so the two never show together), and the city's emergency stop (`emergency_stop`, with the stop's browsing message in the problem's `message`, AP §9.1.6).
   The capacity check (AP §9.12.6) runs while `dispatch.capacity_check` is on: `CaptainsService.eligibleNear` for the restaurant and the trip's distance, `no_captain_nearby` («الضغط عالٍ الآن، جرّب بعد دقائق») without an eligible captain.
   It costs a few reads per nearby captain, so it runs only when no other problem blocks the order.
   Tests that are not about it turn it off.
@@ -651,7 +651,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   with another command `422 idempotency_key_reused`;
   an older key places a new order.
   Two repeats sent together wait on the customer's lock, and the second answers the first's order, even when the first's order fills the restaurant.
-- **The restaurant's active orders:** `OrdersService` registers its count with `MerchantsService.countActiveOrders`, so the restaurant's state is `busy` at its maximum everywhere (the restaurant app, the browsing, the quote) without `merchants` reading `ordering`.
+- **The restaurant's active orders:** `OrdersService` registers its count (`ActiveOrders.restaurants`, many restaurants in one statement) with `MerchantsService.countActiveOrders`, so the restaurant's state is `busy` at its maximum everywhere (the restaurant app, the browsing, the quote) without `merchants` reading `ordering`.
 - **The estimate (docs/domain/03, CU §8.4):** `estimateRange` and `tripMinutes` from `geo`, which the customers' browsing uses too (in `ordering` they made an import cycle once `ordering` imported `customers`).
   The trip is the motorbike's distance, as the fee's is;
   a distance-band fee's distance is reused.
@@ -667,6 +667,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 - **The owners' money lines (RA §8.4, §12.1, R10; slice 2.19d; `owner-money.ts`):** the board's orders carry `owner` for an owner's session only (null for a cashier, and on a cancelled or rejected order): `testOrder` («طلب تجريبي — لا عمولة», no commission, AP §9.6.3), else `commissionBp` (the order's, kept at placing), `commission` and `merchantNet`.
   `ownerMoney` is the pure rule: before the pickup the commission on the current items value (`commission`, half up);
   after it, on the pickup's items value less the restaurant's own edits' commission cuts, and the net less their charges (`frozenAtPickup`, as the edit preview), so an edit another party bore leaves the restaurant its pickup net.
+  An outcome another party bears gives the lower fee of the restaurant's own edits back (`feeCuts.restaurant`, as `outcomeEntries` posts it), so the net is what the ledger leaves it; with an amount to collect it shows from the outcome's setting, before the collection posts it.
   `OrderView` gives `commissionBp`, `testOrder`, `discountMerchant` and `discountOnDelivery`.
   The board's own `testOrder` (every user, slice 2.30b) gives the badge «طلب تجريبي» (RA §8.16).
   A restaurant-funded code (RA S18, slice 2.21b) is `discountShare` with `discountOnDelivery`, its item part lowering the commission's base, and the net is after it.
@@ -782,5 +783,5 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 
 ## The customer's GET platform (slice D.11a)
 
-- `customer-platform.controller.ts` serves `GET /v1/customer/platform`: settings' `platformAnswer`, plus `hours` (`{open, opensAt}` by `platformOpening`) for the city `GeoService.locate` finds at the optional point (`latitude` and `longitude`, both or neither, else `400`).
+- `customer-platform.controller.ts` serves `GET /v1/customer/platform`: settings' `platformAnswer`, plus `hours` (`{open, opensAt}` by `platformOpening`) for the city `GeoService.locate` finds at the optional point (`latitude` and `longitude`, both or neither, else `400`), and `phoneDefaultCountry` (slice D.16a), the `customer.phone_default_country` of the same city, absent while it has none. A point outside every zone takes the nearest city's, as `locate` does.
   No point or no city: no `hours`. It lives here because settings cannot read geo.

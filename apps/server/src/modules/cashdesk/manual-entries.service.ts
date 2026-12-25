@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database } from '../../database/database.js';
 import { AuditService } from '../audit/index.js';
@@ -76,7 +76,7 @@ const NOT_REVERSIBLE_ON: readonly AccountPurpose[] = [
   'platform.fx_rounding',
 ];
 
-export const MANUAL_ENTRIES_LISTED = 100;
+export const MANUAL_ENTRIES_PAGE = 50;
 export const ACCOUNT_ENTRIES_LISTED = 50;
 
 export interface PartyRef {
@@ -345,9 +345,9 @@ export class ManualEntriesService {
             currency: command.currency,
             amount: command.amount.toString(),
             journalId,
-            reason,
             ...(orderId === null ? {} : { orderId }),
           },
+          reason,
         },
         tx,
       );
@@ -432,8 +432,8 @@ export class ManualEntriesService {
             reversesJournalId: journal.id,
             reversedType: journal.type,
             journalId,
-            reason,
           },
+          reason,
         },
         tx,
       );
@@ -453,16 +453,32 @@ export class ManualEntriesService {
     return (await this.entries([id]))[0]!;
   }
 
-  // Every manual entry of the city, newest first (the latest
-  // MANUAL_ENTRIES_LISTED; decided by us).
-  async list(cityId: string): Promise<ManualEntry[]> {
+  // One page of the city's manual entries, newest first by the time then the
+  // id; `after` is the last entry of the page before.
+  async page(
+    cityId: string,
+    after: { createdAt: Date; id: string } | null,
+  ): Promise<{ entries: ManualEntry[]; more: boolean }> {
     const rows = await this.database.db
       .select({ id: manualEntries.id })
       .from(manualEntries)
-      .where(eq(manualEntries.cityId, cityId))
+      .where(
+        and(
+          eq(manualEntries.cityId, cityId),
+          after === null
+            ? undefined
+            : or(
+                lt(manualEntries.createdAt, after.createdAt),
+                and(eq(manualEntries.createdAt, after.createdAt), lt(manualEntries.id, after.id)),
+              ),
+        ),
+      )
       .orderBy(desc(manualEntries.createdAt), desc(manualEntries.id))
-      .limit(MANUAL_ENTRIES_LISTED);
-    return this.entries(rows.map((row) => row.id));
+      .limit(MANUAL_ENTRIES_PAGE + 1);
+    return {
+      entries: await this.entries(rows.slice(0, MANUAL_ENTRIES_PAGE).map((row) => row.id)),
+      more: rows.length > MANUAL_ENTRIES_PAGE,
+    };
   }
 
   // The parties of a city: a captain by a part of the name or the number,

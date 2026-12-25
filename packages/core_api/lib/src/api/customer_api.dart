@@ -2640,7 +2640,7 @@ class CustomerApi {
   ///
   /// Parameters:
   /// * [version] - The app version, such as 1.4.0.
-  /// * [latitude] - The selected point (CU §7.1), with longitude: the platform hours of its city.
+  /// * [latitude] - The selected point (CU §7.1), with longitude: the platform hours and the phone country of its city.
   /// * [longitude]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request

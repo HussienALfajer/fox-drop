@@ -2,10 +2,11 @@ import 'package:core_alerts/testing.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_push/testing.dart';
 import 'package:core_storage/core_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merchant/src/api.dart';
@@ -92,7 +93,7 @@ class _App {
     server.on('/v1/merchant/push-token', [
       const FakeAnswer(200, {'status': 'registered'}),
     ]);
-    container = ProviderContainer(
+    container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
         coreApiProvider.overrideWith((ref) {
@@ -114,7 +115,6 @@ class _App {
         notificationPermissionProvider.overrideWithValue(permission),
         deviceStoreProvider.overrideWithValue(device),
       ],
-      retry: (retryCount, error) => null,
     );
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -155,6 +155,8 @@ void main() {
 
       // Asked on the next open, over the board.
       expect(find.text('شروط الشراكة 2'), findsOneWidget);
+      // Material's own labels are Arabic (AP §4.7).
+      expect(find.byTooltip('رجوع'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(BoardScreen), findsOneWidget);

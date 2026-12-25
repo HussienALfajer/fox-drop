@@ -30,7 +30,7 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
 - **Browsing (CU §8.2, §9; owner decision 2026-11-06: one plain list in Phase 1):** `BrowsingService` and `customer-browsing.controller.ts`, open to guests (CU §5.1; `@AppSignedInOrGuest()` since slice 2.25b, so an admin test account's session also lists the restaurants in test mode, each card's `testMode` giving «تجريبي», and opens their page; a guest and any other account never see them).
   `GET /v1/customer/restaurants` lists the cards of `coveringRestaurants` for the point: open first, then busy and paused, then closed (holiday closes included), each group in the restaurants' own order;
   empty outside every zone.
-  A card has the estimate range, the fee to the point before any item (`deliveryFee` with `itemsValue` 0, null while the city has no fee rule), and the state as customers see it (`MerchantsService.storefrontState`: the holiday or operations message, the next opening while closed by the schedule).
+  A card has the estimate range, the fee to the point before any item (`GeoService.deliveryFees` with `itemsValue` 0, null while the city has no fee rule), and the state as customers see it (`MerchantsService.storefrontStates`: the holiday or operations message, the next opening while closed by the schedule).
   `GET /v1/customer/restaurants/{id}` adds the description, minimum order, free-delivery threshold, weekly schedule, `deliversHere` and the menu;
   a restaurant customers do not see (not `active` or not visible) answers `404`.
   With `similarTo` (CU §11.9, slice 2.7b), the list is the similar restaurants under a rejected or unanswered order, at its pin (`BrowsingService.similar`): the open ones (busy mode included) of that restaurant's category, without it, in the list's own order, up to 5;
@@ -49,7 +49,10 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
   a restaurant section with none is left out.
   Since slice 2.27c the home adds `banners` (null without `home`): marketing's `BannersService.running` (started, not ended, in the point's zone, in the panel's order, a code target only while its code runs now), each `{ id, title, imageKey, target, restaurantIds, categoryId, code }`, left out when the customer cannot open its target here (a restaurant or a list with no card of the answer, the list's cards open first and closed last; a category no longer active; decided by us), then the first `HOME_BANNERS_MAX` (10, owner decision 2026-11-18);
   «البانرات» is left out without one, and none are read while it is hidden.
-  The list, the home and the category page share one read of the cards (`listed`, in the sort weight's order with each trip's metres).
+  The list, the home and the category page share one read of the cards (`listed`, in the sort weight's order with each trip's metres; a category page prices and measures its own restaurants only).
+  **All the restaurants are read together** (2026-12-23): `MerchantsService.restaurantsById`, `storefrontStates` and `menus` and `GeoService.deliveryFees`, so a request sends the same SQL statements for one restaurant or a hundred (`browsing-statements.test.ts` fails when they grow).
+  With 50 restaurants of 40 items the home went from 711 statements to 26, the search from 1054 to 26, and 20 homes at once from a median of 2.0 s to 0.2 s.
+  What still grows with the restaurants is one OSRM route per card.
 - **Search and the lost demand (CU §8.3, AP §9.17; slice 2.28a, owner decisions 2026-11-18):** `GET /v1/customer/search?latitude=&longitude=&q=` (`customer-search.controller.ts`, `@AppSignedInOrGuest()`; `q` 2 to 50 characters after trimming) runs `BrowsingService.search` over the list's cards (`listed`, so only the restaurants that deliver to the point, test mode for an admin test account): `restaurants` whose Arabic or English name or an active category matches, and `items` (each with its restaurant's id, Arabic name and state, at most `SEARCH_ITEMS_MAX`, 50) whose name or description matches among the menu customers see (hidden ones never), both open first and closed last as the list sorts, the items in each restaurant's menu order.
   The match is `search-text.ts` (pure, `search-text.test.ts`): every word of the search inside the fields, after `searchText` drops the diacritics and the tatweel and makes «ة» «ه», «ى» «ي» and «أ», «إ», «آ», «ٱ» «ا», Latin in lower case.
   A search with nothing found at a point a zone serves (not an admin test account's, nor one whose `searchText` form is empty) is kept in `customers.search_misses` (the text, its `searchText` form, the city, the zone, the account or null for a guest; append-only), none outside every zone.
@@ -60,7 +63,7 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
   a repeat changes nothing, a restaurant customers do not see cannot be hearted (`404 unknown_restaurant`, `BrowsingService.seen`), removing one that is not a favourite is quiet, and removal asks for no confirmation.
   `GET /v1/customer/favourites?latitude=&longitude=` («المفضلة» in «حسابي») answers the cards of the favourites among the list's cards for the point (`BrowsingService.favourites`), in the list's order: one that does not deliver to the point is left out and stays a favourite.
   Every card (the list, the home, the category page, the similar ones, the search) and the page carry `favourite` for the signed-in customer, false for a guest (`heartedBy`).
-- **The menu customers see (CU §9.3):** read through `MerchantsService.menu(id, now)` only.
+- **The menu customers see (CU §9.3):** read through `MerchantsService.menu(id, now)`, or `menus(ids, now)` for the search, only.
   Hidden categories and items are left out;
   a category keeps its daily `window` (minutes on the city clock).
   An unavailable item keeps its place with `unavailableReason`: `unavailable` («غير متوفر حالياً») when any switch holding it back (its own, its category's, the options of a required group with none left) is off until turned back on;
@@ -74,7 +77,7 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
 - **The estimate (CU §8.4, docs/domain/03):** `estimateRange` and `tripMinutes` from `geo`: default prep + busy-mode minutes + the trip at `order.eta_speed_kmh` + `order.eta_buffer_min`, from a multiple of 5 to 10 minutes later.
   The trip is the motorbike's distance (`GeoService.distance`, so `pricing.distance_method` applies), as the fee's is.
   Ratings (CU §12.1, Q16; slice 2.26a): the cards' and the page's `rating` (the average to one decimal) and `ratingCount` from ordering's port (`useRatings`, registered by its `RatingsService` at start: the restaurant's ratings without test orders), both null («جديد») below 5 ratings.
-  A card measures the trip once: a distance-band fee's distance, or else `GeoService.distance`.
+  A card measures the trip once: `GeoService.deliveryFees` answers it beside the fee, a flat fee's too.
   A restaurant suspended between the list and its card is left out;
   its page answers `404`.
 - **Snapshots (Q6):** an order keeps its own copy of the address, so editing or deleting one changes no order.
@@ -150,15 +153,17 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
 
 ## Not yet
 
-- A request limit on the public routes: the deploy slice's per-IP limits in nginx (architecture §15.5) must cover `/v1/customer/zone-votes`, `/v1/customer/restaurants`, whose cards each read the database and OSRM, `/v1/customer/search` (every covering restaurant's card and menu, and a row per miss) and `/v1/customer/restaurant-suggestions` (a row per key).
+- A request limit on the public routes: the deploy slice's per-IP limits in nginx (architecture §15.5) must cover `/v1/customer/zone-votes`, `/v1/customer/restaurants`, whose cards each ask OSRM, `/v1/customer/search` (every covering restaurant's card and menu, and a row per miss) and `/v1/customer/restaurant-suggestions` (a row per key).
 - Recognising the account's own number typed as another contact number (it then asks for a recipient).
 - The home measures every covering restaurant's trip for «الأقرب إليك», as the list does;
-  the search does too and reads every covering restaurant's menu at each search (fine for Azaz; an index of the names when menus grow).
+  the search does too and reads every covering restaurant's menu at each search, in the same statements but with every item (fine for Azaz; an index of the names when menus grow).
   The lost demand's Excel export is the reporting module's «التقارير» (slice 2.41, `LostDemandService.between`, exported);
   the orders blocked by the capacity check are not recorded yet.
   A search's typos and the parts typed before a pause are kept as misses too (the app waits until typing stops), and so is the same search read again (the retry, a sign-in with the search open).
   An admin test account's misses and a search of diacritics only are not kept (decided by us).
-- One road distance per card: the OSRM `table` matrix replaces it when lists grow.
+- One road distance per card: the OSRM `table` matrix would replace it when lists grow, but it is not the same distance.
+  Over 3,000 pairs around Azaz (2026-12-23) 22 came out 1 to 13 metres apart from `route`, which the quote uses, so a card near a band's edge could show another fee than the cart's.
+  The quote and the cards change together, or not at all (`docs/backlog.md`).
 - The device block: Play Integrity's device recall and DeviceCheck (owner decision 2026-11-18: with the Google Cloud project and the Apple account);
   a block on a linked account takes that account's lock, not the placing customer's, so a placing racing it may pass;
   a payment at the desk on the account that holds the dues lifts the block on every phone;

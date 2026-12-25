@@ -12905,7 +12905,7 @@
             "name": "latitude",
             "required": false,
             "in": "query",
-            "description": "The selected point (CU §7.1), with longitude: the platform hours of its city.",
+            "description": "The selected point (CU §7.1), with longitude: the platform hours and the phone country of its city.",
             "schema": {
               "minLength": 1,
               "type": "string"
@@ -19795,6 +19795,16 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "type": "string"
             }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `next` of the page before; none for the first page.",
+            "schema": {
+              "pattern": "^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z)_([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -25393,6 +25403,14 @@
               "opensAt"
             ],
             "additionalProperties": false
+          },
+          "phoneDefaultCountry": {
+            "type": "string",
+            "description": "The customer app only, given a point: the country the sign-in's phone field starts with, when the point's city sets one (CU §5.2 item 1).",
+            "enum": [
+              "SY",
+              "TR"
+            ]
           }
         },
         "required": [
@@ -47942,6 +47960,7 @@
                     "one_order_at_a_time",
                     "active_order_limit",
                     "no_captain_nearby",
+                    "details_missing",
                     "terms_pending",
                     "emergency_stop",
                     "review_stop",
@@ -51468,7 +51487,7 @@
                   "type": "object",
                   "properties": {
                     "firstName": {
-                      "description": "Null while the customer has not completed the account (CU §5.3).",
+                      "description": "Null for an order placed before the details were required (CU §5.3).",
                       "type": [
                         "string",
                         "null"
@@ -52565,7 +52584,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
@@ -53463,7 +53482,7 @@
                 "type": "object",
                 "properties": {
                   "firstName": {
-                    "description": "Null while the customer has not completed the account (CU §5.3).",
+                    "description": "Null for an order placed before the details were required (CU §5.3).",
                     "type": [
                       "string",
                       "null"
@@ -77653,10 +77672,18 @@
               ],
               "additionalProperties": false
             }
+          },
+          "next": {
+            "description": "The cursor of the next 50 entries; null at the end.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "entries"
+          "entries",
+          "next"
         ],
         "additionalProperties": false
       },

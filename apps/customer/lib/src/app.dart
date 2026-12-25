@@ -1,6 +1,7 @@
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_platform/core_platform.dart';
-import 'package:flutter/material.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'checkout/place_order.dart';
@@ -36,6 +37,9 @@ class CustomerApp extends ConsumerWidget {
     final platform = ref.watch(platformCheckProvider);
     return MaterialApp.router(
       routerConfig: router,
+      // By day and by night, as the phone is set (Q26, U20).
+      theme: foxTheme(FoxApp.customer, Brightness.light),
+      darkTheme: foxTheme(FoxApp.customer, Brightness.dark),
       // CU §4.2: the suggested update's banner over every screen.
       builder: (context, child) =>
           UpdateBannerFrame(check: platform, url: updateUrl(), child: child!),
@@ -43,7 +47,12 @@ class CustomerApp extends ConsumerWidget {
           AppLocalizations.of(context).customerAppName,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Not AppLocalizations.localizationsDelegates: it lists the framework's
+      // Material delegate, which material_ui's widgets do not read.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     );
   }
 }

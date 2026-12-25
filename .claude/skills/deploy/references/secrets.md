@@ -11,4 +11,6 @@ Read when the task needs it; the short rules are in `SKILL.md`.
 - `B2_ACCOUNT_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET`: a Backblaze B2 application key limited to that bucket.
 - `BACKUP_ENCRYPTION_PASSWORD`: a long random password, also kept in the owner's password manager. Without it the backups in B2 cannot be read.
 
+The CI secret `FONTS_DEPLOY_KEY` (slice D.14) is not on the server: it is the read-only deploy key of the private `fox-drop-fonts`, with which the `staging-apks`, `staging-ios` and `staging-windows` jobs fetch the brand's fonts. A changed font file means a new commit and new hashes in `scripts/fetch-fonts.mjs`.
+
 After a change, check with `systemctl start foxdrop-backup@staging && journalctl -t foxdrop-backup -n 20`.

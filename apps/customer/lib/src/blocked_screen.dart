@@ -1,6 +1,6 @@
 import 'package:core_auth/core_auth.dart';
 import 'package:core_platform/core_platform.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth.dart';

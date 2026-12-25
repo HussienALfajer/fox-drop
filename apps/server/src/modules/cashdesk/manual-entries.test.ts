@@ -18,6 +18,7 @@ import {
 } from '../identity/index.js';
 import { type AccountPurpose, type JournalType, LedgerService } from '../ledger/index.js';
 import { MerchantsService } from '../merchants/index.js';
+import { MANUAL_ENTRIES_PAGE } from './manual-entries.service.js';
 
 // AP §9.10.7 «القيود التصحيحية» (slice 2.20c): OWN and FIN post a manual
 // entry with a reason on a captain's custody or earnings, a restaurant's
@@ -539,6 +540,96 @@ describe('a manual entry and its reversal (AP §9.10.7)', () => {
     expect(other.statusCode).toBe(422);
     const noKey = await finance.post('/v1/admin/manual-entries', body, null);
     expect(noKey.statusCode).toBe(400);
+  });
+
+  it('keeps the reason of an entry and of a reversal as the audit’s own (AP §9.16)', async () => {
+    const owner = await admin(['OWN']);
+    const posted = await owner.post(
+      '/v1/admin/manual-entries',
+      adjustment({
+        party: 'captain',
+        partyId: await captain(),
+        account: 'captain.earnings',
+        amount: '1000',
+        reason: 'مكافأة نسيت',
+      }),
+    );
+    const reversed = await owner.post('/v1/admin/manual-entries/reversals', {
+      cityId: azaz,
+      journalId: posted.json().journal.journalId,
+      reason: 'المكافأة صُرفت سابقاً',
+    });
+    const { rows } = await sql.query(
+      `SELECT action, reason FROM audit.events WHERE target_id = ANY($1) ORDER BY action`,
+      [[posted.json().id, reversed.json().id]],
+    );
+    expect(rows).toEqual([
+      { action: 'ledger.manual_adjustment', reason: 'مكافأة نسيت' },
+      { action: 'ledger.reversal', reason: 'المكافأة صُرفت سابقاً' },
+    ]);
+  });
+
+  // Follows `next` as the other lists of the panel do.
+  it('lists every manual entry, the first after a hundred more included (AP §9.10.7)', async () => {
+    const owner = await admin(['OWN']);
+    const captainId = await captain();
+    const post = async (count: number) => {
+      for (let index = 0; index < count; index += 1) {
+        await owner.post(
+          '/v1/admin/manual-entries',
+          adjustment({
+            party: 'captain',
+            partyId: captainId,
+            account: 'captain.earnings',
+            amount: '100',
+          }),
+        );
+      }
+    };
+    await post(41);
+    // The newest 60 share one moment, so the first page ends inside it.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    try {
+      await post(60);
+    } finally {
+      vi.useRealTimers();
+    }
+    // An older entry of another city, never listed here.
+    await sql.query(
+      `INSERT INTO cashdesk.manual_entries
+         (city_id, kind, party, party_id, journal_id, reason, admin_account_id, created_at)
+       VALUES ($1, 'adjustment', 'captain', $2, $3, 'مدينة أخرى', $4, now() - interval '1 year')`,
+      [randomUUID(), captainId, randomUUID(), owner.accountId],
+    );
+    const pages: string[][] = [];
+    let next: string | null = null;
+    do {
+      const cursor: string = next === null ? '' : `&cursor=${encodeURIComponent(next)}`;
+      const page = (await owner.get(`/v1/admin/manual-entries?cityId=${azaz}${cursor}`)).json() as {
+        entries: { id: string }[];
+        next: string | null;
+      };
+      pages.push(page.entries.map((entry) => entry.id));
+      next = page.next;
+    } while (next !== null);
+    // Every entry once, newest first, in full pages but the last.
+    const { rows } = await sql.query(
+      'SELECT id FROM cashdesk.manual_entries WHERE city_id = $1 ORDER BY created_at DESC, id DESC',
+      [azaz],
+    );
+    expect(rows.length).toBeGreaterThan(100);
+    expect(pages.flat()).toEqual(rows.map((row) => row.id));
+    expect(pages.slice(0, -1).every((page) => page.length === MANUAL_ENTRIES_PAGE)).toBe(true);
+
+    // Not a cursor, a year PostgreSQL has not, and a day no month has.
+    for (const cursor of [
+      'yesterday',
+      `0000-01-01T00:00:00.000Z_${randomUUID()}`,
+      `2026-02-30T00:00:00.000Z_${randomUUID()}`,
+    ]) {
+      const wrong = await owner.get(`/v1/admin/manual-entries?cityId=${azaz}&cursor=${cursor}`);
+      expect([cursor, wrong.statusCode]).toEqual([cursor, 400]);
+    }
   });
 
   it('finds a captain and a restaurant by name, a customer by number', async () => {

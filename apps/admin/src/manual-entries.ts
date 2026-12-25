@@ -1,5 +1,5 @@
 import type { components } from '@fox-drop/api-schema';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { api } from './api.js';
 import { minorOf } from './format.js';
@@ -169,16 +169,18 @@ export const formKeyOf = (partyId: string, account: PartyAccount) => `${partyId}
 
 const entriesKey = (cityId: string) => ['manual-entries', cityId] as const;
 
-export function useManualEntries(cityId: string | undefined) {
-  return useQuery({
-    queryKey: entriesKey(cityId ?? ''),
-    enabled: cityId !== undefined,
-    queryFn: async (): Promise<ManualEntry[]> => {
+// The pages, 50 entries each, read on «عرض المزيد».
+export function useManualEntries(cityId: string) {
+  return useInfiniteQuery({
+    queryKey: entriesKey(cityId),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page: { next: string | null }) => page.next,
+    queryFn: async ({ pageParam }) => {
       const { data } = await api.GET('/v1/admin/manual-entries', {
-        params: { query: { cityId: cityId! } },
+        params: { query: { cityId, ...(pageParam !== null && { cursor: pageParam }) } },
       });
       if (!data) throw new Error('The manual entries read failed.');
-      return data.entries;
+      return data;
     },
   });
 }

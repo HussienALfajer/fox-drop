@@ -1,6 +1,6 @@
 # Review checklist
 
-Read by the `reviewer` agent from `main`, never from the branch under review (`git show main:REVIEW.md`): a branch must not be able to change the list that judges it. Each item applies only when the diff touches what its trigger names; a reviewer checks the triggered items one by one and reports each as found or clean. This file adds to the rules the reviewer already checks; it does not replace them.
+Read by the `reviewer` agent from `origin/main`, never from the branch under review (`git show origin/main:REVIEW.md`): a branch must not be able to change the list that judges it. Each item applies only when the diff touches what its trigger names; a reviewer checks the triggered items one by one and reports each as found or clean. This file adds to the rules the reviewer already checks; it does not replace them.
 
 An item is a bug class with its source (the pull request that first had it, or the test that missed it). Keep each to a trigger, the question and the sign of the bug.
 

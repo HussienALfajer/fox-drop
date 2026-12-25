@@ -19,17 +19,18 @@ const nearbyAddressMetres = 200.0;
 const maxOrderNote = 200;
 
 /// The signed-in customer's saved addresses (CU §7.3); none for a guest.
-final savedAddressesProvider = FutureProvider.autoDispose<List<SavedAddress>>((
-  ref,
-) async {
-  final session = await ref.watch(customerAuth.session.future);
-  if (session is! SignedIn) return const [];
-  final response = await ref
-      .watch(coreApiProvider)
-      .getCustomerApi()
-      .customerProfileAddresses();
-  return response.data!.addresses.toList();
-});
+/// Checkout shows no list while the read fails, so it is read again.
+final savedAddressesProvider = FutureProvider.autoDispose<List<SavedAddress>>(
+  (ref) => ref.readAgainOnFailure(after: const Duration(seconds: 5), () async {
+    final session = await ref.watch(customerAuth.session.future);
+    if (session is! SignedIn) return const [];
+    final response = await ref
+        .watch(coreApiProvider)
+        .getCustomerApi()
+        .customerProfileAddresses();
+    return response.data!.addresses.toList();
+  }),
+);
 
 /// The saved address to preselect for [point] (CU §10.3 item 1): the one it
 /// came from, or else one inside a zone within [nearbyAddressMetres].

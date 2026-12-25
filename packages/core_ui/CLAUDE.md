@@ -1,14 +1,11 @@
 # packages/core_ui
 
-The shared widgets of the Flutter apps, built on `core_theme`: `FoxIcon` and the generated `FoxIcons`, the button family (`FoxButton`, `FoxPriceButton`, `FoxIconButton`, `FoxLink`) and the rest of wave 1 but progress: basics, badges, cards, chips, the quantity stepper and fields. What each does and why: `docs/code/packages/core_ui.md`.
+The look of the three Flutter apps (`docs/process/design-method.md` §4): the values, the theme and, from their first use, the shared components.
 
 ## Rules
 
-- `lib/src/generated/fox_icons.dart` comes from `packages/design-tokens/tokens/icons.json`, which comes from Figma: an icon is added in «Fox Drop · Components» (`docs/design/06-icons.md`, "The steps of every batch"), exported with `scripts/figma/export-icons.js`, saved with `scripts/figma/save-tokens.mjs`, then `pnpm --filter @fox-drop/design-tokens generate`. Never edit the generated file.
-- Widget, property and option names are the registry's (`docs/design/registry.json`, rules.md): one name in Figma, Dart and React.
-- An icon is never mirrored in right to left; layouts use start and end.
-- A widget reads every colour, size, radius, stroke and text style from `core_theme`; no literal. The family's shape, ring, touch area and states come from `lib/src/fox_box_shape.dart`.
-- A component is marked `coded` in the registry (`status` and `code` only) in the slice that builds it, and joins `_enums` in `test/registry_test.dart` (`State` only when the class gives it an enum, as `FoxStepBadgeState`; a `[default, x]` property becomes the boolean `x`, listed in `_flags`). `scripts/figma/registry.test.mjs` fails on an exported `Fox…` widget with no coded entry, so shared helpers live in files `lib/core_ui.dart` does not export (`fox_box_shape.dart`, `field_core.dart`).
-- Fields are built on `EditableText` through `FoxFieldCore`, never Material's `TextField`.
-- `core_ui` has no raw-values allowance (`scripts/raw-values.mjs`): no `Color(`, number literal size, `TextStyle(` or Material icon.
-- Goldens run on Linux only, with the font in `.fonts/`: update them with `node scripts/goldens.mjs packages/core_ui --update`, never on Windows.
+- **Values:** `lib/src/generated/tokens.dart` is written by `pnpm generate:tokens` from `packages/tokens/tokens.json`; never edit it. Colours come from `Theme.of(context).extension<FoxColors>()!`, the rest from `FoxType`, `FoxSpace`, `FoxRadius`, `FoxSize`, `FoxStroke` and `FoxMotion`. What differs per app is `FoxApp`.
+- **Theme:** `foxTheme(app, brightness)` maps Material's scheme onto the roles, for Material's own widgets. Its error is `alarm`, since `bad` is a text colour that turns light at night. The customer's and the restaurant's `primary` is the orange, which is never a text colour and takes white only at 19 bold: the theme corrects Material's buttons; check any other Material widget that draws with `primary` (a tick box, a focused field) before using it.
+- **Material** is the `material_ui` package here, never `package:flutter/material.dart`: a theme of one is not read by the widgets of the other. The three apps draw with it too (D.13), and the customer app uses this package's theme (D.16c); each of the other two wires it with its first designed screen.
+- **The typeface:** its files are never committed (`fonts/README.md`); each app's `main.dart` loads them with `loadFoxFonts()` before the first frame. Use a `FoxType` style or the theme's: a style built by hand loses the family that draws «₺», which CoFo lacks. A computer with CoFo installed shows it even when the files did not load.
+- A component is built with the first screen that needs it, in the shape the owner approved there. It takes plain values and callbacks, never an API model or a provider, and its text comes from the caller.

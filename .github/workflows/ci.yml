@@ -100,7 +100,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -300,7 +300,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -335,20 +335,13 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
           cache: true
 
       - run: dart pub get --enforce-lockfile
-
-      # The licensed font of the goldens, from the private repository (DS.3,
-      # docs/code/infra.md "Fonts"). The deploy key reaches this step only.
-      - name: Fetch the fonts
-        run: node scripts/fonts.mjs
-        env:
-          FONTS_DEPLOY_KEY: ${{ secrets.FONTS_DEPLOY_KEY }}
 
       - run: node scripts/verify.mjs flutter --shard=${{ matrix.shard }}/3
 
@@ -497,7 +490,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -541,7 +534,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -577,7 +570,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -632,13 +625,18 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
           cache: true
 
       - run: dart pub get --enforce-lockfile
+
+      # The brand's font files (slice D.14); the build is checked for them below.
+      - uses: ./.github/actions/brand-fonts
+        with:
+          key: ${{ secrets.FONTS_DEPLOY_KEY }}
 
       # The same cache as ios-release's.
       - uses: actions/cache@v5
@@ -694,6 +692,7 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
             FOXDROP_BGGEO_LICENSE="$FOXDROP_BGGEO_LICENSE" \
             "${auth[@]}" archive
+          node ../../scripts/fetch-fonts.mjs --check="$RUNNER_TEMP/app.xcarchive"
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -749,7 +748,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -769,6 +768,11 @@ jobs:
           cache-provider: basic
 
       - run: dart pub get --enforce-lockfile
+
+      # The brand's font files (slice D.14); the build is checked for them below.
+      - uses: ./.github/actions/brand-fonts
+        with:
+          key: ${{ secrets.FONTS_DEPLOY_KEY }}
 
       # The API address and the Firebase project come from the environment's
       # public settings; the app's Firebase ID is a variable and the Firebase
@@ -810,6 +814,7 @@ jobs:
             --dart-define="UPDATE_URL=$UPDATE_URL" \
             "${defines[@]}"
           rm "$RUNNER_TEMP/release.jks"
+          node ../../scripts/fetch-fonts.mjs --check=build/app/outputs/flutter-apk/app-staging-release.apk
         env:
           KEYSTORE: ${{ secrets[format('STAGING_{0}_KEYSTORE', matrix.key)] }}
           FOXDROP_KEYSTORE_PASSWORD: ${{ secrets[format('STAGING_{0}_KEYSTORE_PASSWORD', matrix.key)] }}
@@ -857,7 +862,7 @@ jobs:
           version=$(jq -er .flutter .fvmrc)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: ${{ steps.flutter.outputs.version }}
@@ -868,6 +873,11 @@ jobs:
           dotnet-version: 8.0.x
 
       - run: dart pub get --enforce-lockfile
+
+      # The brand's font files (slice D.14); the build is checked for them below.
+      - uses: ./.github/actions/brand-fonts
+        with:
+          key: ${{ secrets.FONTS_DEPLOY_KEY }}
 
       # The version Velopack orders: the app's, a staging pre-release per run.
       - name: Build and pack the staging installer
@@ -885,9 +895,12 @@ jobs:
             --dart-define="WINDOWS_UPDATE_FEED=$feed" \
             --dart-define="WINDOWS_FEED_PUBLIC_KEY=$FEED_PUBLIC_KEY" \
             --dart-define="UPDATE_URL=${feed}FOXDROP.Merchant.Staging-win-Setup.exe"
+          # The folder is named after the pubspec's default flavor.
+          built=build/windows/x64/development/runner/Release
+          node ../../scripts/fetch-fonts.mjs --check="$built"
           dotnet tool install --global vpk --version 1.2.161
           vpk pack --packId FOXDROP.Merchant.Staging --packVersion "$version" \
-            --packDir build/windows/x64/runner/Release --mainExe merchant.exe \
+            --packDir "$built" --mainExe merchant.exe \
             --packTitle "FOX DROP Merchant (staging)" --skipVeloAppCheck \
             --outputDir "$RUNNER_TEMP/releases"
           # The feed's signature, which the app checks before it updates

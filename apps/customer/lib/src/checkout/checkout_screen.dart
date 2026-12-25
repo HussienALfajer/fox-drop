@@ -1,7 +1,7 @@
 import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_maps/core_maps.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +14,7 @@ import '../location/pin.dart';
 import '../location/position.dart';
 import '../notifications/permission.dart';
 import '../profile/profile.dart';
+import '../router.dart';
 import 'checkout.dart';
 import 'codes.dart';
 import 'place_order.dart';
@@ -33,7 +34,9 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Set<FormProblem> _problems = const {};
-  bool _preselected = false;
+
+  /// Whether the address was preselected, or the customer chose it.
+  bool _addressSettled = false;
   late final CheckoutOpening _opening;
   final _code = TextEditingController();
 
@@ -62,16 +65,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   /// CU §10.3 item 1: the saved address the point came from, or one within
-  /// 200 m, or else the point as an unsaved address.
-  Future<void> _preselect() async {
-    final saved = await ref.read(savedAddressesProvider.future);
-    if (!mounted || _preselected) return;
-    _preselected = true;
-    final point = ref.read(deliveryPointProvider);
-    if (point is! PointChecked) return;
-    final address = preselectedAddress(point, saved);
-    if (address == null) return;
-    _chooseSaved(address);
+  /// 200 m, or else the point as an unsaved address. The first answer decides,
+  /// unless the customer chose a point or typed an address before it came.
+  void _preselect() {
+    ref.listenManual(savedAddressesProvider, (previous, next) {
+      final saved = next.value;
+      if (_addressSettled || saved == null) return;
+      _addressSettled = true;
+      final point = ref.read(deliveryPointProvider);
+      if (point is! PointChecked) return;
+      final address = preselectedAddress(point, saved);
+      if (address == null) return;
+      _chooseSaved(address);
+    }, fireImmediately: true);
   }
 
   void _chooseSaved(SavedAddress address) {
@@ -88,8 +94,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         );
   }
 
-  void _useCurrentLocation() =>
-      ref.read(deliveryPointProvider.notifier).useCurrentLocation();
+  void _useCurrentLocation() {
+    _addressSettled = true;
+    ref.read(deliveryPointProvider.notifier).useCurrentLocation();
+  }
 
   /// CU §7.4: a position worse than 100 m is adjusted on the map, which
   /// opens at it.
@@ -98,17 +106,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       pinPath(MapCamera(point, streetZoom)),
     );
     if (chosen != null && mounted) {
+      _addressSettled = true;
       await ref.read(deliveryPointProvider.notifier).usePin(chosen);
     }
   }
 
   Future<void> _confirm(Quote quote, Cart cart, PointChecked point) async {
     final session = ref.read(customerAuth.session).value;
-    // CU §10.7 item 2: a guest signs in here and comes back. Until the
-    // sign-in screen is built the guest stays on checkout.
-    if (session is! SignedIn) return;
-    // «أكمل بياناتك» comes before the first order (CU §5.3): the terms are
-    // accepted there, and the server does not check them yet.
+    // CU §10.7 item 2: a guest signs in here and comes back, to confirm what
+    // the account's own quote says. This screen waits under the sign-in.
+    if (session is! SignedIn) {
+      await context.push(signInFrom('/checkout'));
+      return;
+    }
+    // «أكمل بياناتك» comes before the first order (CU §5.3): the server
+    // refuses one without it.
     final bool completed;
     try {
       completed = (await ref.read(profileProvider.future))?.completed ?? false;
@@ -293,7 +305,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     // The address is the point's: a saved one, or the point itself unsaved.
     final chosen = point is PointChecked ? point.addressId : null;
     final form = ref.watch(checkoutFormProvider);
-    final edit = ref.read(checkoutFormProvider.notifier).update;
+    void edit(CheckoutForm Function(CheckoutForm form) change) {
+      _addressSettled = true;
+      ref.read(checkoutFormProvider.notifier).update(change);
+    }
+
     String? error(FormProblem problem, String text) =>
         _problems.contains(problem) ? text : null;
     return [

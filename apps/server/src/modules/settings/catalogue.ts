@@ -504,6 +504,9 @@ export const catalogue = {
   'otp.number_hourly_max': count(3, 'global'),
   'otp.number_daily_max': count(6, 'global'),
   'otp.number_daily_max_abroad': count(3, 'global'),
+  // Owner decisions 2026-11-28 and 2026-12-25: every number outside Syria and
+  // Turkey together (slice D.16a).
+  'otp.abroad_daily_max': count(100, 'global'),
   'otp.device_daily_max': count(6, 'global'),
   'otp.ip_hourly_max': count(30, 'global'),
   'otp.sender_per_minute_max': count(12, 'global'),
