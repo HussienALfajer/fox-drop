@@ -225,8 +225,7 @@ abstract final class FoxSize {
 abstract final class FoxStroke {
   static const double thin = 1;
   static const double thick = 2;
-  static const double icon = 2;
-  static const double iconSm = 2.4;
+  static const double icon = 1.5;
 }
 
 /// The motion: fixed times with their curve, and springs.

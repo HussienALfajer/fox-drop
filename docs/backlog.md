@@ -20,6 +20,7 @@ The owner's decisions of 2026-11-28 (AP §2, «Open items decided») leave these
 
 Left by the brand folder's cleanup (2026-12-23):
 
+- **Name the icons' source in the apps** (slice D.16d; T2, before the first release): Solar is under CC BY 4.0, so «حول التطبيق» of each app that shows the icons names 480 Design, Solar and the licence, and says they were changed (`docs/brand/icons.md`).
 - **A logo for coloured grounds** (T2): a light version of the four lockups, drawn once the visual direction names the grounds (`docs/brand/README.md`).
 - **Every branch can read the fonts' key** (slice D.14; owner): `FONTS_DEPLOY_KEY` is a repository secret, so a workflow edited on any branch here could read it. The owner makes a new read-only deploy key for `fox-drop-fonts`, saves it as a secret of the `staging` environment under the same name, then deletes the repository secret and the old key. The code does not change.
 

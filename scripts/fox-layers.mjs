@@ -36,15 +36,22 @@ export const SCENES = {
     ],
   },
   'code-not-arrived': { parts: { arrow: [75] }, starts: ['M810.35 296.7'] },
-  'code-wrong': { parts: { cross: [72] }, starts: ['M818.336 398.404'] },
+  'code-wrong': { parts: { cross: [71] }, starts: ['M818.336 398.404'] },
   'code-attempts-spent': {},
   'code-expired': {},
   // Its badge stays: the badge's edge is one shape with the edge of him.
   'code-not-sent': {},
   'app-not-verified': {},
   offline: {
-    parts: { far: [274, 275], near: [276, 277] },
-    starts: ['M512.351 16.255', 'M545.71 16.389', 'M516.772 68.253', 'M542.277 68.487'],
+    parts: { far: [274, 275], near: [276, 277], still: [278, 279] },
+    starts: [
+      'M512.351 16.255',
+      'M545.71 16.389',
+      'M516.772 68.253',
+      'M542.277 68.487',
+      'M515.901 116.667',
+      'M538.609 116.516',
+    ],
   },
 };
 

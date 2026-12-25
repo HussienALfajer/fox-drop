@@ -37,6 +37,7 @@ class FoxRoundButton extends StatelessWidget {
         child: FoxIcon(
           glyph,
           color: onPressed == null ? colors.text2 : colors.text,
+          ember: onPressed != null,
         ),
       ),
     );

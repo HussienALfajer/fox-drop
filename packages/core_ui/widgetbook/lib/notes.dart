@@ -25,6 +25,7 @@ Widget iconPage(BuildContext context) => StatesPage([
         spacing: FoxSpace.lg,
         children: [
           FoxIcon(glyph),
+          FoxIcon(glyph, ember: false),
           FoxIcon(glyph, size: FoxSize.iconSm),
         ],
       ),

@@ -153,7 +153,11 @@ class _Country extends StatelessWidget {
               textScaler: TextScaler.noScaling,
               style: FoxType.name.copyWith(color: colors.text),
             ),
-            FoxIcon(FoxGlyph.down, size: FoxSize.iconSm, color: colors.text),
+            FoxIcon(
+              FoxGlyph.chevronDown,
+              size: FoxSize.iconSm,
+              color: colors.text,
+            ),
           ],
         ),
       ),

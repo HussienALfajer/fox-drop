@@ -23,18 +23,18 @@ enum FoxScene {
     stands: {_Stand.beside},
   ),
 
-  /// No answer from the server, or one of its own failures.
+  /// No answer from the server.
   offline(
     'offline',
     FoxMove.none,
-    parts: [FoxPart.far, FoxPart.near],
+    parts: [FoxPart.far, FoxPart.near, FoxPart.still],
     held: 1220,
   ),
 
   /// Too many codes or too many tries.
   codeAttemptsSpent('code-attempts-spent', FoxMove.bow, held: 0),
 
-  /// The service that sends the codes is down.
+  /// The service that sends the codes is down, or our server failed.
   codeNotSent('code-not-sent', FoxMove.bow, held: 0),
 
   /// The server could not verify that this is the real app.
@@ -117,9 +117,11 @@ enum FoxPart {
   arrow(810.9, 389.5),
   cross(817.5, 414.5),
 
-  /// The waves of the lost connection, which only fade.
+  /// The waves of the lost connection, which only fade; the one over his head
+  /// stays, and is a part for its colour at night.
   far(528, 48.5),
-  near(527.5, 93);
+  near(527.5, 93),
+  still(527.5, 132);
 
   const FoxPart(this.x, this.y);
 
