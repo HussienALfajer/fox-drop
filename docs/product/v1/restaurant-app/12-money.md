@@ -54,16 +54,16 @@ With a 20 restaurant-funded item discount, the captain still pays 400. The commi
 
 Exceptions are entries other than the commission and discount share (AP §8.7):
 
-| Entry                            | Arabic in the app                | Effect              | When                                                                                               |
-| -------------------------------- | -------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| Entry                            | Arabic in the app               | Effect              | When                                                                                               |
+| -------------------------------- | ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
 | `merchant.credit`                | «تعويض عن طلب أُلغي بعد التحضير» | Lowers what you owe | An order was cancelled after the food was prepared, and you were not responsible (AP §8.9)         |
-| `merchant.credit`                | «تصحيح مبلغ الاستلام»            | Lowers what you owe | A pickup dispute was resolved: the captain paid you less than the items value (§8.10)              |
-| `merchant.debit`                 | «استرداد مبلغ الاستلام»          | Raises what you owe | A failed or refused order where you were responsible: you return the full pickup payment (AP §8.9) |
+| `merchant.credit`                | «تصحيح مبلغ الاستلام»           | Lowers what you owe | A pickup dispute was resolved: the captain paid you less than the items value (§8.10)              |
+| `merchant.debit`                 | «استرداد مبلغ الاستلام»         | Raises what you owe | A failed or refused order where you were responsible: you return the full pickup payment (AP §8.9) |
 | `merchant.debit`                 | «أصناف حُذفت بعد الاستلام»       | Raises what you owe | Items removed after pickup, with you responsible (AP §9.3.3)                                       |
-| `merchant.debit`                 | «مشكلة بعد التسليم»              | Raises what you owe | A post-delivery ticket with you responsible (AP §8.10)                                             |
-| `merchant.debit`                 | «تصحيح مبلغ الاستلام»            | Raises what you owe | A pickup dispute was resolved: the captain paid you more than the items value                      |
-| `merchant.commission` (reversal) | «إلغاء عمولة»                    | Lowers what you owe | The commission on removed or affected items is reversed                                            |
-| `merchant.adjustment`            | «تسوية يدوية: {السبب}»           | Either way          | A manual correction by FOX DROP finance                                                            |
+| `merchant.debit`                 | «مشكلة بعد التسليم»             | Raises what you owe | A post-delivery ticket with you responsible (AP §8.10)                                             |
+| `merchant.debit`                 | «تصحيح مبلغ الاستلام»           | Raises what you owe | A pickup dispute was resolved: the captain paid you more than the items value                      |
+| `merchant.commission` (reversal) | «إلغاء عمولة»                   | Lowers what you owe | The commission on removed or affected items is reversed                                            |
+| `merchant.adjustment`            | «تسوية يدوية: {السبب}»          | Either way          | A manual correction by FOX DROP finance                                                            |
 
 Each exception shows the order number, the reason, and who decided it.
 

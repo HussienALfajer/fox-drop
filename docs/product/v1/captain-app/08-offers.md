@@ -24,7 +24,7 @@ A full-screen sheet with the offer sound (§4.4) and a countdown ring.
 | Customer neighbourhood and trip distance (restaurant to customer) | «حي الشهداء · 2.8 كم»                                                  |
 | Pay to the restaurant at pickup                                   | «تدفع للمطعم: 400 ₺»                                                   |
 | Collect from the customer                                         | «تقبض من الزبون: 410 ₺»                                                |
-| Preparation state                                                 | «قيد التحضير — جاهز بعد 8 د تقريباً» or «جاهز»                         |
+| Preparation state                                                 | «قيد التحضير — جاهز بعد 8 د تقريباً» or «جاهز»                          |
 | Peak bonus, when one applies                                      | «يشمل مكافأة الذروة +5 ₺»                                              |
 | Map                                                               | The restaurant and the customer's neighbourhood, without the exact pin |
 

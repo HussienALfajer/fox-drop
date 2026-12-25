@@ -672,9 +672,7 @@ test('cancels a ready order with the cash question and the preview of its entrie
   ).toBeVisible();
   await expect(cancel.getByText(/تتحمّل المنصة .*8\.50.* \(كلفة تشغيلية\)\./)).toBeVisible();
   await expect(
-    cancel.getByText(
-      /يُقيَّد للكابتن «سامر» أجر .*1\.50.* \(مستحقات\) على المنصة \(كلفة تشغيلية\)\./,
-    ),
+    cancel.getByText(/يُقيَّد للكابتن «سامر» أجر .*1\.50.* \(مستحقات\) على المنصة \(كلفة تشغيلية\)\./),
   ).toBeVisible();
   await expect(cancel.getByText(/يُعاد للكابتن «سامر» .*10\.00.* \(عهدة\)\./)).toBeVisible();
   await expect(
