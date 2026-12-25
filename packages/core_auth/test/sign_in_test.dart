@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_auth/core_auth.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,15 @@ final _now = DateTime.utc(2026, 11, 7, 12);
 const _code = '/v1/captain/auth/code';
 const _signIn = '/v1/captain/auth/sign-in';
 
+/// A secure store that can stop taking values.
+class _Store extends MemorySecureStore {
+  bool full = false;
+
+  @override
+  Future<void> write(String key, String value) =>
+      full ? Future.error(StateError('full')) : super.write(key, value);
+}
+
 class _Harness {
   _Harness({bool operations = true, AppCheckToken? appCheck}) {
     scope = AuthScope(
@@ -19,6 +30,7 @@ class _Harness {
     container = appContainer(
       overrides: [
         scope.store.overrideWithValue(store),
+        scope.device.overrideWithValue(MemoryDeviceStore()),
         if (appCheck != null) scope.appCheck.overrideWithValue(appCheck),
       ],
     );
@@ -27,7 +39,7 @@ class _Harness {
   }
 
   final server = FakeServer();
-  final store = MemorySecureStore();
+  final store = _Store();
   late final AuthScope scope;
   late final ProviderContainer container;
 
@@ -47,8 +59,253 @@ void main() {
     final h = _Harness();
     addTearDown(h.container.dispose);
     await h.controller.requestCode('12345');
-    expect(h.state.invalidPhone, isTrue);
+    expect(h.state.problem, FoxPhoneProblem.missingDigits);
+    expect(h.state.step, SignInStep.phone);
+    expect(h.state.busy, isFalse);
     expect(h.server.requests, isEmpty);
+  });
+
+  // Slice D.16a: the number as it is typed, and what is wrong with it.
+  group('the number', () {
+    test('is read as it is typed, with no problem shown yet', () {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      expect(h.state.reading.national, isEmpty);
+      expect(h.state.problem, isNull);
+      h.controller.typePhone('0944 12');
+      expect(h.state.reading.national, '94412');
+      expect(h.state.reading.missing, 4);
+      expect(h.state.reading.e164, isNull);
+      expect(h.state.problem, isNull);
+      h.controller.typePhone('٠٩٤٤١٢٣٤٥٦');
+      expect(h.state.reading.e164, '+963944123456');
+      expect(h.server.requests, isEmpty);
+    });
+
+    for (final (typed, problem) in [
+      ('', FoxPhoneProblem.empty),
+      ('944 123', FoxPhoneProblem.missingDigits),
+      ('0944 123 4567', FoxPhoneProblem.tooLong),
+      ('011 234 5678', FoxPhoneProblem.landline),
+      ('0844 123 456', FoxPhoneProblem.notMobilePrefix),
+      ('+999 123 456', FoxPhoneProblem.unknownCode),
+    ]) {
+      test('refused as ${problem.name}: shown until it changes', () async {
+        final h = _Harness();
+        addTearDown(h.container.dispose);
+        await h.controller.requestCode(typed);
+        expect(h.state.problem, problem);
+        expect(h.state.reading.problem, problem);
+        expect(h.state.step, SignInStep.phone);
+        expect(h.state.busy, isFalse);
+        expect(h.server.requests, isEmpty);
+        h.controller.typePhone('09');
+        expect(h.state.problem, isNull);
+      });
+    }
+
+    test('says what misses, and what a mobile starts with', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      await h.controller.requestCode('944123');
+      expect(h.state.reading.missing, 3);
+      await h.controller.requestCode('0844123456');
+      expect(h.state.reading.prefix, '9');
+    });
+
+    test('of another country moves the country, and back', () {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.controller.typePhone('+90 532');
+      expect(h.state.country, 'TR');
+      expect(h.state.reading.switchedFrom, 'SY');
+      h.controller.typePhone('+90 532 1');
+      expect(h.state.country, 'TR');
+      expect(h.state.reading.switchedFrom, 'SY');
+      h.controller.typePhone('');
+      expect(h.state.country, 'SY');
+    });
+
+    test('that passes through a short foreign one keeps its country', () {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.controller.selectCountry('SA');
+      // A Saudi mobile whose first eight digits are a whole Falklands number.
+      const digits = '500512345';
+      expect(foxReadPhone('50051234', 'SA').country, 'FK');
+      for (var length = 1; length <= digits.length; length++) {
+        h.controller.typePhone(digits.substring(0, length));
+      }
+      expect(h.state.country, 'SA');
+      expect(h.state.reading.e164, '+966500512345');
+    });
+
+    test('keeps its digits under a country picked after them', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [FakeAnswer(200, _sent())]);
+      h.controller.typePhone('+963 532 123 4567');
+      h.controller.selectCountry('TR');
+      expect(h.state.country, 'TR');
+      expect(h.state.reading.national, '5321234567');
+      expect(h.state.reading.e164, '+905321234567');
+      await h.controller.requestCode(h.state.reading.national);
+      expect(h.state.phone, '+905321234567');
+    });
+
+    test('changed after a refusal hides the refusal', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [
+        const FakeAnswer(400, {'error': 'not_on_whatsapp'}),
+      ]);
+      await h.controller.requestCode('0944123456');
+      expect(h.state.refusal, isNotNull);
+      h.controller.typePhone('094412345');
+      expect(h.state.refusal, isNull);
+      expect(h.state.phone, isNull);
+    });
+
+    test('typed while the code is asked for never ends the wait', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [FakeAnswer(200, _sent())]);
+      h.server.gate = Completer<void>();
+      final asking = h.controller.requestCode('0944123456');
+      h.controller.typePhone('094412345');
+      h.controller.selectCountry('TR');
+      expect(h.state.busy, isTrue);
+      // A second tap asks for nothing more.
+      await h.controller.requestCode('0933123456');
+      h.server.gate!.complete();
+      await asking;
+      expect(h.server.to(_code), hasLength(1));
+      expect(h.state.step, SignInStep.code);
+      expect(h.state.phone, '+963944123456');
+      expect(h.state.busy, isFalse);
+    });
+
+    test('stays after «تعديل الرقم»', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [FakeAnswer(200, _sent())]);
+      await h.controller.requestCode('+90 532 123 4567');
+      h.controller.editPhone();
+      expect(h.state.step, SignInStep.phone);
+      expect(h.state.country, 'TR');
+      expect(h.state.reading.national, '5321234567');
+      expect(h.state.phone, isNull);
+    });
+  });
+
+  group('the code’s last attempt (attempts_used)', () {
+    const used = FakeAnswer(400, {'error': 'attempts_used', 'attemptsLeft': 0});
+
+    Future<_Harness> closed() async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [FakeAnswer(200, _sent())]);
+      h.server.on(_signIn, [
+        const FakeAnswer(400, {'error': 'wrong_code', 'attemptsLeft': 1}),
+        used,
+      ]);
+      await h.controller.requestCode('0944123456');
+      await h.controller.submitCode('000000');
+      expect(h.state.codeClosed, isFalse);
+      await h.controller.submitCode('000001');
+      expect(h.state.refusal?.error, 'attempts_used');
+      expect(h.state.codeClosed, isTrue);
+      expect(h.state.step, SignInStep.code);
+      return h;
+    }
+
+    test('closes the code: no other is sent to the server', () async {
+      final h = await closed();
+      await h.controller.submitCode('123456');
+      expect(h.server.to(_signIn), hasLength(2));
+      expect(h.state.codeClosed, isTrue);
+      expect(h.state.busy, isFalse);
+    });
+
+    test('stays closed while a new code is refused, opens with one', () async {
+      final h = await closed();
+      h.server.on(_code, [
+        const FakeAnswer(429, {'error': 'resend_wait', 'retryAfterSec': 20}),
+        const FakeAnswer(429, {'error': 'hourly_limit', 'retryAfterSec': 900}),
+        FakeAnswer(200, _sent()),
+      ]);
+      for (final error in ['resend_wait', 'hourly_limit']) {
+        await h.controller.resend();
+        expect(h.state.refusal?.error, error);
+        expect(h.state.codeClosed, isTrue);
+        expect(h.state.step, SignInStep.code);
+      }
+      await h.controller.resend();
+      expect(h.state.codeClosed, isFalse);
+      expect(h.state.refusal, isNull);
+      await h.controller.submitCode('123456');
+      expect(h.server.to(_signIn), hasLength(3));
+    });
+
+    test('opens for a code from operations', () async {
+      final h = await closed();
+      h.server.on(_code, [
+        const FakeAnswer(503, {'error': 'unavailable'}),
+      ]);
+      await h.controller.resend();
+      expect(h.state.codeClosed, isTrue);
+      h.controller.useOperationsCode();
+      expect(h.state.codeClosed, isFalse);
+      expect(h.state.operationsCode, isTrue);
+    });
+  });
+
+  group('no refusal leaves the state busy', () {
+    for (final (status, error) in [
+      (429, 'hourly_limit'),
+      (429, 'daily_limit'),
+      (429, 'ip_limit'),
+      (429, 'abroad_limit'),
+      (403, 'app_check_failed'),
+      (400, 'not_on_whatsapp'),
+      (503, 'unavailable'),
+    ]) {
+      test('$error, at the number and at the resend', () async {
+        final h = _Harness();
+        addTearDown(h.container.dispose);
+        final refused = FakeAnswer(status, {
+          'error': error,
+          if (status == 429) 'retryAfterSec': 1800,
+        });
+        h.server.on(_code, [refused, FakeAnswer(200, _sent()), refused]);
+        await h.controller.requestCode('+49 151 23456789');
+        expect(h.state.busy, isFalse);
+        expect(h.state.step, SignInStep.phone);
+        expect(h.state.refusal?.error, error);
+        expect(h.state.refusal?.retryAfterSec, status == 429 ? 1800 : isNull);
+        await h.controller.requestCode('+49 151 23456789');
+        expect(h.state.step, SignInStep.code);
+        await h.controller.resend();
+        expect(h.state.busy, isFalse);
+        expect(h.state.step, SignInStep.code);
+        expect(h.state.refusal?.error, error);
+      });
+    }
+
+    test('no answer at all', () async {
+      final h = _Harness();
+      addTearDown(h.container.dispose);
+      h.server.on(_code, [const FakeAnswer.none(), FakeAnswer(200, _sent())]);
+      h.server.on(_signIn, [const FakeAnswer.none()]);
+      await h.controller.requestCode('0944123456');
+      expect(h.state.busy, isFalse);
+      expect(h.state.refusal?.error, AuthRefusal.network);
+      await h.controller.requestCode('0944123456');
+      await h.controller.submitCode('123456');
+      expect(h.state.busy, isFalse);
+      expect(h.state.step, SignInStep.code);
+      expect(h.state.refusal?.error, AuthRefusal.network);
+    });
   });
 
   test(
@@ -67,7 +324,7 @@ void main() {
     final h = _Harness();
     addTearDown(h.container.dispose);
     await h.controller.requestCode('0112345678');
-    expect(h.state.invalidPhone, isTrue);
+    expect(h.state.problem, FoxPhoneProblem.landline);
     expect(h.server.requests, isEmpty);
   });
 
@@ -99,6 +356,39 @@ void main() {
       '00000000-0000-4000-8000-000000000001',
     );
     expect(h.store.values['session'], contains('refresh-1'));
+
+    // Slice D.16a: the verified step, after the session started; nothing
+    // more is sent from it.
+    expect(h.state.step, SignInStep.verified);
+    expect(h.state.phone, '+963944123456');
+    expect(h.state.busy, isFalse);
+    expect(h.state.refusal, isNull);
+    final sent = h.server.requests.length;
+    await h.controller.submitCode('123456');
+    await h.controller.resend();
+    await h.controller.requestCode('0944123456');
+    h.controller.typePhone('09');
+    expect(h.server.requests, hasLength(sent));
+    expect(h.state.step, SignInStep.verified);
+  });
+
+  test('a session that cannot be stored is not verified', () async {
+    final h = _Harness();
+    addTearDown(h.container.dispose);
+    h.server.on(_code, [FakeAnswer(200, _sent())]);
+    h.server.on(_signIn, [
+      FakeAnswer(200, {
+        'accountId': '00000000-0000-4000-8000-000000000001',
+        'captainId': '00000000-0000-4000-8000-000000000002',
+        ...tokens('1', _now.add(const Duration(minutes: 15))),
+      }),
+    ]);
+    await h.controller.requestCode('0944123456');
+    h.store.full = true;
+    await h.controller.submitCode('123456');
+    expect(h.state.step, SignInStep.code);
+    expect(h.state.busy, isFalse);
+    expect(h.state.refusal?.error, AuthRefusal.failed);
   });
 
   test(

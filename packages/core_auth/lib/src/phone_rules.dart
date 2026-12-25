@@ -79,6 +79,12 @@ String? foxCallingCode(String iso) {
   return code == null ? null : m.metadataByIsoCode[code]?.countryCode;
 }
 
+/// How many national digits a mobile of [iso] takes, for the places not typed
+/// yet; the fewest where a country has several lengths, as
+/// [FoxPhoneReading.missing] counts. Null for an unknown region.
+int? foxPhoneLength(String iso) =>
+    _regions.containsKey(iso) ? _rules(iso).possible.firstOrNull : null;
+
 const _arabicIndic = 0x0660;
 const _persian = 0x06F0;
 

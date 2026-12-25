@@ -1,38 +1,51 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth_party.dart';
 import 'auth_scope.dart';
 import 'phone.dart' show westernDigits;
-import 'phone_rules.dart' show foxReadPhone;
+import 'phone_rules.dart';
 
-enum SignInStep { phone, code }
+enum SignInStep {
+  phone,
+  code,
+
+  /// The session started; the screen says so before the app moves on.
+  verified,
+}
 
 /// Where the sign-in stands (CU §5.2, RA §5.2, CA §4.9). Presentation reads
 /// it; [SignInController] changes it.
 class SignInState {
   const SignInState({
+    required this.reading,
     this.step = SignInStep.phone,
-    this.country = 'SY',
+    this.problem,
     this.phone,
     this.busy = false,
-    this.invalidPhone = false,
     this.refusal,
     this.resendAt,
+    this.codeClosed = false,
     this.operationsCode = false,
   });
 
   final SignInStep step;
 
-  /// The phone field's country (ISO); Syria until the user picks another
-  /// or types a number of another (D.11b).
-  final String country;
+  /// What the phone field holds, read as it is typed (D.11b): the digits, the
+  /// country, and what the number still lacks. A half-typed number lacks
+  /// digits all along; [problem] says when to show it.
+  final FoxPhoneReading reading;
 
-  /// The number in E.164, once the user entered a valid one.
+  /// Why no code was asked for the number in [reading], shown until the next
+  /// action; its `missing` and `prefix` are the reading's.
+  final FoxPhoneProblem? problem;
+
+  /// The number a code was asked for, in E.164.
   final String? phone;
 
   /// A call is on its way.
   final bool busy;
-  final bool invalidPhone;
 
   /// The last refusal, shown until the next action.
   final AuthRefusal? refusal;
@@ -40,9 +53,17 @@ class SignInState {
   /// When «إعادة الإرسال» becomes available; null when no code was sent.
   final DateTime? resendAt;
 
+  /// The code's attempts are used up (`attempts_used`): it takes no more
+  /// digits until a new code is sent.
+  final bool codeClosed;
+
   /// The code screen opened from «لديّ رمز من العمليات»: no code was sent,
   /// the user types the emergency code operations gave (architecture §8.3.5).
   final bool operationsCode;
+
+  /// The phone field's country (ISO): the starting one until the user picks
+  /// another or types a number of another.
+  String get country => reading.country;
 
   /// No code can be sent now: the captain and restaurant apps offer
   /// «لديّ رمز من العمليات».
@@ -50,7 +71,8 @@ class SignInState {
 }
 
 /// The sign-in steps: the number, the code request, the code and the
-/// sign-in. On success the session starts and the app's router moves on.
+/// sign-in. On success the session starts and the step is `verified`; the app
+/// moves on from there.
 class SignInController extends Notifier<SignInState> {
   SignInController(this._scope);
 
@@ -60,43 +82,80 @@ class SignInController extends Notifier<SignInState> {
   /// without an account too, and its sign-in makes the applicant's account.
   bool _join = false;
 
-  @override
-  SignInState build() => const SignInState();
+  /// The country the typed text is read under: the starting one, the one
+  /// picked, or the last asked number's. Not the last reading's: a few digits
+  /// can be a whole number of another country on the way to a longer one.
+  late String _picked;
 
-  void selectCountry(String country) {
-    state = SignInState(country: country);
+  /// The user typed or picked: the country no longer moves by itself.
+  late bool _touched;
+
+  @override
+  SignInState build() {
+    _touched = false;
+    // The stored country and the city's arrive after the screen opens.
+    ref.listen(_scope.startingCountry, (_, country) {
+      if (_touched) return;
+      _picked = country;
+      state = SignInState(reading: foxReadPhone('', country));
+    });
+    _picked = ref.read(_scope.startingCountry);
+    return SignInState(reading: foxReadPhone('', _picked));
   }
 
-  /// Asks for a code for the number typed in the selected country; [join]
-  /// is «انضم ككابتن» (CA §5.1), kept for «إعادة الإرسال».
+  bool get _phoneOpen => state.step == SignInStep.phone && !state.busy;
+
+  /// The phone field changed: [input] is its whole text. The field takes
+  /// nothing while a code is asked for.
+  void typePhone(String input) {
+    if (!_phoneOpen) return;
+    _touched = true;
+    state = SignInState(reading: foxReadPhone(input, _picked));
+  }
+
+  /// A country picked from the list, for the digits typed so far: the field's
+  /// text becomes the state's `reading.national`.
+  void selectCountry(String country) {
+    if (!_phoneOpen) return;
+    _touched = true;
+    _picked = country;
+    state = SignInState(reading: foxReadPhone(state.reading.national, country));
+  }
+
+  /// Asks for a code for the number in the phone field, [input]; [join] is
+  /// «انضم ككابتن» (CA §5.1), kept for «إعادة الإرسال».
   Future<void> requestCode(String input, {bool join = false}) async {
+    if (state.busy || state.step == SignInStep.verified) return;
+    _touched = true;
     _join = join;
     // Any country's mobile, read by the shared rules (D.11b): a number of
     // another country moves the field's country to it.
-    final reading = foxReadPhone(input, state.country);
+    final reading = foxReadPhone(input, _picked);
     final phone = reading.e164;
     if (phone == null) {
-      state = SignInState(country: reading.country, invalidPhone: true);
+      state = SignInState(reading: reading, problem: reading.problem);
       return;
     }
-    state = SignInState(country: reading.country);
+    _picked = reading.country;
+    state = SignInState(reading: reading);
     await _send(phone, step: SignInStep.phone);
   }
 
   /// «إعادة الإرسال» on the code step.
   Future<void> resend() async {
     final phone = state.phone;
-    if (phone == null || state.busy) return;
+    if (phone == null || state.step != SignInStep.code || state.busy) return;
     await _send(phone, step: SignInStep.code);
   }
 
   Future<void> _send(String phone, {required SignInStep step}) async {
     state = SignInState(
       step: step,
-      country: state.country,
+      reading: state.reading,
       phone: phone,
       busy: true,
       resendAt: state.resendAt,
+      codeClosed: state.codeClosed,
     );
     final session = ref.read(_scope.session.notifier);
     try {
@@ -113,10 +172,11 @@ class SignInController extends Notifier<SignInState> {
       if (!ref.mounted) return;
       state = SignInState(
         step: SignInStep.code,
-        country: state.country,
+        reading: state.reading,
         phone: phone,
         resendAt: _scope.clock().add(Duration(seconds: sent.resendAfterSec)),
       );
+      unawaited(ref.read(_scope.lastCountry.notifier).use(state.country));
     } on Object catch (error) {
       if (!ref.mounted) return;
       // The secure store or the session may fail too; never stay busy.
@@ -128,21 +188,23 @@ class SignInController extends Notifier<SignInState> {
       if (refusal.error == 'resend_wait') {
         state = SignInState(
           step: SignInStep.code,
-          country: state.country,
+          reading: state.reading,
           phone: phone,
           refusal: step == SignInStep.code ? refusal : null,
           resendAt: _scope.clock().add(
             Duration(seconds: refusal.retryAfterSec ?? 60),
           ),
+          codeClosed: state.codeClosed,
         );
         return;
       }
       state = SignInState(
         step: step,
-        country: state.country,
+        reading: state.reading,
         phone: phone,
         refusal: refusal,
         resendAt: state.resendAt,
+        codeClosed: state.codeClosed,
       );
     }
   }
@@ -152,23 +214,25 @@ class SignInController extends Notifier<SignInState> {
   void useOperationsCode() {
     final phone = state.phone;
     if (phone == null || !_scope.offersOperationsCode) return;
+    if (state.busy || state.step == SignInStep.verified) return;
     state = SignInState(
       step: SignInStep.code,
-      country: state.country,
+      reading: state.reading,
       phone: phone,
       operationsCode: true,
     );
   }
 
-  /// Signs in with a 6-digit code.
+  /// Signs in with a 6-digit code; a closed code sends nothing.
   Future<void> submitCode(String input) async {
     final code = westernDigits(input);
     final phone = state.phone;
-    if (phone == null || code.length != 6 || state.busy) return;
+    if (state.step != SignInStep.code || state.busy || state.codeClosed) return;
+    if (phone == null || code.length != 6) return;
     final operationsCode = state.operationsCode;
     state = SignInState(
       step: SignInStep.code,
-      country: state.country,
+      reading: state.reading,
       phone: phone,
       busy: true,
       resendAt: state.resendAt,
@@ -181,7 +245,11 @@ class SignInController extends Notifier<SignInState> {
           .signIn(phone: phone, deviceId: await session.deviceId(), code: code);
       await session.start(accountId, tokens);
       if (!ref.mounted) return;
-      state = SignInState(country: state.country);
+      state = SignInState(
+        step: SignInStep.verified,
+        reading: state.reading,
+        phone: phone,
+      );
     } on Object catch (error) {
       if (!ref.mounted) return;
       // The secure store or the session may fail too; never stay busy.
@@ -190,17 +258,20 @@ class SignInController extends Notifier<SignInState> {
           : const AuthRefusal(AuthRefusal.failed);
       state = SignInState(
         step: SignInStep.code,
-        country: state.country,
+        reading: state.reading,
         phone: phone,
         refusal: refusal,
         resendAt: state.resendAt,
+        codeClosed: refusal.error == 'attempts_used',
         operationsCode: operationsCode,
       );
     }
   }
 
-  /// «تعديل الرقم»: back to the number.
+  /// «تعديل الرقم»: back to the number, kept as it was. Not while a call
+  /// runs, whose answer would open the code step again.
   void editPhone() {
-    state = SignInState(country: state.country);
+    if (state.busy || state.step == SignInStep.verified) return;
+    state = SignInState(reading: state.reading);
   }
 }
