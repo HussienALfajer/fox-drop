@@ -64,6 +64,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
           if (page.value case final restaurant?)
             HeartButton(
               restaurantId: restaurant.id,
+              restaurantName: restaurant.nameAr,
               favourite: restaurant.favourite,
             ),
           if (cart != null)

@@ -365,17 +365,82 @@ void main() {
     await app.done(tester);
   });
 
-  // No sign-in screen yet: a guest's «تأكيد الطلب» stays on checkout, what
-  // they typed kept, and orders nothing.
-  testWidgets('a guest at «تأكيد الطلب» stays and orders nothing', (
+  // CU-1 (CU §5.1): «تأكيد الطلب» asks a guest to sign in and brings them back
+  // with the cart and the address; the quote is the account's, and only a
+  // second tap orders.
+  testWidgets('a guest at «تأكيد الطلب» signs in, returns, then orders', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      signedIn: false,
+      before: (app) {
+        app.signInAnswers();
+        app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]);
+      },
+    );
+    await _fillAddress(tester);
+    await _confirm(tester);
+    expect(find.text('أكّد رقمك وبياناتك ليكتمل طلبك'), findsOneWidget);
+    // The order that waits: the restaurant and the total.
+    expect(find.text('مطعم الشام'), findsOneWidget);
+    expect(find.text('140 ₺'), findsOneWidget);
+
+    final quotes = app.server.to('/v1/customer/quote').length;
+    await app.signIn(tester);
+    expect(find.text('تم التحقق من رقمك'), findsOneWidget);
+    expect(find.text('سنعيدك إلى طلبك فوراً'), findsOneWidget);
+    await app.leaveSignIn(tester);
+
+    expect(find.text('شارع القلعة، بناء 4'), findsOneWidget);
+    expect(find.text('قرب جامع النور'), findsOneWidget);
+    expect(app.server.to('/v1/customer/quote').length, greaterThan(quotes));
+    expect(
+      app.server.to('/v1/customer/quote').last.headers['Authorization'],
+      'Bearer access-1',
+    );
+    expect(app.server.to('/v1/customer/orders'), isEmpty);
+
+    await _confirm(tester);
+    final body = app.bodyOf('/v1/customer/orders');
+    expect((body['unsavedAddress'] as Map)['landmark'], 'قرب جامع النور');
+    expect((body['lines'] as List).single['quantity'], 2);
+    await app.done(tester);
+  });
+
+  testWidgets('a new account at checkout goes through its details', (
+    tester,
+  ) async {
+    final app = await _checkout(
+      tester,
+      signedIn: false,
+      before: (app) => app.signInAnswers(fresh: true),
+    );
+    await _fillAddress(tester);
+    await _confirm(tester);
+    await app.signIn(tester);
+    expect(find.text('بقيت بياناتك، ثم نعيدك إلى طلبك'), findsOneWidget);
+    await app.leaveSignIn(tester);
+
+    final at = app.container.read(routerProvider).state.uri;
+    expect(at.path, '/complete-profile');
+    expect(at.queryParameters['from'], '/checkout');
+    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    await app.done(tester);
+  });
+
+  testWidgets('closing the sign-in keeps the cart and the address', (
     tester,
   ) async {
     final app = await _checkout(tester, signedIn: false);
     await _fillAddress(tester);
     await _confirm(tester);
+    await tester.tap(find.bySemanticsLabel('إغلاق'));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('confirm-order')), findsOneWidget);
     expect(find.text('قرب جامع النور'), findsOneWidget);
+    expect(app.device.values['cart'], isNotNull);
     expect(app.server.to('/v1/customer/orders'), isEmpty);
     await app.done(tester);
   });

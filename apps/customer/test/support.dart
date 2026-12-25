@@ -14,6 +14,7 @@ import 'package:customer/src/media_image.dart';
 import 'package:customer/src/notifications/permission.dart';
 import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
+import 'package:customer/src/sign_in/default_country.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,9 @@ class FakeDoorRinger implements DoorRinger {
   @override
   void stop() => ringing = false;
 }
+
+/// A tall phone, so a sheet's last button is on screen.
+const _tallPhone = Size(800, 2400);
 
 class TestApp {
   TestApp({
@@ -200,9 +204,63 @@ class TestApp {
     }),
   ]);
 
-  Future<void> pump(WidgetTester tester) async {
-    // A tall phone, so a sheet's last button is on screen.
-    tester.view.physicalSize = const Size(800, 2400);
+  /// The answers of a sign-in that succeeds, for a customer who completed
+  /// «أكمل بياناتك» or a [fresh] account.
+  void signInAnswers({bool fresh = false, int resendAfterSec = 60}) {
+    server.on('/v1/customer/auth/code', [codeSent(resendAfterSec)]);
+    server.on('/v1/customer/auth/sign-in', [
+      FakeAnswer(200, {
+        'accountId': accountId,
+        'sessionId': '00000000-0000-4000-8000-000000000002',
+        'newAccount': fresh,
+        ...tokens('1', DateTime.now().add(const Duration(hours: 1))),
+      }),
+    ]);
+    if (fresh) {
+      server.on('/v1/customer/profile', [
+        const FakeAnswer(200, {
+          'completed': false,
+          'phone': '+963944123456',
+          'profile': null,
+        }),
+      ]);
+    } else {
+      completedProfile();
+    }
+  }
+
+  static FakeAnswer codeSent([int resendAfterSec = 60]) => FakeAnswer(200, {
+    'channel': 'whatsapp',
+    'resendAfterSec': resendAfterSec,
+    'expiresAt': DateTime.now()
+        .add(const Duration(minutes: 5))
+        .toUtc()
+        .toIso8601String(),
+  });
+
+  /// On the sign-in screen: the number, «إرسال الرمز», then the code, which
+  /// submits by itself. It ends on the verified step.
+  Future<void> signIn(WidgetTester tester) async {
+    await tester.enterText(find.byType(EditableText), '0944123456');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال الرمز'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '482913');
+    await tester.pumpAndSettle();
+  }
+
+  /// The verified step ends (about 2.4 s) and the app moves on.
+  Future<void> leaveSignIn(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    // A screen under another (the terms) is built once that one covers it, in
+    // the last frame: its request is still to be answered.
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pump(WidgetTester tester, {Size size = _tallPhone}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     container = appContainer(
@@ -214,6 +272,8 @@ class TestApp {
           return api;
         }),
         customerAuth.store.overrideWithValue(secure),
+        customerAuth.device.overrideWithValue(device),
+        customerAuth.defaultCountry.overrideWith(cityPhoneCountry),
         deviceStoreProvider.overrideWithValue(device),
         realtimeTransportProvider.overrideWithValue(transport),
         notificationPermissionProvider.overrideWithValue(permission),

@@ -27,12 +27,14 @@ The approved drawing is the prototype `.claude/state/signin/v2/` (on the owner's
    - «هذا الرقم غير مسجّل على واتساب، اكتب رقماً آخر».
    - Kept from the spec although not drawn: the last country used after the two pinned ones, the support contact at the daily limit, reading the clipboard on Android only.
 
-Files (26):
+Files (as planned, 26):
 
 - `apps/customer/lib/src/sign_in/` (10): `sign_in_screen.dart`, `phone_step.dart`, `code_step.dart`, `verified_step.dart`, `scenery.dart`, `order_pill.dart`, `reason.dart`, `messages.dart`, `clipboard_code.dart`, `default_country.dart`.
 - The app and its strings (6): `router.dart`, `app.dart`, `checkout_screen.dart`, `heart_button.dart`, `delete_account_screen.dart`; `app_ar.arb`.
 - Tests (5): `sign_in_screen_test.dart`, `checkout_test.dart`, `favourites_test.dart`, `notifications_test.dart`, `app_test.dart`.
 - The designed-folders list of the raw-values check (1); the icon's configuration (4), images apart.
+
+Added while building: `sign_in/hold.dart` (the router waits for the verified step), `sign_in/parts.dart` (what both steps share), `test/sign_in_layout_test.dart` (what running the app showed), `main.dart`, `terms.dart`, the two files that hold a heart, and Android's `ic_notification`: the launcher icon is opaque now, so a push needs an icon of its own.
 
 Tests written first (locked in the red phase):
 
@@ -56,13 +58,16 @@ Decided on 2026-12-25, when the build started:
 
 ## Stopped at
 
-The red phase is done: the tests are written and fail because the screen is not there.
+Built and checked; the review by `reviewer` and `security-reviewer` is running.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`:
-- `/verify` against the local server with its development sender: every state by day, by night and on a small phone (outside the repository):
-- Review (`critic`, `reviewer` at high, `security-reviewer`):
+- `node scripts/verify.mjs --changed`: «the checks of the change passed», 2 min 54 s (analyze and tests of 8 Dart packages).
+- `/verify`, a debug build on an Android 16 emulator against the local server with its development sender (2026-12-25). From the heart: the title names the restaurant, a short number is refused, a wrong code leaves 4 attempts, the right one opens «أكمل بياناتك». From «تأكيد الطلب»: the pill shows the restaurant and 160 ₺, the verified step says «بقيت بياناتك، ثم نعيدك إلى طلبك», and saving the details returns to the same order, with nothing ordered. The launcher shows the new icon.
+- 27 states rendered by day, by night, at 360×640 with a keyboard of 280, and at 360×740 with 130% text (outside the repository).
+- Not seen on any device: the notification's icon, the themed icon, iOS, a real WhatsApp message, and an order pill with a restaurant's logo (the demo restaurant has none).
+- `critic`, two rounds: no blocking finding. Fixed: the keyboard closes when nothing is left to type, the seal follows the approved drawing, the pill shows the restaurant's logo, both support links match. Left in the [backlog](../backlog.md): the full stops, the code's title at large text, one row of the country list for the owner.
+- Review (`reviewer` at high, `security-reviewer`):
 
 ## Before deploying
 
@@ -74,7 +79,7 @@ On a real phone: a Syrian and a Turkish number, a wrong code, a late code, airpl
 
 ## Notes for the next session
 
-- Start with `SignInController.requestCode` (D.16a's security review, low): let it ask for the number in `state.reading` instead of taking the field's text, so a code can only go to the number shown. Today a malformed paste (`+34 0044 7402 234567`, then a country picked) can still ask for another number than the one shown, and so would a screen that passes `reading.national` without a pick. It changes the method's signature and its tests in `packages/core_auth`, outside the file list above.
+- Done first (D.16a's security review, low): `SignInController.requestCode` asks for the number in `state.reading`, so a code goes only to the number shown.
 - The captain and restaurant screens are deferred whole (owner, 2026-12-25); 1.14h keeps waiting for them.
 - «أكمل بياناتك» (CU §5.3) needs its own drawing by the design method. It does not hold this slice back: today's screen serves, with the theme, and is the next to draw.
 - The guest's «طلباتي» and «حسابي» with the `key` fox are not in this slice: those screens are not drawn.

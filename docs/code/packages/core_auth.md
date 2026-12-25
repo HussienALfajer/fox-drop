@@ -7,7 +7,7 @@ The server side is the identity module (`apps/server/src/modules/identity/CLAUDE
 
 ## 2026-11-27: the sign-in screen deleted
 
-The owner deleted the unstyled sign-in screen (`sign_in_screen.dart`, its refusal strings, `signInMessage`, `phoneFieldStrings` and their UI tests, `sign_in_message_test.dart`). No app can sign in until a new sign-in screen is built. The logic stays: `SignInController`, the session, App Check and the phone rules, in `lib/src/phone_rules.dart` with `test/phone_rules_test.dart` and `test/phone-cases.json` (the web's copy of the rules went). History: git.
+The owner deleted the unstyled sign-in screen (`sign_in_screen.dart`, its refusal strings, `signInMessage`, `phoneFieldStrings` and their UI tests, `sign_in_message_test.dart`). The customer app has a new one since D.16c (`apps/customer/lib/src/sign_in/`); the captain and restaurant apps cannot sign in until theirs are built. The logic stays: `SignInController`, the session, App Check and the phone rules, in `lib/src/phone_rules.dart` with `test/phone_rules_test.dart` and `test/phone-cases.json` (the web's copy of the rules went). History: git.
 
 ## Layout
 

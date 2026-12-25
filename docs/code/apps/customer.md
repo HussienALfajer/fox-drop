@@ -5,11 +5,24 @@
 The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in the Dart pub workspace (architecture §11, §13).
 `apps/captain` (Android, iOS) and `apps/merchant` (Android, Windows) follow the same rules.
 
-**2026-11-27:** the owner deleted the sign-in screen (core_auth's `sign_in_screen.dart`, the `/sign-in` route, home's «تسجيل الدخول» button and the UI tests that signed in through it). No customer can sign in until a new sign-in screen is built; `signInFrom` returns `/`, so a guest who opens a screen that needs sign-in stays on home. Each customer screen is planned anew. History: git.
+## The sign-in (`sign_in/`, slice D.16c)
+
+- **What it is:** `/sign-in?from=…&restaurant=…` (`signInFrom`), pushed over the place that asked, or put in its place by a redirect. CU §5.2 says what each state shows. Everything it knows comes from `customerAuth.signIn` (`core_auth`); the screen holds only what is on the glass: the two texts, the clocks, what was refused.
+- **The hold (`hold.dart`):** once the code is right the session is signed in, but the router leaves the customer on the screen while `SignInHold.on`, so the verified step is seen. It covers every redirect, the place under the screen included; a required update or maintenance still wins. The terms' prompt waits too (`_promptWaits`).
+- **Leaving:** to `from`. The page it was pushed over is popped back to when it is that very path, so a cart, a scroll or a form is as it was. A new account goes by `go`, through the redirect to «أكمل بياناتك».
+- **The number shown is the number asked for:** a whole number is tidied to its national digits (at once for a paste, after 600 ms for typing), and a number that belongs to another country only until its next digit stays in the picked one (`_typeNumber`).
+- **A guest's heart** is not saved by itself after the sign-in: they tap it again, and the title named the restaurant.
+- **The drawing (`scenery.dart`):** the fox takes the height the card and the keyboard leave, beside the close button when that is more than under it, never under the pill; the town, the sun and the stars are painted once per size.
+- **The default country (`default_country.dart`):** the selected point's city's, from `GET platform`, given to `customerAuth.defaultCountry` in `main.dart` and `TestApp`.
+
+## The theme and the icon (slice D.16c)
+
+- `app.dart` gives the whole app `foxTheme` by day and by night, as the phone is set (Q26). The screens not drawn yet take its colours and typeface, and nothing else.
+- **The icon:** Android's adaptive icon and iOS's icon set, both from `docs/brand/app-icon/`. `drawable/ic_launcher_fox.xml` is the foreground and the one-colour (`monochrome`) layer; its neck is drawn on below the source's frame, which only the bottom of a moving icon shows. iOS has the colour icon and the tinted one (white on black, which the system colours). `ic_notification.xml` is the same fox for a push: the launcher icon is opaque now and would be a blot in the status bar.
 
 ## The fox (`fox/`, slice D.16b)
 
-- **What it is:** `Fox(scene, typed, of, refusals)`, the fox of the sign-in, used by no screen before D.16c. `FoxScene` has one drawing per thing the customer is living through; the screen chooses it. The rules he follows are the brand's (`docs/brand/README.md`, «How the fox moves»).
+- **What it is:** `Fox(scene, typed, of, refusals)`, the fox of the sign-in. `FoxScene` has one drawing per thing the customer is living through; the screen chooses it. The rules he follows are the brand's (`docs/brand/README.md`, «How the fox moves»).
 - **His files:** `node scripts/fox-layers.mjs` cuts each drawing of `docs/brand/character/scenes/` into layers in `assets/fox/`; its test fails when they are stale. Never edit them. `fox_parts.dart` draws what follows the digits (the dots on his phone, the places of a short number, the dots of the message, the stars) in the drawings' frame of 1024.
 - **Compiled at build time:** `vector_graphics_compiler` is an asset transformer in the pubspec, so the phone reads no XML. The files keep their `.svg` names and hold compiled bytes.
 - **Drawn once:** he is laid out at one fixed size and only transformed to the size he is given, because `vector_graphics` keeps a picture per layout size and each costs about 230 shapes.
@@ -42,8 +55,8 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   never Dio or `http` by hand, but for the one `PUT` of a report's photo to the storage's signed URL (`photoPutProvider`, «Reports» below).
   `authApiProvider`, without the interceptor, serves only the app's `AuthParty`.
   Tests replace both with `FakeServer` clients (`package:core_auth/testing.dart`) and the scope's `store` with `MemorySecureStore`, so they need no server or device.
-- **Session and routes (slice 1.14b):** the router redirects on the scope's session: `/starting` while it is read, then home (the customer app lets guests stay, CU §5.1; the `/sign-in` route was deleted on 2026-11-27).
-  In the customer app a screen that needs sign-in sends the guest to `signInFrom(<its path>)` (home for now; with the new sign-in screen it leads there and back to that `from`, only a path of the app);
+- **Session and routes (slice 1.14b):** the router redirects on the scope's session: `/starting` while it is read, then home (the customer app lets guests stay, CU §5.1).
+  In the customer app a screen that needs sign-in sends the guest to `signInFrom(<its path>)`, which leads to `/sign-in` and back to that `from`, only a path of the app («The sign-in» above);
   while `GET /v1/customer/profile` answers `completed: false` every route goes to `/complete-profile` («أكمل بياناتك», CU §5.3) with the same `from` (slice 1.14d).
   The restaurant app sends a signed-in device without a name to `/device-name` (RA §5.2 item 5);
   the captain's «سُجّل دخولك من جهاز آخر» after `other_device` (CA §4.9) left with the sign-in screen.
@@ -133,7 +146,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **Favourites (customer, slice 2.28b; CU §9.6, U18, owner decisions 2026-11-18):** `browsing/favourites.dart`.
   `HeartButton` sits on `RestaurantTile` (the list, the home, the category page, the search, «المفضلة») and in the restaurant page's app bar;
   it shows the card's or page's `favourite` unless this device changed it since (`heartsProvider`, by restaurant, started again on a sign-in or sign-out).
-  A guest's tap goes to `signInFrom` the current location (home for now);
+  A guest's tap opens `signInFrom` the current location, with the restaurant's name for the title;
   a signed-in tap changes the heart at once and sends `PUT` or `DELETE /v1/customer/favourites/{restaurantId}` without a confirmation, puts it back with «حدث خطأ» when the call fails, and reads «المفضلة» again.
   «حسابي» → «المفضلة» opens `/account/favourites` (`FavouritesScreen`): `favouritesProvider` (`GET /v1/customer/favourites` at `browsingPoint`, its cards turned into the list's with `cardOfSearch`), only those that deliver to the point, «لا توجد مطاعم مفضلة توصل إلى هذا العنوان» without one.
 - **«طلباتي» (customer, slice 2.28b; CU §12.3, U18):** home (signed in) and «حسابي» open `/orders` (signed in only; `orders/my_orders_screen.dart`): `myOrdersProvider` reads `GET /v1/customer/orders`, «الطلبات الجارية» first, then «الطلبات السابقة», each row the restaurant, «#{رقم}», the date, the status (`historyStatusText`) and the total, opening `/orders/:id`;

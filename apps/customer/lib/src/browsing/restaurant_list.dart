@@ -85,7 +85,11 @@ class RestaurantTile extends ConsumerWidget {
           ?restaurantBadge(l10n, RestaurantState.ofCard(card.state), now),
         ].join(' · '),
       ),
-      trailing: HeartButton(restaurantId: card.id, favourite: card.favourite),
+      trailing: HeartButton(
+        restaurantId: card.id,
+        restaurantName: card.nameAr,
+        favourite: card.favourite,
+      ),
       onTap: () => context.push('/restaurants/${card.id}'),
     );
   }
