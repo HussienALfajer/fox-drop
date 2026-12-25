@@ -34,7 +34,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - **Private research** (BeeOrder) stays outside this repository.
 - **Only this folder:** write or delete nothing outside the project folder, and take no design or decision from outside it, without the owner's yes (workflow §10).
 - **Figma:** never open it, by any tool, unless the owner asks.
-- **The deleted design system** is never looked up, in Git history, Figma or anywhere else, until the owner asks.
+- **The deleted design system** is never looked up, anywhere, until the owner asks.
 - A rule a machine can check belongs in a test, a lint rule or a hook, not in prose.
 
 ## How to work

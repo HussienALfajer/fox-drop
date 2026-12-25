@@ -59,18 +59,24 @@ void main() {
   });
 
   test('a gap joins both ends of its ember to the line', () {
-    final point = RegExp(r'[ML] (\S+ \S+)|(\S+ \S+)(?= [MCLZ]|$)');
-    Set<String> ends(String data) => {
-      for (final match in point.allMatches(data)) match[1] ?? match[2]!,
-    };
+    /// The first and the last point of each stroke.
+    List<(String, String)> ends(String data) => [
+      for (final stroke in data.split('M ').skip(1))
+        if (stroke.trim().split(' ') case [
+          final x,
+          final y,
+          ...,
+          final u,
+          final v,
+        ])
+          ('$x $y', '$u $v'),
+    ];
     for (final glyph in _things.where((glyph) => glyph.gap.isNotEmpty)) {
-      final joined = ends(glyph.gap);
-      expect(joined, hasLength(4), reason: glyph.name);
-      expect(
-        joined.difference(ends(glyph.ember!)).difference(ends(glyph.line)),
-        isEmpty,
-        reason: glyph.name,
-      );
+      final (start, end) = ends(glyph.ember!).single;
+      final [first, second] = ends(glyph.gap);
+      expect((first.$1, second.$1), (start, end), reason: glyph.name);
+      final line = ends(glyph.line).expand((stroke) => [stroke.$1, stroke.$2]);
+      expect(line, containsAll([first.$2, second.$2]), reason: glyph.name);
     }
   });
 

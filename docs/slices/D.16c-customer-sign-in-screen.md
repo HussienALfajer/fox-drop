@@ -9,7 +9,7 @@ A guest writes a number, receives the code on WhatsApp, signs in and returns to 
 
 ## Plan
 
-The approved drawing is the prototype `.claude/state/signin/v2/` (on the owner's machine only; look at it rendered, its code never enters the repository). Which fox stands in which state is the table in D.16b, but for one: a failure of our own server while asking for a code shows `code-not-sent`, and `offline` stands only for no answer (owner, 2026-12-25).
+The approved drawing is the prototype `.claude/state/signin/v2/` (on the owner's machine only; look at it rendered, its code never enters the repository). Which fox stands in which state is the table in D.16b, but for one: a failure of our own server while asking for a code shows `code-not-sent`, and `offline` stands only for no answer (owner, 2026-12-25). The scene for our server's failure while a typed code is checked is open (below).
 
 1. **Routes:** `signInFrom` leads to `/sign-in?from=…`; `_safeFrom` still guards the address. The router leaves a signed-in customer on `/sign-in` until the verified step ends; then the screen goes to `from`, and the existing redirect opens «أكمل بياناتك» for a new account. Closing returns to where the guest was, or home.
 2. **Who leads here:** «تأكيد الطلب», the heart, orders, account, addresses, codes, notifications and the price report, each with its own title (`customerSignInReason*`, `customerGuest*`).
@@ -45,7 +45,12 @@ Checkpoints: the red phase; the phone step; the code step; routes and return; th
 
 Settled by the owner on 2026-12-25 and built in [D.16d](D.16d-ember-icons-and-faces.md): the worried faces of `code-wrong` and `offline`, the lighter waves at night, the outlined closed cells, the ember icons.
 
-To ask the owner before building: the country search with no result only says so; it could say what to try.
+A closed cell differs from an empty open one by its fill alone, so whenever the code is closed the line under it says so and what to do.
+
+To ask the owner before building:
+
+- The country search with no result only says so; it could say what to try.
+- Our server fails while a typed code is checked: `offline` no longer fits, and `code-not-sent` shows a code that was not sent.
 
 ## Stopped at
 
