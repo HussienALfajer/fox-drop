@@ -2,6 +2,10 @@
 // the screens already designed: every value comes from the tokens
 // (docs/process/design-method.md §5). verify.mjs runs it.
 //
+// It reads text, not types, so a review still looks for what it cannot see: a
+// number given a name first (`const height = 48.0`), added to a token
+// (`FoxSpace.sm + 3`) or beside a call (`fromLTRB(f(x), 0, 0, 12)`).
+//
 //   node scripts/raw-values.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +17,7 @@ const DESIGNED = ['packages/core_ui/lib'];
 const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
 const NOT_ZERO = String.raw`(?!-?0*\.?0*\s*[,)\]};])${NUMBER}`;
 const SIZE_NAMES =
-  'width|height|size|dimension|radius|spacing|runSpacing|thickness|strokeWidth|blurRadius|spreadRadius|' +
+  'width|height|size|iconSize|dimension|radius|spacing|runSpacing|thickness|strokeWidth|blurRadius|spreadRadius|' +
   'top|bottom|start|end|left|right|horizontal|vertical|indent|endIndent|' +
   'minWidth|maxWidth|minHeight|maxHeight|itemExtent|mainAxisSpacing|crossAxisSpacing|mainAxisExtent';
 const SIZE_CALLS = String.raw`EdgeInsets(?:Directional)?\.(?:all|fromLTRB|fromSTEB)|(?:Border)?Radius\.(?:circular|elliptical)|Size(?:\.(?:square|fromHeight|fromWidth|fromRadius))?`;
@@ -21,7 +25,8 @@ const SIZE_CALLS = String.raw`EdgeInsets(?:Directional)?\.(?:all|fromLTRB|fromST
 const RULES = [
   {
     what: 'a colour',
-    pattern: /\bColor(?:\.(?:fromARGB|fromRGBO|from))?\(|\b(?:Cupertino)?Colors\.\w+/g,
+    pattern:
+      /\bColor(?:\.(?:fromARGB|fromRGBO|from|new))?\(|\bHS[LV]Color\.\w+|\b(?:Cupertino)?Colors\.\w+/g,
   },
   {
     what: 'a text style',
@@ -29,6 +34,14 @@ const RULES = [
       /\bTextStyle\(|\bFontWeight\.\w+|\b(?:fontSize|letterSpacing|wordSpacing)\s*:\s*-?[\d.]+/g,
   },
   { what: 'a size', pattern: new RegExp(String.raw`\b(?:${SIZE_NAMES})\s*:\s*${NOT_ZERO}`, 'g') },
+  {
+    what: 'a size',
+    // Either side of a choice: `width: wide ? 200 : 100`.
+    pattern: new RegExp(
+      String.raw`\b(?:${SIZE_NAMES}|fontSize|letterSpacing|wordSpacing)\s*:[^,;()[\]{}]*\?(?:[^,;()[\]{}]*:)?\s*(?!-?0*\.?0*\s*[,)\]};:])${NUMBER}`,
+      'g',
+    ),
+  },
   {
     what: 'a size',
     // Any number that is not zero among the call's plain arguments.

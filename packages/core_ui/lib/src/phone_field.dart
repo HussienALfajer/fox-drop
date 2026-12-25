@@ -45,6 +45,9 @@ class FoxPhoneField extends StatelessWidget {
 
   /// How many digits a whole number of this country has, without a leading 0.
   final int length;
+
+  /// Whether the number was refused. It only colours the edge, so the caller
+  /// says why in a bad [FoxNote], whose icon tells it without the colour.
   final bool bad;
 
   /// Whether the number is whole and right.
@@ -61,7 +64,6 @@ class FoxPhoneField extends StatelessWidget {
 
   // The longest number (15), with 00 before it and room to say it is too long.
   static const _most = 18;
-  static const _pasted = 8;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +84,11 @@ class FoxPhoneField extends StatelessWidget {
         ),
         child: Row(
           children: [
-            _Country(callingCode, label: countryLabel, onPressed: onCountry),
+            _Country(
+              callingCode,
+              label: countryLabel,
+              onPressed: busy ? null : onCountry,
+            ),
             const SizedBox(width: FoxSpace.md),
             Expanded(
               child: DigitEntry(
@@ -90,7 +96,7 @@ class FoxPhoneField extends StatelessWidget {
                 focusNode: focusNode,
                 label: label,
                 maxLength: _most,
-                wholeLength: _pasted,
+                wholeLength: length,
                 plus: true,
                 autofocus: autofocus,
                 busy: busy,
@@ -99,11 +105,16 @@ class FoxPhoneField extends StatelessWidget {
                 autofillHints: const [AutofillHints.telephoneNumber],
                 onChanged: onChanged,
                 onSubmitted: onSubmitted,
-                builder: (context, text, {required focused}) =>
-                    _Number(text, length: length, focused: focused),
+                builder: (context, text, {required focused}) => Row(
+                  children: [
+                    Expanded(
+                      child: _Number(text, length: length, focused: focused),
+                    ),
+                    _Tick(shown: complete),
+                  ],
+                ),
               ),
             ),
-            _Tick(shown: complete),
           ],
         ),
       ),
@@ -116,7 +127,7 @@ class _Country extends StatelessWidget {
 
   final String code;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +146,13 @@ class _Country extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: FoxSpace.xs,
           children: [
-            Text('+$code', style: FoxType.name.copyWith(color: colors.text)),
+            // It keeps its size when the system's text grows: the line is full,
+            // and the digits, which must be checked, would pay for it.
+            Text(
+              '+$code',
+              textScaler: TextScaler.noScaling,
+              style: FoxType.name.copyWith(color: colors.text),
+            ),
             FoxIcon(FoxGlyph.down, size: FoxSize.iconSm, color: colors.text),
           ],
         ),
@@ -165,7 +182,7 @@ class _Number extends StatelessWidget {
     final starts = abroad ? const <int>{} : _groupStarts(places);
     return FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: Row(
         children: [
           for (var i = 0; i < places + lead; i++) ...[
@@ -234,7 +251,7 @@ class _Place extends StatelessWidget {
                 ),
                 if (caret)
                   const Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: DigitCaret(),
                   ),
               ],

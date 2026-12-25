@@ -80,7 +80,11 @@ class _FoxCountryPickerState extends State<FoxCountryPicker> {
           child: rows.isEmpty
               ? _Empty(widget.emptyText)
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: FoxSpace.xxl),
+                  // Clear of the system's own bar under the last country.
+                  padding: EdgeInsets.only(
+                    bottom:
+                        FoxSpace.xxl + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   itemCount: rows.length,
@@ -118,7 +122,7 @@ class _Search extends StatelessWidget {
       borderRadius: BorderRadius.circular(FoxRadius.full),
       borderSide: BorderSide(color: color, width: width),
     );
-    return TextField(
+    final field = TextField(
       onChanged: onChanged,
       textDirection: isCode ? TextDirection.ltr : null,
       textAlign: isCode ? TextAlign.end : TextAlign.start,
@@ -127,8 +131,9 @@ class _Search extends StatelessWidget {
       cursorColor: colors.pick,
       style: FoxType.body.copyWith(color: colors.text),
       decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: FoxType.body.copyWith(color: colors.text2),
+        hint: ExcludeSemantics(
+          child: Text(hint, style: FoxType.body.copyWith(color: colors.text2)),
+        ),
         filled: true,
         fillColor: colors.sunken,
         hoverColor: colors.sunken,
@@ -141,6 +146,10 @@ class _Search extends StatelessWidget {
         // Material's own edge would be the orange (this package's CLAUDE.md).
         focusedBorder: edge(colors.pick, FoxStroke.thick),
       ),
+    );
+    // Its name for a screen reader, which the hint gives only while it is empty.
+    return MergeSemantics(
+      child: Semantics(label: hint, child: field),
     );
   }
 }
@@ -252,7 +261,8 @@ class _Query {
   final String _name;
   final String _code;
 
-  bool get isEmpty => _name.isEmpty;
+  /// The beginning of a code (`+`, `0`, `00`) asks for nothing yet.
+  bool get isEmpty => const {'', '+', '0', '00'}.contains(_name);
   bool get isCode => _name.startsWith(RegExp('[+0-9]'));
 
   bool finds(FoxCountry country) =>

@@ -1,5 +1,6 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 const longArabic =
@@ -43,23 +44,42 @@ void foxGolden(String name, List<Widget> Function() states) {
       fileName: '${name}_$time',
       // What is busy moves without end: the first frame is the picture.
       pumpBeforeTest: (tester) => tester.pump(),
+      // Alchemist draws the invisible input of a digit field as a black block
+      // over the digits: it is scrolled out of its own frame.
+      whilePerforming: (tester) async {
+        for (final input
+            in tester.allRenderObjects.whereType<RenderEditable>()) {
+          if (input.text?.style?.color?.a == 0) {
+            input.offset = ViewportOffset.fixed(10000);
+          }
+        }
+        return null;
+      },
       builder: () => Theme(
         data: foxTheme(FoxApp.customer, brightness),
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: Builder(
-            builder: (context) => ColoredBox(
-              color: Theme.of(context).colorScheme.surface,
-              child: SizedBox(
-                // The test font is a square per letter, wider than the brand's.
-                width: 600,
-                child: Padding(
-                  padding: const EdgeInsets.all(FoxSpace.lg),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: FoxSpace.lg,
-                    children: states(),
+            // Without motion, so what springs in is there in the first frame.
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: DefaultTextStyle(
+                style: Theme.of(context).textTheme.bodyLarge!,
+                child: ColoredBox(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: SizedBox(
+                    // The test font is a square per letter, wider than the
+                    // brand's.
+                    width: 600,
+                    child: Padding(
+                      padding: const EdgeInsets.all(FoxSpace.lg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: FoxSpace.lg,
+                        children: states(),
+                      ),
+                    ),
                   ),
                 ),
               ),

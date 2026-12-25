@@ -14,17 +14,34 @@ export const OUTPUT = 'apps/customer/assets/fox';
 
 // By scene, the shapes that act, by their place in the drawing. `parts` become
 // files; `drawn` are left out because the app draws them itself, by how much is
-// typed (fox_parts.dart).
+// typed (fox_parts.dart). `starts` says where each of them begins, parts first:
+// a drawing made again in another order is refused, not cut in the wrong place.
 export const SCENES = {
-  'number-ask': { drawn: [71] },
+  'number-ask': { drawn: [71], starts: ['M741.23 310.763'] },
   'number-short': {},
-  'number-not-on-whatsapp': { parts: { badge: [75, 76] } },
+  'number-not-on-whatsapp': {
+    parts: { badge: [75, 76] },
+    starts: ['M817.236 445.711', 'M802.231 473.996'],
+  },
   'number-verified': {},
-  'code-sent': { drawn: [78, 79, 80, 81, 82, 83] },
-  'code-not-arrived': { parts: { arrow: [75] } },
-  'code-wrong': { parts: { cross: [72] } },
+  'code-sent': {
+    drawn: [78, 79, 80, 81, 82, 83],
+    starts: [
+      'M698.56 560.481',
+      'M767.823 560.42',
+      'M630.251 560.445',
+      'M490.301 560.931',
+      'M561.507 560.546',
+      'M421.44 560.934',
+    ],
+  },
+  'code-not-arrived': { parts: { arrow: [75] }, starts: ['M810.35 296.7'] },
+  'code-wrong': { parts: { cross: [72] }, starts: ['M818.336 398.404'] },
   'code-attempts-spent': {},
-  offline: { parts: { far: [274, 275], near: [276, 277] } },
+  offline: {
+    parts: { far: [274, 275], near: [276, 277] },
+    starts: ['M512.351 16.255', 'M545.71 16.389', 'M516.772 68.253', 'M542.277 68.487'],
+  },
 };
 
 const HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">\n';
@@ -34,9 +51,21 @@ export const shapes = (svg) => svg.match(/<path [^>]*\/>/g);
 
 /** The layers of a scene, given its drawing: file name -> text. */
 export function layersOf(scene, svg) {
-  const { parts = {}, drawn = [] } = SCENES[scene];
+  const { parts = {}, drawn = [], starts = [] } = SCENES[scene];
+  // Anything else in the file would be lost without a word.
+  if (
+    !/^<svg [^>]*viewBox="0 0 1024 1024"[^>]*><\/svg>$/.test(
+      svg.replace(/<path [^>]*\/>|\n|\r/g, ''),
+    )
+  )
+    throw new Error(`${scene}: the drawing is not paths alone in a frame of 1024`);
   const all = shapes(svg);
-  const taken = new Set([...Object.values(parts).flat(), ...drawn]);
+  const acting = [...Object.values(parts).flat(), ...drawn];
+  acting.forEach((index, place) => {
+    if (!all[index]?.includes(` d="${starts[place]}`))
+      throw new Error(`${scene}: shape ${index} is not the part it was; look at the drawing again`);
+  });
+  const taken = new Set(acting);
   const file = (list) => `${HEAD}${list.join('\n')}\n</svg>\n`;
   return new Map([
     [`${scene}.svg`, file(all.filter((_, index) => !taken.has(index)))],

@@ -37,7 +37,8 @@ class DigitEntry extends StatefulWidget {
   final String label;
   final int maxLength;
 
-  /// This many digits added at once are a paste: they replace what was typed.
+  /// How many digits a whole entry has: pasted at once after a few typed ones,
+  /// they take their place.
   final int wholeLength;
 
   /// Whether a `+` may lead.
@@ -105,13 +106,17 @@ class _DigitEntryState extends State<DigitEntry> {
   Widget build(BuildContext context) => Stack(
     alignment: AlignmentDirectional.centerStart,
     children: [
-      ExcludeSemantics(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([widget.controller, _focus]),
-          builder: (context, _) => widget.builder(
-            context,
-            widget.controller.text,
-            focused: _focus.hasFocus && !widget.busy && !widget.closed,
+      ConstrainedBox(
+        // The input is as large as what is drawn, and never too small to tap.
+        constraints: const BoxConstraints(minHeight: FoxSize.touch),
+        child: ExcludeSemantics(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([widget.controller, _focus]),
+            builder: (context, _) => widget.builder(
+              context,
+              widget.controller.text,
+              focused: _focus.hasFocus && !widget.busy && !widget.closed,
+            ),
           ),
         ),
       ),
@@ -135,7 +140,8 @@ class _DigitEntryState extends State<DigitEntry> {
               expands: true,
               maxLines: null,
               textInputAction: TextInputAction.done,
-              // Only what is drawn under it is seen.
+              // Only what is drawn under it is seen. An `Opacity` around it
+              // would lose the paste menu, which follows what is painted.
               style: FoxType.body.copyWith(
                 color: Theme.of(context)
                     .extension<FoxColors>()!
@@ -206,7 +212,13 @@ class _Digits extends TextInputFormatter {
     var typed = to.text;
     if (old.text.isNotEmpty && typed.startsWith(old.text)) {
       final added = _clean(typed.substring(old.text.length));
-      if (added.length >= whole) typed = added;
+      // The system fills a number by replacing the text, which looks the same
+      // when it starts with what was typed: only what can stand by itself as a
+      // whole number was pasted after it.
+      final alone =
+          added.length == whole ||
+          added.length > whole && added.startsWith(RegExp('[+0]'));
+      if (alone && !old.text.startsWith('+')) typed = added;
     }
     final clean = _clean(typed);
     final text = clean.length > max ? clean.substring(0, max) : clean;

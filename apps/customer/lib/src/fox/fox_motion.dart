@@ -18,6 +18,14 @@ class FoxPose {
   final double scale;
   final double turn;
 
+  /// This pose with a [share] of [other] on top of it.
+  FoxPose plus(FoxPose other, [double share = 1]) => FoxPose(
+    dx: dx + other.dx * share,
+    dy: dy + other.dy * share,
+    scale: scale + (other.scale - 1) * share,
+    turn: turn + other.turn * share,
+  );
+
   static FoxPose lerp(FoxPose a, FoxPose b, double t) => FoxPose(
     dx: a.dx + (b.dx - a.dx) * t,
     dy: a.dy + (b.dy - a.dy) * t,

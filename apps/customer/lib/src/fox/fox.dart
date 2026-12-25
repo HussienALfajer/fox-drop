@@ -46,34 +46,37 @@ class Fox extends StatefulWidget {
 }
 
 class _FoxState extends State<Fox> with TickerProviderStateMixin {
-  /// Milliseconds since what happened last, and since the last digit.
-  late final _clock = AnimationController.unbounded(vsync: this);
+  // Two things run apart and add up, so neither cuts the other short: a drawing
+  // taking the stage, and what he does where he stands. The clocks count
+  // milliseconds from the start of each, and from the last digit.
+  late final _stageClock = AnimationController.unbounded(vsync: this);
+  late final _placeClock = AnimationController.unbounded(vsync: this, value: 1);
   late final _touch = AnimationController.unbounded(
     vsync: this,
     value: FoxTypedPainter.touchLength,
   );
-  late final _held = _clock.drive(_HeldTime(() => _act));
+  late final _moves = Listenable.merge([_stageClock, _placeClock]);
 
-  late FoxAct _act;
+  late FoxAct _stage;
+  FoxAct _place = FoxAct.of(FoxMove.none);
+
+  /// Follows the things he holds since the scene came.
+  late Animation<double> _held;
   bool _started = false;
   bool _still = false;
 
-  /// The one leaving the stage, with what was typed.
+  /// The one leaving the stage, with what was typed, and where he was then.
   Fox? _old;
+  FoxPose _oldFrom = const FoxPose();
 
-  /// What was left of a movement that another one cut short.
+  /// What was left of a movement in his place that another one cut short.
   FoxPose _cut = const FoxPose();
 
   @override
   void initState() {
     super.initState();
-    _clock.addStatusListener((status) {
-      if (status.isCompleted) {
-        setState(() {
-          _old = null;
-          _cut = const FoxPose();
-        });
-      }
+    _stageClock.addStatusListener((status) {
+      if (status.isCompleted && _old != null) setState(() => _old = null);
     });
   }
 
@@ -83,9 +86,12 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
     _still = MediaQuery.disableAnimationsOf(context);
     if (!_started) {
       _started = true;
-      _run(FoxAct.arrive(widget.scene, FoxEntrance.rise));
-    } else if (_still && _clock.isAnimating) {
-      _run(_act);
+      _takeStage(FoxEntrance.rise);
+    } else if (_still) {
+      _old = null;
+      _stageClock.value = _stage.length;
+      _placeClock.value = _place.length;
+      _touch.value = FoxTypedPainter.touchLength;
     }
   }
 
@@ -94,21 +100,20 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     final grew = widget.typed.length - old.typed.length;
     if (old.scene != widget.scene) {
-      final inPlace = widget.scene.standsLike(old.scene);
-      if (!inPlace) _old = old;
-      _run(
-        FoxAct.arrive(
-          widget.scene,
-          inPlace ? FoxEntrance.inPlace : FoxEntrance.change,
-        ),
-        from: inPlace ? _pose : const FoxPose(),
-      );
+      if (widget.scene.standsLike(old.scene)) {
+        final act = FoxAct.arrive(widget.scene, FoxEntrance.inPlace);
+        _move(act);
+        _held = _placeClock.drive(_HeldTime(act));
+      } else {
+        _leave(old);
+        _takeStage(FoxEntrance.change);
+      }
     } else if (widget.refusals > old.refusals) {
-      _run(FoxAct.of(FoxMove.shake), from: _pose);
+      _move(FoxAct.of(FoxMove.shake));
     } else if (grew > 0 &&
         widget.scene == FoxScene.numberAsk &&
         widget.typed.length == widget.of) {
-      _run(FoxAct.of(FoxMove.ready), from: _pose);
+      _move(FoxAct.of(FoxMove.ready));
     }
     if (grew == 1 && old.scene == widget.scene && !_still) {
       _play(_touch, FoxTypedPainter.touchLength);
@@ -119,24 +124,43 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _clock.dispose();
+    _stageClock.dispose();
+    _placeClock.dispose();
     _touch.dispose();
     super.dispose();
   }
 
-  void _run(FoxAct act, {FoxPose from = const FoxPose()}) {
-    _act = act;
-    if (_still) {
-      _old = null;
-      _cut = const FoxPose();
-      _clock.value = act.length;
+  /// [old] begins to leave from where he is. When he had not come up yet, the
+  /// one before him is still leaving and goes on.
+  void _leave(Fox old) {
+    if (_pose.dy < 1) {
+      _oldFrom = _pose;
+      _old = old;
     } else {
-      _cut = from;
-      _play(_clock, act.length);
+      _oldFrom = _leavingPose;
     }
+    if (_still) _old = null;
+  }
+
+  void _takeStage(FoxEntrance entrance) {
+    _stage = FoxAct.arrive(widget.scene, entrance);
+    _held = _stageClock.drive(_HeldTime(_stage));
+    _play(_stageClock, _stage.length);
+    _cut = const FoxPose();
+    _placeClock.value = _place.length;
+  }
+
+  void _move(FoxAct act) {
+    _cut = _placePose;
+    _place = act;
+    _play(_placeClock, act.length);
   }
 
   void _play(AnimationController clock, double length) {
+    if (_still) {
+      clock.value = length;
+      return;
+    }
     clock.value = 0;
     unawaited(
       clock.animateTo(
@@ -146,21 +170,23 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
     );
   }
 
-  /// Where he stands now. A movement cut short by another melts into it, so he
-  /// never jumps.
-  FoxPose get _pose {
-    final pose = _act.pose(_clock.value);
-    final left = 1 - (_clock.value / 160).clamp(0.0, 1.0);
-    if (left == 0) return pose;
-    return FoxPose(
-      dx: pose.dx + _cut.dx * left,
-      dy: pose.dy + _cut.dy * left,
-      scale: pose.scale + (_cut.scale - 1) * left,
-      turn: pose.turn + _cut.turn * left,
-    );
+  /// Where he stands now.
+  FoxPose get _pose => _stage.pose(_stageClock.value).plus(_placePose);
+
+  /// What he does in his place. A movement cut short by another melts into it,
+  /// so he never jumps.
+  FoxPose get _placePose {
+    final ms = _placeClock.value;
+    final pose = _place.pose(ms);
+    // At rest there is nothing left of any other.
+    if (ms >= _place.length || ms >= 160) return pose;
+    return pose.plus(_cut, 1 - ms / 160);
   }
 
-  static Matrix4 _place(FoxPose pose) =>
+  FoxPose get _leavingPose =>
+      _oldFrom.plus(FoxPose(dy: _stage.leaving(_stageClock.value)));
+
+  static Matrix4 _matrix(FoxPose pose) =>
       Matrix4.translationValues(pose.dx * Fox._size, pose.dy * Fox._size, 0)
         ..rotateZ(pose.turn * math.pi / 180)
         ..scaleByDouble(pose.scale, pose.scale, 1, 1);
@@ -179,20 +205,21 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
               if (old != null)
                 AnimatedBuilder(
                   key: ValueKey(('leaving', old.scene)),
-                  animation: _clock,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(0, _act.leaving(_clock.value) * Fox._size),
+                  animation: _stageClock,
+                  builder: (context, child) => Transform(
+                    alignment: Alignment.bottomCenter,
+                    transform: _matrix(_leavingPose),
                     child: child,
                   ),
                   child: _Drawing(old.scene, typed: old.typed, of: old.of),
                 ),
               AnimatedBuilder(
                 key: const ValueKey('stage'),
-                animation: _clock,
+                animation: _moves,
                 builder: (context, child) => Transform(
                   key: Fox.bodyKey,
                   alignment: Alignment.bottomCenter,
-                  transform: _place(_pose),
+                  transform: _matrix(_pose),
                   child: child,
                 ),
                 child: _Blinking(
@@ -211,13 +238,12 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
               ),
               // What he can change to in place is read ahead, so he never
               // leaves an empty stage. The others have the time to come.
-              if (!_clock.isAnimating)
-                for (final next in FoxScene.values)
-                  if (next != widget.scene && next.standsLike(widget.scene))
-                    Offstage(
-                      key: ValueKey(('ahead', next)),
-                      child: _Drawing(next, typed: '', of: widget.of),
-                    ),
+              for (final next in FoxScene.values)
+                if (next != widget.scene && next.standsLike(widget.scene))
+                  Offstage(
+                    key: ValueKey(('ahead', next)),
+                    child: _Drawing(next, typed: '', of: widget.of),
+                  ),
             ],
           ),
         ),
@@ -229,10 +255,10 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
 class _HeldTime extends Animatable<double> {
   _HeldTime(this._act);
 
-  final FoxAct Function() _act;
+  final FoxAct _act;
 
   @override
-  double transform(double t) => _act().held(t);
+  double transform(double t) => _act.held(t);
 }
 
 /// One scene: the drawing, what he holds, and what follows the digits. Each
