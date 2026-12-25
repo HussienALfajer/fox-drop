@@ -46,6 +46,12 @@ class _Harness {
   SignInController get controller => container.read(scope.signIn.notifier);
 
   SignInState get state => container.read(scope.signIn);
+
+  /// Types [number] in the phone field, then asks for its code.
+  Future<void> ask(String number, {bool join = false}) {
+    controller.typePhone(number);
+    return controller.requestCode(join: join);
+  }
 }
 
 Map<String, Object?> _sent() => {
@@ -58,7 +64,7 @@ void main() {
   test('refuses a number that is not a mobile, without a request', () async {
     final h = _Harness();
     addTearDown(h.container.dispose);
-    await h.controller.requestCode('12345');
+    await h.ask('12345');
     expect(h.state.problem, FoxPhoneProblem.missingDigits);
     expect(h.state.step, SignInStep.phone);
     expect(h.state.busy, isFalse);
@@ -93,7 +99,7 @@ void main() {
       test('refused as ${problem.name}: shown until it changes', () async {
         final h = _Harness();
         addTearDown(h.container.dispose);
-        await h.controller.requestCode(typed);
+        await h.ask(typed);
         expect(h.state.problem, problem);
         expect(h.state.reading.problem, problem);
         expect(h.state.step, SignInStep.phone);
@@ -107,9 +113,9 @@ void main() {
     test('says what misses, and what a mobile starts with', () async {
       final h = _Harness();
       addTearDown(h.container.dispose);
-      await h.controller.requestCode('944123');
+      await h.ask('944123');
       expect(h.state.reading.missing, 3);
-      await h.controller.requestCode('0844123456');
+      await h.ask('0844123456');
       expect(h.state.reading.prefix, '9');
     });
 
@@ -149,7 +155,7 @@ void main() {
       expect(h.state.country, 'TR');
       expect(h.state.reading.national, '5321234567');
       expect(h.state.reading.e164, '+905321234567');
-      await h.controller.requestCode(h.state.reading.national);
+      await h.controller.requestCode();
       expect(h.state.phone, '+905321234567');
     });
 
@@ -192,11 +198,33 @@ void main() {
         // The field reports the text the screen sets after a pick.
         h.controller.typePhone(shown);
         expect(h.state.country, picked);
-        await h.controller.requestCode(shown);
+        await h.controller.requestCode();
         expect(h.state.country, picked);
         expect(h.state.problem, problem);
         expect(h.state.step, SignInStep.phone);
         expect(h.server.requests, isEmpty);
+      });
+    }
+
+    // D.16a's security review: a code goes to the number shown, never to
+    // another reading of the text that was pasted.
+    for (final picked in ['FR', 'GB', 'ES', 'SY']) {
+      test('a malformed paste, then $picked: the number shown is the one asked '
+          'for', () async {
+        final h = _Harness();
+        addTearDown(h.container.dispose);
+        h.server.on(_code, [FakeAnswer(200, _sent())]);
+        h.controller.typePhone('+34 0044 7402 234567');
+        h.controller.selectCountry(picked);
+        final shown = h.state.reading;
+        await h.controller.requestCode();
+        final asked = h.server.to(_code);
+        expect(h.state.reading.national, shown.national);
+        expect(h.state.reading.country, shown.country);
+        expect(
+          [for (final each in asked) (each.data as Map)['phone']],
+          [?shown.e164],
+        );
       });
     }
 
@@ -217,7 +245,7 @@ void main() {
       h.server.on(_code, [
         const FakeAnswer(400, {'error': 'not_on_whatsapp'}),
       ]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(h.state.refusal, isNotNull);
       h.controller.typePhone('094412345');
       expect(h.state.refusal, isNull);
@@ -229,12 +257,12 @@ void main() {
       addTearDown(h.container.dispose);
       h.server.on(_code, [FakeAnswer(200, _sent())]);
       h.server.gate = Completer<void>();
-      final asking = h.controller.requestCode('0944123456');
+      final asking = h.ask('0944123456');
       h.controller.typePhone('094412345');
       h.controller.selectCountry('TR');
       expect(h.state.busy, isTrue);
       // A second tap asks for nothing more.
-      await h.controller.requestCode('0933123456');
+      await h.controller.requestCode();
       h.server.gate!.complete();
       await asking;
       expect(h.server.to(_code), hasLength(1));
@@ -247,7 +275,7 @@ void main() {
       final h = _Harness();
       addTearDown(h.container.dispose);
       h.server.on(_code, [FakeAnswer(200, _sent())]);
-      await h.controller.requestCode('+90 532 123 4567');
+      await h.ask('+90 532 123 4567');
       h.controller.editPhone();
       expect(h.state.step, SignInStep.phone);
       expect(h.state.country, 'TR');
@@ -267,7 +295,7 @@ void main() {
         const FakeAnswer(400, {'error': 'wrong_code', 'attemptsLeft': 1}),
         used,
       ]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       await h.controller.submitCode('000000');
       expect(h.state.codeClosed, isFalse);
       await h.controller.submitCode('000001');
@@ -336,12 +364,12 @@ void main() {
           if (status == 429) 'retryAfterSec': 1800,
         });
         h.server.on(_code, [refused, FakeAnswer(200, _sent()), refused]);
-        await h.controller.requestCode('+49 151 23456789');
+        await h.ask('+49 151 23456789');
         expect(h.state.busy, isFalse);
         expect(h.state.step, SignInStep.phone);
         expect(h.state.refusal?.error, error);
         expect(h.state.refusal?.retryAfterSec, status == 429 ? 1800 : isNull);
-        await h.controller.requestCode('+49 151 23456789');
+        await h.ask('+49 151 23456789');
         expect(h.state.step, SignInStep.code);
         await h.controller.resend();
         expect(h.state.busy, isFalse);
@@ -355,10 +383,10 @@ void main() {
       addTearDown(h.container.dispose);
       h.server.on(_code, [const FakeAnswer.none(), FakeAnswer(200, _sent())]);
       h.server.on(_signIn, [const FakeAnswer.none()]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(h.state.busy, isFalse);
       expect(h.state.refusal?.error, AuthRefusal.network);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       await h.controller.submitCode('123456');
       expect(h.state.busy, isFalse);
       expect(h.state.step, SignInStep.code);
@@ -372,7 +400,7 @@ void main() {
       final h = _Harness();
       addTearDown(h.container.dispose);
       h.server.on(_code, [FakeAnswer(200, _sent())]);
-      await h.controller.requestCode('+49 151 23456789');
+      await h.ask('+49 151 23456789');
       expect(h.state.phone, '+4915123456789');
       expect(h.state.country, 'DE');
     },
@@ -381,7 +409,7 @@ void main() {
   test('refuses a landline without a request (D.11b)', () async {
     final h = _Harness();
     addTearDown(h.container.dispose);
-    await h.controller.requestCode('0112345678');
+    await h.ask('0112345678');
     expect(h.state.problem, FoxPhoneProblem.landline);
     expect(h.server.requests, isEmpty);
   });
@@ -397,7 +425,7 @@ void main() {
         ...tokens('1', _now.add(const Duration(minutes: 15))),
       }),
     ]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     expect(h.state.step, SignInStep.code);
     expect(h.state.phone, '+963944123456');
     expect(h.state.resendAt, _now.add(const Duration(seconds: 60)));
@@ -424,7 +452,7 @@ void main() {
     final sent = h.server.requests.length;
     await h.controller.submitCode('123456');
     await h.controller.resend();
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     h.controller.typePhone('09');
     expect(h.server.requests, hasLength(sent));
     expect(h.state.step, SignInStep.verified);
@@ -441,7 +469,7 @@ void main() {
         ...tokens('1', _now.add(const Duration(minutes: 15))),
       }),
     ]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     h.store.full = true;
     await h.controller.submitCode('123456');
     expect(h.state.step, SignInStep.code);
@@ -455,12 +483,12 @@ void main() {
       final h = _Harness();
       addTearDown(h.container.dispose);
       h.server.on(_code, [FakeAnswer(200, _sent())]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(
         (h.server.to(_code).single.data as Map).containsKey('join'),
         isFalse,
       );
-      await h.controller.requestCode('0944123456', join: true);
+      await h.ask('0944123456', join: true);
       await h.controller.resend();
       expect(
         [
@@ -479,7 +507,7 @@ void main() {
     h.server.on(_signIn, [
       const FakeAnswer(400, {'error': 'wrong_code', 'attemptsLeft': 3}),
     ]);
-    await h.controller.requestCode('944123456');
+    await h.ask('944123456');
     await h.controller.submitCode('000000');
     expect(h.state.step, SignInStep.code);
     expect(h.state.refusal?.error, 'wrong_code');
@@ -498,7 +526,7 @@ void main() {
           {'retry-after': '300'},
         ),
       ]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(h.state.step, SignInStep.code);
       expect(h.state.refusal, isNull);
       expect(h.state.resendAt, _now.add(const Duration(seconds: 300)));
@@ -513,7 +541,7 @@ void main() {
       h.server.on(_code, [
         const FakeAnswer(503, {'error': 'unavailable'}),
       ]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(h.state.step, SignInStep.phone);
       expect(h.state.unavailable, isTrue);
       h.controller.useOperationsCode();
@@ -529,7 +557,7 @@ void main() {
     h.server.on(_code, [
       const FakeAnswer(503, {'error': 'unavailable'}),
     ]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     h.controller.useOperationsCode();
     expect(h.state.step, SignInStep.phone);
   });
@@ -542,7 +570,7 @@ void main() {
       h.server.on(_code, [
         const FakeAnswer(400, {'error': 'not_on_whatsapp'}),
       ]);
-      await h.controller.requestCode('0944123456');
+      await h.ask('0944123456');
       expect(h.state.step, SignInStep.phone);
       expect(h.state.refusal?.error, 'not_on_whatsapp');
     },
@@ -558,7 +586,7 @@ void main() {
     );
     addTearDown(h.container.dispose);
     h.server.on(_code, [FakeAnswer(200, _sent())]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     expect(asked, 1);
     expect(
       h.server.to(_code).single.headers['X-Firebase-AppCheck'],
@@ -585,7 +613,7 @@ void main() {
     final h = _Harness();
     addTearDown(h.container.dispose);
     h.server.on(_code, [FakeAnswer(200, _sent())]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     expect(
       h.server.to(_code).single.headers.containsKey('X-Firebase-AppCheck'),
       isFalse,
@@ -598,7 +626,7 @@ void main() {
     h.server.on(_code, [
       const FakeAnswer(403, {'error': 'app_check_failed'}),
     ]);
-    await h.controller.requestCode('0944123456');
+    await h.ask('0944123456');
     expect(h.state.step, SignInStep.phone);
     expect(h.state.refusal?.error, 'app_check_failed');
   });

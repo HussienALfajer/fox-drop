@@ -47,14 +47,16 @@ Settled by the owner on 2026-12-25 and built in [D.16d](D.16d-ember-icons-and-fa
 
 A closed cell differs from an empty open one by its fill alone, so whenever the code is closed the line under it says so and what to do.
 
-To ask the owner before building:
+Decided on 2026-12-25, when the build started:
 
-- The country search with no result only says so; it could say what to try.
-- Our server fails while a typed code is checked: `offline` no longer fits, and `code-not-sent` shows a code that was not sent.
+- The owner skipped the critique of this plan by a second session and asked to build at once.
+- The owner left the two open questions to the session, and approved changing `packages/core_auth` and its tests for the first note below. What was chosen:
+  - **The country search with no result** says what to try: «لا دولة بهذا الاسم أو الرمز. جرّب جزءاً من اسمها بالعربية أو الإنجليزية، أو رمز الاتصال مثل 963.» The search reads all three, and only this line can tell the customer so; the bare sentence left them at a dead end.
+  - **Our server fails while a typed code is checked:** the scene is `code-not-sent`, the text «تعذّر التحقق الآن بسبب عطل عندنا، وليس في رمزك. حاول مرة أخرى.», the digits stay, the cells are not red, and «إعادة المحاولة» checks the same code again. One scene stands for every failure of ours, so nothing new has to be drawn and approved; `code-wrong`, `code-expired` and `code-attempts-spent` would blame the code, `offline` would blame the connection, and the smiling `code-sent` would stand beside an error. Six digits submit by themselves, so a second try needs a button. No answer at all gets the same button, with `offline`.
 
 ## Stopped at
 
-Not started. Before building, a second fresh session critiques this plan (T0).
+The red phase is done: the tests are written and fail because the screen is not there.
 
 ## Evidence
 
