@@ -181,4 +181,14 @@ describe('the dependency pins', () => {
     assert.ok(pins.get('dio')?.length > 1, [...pins.keys()].join(' '));
     assert.deepEqual(conflicts(pins, DART_EXCEPTIONS), []);
   });
+
+  // The script is pasted into the cloud environment, where it cannot read the repository.
+  it('are the same tools in the cloud setup script', () => {
+    const script = readFileSync('scripts/cloud-setup.sh', 'utf8');
+    const pin = (name) => new RegExp(`^${name}=(\\S+)$`, 'm').exec(script)?.[1];
+    assert.equal(pin('NODE'), readFileSync('.node-version', 'utf8').trim());
+    assert.equal(pin('FLUTTER'), JSON.parse(readFileSync('.fvmrc', 'utf8')).flutter);
+    const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
+    assert.equal(`pnpm@${pin('PNPM')}`, packageManager.split('+')[0]);
+  });
 });
