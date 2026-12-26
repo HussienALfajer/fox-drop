@@ -68,7 +68,7 @@ Questions from `docs/backlog.md` and the specs' open items, settled in one sitti
 - **The app icon's single-colour versions:** the monochrome source of Android's themed icon and iOS's tinted icon, which the system colours; the black never shows to a user.
 - **Running times (§4.7):** «4:32» under ten minutes, «12 د» from ten.
 - **The restaurant's statement:** every delivered order has a line, at 0 when it carries no commission and no restaurant-funded discount; test orders stay out.
-- **A captain's cash hand-in punctuality (reports):** the business days on which the captain still held cash due from a closed business day (D11's block or a grace), out of the days they worked.
+- **A captain's cash hand-in punctuality (reports):** the business days on which the captain still held cash due from a closed business day (D11's block or a grace), out of the days they worked; a closed day (D36) is left out of both counts.
 - **Data retention after closure (D19, §13 item 6):** only what fraud prevention and financial records need is kept.
 - **Lending devices (RA §21 item 3):** not at launch.
 - **Captain accidents (CA §18 item 5):** the captain covers their own vehicle and insurance; operations follow a written procedure.

@@ -55,10 +55,12 @@ Earnings are what the platform owes the captain for their work.
 closed_due_c = custody balance_c at the last business-day cutoff
                + desk entries in c posted since that cutoff
                  (custody.hand_in, custody.reimburse, custody.fx_convert, custody.adjustment)
+               − frozen_c (stolen cash, §8.5.6)
 closed_due   = Σ over currencies (closed_due_c × current rate to base)
 ```
 
 - Desk entries after the cutoff settle the closed days first. Collections and pickup payments after the cutoff belong to the new day and do not count.
+- `frozen_c` is the part frozen now, plus any part OWN returned to the captain since the last cutoff (§8.5.6). It takes a currency down to 0 at most, so stolen cash never offsets what is due in another currency.
 - Positive and negative currencies net against each other in `closed_due`, so a captain is not blocked for TRY while the platform owes them more in USD.
 - Example: a captain pays a restaurant 400 at 05:50 and delivers for 410 at 06:20 (cutoff 06:00). At the cutoff their balance was −400, so `closed_due` is negative and they are not blocked. The +10 becomes due at the next cutoff.
 
@@ -77,11 +79,11 @@ closed_due   = Σ over currencies (closed_due_c × current rate to base)
 
 **A closed office (D36):**
 
-- When the city's desk hours (§9.12.1) have no opening between a cutoff and the next one, `closed_due` blocks no captain of that city in that business day: not from going online, and not from offers after `captain.remit_online_grace_hours`. No one has to grant anything.
-- The custody stays due and adds up. The block returns at the first cutoff that starts a day with an opening. Several closed days in a row follow the same rule, day by day.
+- When no desk period of the city (§9.12.1) starts between a cutoff and the next one, `closed_due` blocks no captain of that city in that business day: not from going online, and not from offers after `captain.remit_online_grace_hours`. No one has to grant anything. The desk hours in force at the moment of the check decide; a city with no desk hours saved is not a closed office, and the block applies as usual.
+- The custody stays due and adds up. On the first day with an opening, the block and `captain.remit_online_grace_hours` start at that opening, not at the cutoff, since nothing could be handed in before it. Several closed days in a row follow the same rule, day by day.
 - The cash limit (§8.5.3) still applies, so a captain at 100% gets no offers on a closed day either.
 - A closing that the desk hours do not show (a holiday, a power cut) still needs the bulk grace.
-- A closed day does not count against the captain in the hand-in punctuality report (§2).
+- The hand-in punctuality report (§2) leaves a closed day out of both its counts, by the desk hours in force on that day. On the first day with an opening, cash due counts against the captain only if it is still due at the next cutoff.
 
 A hand-in is recorded at the cash desk (§9.10.3), and the receipt appears immediately in the captain app.
 
@@ -114,13 +116,14 @@ On `captain.payout_weekday` (Thursday), the desk performs «تصفية الحس�
 
 - does not count in `closed_due` (§8.5.4) or in the usage of the cash limit (§8.5.3), so it blocks neither going online nor offers
 - is left out of the Thursday settlement (§8.5.5), which settles the rest of the custody to zero and pays the earnings as usual
+- cannot be touched: a hand-in, a conversion or a manual correction takes only from the custody less the frozen part. Cash that is recovered is handed in after OWN decides that the captain owes it
 - must be decided before a termination can settle the custody (§9.7.5)
 
 **Until when.** Until OWN decides. OWN gets an alert at the freeze, and again at each cutoff from the seventh day on while it is undecided. Time alone never ends a freeze.
 
-**The decision (OWN, with a reason)** splits the frozen amount of each currency, all or part, between two results, and the captain is told:
+**The decision (OWN, with a reason)** divides the whole frozen amount of each currency between two results (either may be zero), ends the freeze, and the captain is told:
 
 - **The platform bears it:** a `custody.adjustment` lowers the custody by that part, against `platform.adjustments` (§8.11).
-- **The captain owes it:** that part is ordinary custody again and falls due at the next cutoff. It is never taken from the earnings by itself.
+- **The captain owes it:** that part is ordinary custody again. It counts in the cash limit at once and falls due at the next cutoff (`frozen_c`, §8.5.4). It is never taken from the earnings by itself.
 
-An order that was active at the robbery ends by its own rules (§8.9). A robbery that OWN finds to be false is a severe violation (§9.7.6).
+An order that was active at the robbery ends by its own rules (§8.9). A robbery that OWN finds to be false is recorded as the severe violation «سرقة» (§9.7.6).

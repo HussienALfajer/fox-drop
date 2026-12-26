@@ -30,4 +30,4 @@ A report creates a ticket linked to the order, urgent while the order is active 
 - **The ambulance (C21):** «اتصل بالإسعاف» calls the city's number, `captain.ambulance_phone` (AP Appendix A).
 - **Next:** operations decide the next step, usually a handover after pickup or a reassignment before it.
 - The button does not cancel anything by itself.
-- **A robbery (AP D35):** once the captain is safe, operations open a ticket and may freeze the stolen cash, so it does not stop the captain from working (AP §8.5.6). The app tells the captain that the report alone does not clear the amount.
+- **A robbery (AP D35):** once the captain is safe, operations open a ticket and may freeze the stolen cash, so it does not stop the captain from working (AP §8.5.6). They tell the captain on the call that the report alone does not clear the amount. Outside an order, the captain calls operations or opens a «مشكلة في العهدة أو الأرباح» ticket.

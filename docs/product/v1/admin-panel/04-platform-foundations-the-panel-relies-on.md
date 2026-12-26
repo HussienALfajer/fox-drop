@@ -47,6 +47,7 @@ These actions require a reason, chosen from a list (Appendix B) or written as fr
 - changing a commission
 - closing a customer account
 - granting a hand-in grace
+- freezing stolen cash, and deciding who bears it
 - an off-cycle payout
 - confirming a pickup on a restaurant's behalf
 - recording a captain's arrival or a delivery on their behalf

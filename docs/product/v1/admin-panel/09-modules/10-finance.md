@@ -28,6 +28,7 @@ The margin is earned when orders finish, but the cash arrives at different times
   - captain
   - custody per currency and base equivalent
   - `closed_due` (due from closed days, §8.5.4)
+  - frozen cash, if any (§8.5.6)
   - cash limit and usage %
   - blocked flag, and any grace
   - earnings balance
@@ -43,7 +44,7 @@ The cash desk is used at the office counter. Every transaction gets a numbered r
 
 1. **«تسليم النقد اليومي»** (daily hand-in):
    1. Find the captain by name or phone.
-   2. See their custody per currency, split into `closed_due` (blocks going online, §8.5.4) and today's custody, with the expected amount.
+   2. See their custody per currency, split into `closed_due` (blocks going online, §8.5.4), today's custody and any frozen cash (§8.5.6), with the expected amount.
    3. Enter what is physically received per currency.
    4. Confirm.
    5. The receipt is issued.

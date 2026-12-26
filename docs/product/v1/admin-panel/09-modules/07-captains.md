@@ -91,7 +91,7 @@ Two side stages: «مرفوض» (rejected) and «قائمة انتظار» (wait
 - «المركبة» (vehicle).
 - «العقد» (contract) (§9.7.2).
 - «العدة والتأمين» (kit and deposit): items issued, deposit paid, instalments remaining, items returned.
-- «العهدة» (custody): balance per currency with its base equivalent, `closed_due` (due from closed days) shown apart from today's custody (§8.5.4), the entries list, the hand-in status and any grace.
+- «العهدة» (custody): balance per currency with its base equivalent, `closed_due` (due from closed days) shown apart from today's custody (§8.5.4), any frozen cash (§8.5.6), the entries list, the hand-in status and any grace.
 - «المستحقات» (earnings): balance, entries, and weekly statements.
 - «الطلبات» (orders) and «سجل العروض» (offer log): every offer with the time, the order, the response (accepted, rejected or expired) and the response time.
 - «التقييمات والشكاوى» (ratings and complaints), «المخالفات والإيقافات» (violations and suspensions), «ملاحظات» (notes) and «سجل التغييرات» (change log).

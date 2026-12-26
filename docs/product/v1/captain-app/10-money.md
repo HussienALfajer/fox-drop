@@ -35,7 +35,7 @@ Custody can be negative: for example when a platform discount code is larger tha
   - on the next attempt to go online, the block message
 - **Online across the cutoff:** the captain keeps getting offers for 4 hours after the cutoff (AP §8.5.4). The home screen shows «سلّم نقد أمس قبل {الساعة} لتستمر العروض».
 - **Grace:** OWN or FIN MAY grant a grace (AP §8.5.4). The app then shows «مُنحت مهلة حتى {الساعة}». The custody stays due.
-- **Closed office (AP D36):** on a business day without desk hours nothing from earlier days blocks the captain. The custody screen shows «المكتب مغلق اليوم. سلّم نقد الأيام السابقة عند فتحه {اليوم}.» in place of the block message.
+- **Closed office (AP D36):** on a business day without desk hours nothing from earlier days blocks the captain. The custody screen shows «المكتب مغلق اليوم. سلّم نقد الأيام السابقة عند فتحه {اليوم}.» in place of the block message. Push #17 and the home line of "Online across the cutoff" wait for the next opening.
 - **Stolen cash (AP D35):** a frozen amount shows on its own line, «مجمّد حتى قرار الإدارة: {المبلغ}», and is not in «عليك تسليم». The captain is told of the decision.
 
 ## 10.4 Cash limit (AP D10)
