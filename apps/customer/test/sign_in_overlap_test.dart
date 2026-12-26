@@ -150,7 +150,7 @@ void main() {
     app.completedProfile();
     await tester.enterText(find.byKey(const Key('profile-first-name')), 'سامر');
     await tester.tap(find.text('ذكر'));
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byKey(const Key('profile-terms')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();

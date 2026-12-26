@@ -13,7 +13,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // A folder joins when its first screen is designed.
-const DESIGNED = ['packages/core_ui/lib', 'apps/customer/lib/src/sign_in'];
+const DESIGNED = [
+  'packages/core_ui/lib',
+  'apps/customer/lib/src/profile',
+  'apps/customer/lib/src/scenery',
+  'apps/customer/lib/src/sign_in',
+];
 
 const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
 const NOT_ZERO = String.raw`(?!-?0*\.?0*\s*[,)\]};])${NUMBER}`;

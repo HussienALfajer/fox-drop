@@ -105,7 +105,11 @@ Checkpoints: the drawings; the components; the fox and the workshop; the server 
 
 ## Stopped at
 
-Planned; nothing built.
+The two drawings (2026-12-26). `.claude/state/profile/fox/details-ask.png` and `details-missing.png` wait for Figma's Vectorize, in the app's built-in browser (allowed by the owner), once the owner has signed in there.
+
+- **Committed on the branch, not pushed:** the components (part 1), the name rule with its contract.
+- **Written, not committed, because it needs the drawings' files:** the fox's scenes and board, the logic, the strings, the screen, the birthday's sheet, «بياناتي», the spec and the docs. Their tests pass, but for the three in `fox_test` and `fox_change_test` that read the missing files.
+- **Left:** the two vectors and their shut eyes, `node scripts/fox-layers.mjs`, `foxBoardPlace` measured on the vectors, the brand's README, `verify --changed` with the push, then §4 of `/build-slice`. `apps/customer/test/tmp_look_test.dart` takes the screenshots into `.claude/state/profile/shots/`: delete it before the pull request.
 
 ## Evidence
 

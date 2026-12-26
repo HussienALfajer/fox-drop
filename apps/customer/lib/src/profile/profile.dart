@@ -1,5 +1,7 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
+import 'package:core_l10n/core_l10n.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
@@ -11,8 +13,14 @@ import '../terms.dart';
 /// until the first save, so an app that stopped before «أكمل بياناتك» shows
 /// it again. The router waits for it to ask for the details, so a failed read
 /// is read again.
-final profileProvider = FutureProvider<CustomerProfileDtoOutput?>(
-  (ref) => ref.readAgainOnFailure(() async {
+final profileProvider =
+    AsyncNotifierProvider<ProfileNotifier, CustomerProfileDtoOutput?>(
+      ProfileNotifier.new,
+    );
+
+class ProfileNotifier extends AsyncNotifier<CustomerProfileDtoOutput?> {
+  @override
+  Future<CustomerProfileDtoOutput?> build() => ref.readAgainOnFailure(() async {
     final session = await ref.watch(customerAuth.session.future);
     if (session is! SignedIn) return null;
     final response = await ref
@@ -20,12 +28,26 @@ final profileProvider = FutureProvider<CustomerProfileDtoOutput?>(
         .getCustomerApi()
         .customerProfileProfile();
     return response.data;
-  }),
-);
+  });
 
-// Arabic letters with their marks, and Latin letters (CU §5.3).
-final _nameCharacters = RegExp(r'^[A-Za-zء-غف-يً-ٰٟٱ-ۓ \-]+$');
-final _letter = RegExp(r'[A-Za-zء-غف-يٱ-ۓ]');
+  /// A save's own answer is what the app knows from then on, with nothing
+  /// read again; an account signed out meanwhile has no profile here.
+  void saved(CustomerProfileDtoOutput profile) {
+    if (ref.read(customerAuth.session).value is! SignedIn) return;
+    state = AsyncData(profile);
+  }
+}
+
+// The server's rule, letter for letter (`personName` of its customers
+// module): any Arabic or Latin letter with its marks, also those typed apart.
+final _nameCharacters = RegExp(
+  r'^(?:[\u0300-\u036f -]|(?=[\p{Script=Latin}\p{Script_Extensions=Arabic}])[\p{L}\p{M}])+$',
+  unicode: true,
+);
+final _letter = RegExp(
+  r'(?=[\p{Script=Latin}\p{Script=Arabic}])\p{L}',
+  unicode: true,
+);
 
 /// A first or last name of CU §5.3: 2 to 30 Arabic or Latin letters, with
 /// spaces and «-», two letters at least. The server checks it again.
@@ -35,6 +57,15 @@ bool validName(String name) {
       value.length <= 30 &&
       _nameCharacters.hasMatch(value) &&
       _letter.allMatches(value).length >= 2;
+}
+
+/// The day it is in Syria at [now], by which the server judges a birthday.
+Date syriaToday(DateTime now) => now.toUtc().add(cityUtcOffset).toDate();
+
+/// The day the three make, or null for one its month does not have.
+Date? realDate(int day, int month, int year) {
+  final date = DateTime.utc(year, month, day).toDate();
+  return date.day == day && date.month == month ? date : null;
 }
 
 enum Gender { male, female }
@@ -53,7 +84,9 @@ class ProfileDraft {
   final String firstName;
   final String lastName;
   final Gender? gender;
-  final DateTime? birthday;
+
+  /// A day, not a moment: the same whatever the phone's time zone is.
+  final Date? birthday;
   final bool acceptTerms;
 
   /// An edit of saved details: the terms were accepted with the first save,
@@ -73,17 +106,20 @@ Set<ProfileProblem> profileProblems(ProfileDraft draft) => {
   if (!draft.editing && !draft.acceptTerms) ProfileProblem.terms,
 };
 
+/// Why a save failed: no answer came, or the server's own fault.
+enum ProfileFailure { noAnswer, ours }
+
 sealed class ProfileSaveState {
   const ProfileSaveState();
 }
 
 class ProfileEditing extends ProfileSaveState {
-  const ProfileEditing({this.problems = const {}, this.failed = false});
+  const ProfileEditing({this.failure, this.refusedBirthday});
 
-  final Set<ProfileProblem> problems;
+  final ProfileFailure? failure;
 
-  /// The server refused or could not be reached.
-  final bool failed;
+  /// The birthday the last save sent and the server refused.
+  final Date? refusedBirthday;
 }
 
 class ProfileSaving extends ProfileSaveState {
@@ -99,43 +135,65 @@ class ProfileSaveController extends Notifier<ProfileSaveState> {
   @override
   ProfileSaveState build() => const ProfileEditing();
 
+  /// Something was typed or chosen: what the last save said is over.
+  void changed() {
+    if (state case ProfileEditing(
+      :final failure,
+      :final refusedBirthday,
+    ) when failure != null || refusedBirthday != null) {
+      state = const ProfileEditing();
+    }
+  }
+
+  /// Sends a [draft] that misses nothing (`profileProblems`).
   Future<void> save(ProfileDraft draft) async {
-    if (state is ProfileSaving) return;
-    final problems = profileProblems(draft);
-    if (problems.isNotEmpty) {
-      state = ProfileEditing(problems: problems);
-      return;
-    }
+    if (state is ProfileSaving || profileProblems(draft).isNotEmpty) return;
     state = const ProfileSaving();
-    final lastName = draft.lastName.trim();
-    final birthday = draft.birthday;
+    // Read now: the screen can be left while the answer is on its way.
+    final terms = ref.read(termsCheckProvider);
+    final profile = ref.read(profileProvider.notifier);
+    ProfileSaveState next;
     try {
-      await ref
-          .read(coreApiProvider)
-          .getCustomerApi()
-          .customerProfileSaveProfile(
-            customerSaveProfileDto: CustomerSaveProfileDto(
-              (b) => b
-                ..firstName = draft.firstName.trim()
-                ..lastName = lastName.isEmpty ? null : lastName
-                ..gender = draft.gender == Gender.male
-                    ? CustomerSaveProfileDtoGenderEnum.male
-                    : CustomerSaveProfileDtoGenderEnum.female
-                ..birthday = birthday == null
-                    ? null
-                    : Date(birthday.year, birthday.month, birthday.day)
-                ..acceptTerms = !draft.editing,
-            ),
-          );
+      final answer = await _send(draft);
       // The tick accepted the terms in force: read them before the router
-      // sees the completed profile, so it does not ask for them again.
-      await ref.read(termsCheckProvider).check();
-      ref.invalidate(profileProvider);
-      await ref.read(profileProvider.future);
-      state = const ProfileSaved();
+      // sees the completed profile, so it does not ask for them again. A read
+      // that fails changes nothing: the details are saved.
+      await terms.check();
+      profile.saved(answer);
+      next = const ProfileSaved();
+    } on DioException catch (exception) {
+      final refusal = AuthRefusal.of(exception);
+      next = switch (refusal.error) {
+        'invalid_birthday' => ProfileEditing(refusedBirthday: draft.birthday),
+        AuthRefusal.network => const ProfileEditing(
+          failure: ProfileFailure.noAnswer,
+        ),
+        _ => const ProfileEditing(failure: ProfileFailure.ours),
+      };
     } on Object {
-      state = const ProfileEditing(failed: true);
+      next = const ProfileEditing(failure: ProfileFailure.ours);
     }
+    if (ref.mounted) state = next;
+  }
+
+  Future<CustomerProfileDtoOutput> _send(ProfileDraft draft) async {
+    final lastName = draft.lastName.trim();
+    final response = await ref
+        .read(coreApiProvider)
+        .getCustomerApi()
+        .customerProfileSaveProfile(
+          customerSaveProfileDto: CustomerSaveProfileDto(
+            (b) => b
+              ..firstName = draft.firstName.trim()
+              ..lastName = lastName.isEmpty ? null : lastName
+              ..gender = draft.gender == Gender.male
+                  ? CustomerSaveProfileDtoGenderEnum.male
+                  : CustomerSaveProfileDtoGenderEnum.female
+              ..birthday = draft.birthday
+              ..acceptTerms = !draft.editing,
+          ),
+        );
+    return response.data!;
   }
 }
 

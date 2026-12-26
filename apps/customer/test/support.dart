@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:core_api/core_api.dart' show Date;
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_maps/core_maps.dart';
@@ -14,6 +15,7 @@ import 'package:customer/src/media_image.dart';
 import 'package:customer/src/notifications/permission.dart';
 import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
+import 'package:customer/src/profile/birthday_sheet.dart';
 import 'package:customer/src/sign_in/default_country.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -40,6 +42,25 @@ class FakeDoorRinger implements DoorRinger {
 
   @override
   void stop() => ringing = false;
+}
+
+/// Turns the open birthday sheet's wheels, as they are read: the day, the
+/// month, the year.
+Future<void> turnBirthday(
+  WidgetTester tester, {
+  required Date today,
+  int? day,
+  int? month,
+  int? year,
+}) async {
+  final wheels = tester
+      .widgetList<ListWheelScrollView>(find.byType(ListWheelScrollView))
+      .map((wheel) => wheel.controller! as FixedExtentScrollController)
+      .toList();
+  if (day != null) wheels[0].jumpToItem(day);
+  if (month != null) wheels[1].jumpToItem(month);
+  if (year != null) wheels[2].jumpToItem(birthdayYears(today).indexOf(year));
+  await tester.pumpAndSettle();
 }
 
 /// A tall phone, so a sheet's last button is on screen.

@@ -31,6 +31,7 @@ import 'orders/my_orders_screen.dart';
 import 'orders/order_screen.dart';
 import 'orders/report_problem_screen.dart';
 import 'platform.dart';
+import 'profile/complete_profile_screen.dart';
 import 'profile/profile.dart';
 import 'profile/profile_screen.dart';
 import 'search/search_screen.dart';
@@ -236,8 +237,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'profile',
-            builder: (context, state) =>
-                const ProfileScreen(from: '/account', editing: true),
+            builder: (context, state) => const ProfileScreen(),
           ),
           // CU §7.3 «عناويني» (slice 2.29a).
           GoRoute(
@@ -315,8 +315,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/complete-profile',
-        builder: (context, state) =>
-            ProfileScreen(from: _safeFrom(state.uri.queryParameters['from'])),
+        builder: (context, state) => CompleteProfileScreen(
+          from: _safeFrom(state.uri.queryParameters['from']),
+        ),
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

@@ -5,7 +5,6 @@ import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,14 +13,14 @@ import '../auth.dart';
 import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
 import '../profile/profile.dart';
+import '../scenery/order_pill.dart';
+import '../scenery/scenery.dart';
 import 'clipboard_code.dart';
 import 'code_step.dart';
 import 'hold.dart';
 import 'messages.dart';
-import 'order_pill.dart';
 import 'phone_step.dart';
 import 'reason.dart';
-import 'scenery.dart';
 import 'verified_step.dart';
 
 /// The sign-in (CU §5.1, §5.2), as the owner approved it on 2026-12-25: the
@@ -461,21 +460,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     final numbers = state.step == SignInStep.phone;
     final gap = small ? FoxSpace.sm : FoxSpace.md;
     final bar = media.padding.top + FoxSpace.sm + FoxSize.touch + FoxSpace.sm;
-    // The icons of the system's bars over the sky and the card.
-    final icons = theme.brightness == Brightness.dark
-        ? Brightness.light
-        : Brightness.dark;
     return PopScope(
       canPop: numbers,
       onPopInvokedWithResult: (popped, _) => popped ? null : _back(),
       child: AnnotatedRegion(
-        value: SystemUiOverlayStyle(
-          statusBarColor: colors.tintSky.withValues(alpha: 0),
-          statusBarIconBrightness: icons,
-          statusBarBrightness: theme.brightness,
-          systemNavigationBarColor: colors.surface,
-          systemNavigationBarIconBrightness: icons,
-        ),
+        value: sceneryBars(theme),
         child: Scaffold(
           backgroundColor: colors.tintSky,
           body: LayoutBuilder(
