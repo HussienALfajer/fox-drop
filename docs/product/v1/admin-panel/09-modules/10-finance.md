@@ -66,7 +66,7 @@ The cash desk is used at the office counter. Every transaction gets a numbered r
 4. **«مستحقات الزبائن»** (customer dues): find the customer, see the dues, record the payment (`dues.payment`, any accepted currency at the current rate), issue a receipt and unblock automatically.
 5. **«التأمينات»** (deposits): kit deposits and instalments, and refunds at termination.
 
-**Bulk hand-in grace** (OWN): a button on the daily hand-in tab grants a grace for one business day to all captains (§8.5.4), with a reason, for example when the office was closed.
+**Bulk hand-in grace** (OWN): a button on the daily hand-in tab grants a grace for one business day to all captains (§8.5.4), with a reason, for a closing that the desk hours do not show. A day without desk hours needs none (D36).
 
 **Drawer sessions «جلسة الصندوق»:**
 

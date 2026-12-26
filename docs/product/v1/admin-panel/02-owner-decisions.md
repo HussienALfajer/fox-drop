@@ -93,3 +93,14 @@ Decided while the screens were being designed, kept in `docs/backlog.md` until 2
 - **D29:** the platform value is kept per city, because each city has its base currency. OWN sets it; OWN and OPS set a restaurant's own value. Like the minimum order, it is not re-checked after the order was placed (§9.3.3).
 - **D33:** a waiting approval raises an alert for OWN (§9.1.3). Until OWN decides, the loss stays open on the order, as a collection shortfall does (§8.6). If OWN refuses, they choose another outcome or responsible party, the entries already posted are reversed and the new ones posted (§8.9). The loss of trust waits with the block, and the customer hears of both only on approval.
 - **D34:** each entry is rounded on its own (order pay, waiting pay, peak bonus, commission, restaurant-funded discount), so every amount in the account can be paid in cash. A captain's order that shows its parts gets a «تقريب» line when they do not add up to the rounded pay (captain-app spec §10.6). The customer's price does not change: only what is posted to the restaurant is rounded.
+
+## Decisions made on the owner's delegation (2026-12-26)
+
+The owner asked Claude to settle the questions left open on 2026-12-25 («اتخذ القرارات المناسبة ونفذها»). The owner may change any of them before it is built. None is built yet ([the backlog](../../../backlog.md)).
+
+| ID  | Topic                      | Decision                                                                                                                                           | Why                                                                                                               |
+| --- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| D35 | Cash stolen from a captain | OPS or OWN freeze the stolen part of the captain's custody. The frozen part blocks nothing and is not due until OWN decides who bears it (§8.5.6). | A robbed captain can keep working, nobody's debt disappears without the owner, and no one freezes their own debt. |
+| D36 | A day the office is closed | When the city's desk hours have no opening on a business day, cash from earlier days does not block a captain that day. It stays due (§8.5.4).     | A captain cannot hand in to a closed office, and the owner should not have to remember a grace every week.        |
+
+The third question, an idempotency key on the restaurant's status commands, was already answered by the owner's decision of 2026-11-27: a command that only sets a value takes no key (restaurant-app spec §2.4). It stands, and the code follows it.

@@ -75,6 +75,14 @@ closed_due   = Σ over currencies (closed_due_c × current rate to base)
 - OWN can grant a bulk grace for all captains for one business day, from the cash desk.
 - A grace lifts the block until the next cutoff. It does not clear the custody, which stays due.
 
+**A closed office (D36):**
+
+- When the city's desk hours (§9.12.1) have no opening between a cutoff and the next one, `closed_due` blocks no captain of that city in that business day: not from going online, and not from offers after `captain.remit_online_grace_hours`. No one has to grant anything.
+- The custody stays due and adds up. The block returns at the first cutoff that starts a day with an opening. Several closed days in a row follow the same rule, day by day.
+- The cash limit (§8.5.3) still applies, so a captain at 100% gets no offers on a closed day either.
+- A closing that the desk hours do not show (a holiday, a power cut) still needs the bulk grace.
+- A closed day does not count against the captain in the hand-in punctuality report (§2).
+
 A hand-in is recorded at the cash desk (§9.10.3), and the receipt appears immediately in the captain app.
 
 ## 8.5.5 Thursday settlement (D12)
@@ -93,3 +101,26 @@ On `captain.payout_weekday` (Thursday), the desk performs «تصفية الحس�
 - If the earnings balance is negative, `captain.negative_earnings_policy` decides what happens. The default `carry_forward` deducts it from the next week. The desk MAY instead collect it in cash.
 - A captain who misses Thursday keeps their balance until the next payout.
 - Payouts on any other day need OWN, for example at termination.
+
+## 8.5.6 Cash stolen from a captain (D35)
+
+**Freezing.** After speaking with a captain who reports a robbery, OPS or OWN freeze the stolen cash from the captain's page, with a reason and the linked ticket.
+
+- The amount is entered per currency. In each currency it is at most the captain's positive custody balance at that moment, less what is already frozen.
+- A freeze posts no ledger entry: the custody balance does not change, and the custody tab, the cash desk and the captain app show the frozen part apart.
+- A freeze is never automatic: the captain's report alone freezes nothing.
+
+**While it is frozen**, the frozen part:
+
+- does not count in `closed_due` (§8.5.4) or in the usage of the cash limit (§8.5.3), so it blocks neither going online nor offers
+- is left out of the Thursday settlement (§8.5.5), which settles the rest of the custody to zero and pays the earnings as usual
+- must be decided before a termination can settle the custody (§9.7.5)
+
+**Until when.** Until OWN decides. OWN gets an alert at the freeze, and again at each cutoff from the seventh day on while it is undecided. Time alone never ends a freeze.
+
+**The decision (OWN, with a reason)** splits the frozen amount of each currency, all or part, between two results, and the captain is told:
+
+- **The platform bears it:** a `custody.adjustment` lowers the custody by that part, against `platform.adjustments` (§8.11).
+- **The captain owes it:** that part is ordinary custody again and falls due at the next cutoff. It is never taken from the earnings by itself.
+
+An order that was active at the robbery ends by its own rules (§8.9). A robbery that OWN finds to be false is a severe violation (§9.7.6).
