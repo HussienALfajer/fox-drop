@@ -12,7 +12,7 @@ set -euo pipefail
 
 NODE=26.13.0
 FLUTTER=3.47.9
-PNPM=12.16.1
+PNPM=12.30.1
 HOME_DIR=/opt/foxdrop
 
 fetch() { curl --fail --silent --show-error --location --retry 3 "$1"; }
