@@ -113,8 +113,14 @@ export function orderedSession(
 }
 
 // A session WhatsApp ended (401, the device unlinked) or refused (403, a ban)
-// only comes back with a new pairing; anything else reconnects.
-export function closedReason(statusCode: number | undefined): WhatsAppClosedReason {
+// only comes back with a new pairing; anything else reconnects. A WebSocket
+// that did not open carries its HTTP status and the socket's own error: a 403
+// there comes from whatever answered, such as a proxy, and says nothing about
+// the number.
+export function closedReason(error: unknown): WhatsAppClosedReason {
+  const closed = error as { data?: unknown; output?: { statusCode?: number } } | undefined;
+  if (closed?.data instanceof Error) return 'lost';
+  const statusCode = closed?.output?.statusCode;
   if (statusCode === DisconnectReason.loggedOut) return 'logged_out';
   if (statusCode === DisconnectReason.forbidden) return 'banned';
   return 'lost';
@@ -181,10 +187,7 @@ export const baileysConnect: WhatsAppConnect = async (stored, events) => {
   socket.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
     if (qr) events.qr(qr);
     if (connection === 'open' && socket.user) events.open(phoneOf(socket.user.id));
-    if (connection === 'close') {
-      const error = lastDisconnect?.error as { output?: { statusCode?: number } } | undefined;
-      events.closed(closedReason(error?.output?.statusCode));
-    }
+    if (connection === 'close') events.closed(closedReason(lastDisconnect?.error));
   });
   socket.ev.on('messages.upsert', ({ messages, type }) => {
     if (type !== 'notify') return;

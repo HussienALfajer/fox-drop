@@ -19,6 +19,8 @@ const PAIRING_TIMEOUT_MS = 3 * 60_000;
 // After WhatsApp opens the session, the library uploads its keys; wait for
 // them before saving.
 const SETTLE_MS = 10_000;
+// A connection refused at once must not be tried again at once.
+const RECONNECT_MS = 1_000;
 
 function fail(message: string): never {
   process.stderr.write(`${message}\n`);
@@ -62,8 +64,11 @@ const paired = await new Promise<string>((resolve, reject) => {
       closed: (reason) => {
         if (done) return;
         // WhatsApp restarts the connection once the code is scanned.
-        if (reason === 'lost') void start().catch(reject);
-        else {
+        if (reason === 'lost') {
+          setTimeout(() => {
+            if (!done) void start().catch(reject);
+          }, RECONNECT_MS);
+        } else {
           done = true;
           clearTimeout(timer);
           reject(new Error('WhatsApp refused the pairing.'));

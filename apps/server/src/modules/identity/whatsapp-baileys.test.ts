@@ -103,8 +103,18 @@ describe('a closed connection', () => {
     [500, 'lost'],
     [515, 'lost'],
     [undefined, 'lost'],
-  ])('with status %s is %s', (status, reason) => {
-    expect(closedReason(status)).toBe(reason);
+  ])('with status %s is %s', (statusCode, reason) => {
+    // What WhatsApp itself sent: the library attaches its answer.
+    expect(closedReason({ output: { statusCode }, data: { reason: '1' } })).toBe(reason);
+  });
+
+  it.each([401, 403, 503])('is only lost when the WebSocket was refused with %s', (statusCode) => {
+    const refused = new Error(`Unexpected server response: ${statusCode}`);
+    expect(closedReason({ output: { statusCode }, data: refused })).toBe('lost');
+  });
+
+  it('without an error is lost', () => {
+    expect(closedReason(undefined)).toBe('lost');
   });
 });
 
