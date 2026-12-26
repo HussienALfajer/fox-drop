@@ -69,10 +69,10 @@ Talk to the owner in Arabic: messages, questions and reports. Everything stored 
 
 ## Reporting
 
-End every substantial task with these sections, in Arabic, in this order:
+End every substantial task with these sections, in this order:
 
 1. «ما المطلوب منك»: decisions blocking progress, what the owner can try (a slice's acceptance steps, to run after the merge), or «لا شيء». After a merge the owner cleans up with `/sync`: no cleanup command in the report.
 2. «ما تغيّر»: what was built or changed, with the pull request link.
 3. «التحقق»: the checks run and their results.
 4. «ما وجدته»: issues, risks and follow-ups noticed.
-5. «الخطوة التالية»: always last. The next task (from `docs/roadmap.md` or what this task uncovered), why it comes next and what it needs from the owner first; whether it needs a new session (`/clear`) and plan mode; the effort by its tier; and the exact first message to send, in its own code block.
+5. «الخطوة التالية»: always last. The next task (from `docs/roadmap.md` or what this task uncovered), why it comes next and what it needs from the owner first; for each task named, «في السحابة» or «محليًا» and why (workflow §7); whether it needs a new session (`/clear`) and plan mode; the effort by its tier; and the exact first message to send, in its own code block.
