@@ -16,7 +16,7 @@ Read the `vertex-server` skill and `/root/SERVER.md` on the server before any wo
   Each environment runs its own `centrifugo` service, whose proxies call `http://api:3000` on the environment's network;
   the API and the worker publish to `http://centrifugo:8000/api`.
 - `maps/`: the map (architecture §7.2, `docs/runbooks/maps.md`): `style.json` (written by `style.mjs` from `@protomaps/basemaps`, Arabic labels, every URL under `{{MAPS_URL}}/{{BUILD}}/`), `build.sh` (Azaz's region from a Protomaps daily build with the pmtiles CLI, the glyphs and the sprite) and its image.
-- `storage/garage.toml` and `imgproxy/imgproxy.env`: the object storage's and imgproxy's configuration (architecture §5.8, T7), the same in development and in every environment.
+- `storage/garage.toml` and `imgproxy/imgproxy.env`: the object storage's and imgproxy's configuration (architecture §5.8, T7), the same in development and in every environment; `scripts/local-run.mjs` and the server's tests put Garage on IPv4 addresses, for a machine without IPv6.
 - `osrm/`: the shared OSRM (architecture §7.1): its Compose project `foxdrop-osrm`, `cut.sh` (downloads the Syria extract and cuts Azaz's region with osmium), `build.sh` (builds the car, motorbike, bicycle and walking profiles), `motorbike.lua` and the cut image.
   The root `compose.yaml` runs the same scripts locally.
 - `web/`: the image of the panel and the portal (an unprivileged nginx that answers unknown paths with `index.html`) and its smoke test.
