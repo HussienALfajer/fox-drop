@@ -20,9 +20,12 @@ appId: com.foxdrop.customer.dev
       visible: 'Turn on'
     commands:
       - tapOn: 'Turn on'
-- extendedWaitUntil:
-    visible: 'أضف إلى المفضلة'
-    timeout: 60000
+# The app gives the location 15 seconds, Google's question included, then offers another try.
+- runFlow:
+    file: tap.yaml
+    env:
+      TAP: 'حاول مجدداً'
+      NEXT: 'أضف إلى المفضلة'
 - takeScreenshot: 02-home
 - runFlow:
     file: tap.yaml
