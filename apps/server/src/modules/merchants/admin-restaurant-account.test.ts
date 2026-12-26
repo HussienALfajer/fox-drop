@@ -203,10 +203,7 @@ describe('suspend and reactivate (AP §9.6.5, RA §16 #23)', () => {
       `SELECT reason FROM audit.events WHERE target_id = $1 AND action = 'restaurant.status' ORDER BY occurred_at`,
       [id],
     );
-    expect(audit.rows.slice(-2)).toEqual([
-      { reason: 'مخالفة الأسعار' },
-      { reason: 'صحّح الأسعار' },
-    ]);
+    expect(audit.rows.slice(-2)).toEqual([{ reason: 'مخالفة الأسعار' }, { reason: 'صحّح الأسعار' }]);
   });
 
   it('never reactivates a restaurant in test mode past its checklist', async () => {

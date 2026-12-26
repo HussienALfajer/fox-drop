@@ -17,16 +17,16 @@
 
 The «متصل» switch on the home screen is refused in these cases. Each shows its reason and the next step:
 
-| Block                                         | Message                                                                                                                    | Ends when                                       |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Block                                         | Message                                                                                                                  | Ends when                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | Cash from a previous business day (AP §8.5.4) | «لديك نقد غير مسلّم من يوم {التاريخ}: {المبلغ}. سلّمه في المكتب لتتمكن من الاتصال.» with the office hours and a map button | Hand-in at the desk, or a grace from OWN or FIN |
-| Cash limit reached (AP §8.5.3)                | «بلغت حد العهدة ({المبلغ}). سلّم النقد في المكتب لتصلك العروض.»                                                            | Custody below the limit                         |
-| Required document expired (K6)                | «انتهت صلاحية {المستند}. ارفع نسخة جديدة من «ملفي».»                                                                       | The new document is accepted by OPS             |
-| Suspended                                     | «حسابك موقوف حتى {التاريخ}: {السبب}» with «اعتراض» (§11.3)                                                                 | The suspension ends or OPS lift it              |
-| Terms not accepted (K7)                       | The terms screen                                                                                                           | Accepted                                        |
-| Version below the minimum                     | The update screen                                                                                                          | Updated                                         |
-| Simulated location active                     | «أوقف تطبيقات تغيير الموقع لتتمكن من الاتصال.»                                                                             | Turned off                                      |
-| Contract ended                                | «انتهى تعاقدك مع FOX DROP.»                                                                                                | —                                               |
+| Cash limit reached (AP §8.5.3)                | «بلغت حد العهدة ({المبلغ}). سلّم النقد في المكتب لتصلك العروض.»                                                           | Custody below the limit                         |
+| Required document expired (K6)                | «انتهت صلاحية {المستند}. ارفع نسخة جديدة من «ملفي».»                                                                     | The new document is accepted by OPS             |
+| Suspended                                     | «حسابك موقوف حتى {التاريخ}: {السبب}» with «اعتراض» (§11.3)                                                               | The suspension ends or OPS lift it              |
+| Terms not accepted (K7)                       | The terms screen                                                                                                         | Accepted                                        |
+| Version below the minimum                     | The update screen                                                                                                        | Updated                                         |
+| Simulated location active                     | «أوقف تطبيقات تغيير الموقع لتتمكن من الاتصال.»                                                                           | Turned off                                      |
+| Contract ended                                | «انتهى تعاقدك مع FOX DROP.»                                                                                              | —                                               |
 
 **Already online when a block starts.** A current order always continues to the end.
 

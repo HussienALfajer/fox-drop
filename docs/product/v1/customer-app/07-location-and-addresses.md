@@ -30,7 +30,7 @@
 | Neighbourhood «الحي»                         | Filled from the zone name. Read-only                                         |
 | Street and building «الشارع والبناء»         | Required, 3 to 100 characters                                                |
 | Floor and apartment «الطابق والشقة»          | Optional                                                                     |
-| Landmark «بالقرب من»                         | Required, 3 to 100 characters (U5). Placeholder «مثلاً: قرب جامع النور»      |
+| Landmark «بالقرب من»                         | Required, 3 to 100 characters (U5). Placeholder «مثلاً: قرب جامع النور»       |
 | Contact phone «رقم التواصل»                  | The account's phone by default. May be another Syrian or Turkish mobile (U5) |
 | Recipient's name «اسم المستلم»               | Required only when the contact phone is not the account's (Q5)               |
 | Directions for the captain «توجيهات للكابتن» | Optional, up to 200 characters, for example «الباب الأزرق بجانب الصيدلية»    |

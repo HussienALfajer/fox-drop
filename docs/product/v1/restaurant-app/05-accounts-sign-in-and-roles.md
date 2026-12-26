@@ -61,10 +61,10 @@ The server enforces every permission. The app hides what a role cannot do.
 
 ## 5.5 Restaurant account status (AP §9.6.1)
 
-| Status       | What the app does                                                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `draft`      | Sign-in refused (§5.2)                                                                                                                                    |
-| `test`       | Everything works. A blue banner says «وضع تجريبي — مطعمك ظاهر لحسابات الاختبار فقط». Test orders are marked (§8.16).                                      |
-| `active`     | Normal                                                                                                                                                    |
+| Status       | What the app does                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draft`      | Sign-in refused (§5.2)                                                                                                                                   |
+| `test`       | Everything works. A blue banner says «وضع تجريبي — مطعمك ظاهر لحسابات الاختبار فقط». Test orders are marked (§8.16).                                     |
+| `active`     | Normal                                                                                                                                                   |
 | `suspended`  | No new orders arrive. A red banner shows «حساب مطعمك معلّق: {السبب}. تواصل مع فريق العمليات.» Active orders, history, menu, money and support still work. |
-| `terminated` | Cashiers cannot sign in. Owners can sign in to the money section only, read-only: statements, receipts and the final balance.                             |
+| `terminated` | Cashiers cannot sign in. Owners can sign in to the money section only, read-only: statements, receipts and the final balance.                            |
