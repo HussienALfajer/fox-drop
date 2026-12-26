@@ -9,8 +9,15 @@ appId: com.foxdrop.customer.dev
     timeout: 60000
 - takeScreenshot: 01-start
 - tapOn: 'استخدم موقعي الحالي'
+# Google asks once on a new emulator to make the location more accurate.
+- runFlow:
+    when:
+      platform: Android
+      visible: 'Turn on'
+    commands:
+      - tapOn: 'Turn on'
 - extendedWaitUntil:
-    visible: 'أضف إلى المفضلة'
+    visible: 'ابحث عن مطعم أو صنف'
     timeout: 60000
 - takeScreenshot: 02-home
 - tapOn: 'أضف إلى المفضلة'
