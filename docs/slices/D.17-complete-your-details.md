@@ -1,6 +1,6 @@
 # D.17 «أكمل بياناتك» in the customer app
 
-Status: Planned · Tier: T1 · Branch: `feat/complete-your-details`
+Status: Done · Tier: T1 · Branch: `feat/complete-your-details`
 Spec: CU §5.3, §13, Appendix B; U4, U20, Q2, Q26; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) «Which drawing a screen uses», «How the fox moves»; [icons](../brand/icons.md) · Definition of done: CU §19 item 3 (CU-3 in the [checklist](../launch/dod-checklist.md)); design method §5 for each component
 
 ## Goal
@@ -105,18 +105,16 @@ Checkpoints: the drawings; the components; the fox and the workshop; the server 
 
 ## Stopped at
 
-The two drawings (2026-12-26). `.claude/state/profile/fox/details-ask.png` and `details-missing.png` wait for Figma's Vectorize, in the app's built-in browser (allowed by the owner), once the owner has signed in there.
-
-- **Committed on the branch, not pushed:** the components (part 1), the name rule with its contract.
-- **Written, not committed, because it needs the drawings' files:** the fox's scenes and board, the logic, the strings, the screen, the birthday's sheet, «بياناتي», the spec and the docs. Their tests pass, but for the three in `fox_test` and `fox_change_test` that read the missing files.
-- **Left:** the two vectors and their shut eyes, `node scripts/fox-layers.mjs`, `foxBoardPlace` measured on the vectors, the brand's README, `verify --changed` with the push, then §4 of `/build-slice`. `apps/customer/test/tmp_look_test.dart` takes the screenshots into `.claude/state/profile/shots/`: delete it before the pull request.
+Done.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`:
-- `/verify`, the app on an emulator against the local server: a new account from «تأكيد الطلب» and from «حسابي», by day and by night, with the server stopped, and «بياناتي» after it.
-- Screenshots or recordings (outside the repository): every state of the two tables, on a large and a small phone.
-- Review: `reviewer` at medium (T1, the full list); `critic` on the renders, the workshop, and the two vectors beside their pictures.
+- `node scripts/verify.mjs --changed`, twice: on the whole branch before the review (passed, 8 min 32 s) and on the final tree (passed, 6 min 11 s).
+- `/verify` on an emulator was started and not finished: the app was installed, a guest filled a cart and reached checkout, then another project took the emulator, and the second one could not give a location. The owner stopped it to try the whole sign-in on their own phone (2026-12-26). So the screen has been seen in rendered tests only, never on a device, and never against the real server.
+- Rendered with the brand typeface, outside the repository: the nine states, by day and by night, at 390×844 and 360×640; the order pill; 130% text with a long name; a refused birthday; the sheet with «إزالة التاريخ».
+- `critic` on those renders and on the two vectors beside their pictures: no blocking finding. Fixed: typed names stood 4 further in than the date, and errors stood too near the next field. Left as approved: on a phone 640 high the first refusal does not show that the terms are missing too; the second one scrolls to them.
+- `reviewer` at medium, two rounds: no blocking finding. Fixed: a refused birthday's error went away when another field changed; room above the terms' error when its label takes two lines.
+- Two locked tests were corrected with the owner's yes: `profile_test.dart` prepares the binding, `complete_profile_screen_test.dart` uses the tests' usual wide phone.
 
 ## Before deploying
 
@@ -124,7 +122,7 @@ The server before the app: an older server refuses the names the new app accepts
 
 ## To check on staging
 
-On a real phone, with a new number: complete the details from an order, with a Turkish name; airplane mode at «حفظ»; the birthday chosen, then removed from «بياناتي»; night.
+On a real phone, with a new number (nothing of this screen has run on a device yet): complete the details from an order, with a Turkish name; airplane mode at «حفظ»; the birthday chosen, then removed from «بياناتي»; night.
 
 ## Notes for the next session
 
