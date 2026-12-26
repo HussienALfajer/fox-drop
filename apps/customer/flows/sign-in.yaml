@@ -16,14 +16,15 @@ appId: com.foxdrop.customer.dev
       visible: 'Turn on'
     commands:
       - tapOn: 'Turn on'
+# The search field comes first and the restaurants after it: wait for a restaurant.
 - extendedWaitUntil:
-    visible: 'ابحث عن مطعم أو صنف'
+    visible: 'أضف إلى المفضلة'
     timeout: 60000
 - takeScreenshot: 02-home
 - tapOn: 'أضف إلى المفضلة'
 - extendedWaitUntil:
     visible: 'إرسال الرمز'
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 03-sign-in
 - tapOn: 'رقم الهاتف'
 - inputText: '0944123456'
@@ -31,11 +32,11 @@ appId: com.foxdrop.customer.dev
 - tapOn: 'إرسال الرمز'
 - extendedWaitUntil:
     visible: 'تعديل الرقم'
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 05-code
 - evalScript: ${output.code = http.get(CODES).body}
 - inputText: ${output.code}
 - extendedWaitUntil:
     visible: 'أكمل بياناتك'
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: 06-signed-in

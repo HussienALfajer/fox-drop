@@ -92,12 +92,16 @@ start(
   ['--config', path.join(root, 'infra', 'centrifugo', 'config.yaml')],
   {
     ...proxied,
+    CENTRIFUGO_HTTP_SERVER_ADDRESS: '127.0.0.1',
     CENTRIFUGO_HTTP_SERVER_PORT: env.CENTRIFUGO_PORT,
     CENTRIFUGO_PROXIES: proxied.CENTRIFUGO_PROXIES.replaceAll('host.docker.internal', '127.0.0.1'),
   },
 );
 
-start('valkey', 'valkey-server', ['--port', env.VALKEY_PORT, '--requirepass', env.VALKEY_PASSWORD]);
+start('valkey', 'valkey-server', [
+  ...['--bind', '127.0.0.1', '--port', env.VALKEY_PORT],
+  ...['--requirepass', env.VALKEY_PASSWORD],
+]);
 
 const garage = path.join(folder, 'garage.toml');
 writeFileSync(
@@ -106,7 +110,8 @@ writeFileSync(
     .replaceAll('/var/lib/garage', path.join(folder, 'garage'))
     .replace('[::]:3900', `127.0.0.1:${env.STORAGE_PORT}`)
     .replace('[::]:3903', `127.0.0.1:${env.STORAGE_ADMIN_PORT}`)
-    .replace('rpc_bind_addr = "[::]:3901"', '$&\nrpc_public_addr = "127.0.0.1:3901"'),
+    .replace('[::]:3902', '127.0.0.1:3902')
+    .replace('"[::]:3901"', '"127.0.0.1:3901"\nrpc_public_addr = "127.0.0.1:3901"'),
 );
 start('garage', 'garage', ['-c', garage, 'server'], environmentOf('storage'));
 

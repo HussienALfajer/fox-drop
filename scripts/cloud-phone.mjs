@@ -29,6 +29,7 @@ async function main([platform = 'android', flow = 'apps/customer/flows/sign-in.y
   assert.ok(['android', 'ios', 'both'].includes(platform), 'the phone is android, ios or both');
   assert.ok(existsSync(flow), `no flow at ${flow}`);
   const branch = git('branch', '--show-current');
+  assert.notEqual(branch, 'main', 'run it from another branch: phone.yml says why');
   const pushed = git('ls-remote', 'origin', `refs/heads/${branch}`).split('\t')[0];
   assert.ok(
     branch && pushed === git('rev-parse', 'HEAD') && !git('status', '--porcelain'),
