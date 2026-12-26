@@ -610,11 +610,35 @@ abstract class AppLocalizations {
   /// **'الكنية'**
   String get customerProfileLastName;
 
-  /// Under a name that breaks CU §5.3's rule; the spec gives no wording.
+  /// Beside the label of a detail that may stay empty (CU §5.3).
   ///
   /// In ar, this message translates to:
-  /// **'اكتب من 2 إلى 30 حرفاً عربياً أو لاتينياً'**
-  String get customerProfileInvalidName;
+  /// **'(اختياري)'**
+  String get customerProfileOptional;
+
+  /// Under the names when the first name is empty (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك'**
+  String get customerProfileNoName;
+
+  /// Under the names when the first name breaks the rule (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم: حروف فقط، من 2 إلى 30'**
+  String get customerProfileInvalidFirstName;
+
+  /// Under the names when the last name breaks the rule (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكنية: حروف فقط، من 2 إلى 30'**
+  String get customerProfileInvalidLastName;
+
+  /// On the fox's board while there is no first name (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك؟'**
+  String get customerProfileBoardAsk;
 
   /// The gender choice (CU §5.3).
   ///
@@ -634,13 +658,13 @@ abstract class AppLocalizations {
   /// **'أنثى'**
   String get customerProfileFemale;
 
-  /// Shown when no gender is chosen; the spec gives no wording.
+  /// Under the gender when none is chosen (CU §5.3).
   ///
   /// In ar, this message translates to:
   /// **'اختر الجنس'**
   String get customerProfileGenderRequired;
 
-  /// The optional birthday, from a date picker (CU §5.3).
+  /// The optional birthday, and the title of its sheet (CU §5.3).
   ///
   /// In ar, this message translates to:
   /// **'تاريخ الميلاد'**
@@ -652,17 +676,65 @@ abstract class AppLocalizations {
   /// **'أوافق على الشروط وسياسة الخصوصية'**
   String get customerProfileTerms;
 
-  /// Shown when the terms are not ticked; the spec gives no wording.
+  /// Under the terms when they are not ticked (CU §5.3).
   ///
   /// In ar, this message translates to:
-  /// **'يجب الموافقة على الشروط للمتابعة'**
+  /// **'وافق على الشروط لتتابع'**
   String get customerProfileTermsRequired;
 
-  /// Under «أكمل بياناتك»'s heading (customer sign-in, owner 2026-11-28).
+  /// Beside customerProfileTerms: opens the terms and the privacy policy (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأها'**
+  String get customerProfileReadTerms;
+
+  /// What a screen reader says for customerProfileReadTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الشروط وسياسة الخصوصية'**
+  String get customerProfileReadTermsSpoken;
+
+  /// Under «أكمل بياناتك»'s heading when an order waits (CU §5.3).
   ///
   /// In ar, this message translates to:
   /// **'خطوة أخيرة، ليصل طلبك باسمك'**
   String get customerProfileIntro;
+
+  /// Under «أكمل بياناتك»'s heading when no order waits (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة أخيرة ليكتمل حسابك'**
+  String get customerProfileIntroAccount;
+
+  /// Under the birthday: who does not see the two (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس وتاريخ الميلاد لا يظهران للمطعم ولا للكابتن'**
+  String get customerProfileHint;
+
+  /// Saves the details when an order waits (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ والعودة إلى الطلب'**
+  String get customerProfileSaveReturn;
+
+  /// What a screen reader says while the details are being saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الحفظ'**
+  String get customerProfileSaving;
+
+  /// The details could not be sent: no answer came (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم، حاول مرة أخرى'**
+  String get customerProfileNoAnswer;
+
+  /// The details were not saved through our own fault (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحفظ بياناتك بسبب عطل عندنا. حاول مرة أخرى.'**
+  String get customerProfileFailed;
 
   /// The birthday field's placeholder.
   ///
@@ -676,17 +748,65 @@ abstract class AppLocalizations {
   /// **'اختر تاريخاً قبل اليوم'**
   String get customerProfileInvalidBirthday;
 
-  /// The link to the terms inside customerProfileTerms (CU §5.3).
+  /// The birthday's wheel of days, and its place while none is chosen (CU §5.3).
   ///
   /// In ar, this message translates to:
-  /// **'الشروط'**
-  String get customerProfileTermsLink;
+  /// **'اليوم'**
+  String get customerBirthdayDay;
 
-  /// The link to the privacy policy inside customerProfileTerms (CU §5.3).
+  /// The birthday's wheel of months, and its place while none is chosen (CU §5.3).
   ///
   /// In ar, this message translates to:
-  /// **'سياسة الخصوصية'**
-  String get customerProfilePrivacyLink;
+  /// **'الشهر'**
+  String get customerBirthdayMonth;
+
+  /// The birthday's wheel of years, and its place while none is chosen (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة'**
+  String get customerBirthdayYear;
+
+  /// Over the wheels: what is still to be chosen, joined with customerBirthdayAnd (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر {left}'**
+  String customerBirthdayChoose(String left);
+
+  /// Joins what is still to be chosen: «اليوم والشهر».
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{second}'**
+  String customerBirthdayAnd(String first, String second);
+
+  /// A month in the birthday's wheel: «1 · كانون الثاني».
+  ///
+  /// In ar, this message translates to:
+  /// **'{number} · {name}'**
+  String customerBirthdayMonthNumbered(String number, String name);
+
+  /// Over the wheels: the date they show, the month by its name.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year}'**
+  String customerBirthdayChosen(String day, String month, String year);
+
+  /// Over the wheels: the month has no such day (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد يوم {day} في {month} {year}'**
+  String customerBirthdayNoSuchDay(String day, String month, String year);
+
+  /// Takes the birthday away again (CU §5.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التاريخ'**
+  String get customerBirthdayRemove;
+
+  /// A month's name in Syria, by its number.
+  ///
+  /// In ar, this message translates to:
+  /// **'{month, select, 1{كانون الثاني} 2{شباط} 3{آذار} 4{نيسان} 5{أيار} 6{حزيران} 7{تموز} 8{آب} 9{أيلول} 10{تشرين الأول} 11{تشرين الثاني} other{كانون الأول}}'**
+  String monthName(String month);
 
   /// Closes the date sheet with the chosen date.
   ///

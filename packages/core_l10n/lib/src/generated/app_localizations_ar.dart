@@ -341,8 +341,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerProfileLastName => 'الكنية';
 
   @override
-  String get customerProfileInvalidName =>
-      'اكتب من 2 إلى 30 حرفاً عربياً أو لاتينياً';
+  String get customerProfileOptional => '(اختياري)';
+
+  @override
+  String get customerProfileNoName => 'اكتب اسمك';
+
+  @override
+  String get customerProfileInvalidFirstName => 'الاسم: حروف فقط، من 2 إلى 30';
+
+  @override
+  String get customerProfileInvalidLastName => 'الكنية: حروف فقط، من 2 إلى 30';
+
+  @override
+  String get customerProfileBoardAsk => 'اسمك؟';
 
   @override
   String get customerProfileGender => 'الجنس';
@@ -363,10 +374,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerProfileTerms => 'أوافق على الشروط وسياسة الخصوصية';
 
   @override
-  String get customerProfileTermsRequired => 'يجب الموافقة على الشروط للمتابعة';
+  String get customerProfileTermsRequired => 'وافق على الشروط لتتابع';
+
+  @override
+  String get customerProfileReadTerms => 'اقرأها';
+
+  @override
+  String get customerProfileReadTermsSpoken => 'اقرأ الشروط وسياسة الخصوصية';
 
   @override
   String get customerProfileIntro => 'خطوة أخيرة، ليصل طلبك باسمك';
+
+  @override
+  String get customerProfileIntroAccount => 'خطوة أخيرة ليكتمل حسابك';
+
+  @override
+  String get customerProfileHint =>
+      'الجنس وتاريخ الميلاد لا يظهران للمطعم ولا للكابتن';
+
+  @override
+  String get customerProfileSaveReturn => 'حفظ والعودة إلى الطلب';
+
+  @override
+  String get customerProfileSaving => 'جارٍ الحفظ';
+
+  @override
+  String get customerProfileNoAnswer => 'تعذّر الاتصال بالخادم، حاول مرة أخرى';
+
+  @override
+  String get customerProfileFailed =>
+      'لم تُحفظ بياناتك بسبب عطل عندنا. حاول مرة أخرى.';
 
   @override
   String get customerProfileBirthdayHint => 'اختر التاريخ';
@@ -375,10 +412,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerProfileInvalidBirthday => 'اختر تاريخاً قبل اليوم';
 
   @override
-  String get customerProfileTermsLink => 'الشروط';
+  String get customerBirthdayDay => 'اليوم';
 
   @override
-  String get customerProfilePrivacyLink => 'سياسة الخصوصية';
+  String get customerBirthdayMonth => 'الشهر';
+
+  @override
+  String get customerBirthdayYear => 'السنة';
+
+  @override
+  String customerBirthdayChoose(String left) {
+    return 'اختر $left';
+  }
+
+  @override
+  String customerBirthdayAnd(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String customerBirthdayMonthNumbered(String number, String name) {
+    return '$number · $name';
+  }
+
+  @override
+  String customerBirthdayChosen(String day, String month, String year) {
+    return '$day $month $year';
+  }
+
+  @override
+  String customerBirthdayNoSuchDay(String day, String month, String year) {
+    return 'لا يوجد يوم $day في $month $year';
+  }
+
+  @override
+  String get customerBirthdayRemove => 'إزالة التاريخ';
+
+  @override
+  String monthName(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'كانون الثاني',
+      '2': 'شباط',
+      '3': 'آذار',
+      '4': 'نيسان',
+      '5': 'أيار',
+      '6': 'حزيران',
+      '7': 'تموز',
+      '8': 'آب',
+      '9': 'أيلول',
+      '10': 'تشرين الأول',
+      '11': 'تشرين الثاني',
+      'other': 'كانون الأول',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get customerDatePickerDone => 'تم';
