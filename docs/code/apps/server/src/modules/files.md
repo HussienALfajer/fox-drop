@@ -46,7 +46,7 @@ its setup and the tests' Garage are in the shared `src/storage/`.
   A published key is new for every upload and never reused, so imgproxy's and nginx's caches never go stale.
 - **The storage client** has short timeouts (2 s to connect, 10 s per request) and is built on first use from `STORAGE_URL`, `STORAGE_KEY_ID`, `STORAGE_SECRET` and `ADMIN_PANEL_URL`, so a process or a test that never uploads needs none of them.
   The SDK's default checksums are off (`WHEN_REQUIRED`): a pre-signed URL must not carry one the browser cannot send.
-- **Tests:** `startTestStorage()` (`src/storage/test-storage.ts`) starts Garage with the image of `compose.yaml` and sets it up;
+- **Tests:** `startTestStorage()` (`src/storage/test-storage.ts`) starts Garage with the image of `compose.yaml` and `infra/storage/garage.toml` on IPv4 addresses (a machine without IPv6 stops it on `[::]`), and sets it up;
   point `STORAGE_URL`, the key and `ADMIN_PANEL_URL` at it before the app starts.
 
 ## Not yet

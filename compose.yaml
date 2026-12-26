@@ -81,14 +81,15 @@ services:
   # The object storage (architecture §5.8, T7): Garage, as on staging
   # (infra/storage/garage.toml). The panel uploads through Vite's
   # /public-media proxy to the S3 API on 3900; the setup command uses the
-  # admin API on 3903.
+  # admin API on 3903. GARAGE_CONFIG is scripts/local-run.mjs' copy of that
+  # file, for a machine without IPv6.
   storage:
     image: dxflrs/garage:v2.6.0
     environment:
       GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?copy .env.example to .env}
       GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?copy .env.example to .env}
     volumes:
-      - ./infra/storage/garage.toml:/etc/garage.toml:ro
+      - ${GARAGE_CONFIG:-./infra/storage/garage.toml}:/etc/garage.toml:ro
       - storage-data:/var/lib/garage
     ports:
       - 127.0.0.1:${STORAGE_PORT:-3900}:3900

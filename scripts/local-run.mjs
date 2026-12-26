@@ -47,6 +47,7 @@ const gitDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--gi
 const home = path.join(gitDir, 'local-run');
 const envFile = path.join(home, 'env');
 const stateFile = path.join(home, 'state.json');
+const garageConfig = path.join(home, 'garage.toml');
 const PROJECT = 'fox-drop-local';
 
 // The usual port of each service, and the one this run uses instead.
@@ -82,6 +83,7 @@ function localEnvironment(example) {
       }),
     );
   for (const [name, [, ours]] of Object.entries(PORTS)) lines.push(`${name}=${ours}`);
+  lines.push(`GARAGE_CONFIG=${garageConfig.replaceAll('\\', '/')}`);
   return `${lines.join('\n')}\n`;
 }
 
@@ -341,6 +343,9 @@ async function up() {
   assert.deepEqual(taken, [], `ports in use by another program: ${taken.join(', ')}`);
 
   writeFileSync(envFile, localEnvironment(readFileSync(path.join(root, '.env.example'), 'utf8')));
+  // On IPv4: Garage stops on `[::]` where there is no IPv6, as in Claude's cloud.
+  const garage = readFileSync(path.join(root, 'infra', 'storage', 'garage.toml'), 'utf8');
+  writeFileSync(garageConfig, garage.replaceAll('[::]', '0.0.0.0'));
   say('building the server and starting the services…');
   const built = new Promise((resolve, reject) => {
     // Written over dist/ of this checkout, as `pnpm --filter @fox-drop/server build` does.

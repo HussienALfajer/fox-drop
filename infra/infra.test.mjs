@@ -263,7 +263,7 @@ test("the storage and imgproxy run development's images and configuration", () =
   assert.ok(compose.services.storage.volumes.includes('./storage/garage.toml:/etc/garage.toml:ro'));
   assert.ok(
     development.services.storage.volumes.includes(
-      './infra/storage/garage.toml:/etc/garage.toml:ro',
+      '${GARAGE_CONFIG:-./infra/storage/garage.toml}:/etc/garage.toml:ro',
     ),
   );
   assert.equal(compose.services.imgproxy.env_file, './imgproxy/imgproxy.env');
