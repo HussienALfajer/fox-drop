@@ -6,7 +6,7 @@ import { addressLabels } from './schema.js';
 // as the shadda, and accents typed apart, may sit on a letter. Two letters at
 // least. The customer app has the same rule (`profile/profile.dart`).
 const nameCharacters =
-  /^(?:[ \u0300-\u036f-]|(?=[\p{Script=Latin}\p{Script_Extensions=Arabic}])[\p{L}\p{M}])+$/u;
+  /^(?:[\u0300-\u036f -]|(?=[\p{Script=Latin}\p{Script_Extensions=Arabic}])[\p{L}\p{M}])+$/u;
 const letter = /(?=[\p{Script=Latin}\p{Script=Arabic}])\p{L}/gu;
 export const personName = (max: number) =>
   z
