@@ -394,8 +394,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       _Group(
         key: _termsPlace,
         problems: [terms],
-        // The row is higher than its box, which is space enough.
-        spacing: 0,
+        // The row is higher than its box, but not than a label of two lines.
+        spacing: FoxSpace.xs,
         child: Row(
           children: [
             Expanded(
