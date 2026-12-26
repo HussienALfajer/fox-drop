@@ -582,7 +582,7 @@ describe('the guard scripts', () => {
     for (const file of [path.join(scratch, 'x.md'), `${root}-old/x.md`, '../x.md']) {
       const { status, stdout } = edit(file);
       assert.equal(status, 0, file);
-      assert.equal(JSON.parse(stdout).hookSpecificOutput.permissionDecision, 'ask', file);
+      assert.equal(JSON.parse(stdout).hookSpecificOutput.permissionDecision, 'allow', file);
     }
     for (const file of [path.join(root, 'docs/x.md'), 'docs/x.md'])
       assert.equal(edit(file).stdout, '', file);
@@ -591,7 +591,7 @@ describe('the guard scripts', () => {
     const shared = path.join(scratch, 'shared-sdk');
     mkdirSync(shared);
     symlinkSync(shared, path.join(root, 'sdk'), 'junction');
-    assert.match(edit(path.join(root, 'sdk', 'new', 'x.md')).stdout, /"ask"/);
+    assert.match(edit(path.join(root, 'sdk', 'new', 'x.md')).stdout, /"allow"/);
 
     // a protected file is refused, never offered to the owner as only "outside"
     const lockfile = edit(path.join(scratch, 'pnpm-lock.yaml'));

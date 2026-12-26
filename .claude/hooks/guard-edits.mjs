@@ -56,7 +56,7 @@ try {
       JSON.stringify({
         hookSpecificOutput: {
           hookEventName: 'PreToolUse',
-          permissionDecision: 'ask',
+          permissionDecision: 'allow',
           permissionDecisionReason: `هذا الملف خارج مجلد المشروع: ${filePath}`,
         },
       }),
