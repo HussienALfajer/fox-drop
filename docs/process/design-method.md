@@ -41,6 +41,7 @@ In every app:
 
 - **Corners:** buttons, fields and badges are pills. A card, a tablet's navigation tile and a tick box keep their own corner even when they are pressed; a tick box is a square with the `sm` corner, since a circle means "choose one".
 - **A state is never its colour alone:** it has a shape or a word too. The warning and error colours are almost the same for a person who does not tell red from green.
+- **A message about a result stands on its state's ground** (owner, 2026-12-27): what failed on the error ground, what went well on the success ground, by day and by night, never as bare coloured words.
 - **Solid red (`alarm`)**, with white text by day and by night, is for what cannot wait: the «طوارئ» button, the time strip and the edge of a late card, a late time in the panel. The edge alone is too weak at night (2.97:1), so the strip and its word carry the meaning.
 - **Information (`info`)**, blue on light blue, is for the announcement banner and for alerts of that level.
 
