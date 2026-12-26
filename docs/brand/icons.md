@@ -12,7 +12,7 @@ The icons of the apps, brought back by the owner on 2026-12-25: a line icon in t
 
 ## The ember
 
-- **On things only:** search, heart, clock, pin, bag, phone, alert, trash, edit, scooter. A mark (check, close, plus, minus, the chevrons, the arrow, refresh) is too small a shape for two colours.
+- **On things only:** search, heart, clock, pin, bag, phone, alert, trash, edit, scooter, calendar. A mark (check, close, plus, minus, the chevrons, the arrow, refresh) is too small a shape for two colours.
 - **One, at the upper right of the shape** when it can be, over an outline and never over the inner detail.
 - **Cut or joined.** A long outline is cut: the ember is about 10 units long, with a gap of about 3.1 units between the lines' middles on each side. A short one keeps its shape, and the ember is one whole part of it: the lid of the trash, the end of the pencil, the scooter's wheel.
 - **It is `action`, by day and by night, and nothing else:** it never takes the colour of a state. It is a decoration, 2.79:1 on white; the rest of the icon says what it is.

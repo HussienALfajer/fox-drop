@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'generated/tokens.dart';
@@ -12,6 +13,10 @@ class FoxPress extends StatefulWidget {
     required this.child,
     this.radius = FoxRadius.full,
     this.selected,
+    this.checked,
+    this.oneOf = false,
+    this.value,
+    this.error,
   });
 
   /// What a screen reader says in place of [child].
@@ -23,6 +28,17 @@ class FoxPress extends StatefulWidget {
 
   /// Whether it is the one chosen, for one of several; null for a plain button.
   final bool? selected;
+
+  /// Whether it is ticked: a screen reader then meets a tick box, or a radio
+  /// button when it is [oneOf] a group. Null for a button.
+  final bool? checked;
+  final bool oneOf;
+
+  /// What it holds now, for a button that opens a choice.
+  final String? value;
+
+  /// What a screen reader says is wrong with it; the caller shows it.
+  final String? error;
   final Widget child;
 
   @override
@@ -44,10 +60,17 @@ class _FoxPressState extends State<FoxPress> {
     final enabled = onPressed != null;
     return Semantics(
       container: true,
-      button: true,
+      button: widget.checked == null,
+      checked: widget.checked,
+      inMutuallyExclusiveGroup: widget.checked == null ? null : widget.oneOf,
       enabled: enabled,
       selected: widget.selected,
       label: widget.label,
+      value: widget.value,
+      hint: widget.error,
+      validationResult: widget.error == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
       onTap: onPressed,
       excludeSemantics: true,
       child: FocusableActionDetector(

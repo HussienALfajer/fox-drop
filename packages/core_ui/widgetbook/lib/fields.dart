@@ -66,6 +66,90 @@ Widget phoneFieldPage(BuildContext context) => StatesPage([
   ('رقم دولي طويل', _phone('+491512345678901')),
 ]);
 
+Widget _text(
+  String text, {
+  String label = 'الاسم',
+  String? note,
+  String? error,
+  bool busy = false,
+  bool autofocus = false,
+}) => _Typed(
+  text,
+  (controller) => FoxTextField(
+    controller: controller,
+    label: label,
+    note: note,
+    error: error,
+    busy: busy,
+    autofocus: autofocus,
+  ),
+);
+
+Widget _date({String? value, String? error, bool enabled = true}) =>
+    FoxPickField(
+      label: 'تاريخ الميلاد',
+      note: '(اختياري)',
+      value: value,
+      placeholder: 'اختر التاريخ',
+      glyph: FoxGlyph.calendar,
+      error: error,
+      onPressed: enabled ? () {} : null,
+    );
+
+Widget textFieldPage(BuildContext context) => StatesPage([
+  ('جرّبه', _text('', autofocus: true)),
+  ('مكتوب', _text('ليان')),
+  ('اختياري', _text('', label: 'الكنية', note: '(اختياري)')),
+  ('خطأ', _text('الحلبي2', label: 'الكنية', error: 'حروف فقط')),
+  ('يعمل الآن', _text('ليان', busy: true)),
+  ('يفتح لوحة', _date()),
+  ('فيه قيمة', _date(value: '15/03/1998')),
+  ('قيمة مرفوضة', _date(value: '15/03/1998', error: 'تاريخ غير صحيح')),
+]);
+
+Widget choicePage(BuildContext context) => const _Choices();
+
+class _Choices extends StatefulWidget {
+  const _Choices();
+
+  @override
+  State<_Choices> createState() => _ChoicesState();
+}
+
+class _ChoicesState extends State<_Choices> {
+  String? _chosen;
+  bool _ticked = false;
+
+  Widget _choice({String? chosen, String? error, bool busy = false}) =>
+      FoxChoice(
+        label: 'الجنس',
+        options: const [('m', 'ذكر'), ('f', 'أنثى')],
+        chosen: chosen,
+        error: error,
+        busy: busy,
+        onChosen: (value) => setState(() => _chosen = value),
+      );
+
+  Widget _tick({required bool ticked, String? error, bool busy = false}) =>
+      FoxTick(
+        label: 'أوافق على الشروط وسياسة الخصوصية',
+        ticked: ticked,
+        error: error,
+        busy: busy,
+        onChanged: (value) => setState(() => _ticked = value),
+      );
+
+  @override
+  Widget build(BuildContext context) => StatesPage([
+    ('جرّبه', _choice(chosen: _chosen)),
+    ('خطأ', _choice(error: 'اختر الجنس')),
+    ('يعمل الآن', _choice(chosen: 'f', busy: true)),
+    ('جرّبه', _tick(ticked: _ticked)),
+    ('خطأ', _tick(ticked: false, error: 'وافق على الشروط')),
+    ('يعمل الآن', _tick(ticked: true, busy: true)),
+  ]);
+}
+
 Widget _code(
   String text, {
   FoxCodeState state = FoxCodeState.open,
