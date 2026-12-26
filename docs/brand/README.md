@@ -62,11 +62,18 @@ Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It ho
 5. **When the phone asks for reduced motion he stands still,** and what he holds still shows the right state.
 6. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
 
+**The one exception, the running order** (owner, 2026-12-27). On the customer's order card the fox goes on doing what the stage is, for as long as the stage lasts: his paper floats while the restaurant answers, he tosses the food in the pan, he bounces with the ready bag, he rides, he rings the bell.
+
+- What he holds or stands beside moves apart from him (the pan, the food, the wheels, the door); he himself stays one drawing and only leans, bounces or nods. The parts are cut out of the approved drawing, and at rest they make that drawing again.
+- One loop is two to three seconds with a calm part in it; only the ride is quicker. It ends where it began, so no jump shows.
+- It stops when the card is off the screen, when another screen covers it and when the app is in the background. With reduced motion he stands still.
+
 ## The loading indicator
 
 Owner, 2026-12-27. One indicator for the whole project, in place of the three dots: **the fox mark**, faint, fills with its colour from below, fades and fills again.
 
 - It stands wherever something is awaited: in a button under its own text's place, over the first block of a loading page, and when a list is pulled to refresh, where the mark fills with the pull and then goes on by itself.
+- It never lies on a picture. When a list under a scene is pulled, the whole scene comes down and the mark stands above it, on a round ground of the surface colour.
 - Orange on a light or a dark ground, white on an orange button. At least 24 px wide, as the mark always is.
 - It is the logo, not the character: «nothing loops while the customer waits» is about the fox himself.
 - With reduced motion the mark stays whole and only its strength changes, slowly.
