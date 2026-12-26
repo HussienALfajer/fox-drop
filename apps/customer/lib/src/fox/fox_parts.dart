@@ -15,6 +15,11 @@ abstract final class FoxInk {
   static const blue = Color(0xFF094DA6);
   static const cream = Color(0xFFFEEFD8);
   static const warm = Color(0xFFFE6B20);
+
+  /// On his board: a name, the question in its place, and the badge.
+  static const name = Color(0xFF03428E);
+  static const question = Color(0xFF5B6B8C);
+  static const refused = Color(0xFFC4281C);
 }
 
 /// What he holds that follows the digits typed: the dots and the caret on his
@@ -68,7 +73,9 @@ class FoxTypedPainter extends CustomPainter {
           FoxScene.appNotVerified ||
           FoxScene.codeNotArrived ||
           FoxScene.codeWrong ||
-          FoxScene.codeExpired:
+          FoxScene.codeExpired ||
+          FoxScene.detailsAsk ||
+          FoxScene.detailsMissing:
         break;
     }
     canvas.restore();

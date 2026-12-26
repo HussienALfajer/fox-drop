@@ -1,4 +1,5 @@
 import 'package:customer/src/fox/fox.dart';
+import 'package:customer/src/fox/fox_board.dart';
 import 'package:customer/src/fox/fox_parts.dart';
 import 'package:customer/src/fox/fox_scene.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,8 @@ Widget _stage(
   int refusals = 0,
   AssetBundle? bundle,
   bool still = false,
+  FoxBoard? board,
+  double size = 340,
 }) => DefaultAssetBundle(
   bundle: bundle ?? rootBundle,
   child: MediaQuery(
@@ -20,8 +23,13 @@ Widget _stage(
       textDirection: TextDirection.rtl,
       child: Center(
         child: SizedBox.square(
-          dimension: 340,
-          child: Fox(scene: scene, typed: typed, refusals: refusals),
+          dimension: size,
+          child: Fox(
+            scene: scene,
+            typed: typed,
+            refusals: refusals,
+            board: board,
+          ),
         ),
       ),
     ),
@@ -164,6 +172,109 @@ void main() {
       await _pump(tester, 600, () => expect(held(), double.infinity));
     });
   }
+
+  group('with his board', () {
+    const asking = FoxBoard(ask: 'اسمك؟');
+    const named = FoxBoard(ask: 'اسمك؟', first: 'ليان', last: 'الحلبي');
+
+    FoxBoardPainter? board(WidgetTester tester) => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byKey(Fox.bodyKey),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((paint) => paint.painter)
+        .whereType<FoxBoardPainter>()
+        .singleOrNull;
+
+    double aside(WidgetTester tester) => tester
+        .widget<Transform>(find.byKey(Fox.bodyKey))
+        .transform
+        .getTranslation()
+        .x
+        .abs();
+
+    testWidgets('a refusal shakes him where he stands, and he keeps it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_stage(FoxScene.detailsAsk, board: asking));
+      await _pump(tester, 1600);
+      await tester.pumpWidget(_stage(FoxScene.detailsMissing, board: asking));
+      expect(_leaving(tester, FoxScene.detailsAsk), isNull);
+      var most = 0.0;
+      await _pump(tester, 1200, () {
+        final now = aside(tester);
+        if (now > most) most = now;
+        expect(board(tester), isNotNull);
+      });
+      expect(most, greaterThan(3));
+
+      // The same mistake again.
+      await tester.pumpWidget(
+        _stage(FoxScene.detailsMissing, board: asking, refusals: 1),
+      );
+      await _pump(tester, 100);
+      expect(aside(tester), greaterThan(0));
+      await _pump(tester, 1000);
+
+      await tester.pumpWidget(_stage(FoxScene.detailsAsk, board: named));
+      expect(_leaving(tester, FoxScene.detailsMissing), isNull);
+      await _pump(tester, 100);
+      expect(_standing(tester), isNot(0));
+      expect(aside(tester), 0);
+    });
+
+    testWidgets('nothing moves as each letter is typed', (tester) async {
+      await tester.pumpWidget(_stage(FoxScene.detailsAsk, board: asking));
+      await _pump(tester, 1600);
+      for (final first in ['ل', 'لي', 'ليا', 'ليان']) {
+        await tester.pumpWidget(
+          _stage(
+            FoxScene.detailsAsk,
+            board: FoxBoard(ask: 'اسمك؟', first: first),
+          ),
+        );
+        await tester.pump();
+        expect(tester.binding.transientCallbackCount, 0);
+        expect(board(tester)!.board.first, first);
+      }
+    });
+
+    testWidgets('without an answer another drawing takes the stage, and it '
+        'holds no board', (tester) async {
+      await tester.pumpWidget(_stage(FoxScene.detailsAsk, board: named));
+      await _pump(tester, 1600);
+      await tester.pumpWidget(_stage(FoxScene.offline, board: named));
+      expect(_leaving(tester, FoxScene.detailsAsk), isNotNull);
+      expect(board(tester), isNull);
+      await _pump(tester, 1600);
+    });
+
+    testWidgets('the last name needs him to be 130 high', (tester) async {
+      for (final (size, small) in [(130.0, false), (129.0, true)]) {
+        await tester.pumpWidget(
+          _stage(FoxScene.detailsAsk, board: named, size: size),
+        );
+        await _pump(tester, 1600);
+        expect(board(tester)!.small, small);
+      }
+    });
+
+    testWidgets('with reduced motion he only changes', (tester) async {
+      await tester.pumpWidget(
+        _stage(FoxScene.detailsAsk, board: asking, still: true),
+      );
+      await tester.pump();
+      await tester.pumpWidget(
+        _stage(FoxScene.detailsMissing, board: asking, still: true),
+      );
+      await _pump(tester, 600, () {
+        expect(tester.binding.transientCallbackCount, 0);
+        expect(aside(tester), 0);
+      });
+    });
+  });
 
   testWidgets('he never leaves an empty stage when he changes in place', (
     tester,
