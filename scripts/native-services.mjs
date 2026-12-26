@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 // Starts compose.yaml's services as plain programs, for GitHub's Arm Macs, which cannot run
 // Docker: the iPhone simulator's job (.github/workflows/phone.yml) through
-// `node scripts/local-run.mjs up --no-docker`. The programs come from Homebrew and Centrifugo's
-// own release, so their patch versions may differ from the images'. Settings are read from
-// compose.yaml and infra/, never repeated here. Nothing stops them: the machine is thrown away.
+// `node scripts/local-run.mjs up --no-docker`. The versions are the images', but for Homebrew's
+// three, which are its newest. Settings are read from compose.yaml and infra/, never repeated
+// here. Nothing stops the programs: the machine is thrown away.
 //
 // The environment holds the ports and the test secrets; the one argument is the data folder.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const folder = process.argv[2];
@@ -51,22 +52,37 @@ function start(name, file, args, extra = {}) {
   child.unref();
 }
 
-run('brew', ['install', '--quiet', 'postgresql@18', 'postgis', 'valkey', 'garage', 'imgproxy'], {
-  env: { ...env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_INSTALL_CLEANUP: '1' },
-  stdio: ['ignore', 'inherit', 'inherit'],
-});
+/** Downloads a pinned file into the data folder. */
+async function download(url, sha256) {
+  const answer = await fetch(url);
+  assert.ok(answer.ok, `${url}: ${answer.status}`);
+  const bytes = Buffer.from(await answer.arrayBuffer());
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, url);
+  const file = path.join(folder, path.basename(url));
+  writeFileSync(file, bytes);
+  return file;
+}
+const github = 'https://github.com';
 
-// Centrifugo, the version compose.yaml pins.
-const version = compose.services.centrifugo.image.split(':v')[1];
-const SHA256 = { '6.10.2': 'ca1c7b02763280a97a4605a6a359ef90c831f6520727b48b09eab8281f07c792' };
-const archive = `centrifugo_${version}_darwin_arm64.tar.gz`;
-const releases = 'https://github.com/centrifugal/centrifugo/releases/download';
-const answer = await fetch(`${releases}/v${version}/${archive}`);
-assert.ok(answer.ok, `${archive}: ${answer.status}`);
-const bytes = Buffer.from(await answer.arrayBuffer());
-assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[version], archive);
-writeFileSync(path.join(folder, archive), bytes);
-run('tar', ['-xzf', path.join(folder, archive), '-C', folder, 'centrifugo']);
+const centrifugoVersion = compose.services.centrifugo.image.split(':v')[1];
+assert.equal(centrifugoVersion, '6.10.2', 'compose.yaml moved Centrifugo: move the file below too');
+const [centrifugo, postgres] = await Promise.all([
+  download(
+    `${github}/centrifugal/centrifugo/releases/download/v6.10.2/centrifugo_6.10.2_darwin_arm64.tar.gz`,
+    'ca1c7b02763280a97a4605a6a359ef90c831f6520727b48b09eab8281f07c792',
+  ),
+  // PostgreSQL 18.7 with PostGIS 3.6.3. Homebrew's PostGIS took eight minutes to install.
+  download(
+    `${github}/PostgresApp/PostgresApp/releases/download/v2.9.7/Postgres-2.9.7-18.dmg`,
+    'e00a4a45e322bb966253bab691c83fac06ec8eacf6833da27c98d4179f5052f6',
+  ),
+  promisify(execFile)('brew', ['install', '--quiet', 'valkey', 'garage', 'imgproxy'], {
+    env: { ...env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_INSTALL_CLEANUP: '1' },
+    maxBuffer: 64 * 1024 * 1024,
+  }),
+]);
+
+run('tar', ['-xzf', centrifugo, '-C', folder, 'centrifugo']);
 const proxied = environmentOf('centrifugo');
 start(
   'centrifugo',
@@ -105,7 +121,9 @@ start('imgproxy', 'imgproxy', [], {
   IMGPROXY_BIND: `127.0.0.1:${env.IMGPROXY_PORT}`,
 });
 
-const bin = path.join(run('brew', ['--prefix', 'postgresql@18']).trim(), 'bin');
+const volume = path.join(folder, 'postgres-app');
+run('hdiutil', ['attach', postgres, '-nobrowse', '-readonly', '-mountpoint', volume]);
+const bin = path.join(volume, 'Postgres.app', 'Contents', 'Versions', '18', 'bin');
 const data = path.join(folder, 'postgres');
 const database = environmentOf('postgres');
 const admin = {
