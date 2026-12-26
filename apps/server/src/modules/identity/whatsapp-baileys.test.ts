@@ -37,6 +37,18 @@ describe('the session key store', () => {
     expect(a?.constructor.name).toBe('AppStateSyncKeyData');
     expect(Buffer.from(a?.keyData ?? [])).toEqual(Buffer.from([9]));
   });
+
+  it('never keeps a message’s secret, whose id names the person’s number', async () => {
+    const session = memorySession();
+    const store = keyStore(session);
+    const id = '963912345678@s.whatsapp.net_963987654321@s.whatsapp.net_m1';
+    await store.set({
+      'message-secret': { [id]: { secret: Buffer.alloc(32, 1) } },
+      'device-list': { '963912345678': ['0'] },
+    });
+    expect([...session.entries.keys()]).toEqual(['device-list:963912345678']);
+    expect(await store.get('message-secret', [id])).toEqual({});
+  });
 });
 
 describe('the ordered session', () => {
@@ -91,8 +103,18 @@ describe('a closed connection', () => {
     [500, 'lost'],
     [515, 'lost'],
     [undefined, 'lost'],
-  ])('with status %s is %s', (status, reason) => {
-    expect(closedReason(status)).toBe(reason);
+  ])('with status %s is %s', (statusCode, reason) => {
+    // What WhatsApp itself sent: the library attaches its answer.
+    expect(closedReason({ output: { statusCode }, data: { reason: '1' } })).toBe(reason);
+  });
+
+  it.each([401, 403, 503])('is only lost when the WebSocket was refused with %s', (statusCode) => {
+    const refused = new Error(`Unexpected server response: ${statusCode}`);
+    expect(closedReason({ output: { statusCode }, data: refused })).toBe('lost');
+  });
+
+  it('without an error is lost', () => {
+    expect(closedReason(undefined)).toBe('lost');
   });
 });
 

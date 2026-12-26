@@ -32,8 +32,12 @@ const NOT_SECRET = new Set(['countrycode', 'currencycode', 'errorcode', 'statusc
 const PHONE_SUFFIXES = ['mobile', 'msisdn', 'phone', 'phonenumber', 'phones'];
 
 const PHONE_PATTERNS = [
-  // WhatsApp ids, as the otp-sender's library logs them.
-  /(?<!\d)\d{8,15}@s\.whatsapp\.net/g,
+  // WhatsApp ids, as the otp-sender's library logs them, with or without the
+  // account's device (`:3`).
+  /(?<!\d)\d{8,15}(?::\d+)?@s\.whatsapp\.net/g,
+  // A field that is only a WhatsApp session's address: the number, then the
+  // device (`.0`). Inside a text it could be any decimal number.
+  /^\d{8,15}(?:_\d+)?\.\d{1,3}$/g,
   // International, with + or 00, digit groups optionally split by spaces or dashes.
   /(?:\+|(?<!\d)00)\d(?:[\s-]?\d){7,14}(?!\d)/g,
   // Syrian numbers without a prefix: 963XXXXXXXXX and 09XXXXXXXX.
