@@ -569,7 +569,9 @@ function buildApp(target) {
   say('building the customer app (minutes the first time)…');
   // A .bat file runs only through the shell, as one command line.
   if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
-  else run(flutter, build, { cwd: app });
+  // Xcode builds for both kinds of Mac otherwise, and the simulator runs on this one alone.
+  const FLUTTER_XCODE_ARCHS = process.arch === 'arm64' ? 'arm64' : 'x86_64';
+  if (!windows) run(flutter, build, { cwd: app, env: { ...process.env, FLUTTER_XCODE_ARCHS } });
   return app;
 }
 

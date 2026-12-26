@@ -8,31 +8,36 @@ appId: com.foxdrop.customer.dev
     visible: 'استخدم موقعي الحالي'
     timeout: 60000
 - takeScreenshot: 01-start
-- tapOn: 'استخدم موقعي الحالي'
-# Google asks once on a new emulator to make the location more accurate.
+# Google asks once on a new Android emulator to make the location more accurate.
+- runFlow:
+    file: tap.yaml
+    env:
+      TAP: 'استخدم موقعي الحالي'
+      NEXT: 'أضف إلى المفضلة|Turn on'
 - runFlow:
     when:
       platform: Android
       visible: 'Turn on'
     commands:
       - tapOn: 'Turn on'
-# The search field comes first and the restaurants after it: wait for a restaurant.
 - extendedWaitUntil:
     visible: 'أضف إلى المفضلة'
     timeout: 60000
 - takeScreenshot: 02-home
-- tapOn: 'أضف إلى المفضلة'
-- extendedWaitUntil:
-    visible: 'إرسال الرمز'
-    timeout: 60000
+- runFlow:
+    file: tap.yaml
+    env:
+      TAP: 'أضف إلى المفضلة'
+      NEXT: 'إرسال الرمز'
 - takeScreenshot: 03-sign-in
-- tapOn: 'رقم الهاتف'
+# The number's field and the code's have the keyboard as they open.
 - inputText: '0944123456'
 - takeScreenshot: 04-number
-- tapOn: 'إرسال الرمز'
-- extendedWaitUntil:
-    visible: 'تعديل الرقم'
-    timeout: 60000
+- runFlow:
+    file: tap.yaml
+    env:
+      TAP: 'إرسال الرمز'
+      NEXT: 'تعديل الرقم'
 - takeScreenshot: 05-code
 - evalScript: ${output.code = http.get(CODES).body}
 - inputText: ${output.code}

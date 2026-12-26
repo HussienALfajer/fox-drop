@@ -1,0 +1,20 @@
+# Taps TAP and waits for NEXT, a text of what the tap opens. Use it for every tap that opens
+# something: an iPhone simulator under load sometimes loses the lifting of the finger, before the
+# app sees it, so a tap that opened nothing is done again, as a person would.
+appId: com.foxdrop.customer.dev
+---
+- repeat:
+    times: 3
+    while:
+      notVisible: ${NEXT}
+    commands:
+      - tapOn:
+          text: ${TAP}
+          optional: true
+      - extendedWaitUntil:
+          visible: ${NEXT}
+          timeout: 20000
+          optional: true
+- extendedWaitUntil:
+    visible: ${NEXT}
+    timeout: 60000
