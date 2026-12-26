@@ -71,6 +71,7 @@ jobs:
           pnpm install --frozen-lockfile
           dart pub get --enforce-lockfile
 
+      # Renovate does not see this pin: bump the version and the checksum together.
       - name: Install Maestro
         run: |
           cd "$RUNNER_TEMP"

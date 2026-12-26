@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Starts compose.yaml's services as plain programs, for GitHub's Arm Macs, which cannot run
 // Docker: the iPhone simulator's job (.github/workflows/phone.yml) through
-// `node scripts/local-run.mjs up --no-docker`. The versions are the images', but for Homebrew's
-// three, which are its newest. Settings are read from compose.yaml and infra/, never repeated
-// here. Nothing stops the programs: the machine is thrown away.
+// `node scripts/local-run.mjs up --no-docker`. Centrifugo has the image's version (a test in
+// dependency-pins.test.mjs), PostgreSQL 18 and PostGIS 3.6 the image's minor one, and Homebrew's
+// three are its newest: good enough to look at screens, never a check of the server. Renovate
+// sees none of these pins. Settings are read from compose.yaml and infra/, never repeated here.
+// Nothing stops the programs: the machine is thrown away.
 //
 // The environment holds the ports and the test secrets; the one argument is the data folder.
 import assert from 'node:assert/strict';
@@ -11,7 +13,9 @@ import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import net from 'node:net';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -64,8 +68,6 @@ async function download(url, sha256) {
 }
 const github = 'https://github.com';
 
-const centrifugoVersion = compose.services.centrifugo.image.split(':v')[1];
-assert.equal(centrifugoVersion, '6.10.2', 'compose.yaml moved Centrifugo: move the file below too');
 const [centrifugo, postgres] = await Promise.all([
   download(
     `${github}/centrifugal/centrifugo/releases/download/v6.10.2/centrifugo_6.10.2_darwin_arm64.tar.gz`,
@@ -159,3 +161,18 @@ run(
   ['--file', path.join(root, 'apps', 'server', 'db', 'bootstrap.sql')],
   admin,
 );
+
+// A program that ended at once (a setting its version refuses) answers nowhere.
+for (const name of ['CENTRIFUGO_PORT', 'VALKEY_PORT', 'STORAGE_PORT', 'IMGPROXY_PORT']) {
+  const answers = () =>
+    new Promise((resolve) => {
+      const socket = net.connect(Number(env[name]), '127.0.0.1');
+      socket.once('connect', () => resolve(true)).once('error', () => resolve(false));
+      socket.once('connect', () => socket.destroy());
+    });
+  const until = Date.now() + 30_000;
+  while (!(await answers())) {
+    assert.ok(Date.now() < until, `nothing answers on ${name}: read the logs in ${folder}`);
+    await sleep(500);
+  }
+}

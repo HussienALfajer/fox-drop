@@ -191,4 +191,15 @@ describe('the dependency pins', () => {
     const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
     assert.equal(`pnpm@${pin('PNPM')}`, packageManager.split('+')[0]);
   });
+
+  // The iPhone's Mac at GitHub runs Centrifugo's own release, not the image: Renovate moves only
+  // compose.yaml, and nothing else would say so before the next iPhone run stopped.
+  it('are the same Centrifugo on a Mac without Docker', () => {
+    const image = /centrifugo\/centrifugo:v([\d.]+)/.exec(readFileSync('compose.yaml', 'utf8'))[1];
+    const script = readFileSync('scripts/native-services.mjs', 'utf8');
+    assert.ok(
+      script.includes(`/v${image}/centrifugo_${image}_darwin_arm64.tar.gz`),
+      `move the file and its checksum in scripts/native-services.mjs to Centrifugo ${image}`,
+    );
+  });
 });

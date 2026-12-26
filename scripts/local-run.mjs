@@ -673,11 +673,15 @@ async function flow(args) {
   );
   await new Promise((resolve) => codesServer.listen(0, '127.0.0.1', resolve));
   const at = `CODES=http://127.0.0.1:${codesServer.address().port}`;
-  const maestro = spawn(
-    'maestro',
-    ['--device', device, 'test', '--test-output-dir', out, '-e', at, file],
-    { stdio: 'inherit' },
-  );
+  const steps = ['--device', device, 'test', '--test-output-dir', out, '-e', at, file];
+  // Windows has a .bat file, which runs only through the shell, as one command line.
+  const maestro =
+    process.platform === 'win32'
+      ? spawn(`maestro ${steps.map((step) => `"${step}"`).join(' ')}`, [], {
+          stdio: 'inherit',
+          shell: true,
+        })
+      : spawn('maestro', steps, { stdio: 'inherit' });
   const status = await new Promise((resolve, reject) => {
     maestro.once('error', reject);
     maestro.once('close', resolve);

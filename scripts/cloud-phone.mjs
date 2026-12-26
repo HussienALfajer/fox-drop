@@ -45,10 +45,27 @@ async function main([platform = 'android', flow = 'apps/customer/flows/sign-in.y
   say(`started: https://github.com/${repository}/actions/runs/${run}`);
 
   let status;
+  let unanswered = 0;
   do {
     await sleep(20_000);
-    status = json(`actions/runs/${run}`);
-  } while (status.status !== 'completed');
+    try {
+      status = json(`actions/runs/${run}`);
+      unanswered = 0;
+    } catch (error) {
+      unanswered += 1; // a run lasts half an hour: a minute without an answer does not lose it
+      if (unanswered === 3) throw error;
+    }
+  } while (status?.status !== 'completed');
+  for (const job of json(`actions/runs/${run}/jobs`).jobs) {
+    const good = ['success', 'skipped'];
+    const stopped = job.steps.find(({ conclusion }) => !good.includes(conclusion));
+    const where = stopped ? ` at «${stopped.name}»` : '';
+    say(
+      job.conclusion === 'success'
+        ? `${job.name}: reached the end of the flow`
+        : `${job.name}: ${job.conclusion}${where}, ${job.html_url}`,
+    );
+  }
 
   const folder = path.join(
     git('rev-parse', '--path-format=absolute', '--git-common-dir'),
@@ -66,10 +83,6 @@ async function main([platform = 'android', flow = 'apps/customer/flows/sign-in.y
     else execFileSync('unzip', ['-q', '-o', zip, '-d', into]);
     const pictures = readdirSync(into, { recursive: true }).filter((file) => file.endsWith('.png'));
     for (const picture of pictures.sort()) say(path.join(into, picture));
-  }
-  for (const job of json(`actions/runs/${run}/jobs`).jobs) {
-    const stopped = job.steps.find((step) => step.conclusion === 'failure');
-    say(`${job.name}: ${stopped ? `stopped at «${stopped.name}», ${job.html_url}` : 'done'}`);
   }
   assert.equal(status.conclusion, 'success', 'the phone did not reach the end of the flow');
 }
