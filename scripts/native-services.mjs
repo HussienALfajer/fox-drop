@@ -70,8 +70,8 @@ const github = 'https://github.com';
 
 const [centrifugo, postgres] = await Promise.all([
   download(
-    `${github}/centrifugal/centrifugo/releases/download/v6.10.2/centrifugo_6.10.2_darwin_arm64.tar.gz`,
-    'ca1c7b02763280a97a4605a6a359ef90c831f6520727b48b09eab8281f07c792',
+    `${github}/centrifugal/centrifugo/releases/download/v6.10.6/centrifugo_6.10.6_darwin_arm64.tar.gz`,
+    '81d1cfaca60d3910d0e5ab678aa5b32ebc6251feda1afa9edb27c4f4f7a91997',
   ),
   // PostgreSQL 18.7 with PostGIS 3.6.3. Homebrew's PostGIS took eight minutes to install.
   download(
