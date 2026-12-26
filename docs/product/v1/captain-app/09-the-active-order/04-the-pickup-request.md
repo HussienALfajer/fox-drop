@@ -16,7 +16,7 @@
    | Restaurant answer                              | Captain sees                                                   | Next                                                        |
    | ---------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
    | Confirmed, or confirmed automatically (item 3) | «تم الاستلام»                                                  | Step 3. The pickup payment is now in custody (AP §8.1).     |
-   | Confirmed by OPS on the restaurant's behalf    | «أكّدت العمليات الاستلام»                                      | Step 3                                                      |
+   | Confirmed by OPS on the restaurant's behalf    | «أكّدت العمليات الاستلام»                                       | Step 3                                                      |
    | «المبلغ غير صحيح»                              | «المطعم يفيد بأنه استلم {المبلغ}. أكمل المبلغ ثم أعد التأكيد.» | Pay the difference, then tap again with the corrected lines |
    | «الطلب غير مكتمل»                              | «المطعم يفيد بأن الطلب غير مكتمل. راجع الأصناف معه.»           | Recheck the items, then tap again                           |
 

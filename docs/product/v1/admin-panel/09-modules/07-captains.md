@@ -23,7 +23,7 @@ Two side stages: «مرفوض» (rejected) and «قائمة انتظار» (wait
   | Criminal record certificate | «لا حكم عليه»   | Yes. Valid `captain.criminal_record_validity_months` (12) from its issue date, which sets its expiry date. |
   | Vehicle papers              | «أوراق المركبة» | Yes for motor vehicles (licensed vehicles only)                                                            |
   | Driving licence             | «شهادة قيادة»   | Optional                                                                                                   |
-  | Signed contract             | «العقد الموقّع» | Yes, before activation                                                                                     |
+  | Signed contract             | «العقد الموقّع»  | Yes, before activation                                                                                     |
 
 - Applicants upload documents from the captain app. The office can also upload paper scans from the panel.
 - **Duplicate check:** an automatic warning appears if the ID number, phone or plate is already registered to another captain or applicant.

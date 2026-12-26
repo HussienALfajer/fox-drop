@@ -17,13 +17,13 @@ Both start with the phone number and a code (§4.9). After the code is verified:
 
 ## 5.2 Application form
 
-| Step               | Fields                                                                                                                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Personal        | Full three-part name, date of birth (at least `captain.min_age` (18)), neighbourhood                                                                                                                         |
+| Step               | Fields                                                                                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Personal        | Full three-part name, date of birth (at least `captain.min_age` (18)), neighbourhood                                                                                                                        |
 | 2. Vehicle         | Type: «دراجة نارية» (motorbike), «سيارة» (car), «دراجة هوائية أو كهربائية» (bicycle or e-bike), «مشياً» (walking). For motor vehicles: plate number and vehicle papers. Only licensed vehicles are accepted. |
-| 3. Documents       | §5.3                                                                                                                                                                                                         |
-| 4. Terms           | The captain terms and the work rules, with a required checkbox                                                                                                                                               |
-| 5. Review and send | A summary, then «إرسال الطلب»                                                                                                                                                                                |
+| 3. Documents       | §5.3                                                                                                                                                                                                        |
+| 4. Terms           | The captain terms and the work rules, with a required checkbox                                                                                                                                              |
+| 5. Review and send | A summary, then «إرسال الطلب»                                                                                                                                                                               |
 
 - Phone numbers are validated as mobile numbers of any country, as the customer app takes them (CU U3, §5.2 item 1; owner decision 2026-11-24).
 - The server runs the duplicate check on the ID number, phone and plate (AP §9.7.1). The applicant does not see the result.
@@ -47,13 +47,13 @@ Both start with the phone number and a code (§4.9). After the code is verified:
 
 The status page shows the current stage, what the applicant needs to do, and the history. The applicant gets a push at every change.
 
-| Panel stage (AP §9.7.1)   | What the applicant sees                                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel stage (AP §9.7.1)   | What the applicant sees                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | «جديد»                    | «أُرسل طلبك. سنراجعه قريباً.»                                                                                                         |
-| «قيد المراجعة»            | «طلبك قيد المراجعة.» Plus any document requested: «يرجى رفع {المستند}: {السبب}»                                                       |
-| «مقابلة وتدريب»           | «موعد المقابلة والتدريب: {اليوم} {الساعة} في {المكان}», with the office on a map                                                      |
-| «بانتظار العدة»           | «اجتزت التدريب. استلم العدة ووقّع العقد في المكتب.»                                                                                   |
-| «مفعّل»                   | «مرحباً بك في FOX DROP!», and the app moves to the home screen                                                                        |
+| «قيد المراجعة»            | «طلبك قيد المراجعة.» Plus any document requested: «يرجى رفع {المستند}: {السبب}»                                                     |
+| «مقابلة وتدريب»           | «موعد المقابلة والتدريب: {اليوم} {الساعة} في {المكان}», with the office on a map                                                    |
+| «بانتظار العدة»           | «اجتزت التدريب. استلم العدة ووقّع العقد في المكتب.»                                                                                  |
+| «مفعّل»                    | «مرحباً بك في FOX DROP!», and the app moves to the home screen                                                                       |
 | «قائمة انتظار» (waitlist) | «لا نحتاج كباتن جدداً حالياً. طلبك محفوظ وسنتواصل معك.»                                                                               |
 | «مرفوض»                   | «نعتذر، لم يُقبل طلبك: {السبب}. يمكنك التقديم مجدداً بعد {التاريخ}.» A rejected applicant can apply again after 30 days (K11, fixed). |
 

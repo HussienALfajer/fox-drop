@@ -78,6 +78,8 @@ describe('structured logs', () => {
     '0912345678',
     '0912-345-678',
     '963912345678@s.whatsapp.net',
+    // One device of an account, as the WhatsApp library names it.
+    '905321234567:3@s.whatsapp.net',
     '+44 7700 900123',
   ])('mask the phone number %s', (phone) => {
     const { logger, json } = capture();
@@ -85,6 +87,14 @@ describe('structured logs', () => {
     logger.info(`sending to ${phone}`);
 
     expect(json().msg).toMatch(/^sending to \*\*\*\d\d$/);
+  });
+
+  it('mask the number in a WhatsApp session’s address', () => {
+    const { logger, json } = capture();
+
+    logger.warn({ library: { address: '905321234567.0' } }, 'stored session is unreadable');
+
+    expect(json().library).toEqual({ address: expect.stringMatching(/^\*\*\*\d\d$/) as string });
   });
 
   it('redact errors: message, stack and their own fields', () => {
