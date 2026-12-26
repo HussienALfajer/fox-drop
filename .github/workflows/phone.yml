@@ -1,0 +1,129 @@
+# The customer app on a phone nobody has to own: an Android emulator or an iPhone simulator,
+# with the whole of FOX DROP running beside it, driven by a Maestro flow. Each step's pictures
+# are the run's artifact. A Claude session in the cloud has neither kind of phone, and this
+# computer no iPhone (workflow §7). Started by hand or by `node scripts/cloud-phone.mjs`.
+# Test data only: no secret, no environment and no brand font reaches it.
+name: Phone
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which phone
+        type: choice
+        options: [android, ios, both]
+        default: android
+      flow:
+        description: The flow's file
+        type: string
+        default: apps/customer/flows/sign-in.yaml
+  push:
+    branches: [feat/cloud-phone]
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'android' && '["android"]' || inputs.platform == 'ios' && '["ios"]' || '["android","ios"]') }}
+    name: ${{ matrix.platform }}
+    # Docker needs an Intel Mac: GitHub's Arm ones cannot run a virtual machine.
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-26-intel' || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    env:
+      FLOW: ${{ inputs.flow || 'apps/customer/flows/sign-in.yaml' }}
+      PHONE: ${{ matrix.platform == 'ios' && '--ios' || '' }}
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_DISABLE_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Read the pinned Flutter version
+        id: flutter
+        run: |
+          version=$(jq -er .flutter .fvmrc)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          cache: true
+
+      # Maestro needs Java on both; Gradle needs it on Android.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25.0.5+8.0.LTS
+
+      - name: Install the dependencies
+        run: |
+          mkdir -p .fvm && ln -s "$FLUTTER_ROOT" .fvm/flutter_sdk
+          pnpm install --frozen-lockfile
+          dart pub get --enforce-lockfile
+
+      - name: Install Maestro
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output maestro.zip \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$VERSION/maestro.zip"
+          echo "$SHA256  maestro.zip" | shasum --algorithm 256 --check
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+        env:
+          VERSION: 2.14.0
+          SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+
+      - if: matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Make the Android emulator
+        if: matrix.platform == 'android'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-36;google_apis;x86_64'
+          yes | "$tools/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+          echo no | "$tools/avdmanager" create avd --name fox --package "$image" --device pixel_7
+
+      - if: matrix.platform == 'ios'
+        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
+
+      - name: Start FOX DROP
+        run: node scripts/local-run.mjs up
+
+      - name: Open the app on the phone
+        run: node scripts/local-run.mjs phone $PHONE
+
+      - name: Run the flow
+        run: node scripts/local-run.mjs flow $PHONE --out="$RUNNER_TEMP/phone" "$FLOW"
+
+      - name: Keep the last screen and the logs
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/phone"
+          node scripts/local-run.mjs shot $PHONE --out="$RUNNER_TEMP/phone" || true
+          maestro hierarchy > "$RUNNER_TEMP/phone/hierarchy.json" || true
+          cp .git/local-run/*.log "$RUNNER_TEMP/phone/" || true
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-${{ matrix.platform }}
+          path: ${{ runner.temp }}/phone
+          retention-days: 7

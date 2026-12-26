@@ -11,7 +11,10 @@
 //   node scripts/local-run.mjs on-duty       keep the demo captain online, so checkout is open
 //   node scripts/local-run.mjs phone         the customer app on an Android emulator, in Azaz
 //                              [--avd=<name>] another emulator than the last one it used
-//   node scripts/local-run.mjs shot          a picture of the emulator's screen
+//                              [--ios]        on an iPhone simulator instead, on a Mac
+//   node scripts/local-run.mjs flow <file>   the steps of a Maestro flow on the open phone
+//                              [--ios] [--out=<folder for its pictures>]
+//   node scripts/local-run.mjs shot [--ios]  a picture of the phone's screen
 //   node scripts/local-run.mjs ui            the texts on that screen and where to tap them
 //   node scripts/local-run.mjs down [--wipe] stop; --wipe also deletes this run's own data
 //
@@ -30,6 +33,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
+import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -545,13 +549,68 @@ function currentPhone() {
   return found.serial;
 }
 
-async function phone(args) {
-  assertRunning(readState());
+const option = (args, name) =>
+  args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+
+/** Builds the customer app for the phone and gives back its folder. */
+function buildApp(target) {
   const flutterBin = pinnedFlutterBin(root);
   assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
+  const app = path.join(root, 'apps', 'customer');
+  const windows = process.platform === 'win32';
+  const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
+  const url = `--dart-define=API_BASE_URL=http://127.0.0.1:${PORTS.API_PORT[1]}`;
+  const build = ['build', ...target, '--debug', url];
+  say('building the customer app (minutes the first time)…');
+  // A .bat file runs only through the shell, as one command line.
+  if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
+  else run(flutter, build, { cwd: app });
+  return app;
+}
+
+const opened = (where) => {
+  say(`the customer app is open on ${where}, in Azaz`);
+  say('sign in with any mobile, then: node scripts/local-run.mjs codes');
+  say('checkout needs a captain: node scripts/local-run.mjs on-duty');
+};
+
+const simctl = (...args) => run('xcrun', ['simctl', ...args]);
+
+/** The iPhone simulators of this Mac. */
+function iphones() {
+  assert.equal(process.platform, 'darwin', 'an iPhone simulator runs only on a Mac');
+  const { devices } = JSON.parse(simctl('list', 'devices', 'available', '--json'));
+  return Object.values(devices)
+    .flat()
+    .filter(({ name }) => name.startsWith('iPhone'));
+}
+function openIphone() {
+  const found = iphones().find(({ state }) => state === 'Booted');
+  assert.ok(found, 'no iPhone runs: start with `node scripts/local-run.mjs phone --ios`');
+  return found.udid;
+}
+
+function iphone() {
+  const all = iphones();
+  const { name, udid, state } = all.find((each) => each.state === 'Booted') ?? all[0];
+  if (state !== 'Booted') {
+    say(`starting the ${name}…`);
+    simctl('boot', udid);
+  }
+  simctl('bootstatus', udid);
+  const app = buildApp(['ios', '--simulator', '--flavor=development']);
+  simctl('install', udid, path.join(app, 'build', 'ios', 'iphonesimulator', 'Runner.app'));
+  simctl('location', udid, 'set', `${HOME.latitude},${HOME.longitude}`);
+  simctl('launch', '--terminate-running-process', udid, APP_ID);
+  opened(name);
+}
+
+async function phone(args) {
+  assertRunning(readState());
+  if (args.includes('--ios')) return iphone();
   const emulator = androidTool('emulator', 'emulator');
   const avds = run(emulator, ['-list-avds']).match(/^[\w.-]+$/gm) ?? [];
-  const asked = args.find((arg) => arg.startsWith('--avd='))?.slice(6);
+  const asked = option(args, 'avd');
   const avd = asked ?? lastAvd() ?? avds[0];
   assert.ok(avds.includes(avd), `no emulator «${avd}». There are: ${avds.join(', ') || 'none'}`);
   let serial = emulators().find((each) => each.avd === avd)?.serial;
@@ -562,7 +621,9 @@ async function phone(args) {
   if (!serial) {
     say(`starting the emulator ${avd}…`);
     // Not among the recorded processes: `down` leaves the emulator open, as someone may use it.
-    spawn(emulator, ['-avd', avd], { detached: true, stdio: 'ignore' }).unref();
+    const noScreen = process.platform === 'linux' && !process.env.DISPLAY;
+    const headless = noScreen ? ['-no-window', '-no-audio', '-gpu', 'swiftshader_indirect'] : [];
+    spawn(emulator, ['-avd', avd, ...headless], { detached: true, stdio: 'ignore' }).unref();
     await until(
       'the emulator',
       async () => {
@@ -574,38 +635,56 @@ async function phone(args) {
   }
   writeFileSync(avdFile, avd);
 
-  const app = path.join(root, 'apps', 'customer');
   const port = PORTS.API_PORT[1];
   const arm = adb(serial, ['shell', 'getprop', 'ro.product.cpu.abi']).startsWith('arm64');
-  const windows = process.platform === 'win32';
-  say('building the customer app (minutes the first time)…');
-  const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
-  const build = [
-    'build',
+  const app = buildApp([
     'apk',
-    '--debug',
     `--target-platform=android-${arm ? 'arm64' : 'x64'}`,
-    `--dart-define=API_BASE_URL=http://127.0.0.1:${port}`,
     // Kotlin's incremental build fails when the pub cache is on another drive than the project.
-    ...(windows ? ['--android-project-arg=kotlin.incremental=false'] : []),
-  ];
-  // A .bat file runs only through the shell, as one command line.
-  if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
-  else run(flutter, build, { cwd: app });
-
+    ...(process.platform === 'win32' ? ['--android-project-arg=kotlin.incremental=false'] : []),
+  ]);
   const apk = path.join(app, 'build', 'app', 'outputs', 'flutter-apk', 'app-development-debug.apk');
   adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
   adb(serial, ['install', '-r', apk]);
   adb(serial, ['emu', 'geo', 'fix', String(HOME.longitude), String(HOME.latitude)]);
   adb(serial, ['shell', 'am', 'force-stop', APP_ID]);
   adb(serial, ['shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
-  say(`the customer app is open on ${avd}, in Azaz`);
-  say('sign in with any mobile, then: node scripts/local-run.mjs codes');
-  say('checkout needs a captain: node scripts/local-run.mjs on-duty');
+  opened(avd);
 }
 
-function shot() {
-  const file = path.join(home, `phone-${Date.now()}.png`);
+/**
+ * Runs a Maestro flow (steps in YAML: tap, type, take a picture) on the open phone. The flow
+ * reads the last sign-in code sent at `${CODES}`. Its pictures go to `--out=<folder>`.
+ */
+async function flow(args) {
+  const file = args.find((arg) => !arg.startsWith('--'));
+  assert.ok(file && existsSync(file), 'name the file of the flow');
+  const out = path.resolve(option(args, 'out') ?? path.join(home, `flow-${Date.now()}`));
+  const device = args.includes('--ios') ? openIphone() : currentPhone();
+  const codesServer = http.createServer((_, response) =>
+    response.end(sentCodes().at(-1)?.split(': ')[1]),
+  );
+  await new Promise((resolve) => codesServer.listen(0, '127.0.0.1', resolve));
+  const at = `CODES=http://127.0.0.1:${codesServer.address().port}`;
+  const maestro = spawn(
+    'maestro',
+    ['--device', device, 'test', '--test-output-dir', out, '-e', at, file],
+    { stdio: 'inherit' },
+  );
+  const status = await new Promise((resolve, reject) => {
+    maestro.once('error', reject);
+    maestro.once('close', resolve);
+  }).finally(() => codesServer.close());
+  say(`pictures: ${out}`);
+  assert.equal(status, 0, 'the flow stopped before its end: its last picture shows where');
+}
+
+function shot(args) {
+  const file = path.join(option(args, 'out') ?? home, `phone-${Date.now()}.png`);
+  if (args.includes('--ios')) {
+    simctl('io', openIphone(), 'screenshot', file);
+    return say(file);
+  }
   const png = adb(currentPhone(), ['exec-out', 'screencap', '-p'], {
     encoding: 'buffer',
     maxBuffer: 64 * 1024 * 1024,
@@ -813,11 +892,14 @@ async function login() {
   say(`code      ${await totp(owner.secret)} (30 seconds, works once)`);
 }
 
-function codes() {
+/** The sign-in codes sent since the last start, each as `phone: code`. */
+function sentCodes() {
   assert.ok(existsSync(envFile), 'nothing runs: start with `node scripts/local-run.mjs up`');
   const log = readFileSync(path.join(home, 'api.log'), 'utf8');
-  const sent = log.match(/(?<=\[development code sender\] ).*/g);
-  say(sent ? sent.slice(-5).join('\n') : 'no code asked for since the last start');
+  return log.match(/(?<=\[development code sender\] ).*/g) ?? [];
+}
+function codes() {
+  say(sentCodes().slice(-5).join('\n') || 'no code asked for since the last start');
 }
 
 function down(wipe) {
@@ -839,7 +921,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     codes,
     'on-duty': onDuty,
     phone: () => phone(args),
-    shot,
+    flow: () => flow(args),
+    shot: () => shot(args),
     ui,
     down: () => down(args.includes('--wipe')),
   };

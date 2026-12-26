@@ -1,0 +1,34 @@
+# A guest in Azaz opens the app, sees the restaurants and signs in from a restaurant's heart
+# (CU §5.2). Run by `node scripts/local-run.mjs flow`, which answers CODES with the last code sent.
+appId: com.foxdrop.customer.dev
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'استخدم موقعي الحالي'
+    timeout: 60000
+- takeScreenshot: 01-start
+- tapOn: 'استخدم موقعي الحالي'
+- extendedWaitUntil:
+    visible: 'أضف إلى المفضلة'
+    timeout: 60000
+- takeScreenshot: 02-home
+- tapOn: 'أضف إلى المفضلة'
+- extendedWaitUntil:
+    visible: 'إرسال الرمز'
+    timeout: 20000
+- takeScreenshot: 03-sign-in
+- tapOn: 'رقم الهاتف'
+- inputText: '0944123456'
+- takeScreenshot: 04-number
+- tapOn: 'إرسال الرمز'
+- extendedWaitUntil:
+    visible: 'تعديل الرقم'
+    timeout: 20000
+- takeScreenshot: 05-code
+- evalScript: ${output.code = http.get(CODES).body}
+- inputText: ${output.code}
+- extendedWaitUntil:
+    visible: 'أكمل بياناتك'
+    timeout: 20000
+- takeScreenshot: 06-signed-in
