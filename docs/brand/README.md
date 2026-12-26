@@ -43,6 +43,14 @@ Owner, 2026-12-24. It holds wherever the fox appears, in every app and on every 
 3. **How it is made:** `fox-character-sheet.png` and the closest existing drawing go in as references, so it stays the same fox: face, colours, clothes and outline. It has flat colours, one plain ground that is removed afterwards, and no text. A second expression in the same pose is an edit of the finished drawing that changes the face alone.
 4. **It is judged as a picture and kept as a vector** (owner, 2026-12-25). The generated PNG is enough to approve it on the screen that needs it. Only then is it turned into an SVG with Figma's Vectorize, the way the sign-in scenes were, added to `character/` and named in the table above. A PNG is never the file an app is built from. Measured on six scenes: an SVG is about 29 KB compressed and sharp at every size; a WebP of one size is 46 to 115 KB.
 
+### Every empty screen has the fox
+
+Owner, 2026-12-27. It holds in every app, for a screen, a tab or a list with nothing in it: no orders yet, no notifications, no search or filter results, an empty cart.
+
+1. **He is there, and his face says why it is empty:** a drawing made for that state, chosen or made by the rule above. An empty list never shows a line of text alone, and one drawing never stands for two different reasons.
+2. **With him:** a short title that says what is empty, one line that says what will come here or what to do, and the one button that leads on («تصفّح المطاعم», «إزالة التصفية»).
+3. **He need not move.** If he does, it is by the rules below.
+
 ### How the fox moves
 
 Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It holds in every app.
@@ -53,6 +61,25 @@ Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It ho
 4. **One short movement for each thing that happens,** under two seconds, then he rests. Nothing loops while the customer waits, and typing and buttons never wait for him.
 5. **When the phone asks for reduced motion he stands still,** and what he holds still shows the right state.
 6. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
+
+## The loading indicator
+
+Owner, 2026-12-27. One indicator for the whole project, in place of the three dots: **the fox mark**, faint, fills with its colour from below, fades and fills again.
+
+- It stands wherever something is awaited: in a button under its own text's place, over the first block of a loading page, and when a list is pulled to refresh, where the mark fills with the pull and then goes on by itself.
+- Orange on a light or a dark ground, white on an orange button. At least 24 px wide, as the mark always is.
+- It is the logo, not the character: «nothing loops while the customer waits» is about the fox himself.
+- With reduced motion the mark stays whole and only its strength changes, slowly.
+- A screen reader hears what is awaited, never the picture.
+- `FoxButton` in `core_ui` still draws the dots: the component is built with the customer's home screen and replaces them everywhere at once.
+
+## The food categories
+
+Owner, 2026-12-27. Each category has a drawing in the one style of the sign-in's foods (flat shapes, two or three tones, small white sparks), on a tint of the brand.
+
+- **A new category gets its drawing in the same style, and one movement of its own** that comes from what it is: the burger's top lifts, the skewers hop in turn, the cheese stretches.
+- It plays once when the category is pressed, under a second, and never holds up the list. With reduced motion it does not play.
+- The panel can add a category with a picture (AP §9.13) before the app knows its parts: until its own movement ships, the whole picture takes one small hop.
 
 ## The icons
 
