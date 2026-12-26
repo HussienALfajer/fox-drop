@@ -979,7 +979,7 @@ void main() {
     await tester.tap(find.text('أنثى'));
     await tester.tap(find.byKey(const Key('profile-terms')));
     await tester.pump();
-    await tester.tap(find.text('حفظ'));
+    await tester.tap(find.text('حفظ والعودة إلى الطلب'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('confirm-order')), findsOneWidget);
     expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);

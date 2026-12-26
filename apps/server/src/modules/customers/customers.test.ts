@@ -245,14 +245,64 @@ describe('the details (CU §5.3)', () => {
     expect(answer.statusCode).toBe(400);
   });
 
-  it('take Arabic marks on a name', async () => {
+  // The same names in `apps/customer/test/profile_test.dart`: the app's rule
+  // is this one, letter for letter.
+  it('take a name in any Latin or Arabic letters, with its marks', async () => {
     const headers = await signedIn();
-    const answer = await call(headers, 'PUT', '/v1/customer/profile', {
-      ...details,
-      firstName: 'محمّد',
-      acceptTerms: true,
-    });
-    expect(answer.statusCode).toBe(200);
+    for (const name of [
+      'Ahmad',
+      'Ahmad-Ali',
+      'Çiğdem',
+      'İpek',
+      'Işıl',
+      'José',
+      'Jose\u0301',
+      'C\u0327ig\u0306dem',
+      'Łukasz',
+      'محمّد',
+      'مُحمّد',
+      'عبد الرحمن',
+      'آل-حسن',
+      'أ'.repeat(30),
+    ]) {
+      const answer = await call(headers, 'PUT', '/v1/customer/profile', {
+        ...details,
+        firstName: name,
+        lastName: name,
+        acceptTerms: true,
+      });
+      expect(answer.statusCode, name).toBe(200);
+      expect(answer.json()).toMatchObject({ profile: { firstName: name, lastName: name } });
+    }
+  });
+
+  it('refuse a name with anything else, or with one letter', async () => {
+    const headers = await signedIn();
+    for (const name of [
+      'Ahmad1',
+      'أحمد2',
+      'أحمد٣',
+      'أحمد۳',
+      'Иван',
+      'Γιώργος',
+      'Ahmad.',
+      'أحمد،',
+      'أ',
+      'Ç',
+      'e\u0301',
+      '\u0301\u0301',
+      '- -',
+      '--',
+      '   ',
+      'a'.repeat(31),
+    ]) {
+      const answer = await call(headers, 'PUT', '/v1/customer/profile', {
+        ...details,
+        firstName: name,
+        acceptTerms: true,
+      });
+      expect(answer.statusCode, name).toBe(400);
+    }
   });
 
   it('refuse a birthday that is not past', async () => {
@@ -302,7 +352,8 @@ describe('the saved addresses (CU §7.3)', () => {
       label: 'other',
       customLabel: 'بيت أهلي',
       contactPhone: '+905321234567',
-      recipientName: 'محمد',
+      // The rule of the customer's own name, any Latin letter included.
+      recipientName: 'Çiğdem',
       isDefault: true,
     });
     expect(work.json()).toMatchObject({

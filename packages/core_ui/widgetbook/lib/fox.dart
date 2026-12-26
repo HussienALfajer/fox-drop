@@ -36,6 +36,12 @@ Widget foxScenesPage(BuildContext context) {
                       _ => '',
                     },
                     of: scene == FoxScene.codeSent ? 6 : 9,
+                    board: FoxBoard(
+                      ask: 'اسمك؟',
+                      first: scene == FoxScene.detailsMissing ? 'ليان' : '',
+                      last: 'الحلبي',
+                      failed: scene == FoxScene.detailsMissing,
+                    ),
                   ),
                 ),
                 Text(
@@ -66,6 +72,17 @@ class _TryState extends State<_Try> {
   String _typed = '';
   int _refusals = 0;
 
+  /// Names of every length, for his board; the first asks for one.
+  static const _names = [
+    ('', ''),
+    ('لي', ''),
+    ('ليان', 'الحلبي'),
+    ('Çiğdem', 'Öztürk'),
+    ('عبد الرحمن عبد الرحيم الحلبي', 'آل عبد الكريم العبد الله'),
+  ];
+  int _name = 0;
+  bool _failed = false;
+
   int get _of => _scene == FoxScene.codeSent ? 6 : 9;
 
   @override
@@ -86,6 +103,12 @@ class _TryState extends State<_Try> {
                     typed: _typed,
                     of: _of,
                     refusals: _refusals,
+                    board: FoxBoard(
+                      ask: 'اسمك؟',
+                      first: _names[_name].$1,
+                      last: _names[_name].$2,
+                      failed: _failed,
+                    ),
                   ),
                 ),
               ),
@@ -118,6 +141,17 @@ class _TryState extends State<_Try> {
                               () => _typed += '${(_typed.length + 1) % 10}',
                             )
                           : null,
+                    ),
+                    FoxButton(
+                      label: 'اسم آخر على اللوحة',
+                      wide: false,
+                      onPressed: () =>
+                          setState(() => _name = (_name + 1) % _names.length),
+                    ),
+                    FoxButton(
+                      label: 'شارة العطل',
+                      wide: false,
+                      onPressed: () => setState(() => _failed = !_failed),
                     ),
                     FoxButton(
                       label: 'كرّر الخطأ',

@@ -2,4 +2,5 @@
 library;
 
 export 'src/fox/fox.dart';
+export 'src/fox/fox_board.dart' show FoxBoard;
 export 'src/fox/fox_scene.dart' show FoxScene;

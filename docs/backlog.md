@@ -19,6 +19,7 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 
 Left by D.16c (2026-12-25):
 
+- **The sign-in's card with less motion** (found in D.17, 2026-12-26; T2): `_Card` of `sign_in_screen.dart` gives `AnimatedSize` a duration of zero, which threw «mutated in its own performLayout» in the details' card in debug builds; not seen in the sign-in yet. Take `_Rising` of `complete_profile_screen.dart`, with a test.
 - **Full stops under the sign-in's fields** (critique; T2): sentences of one kind end with a stop or without one («تعذّر إرسال الرمز الآن، حاول بعد قليل.» beside «تعذّر الاتصال بالخادم، حاول مرة أخرى»). Both are approved wordings that the apps share and tests pin: choose one rule in `app_ar.arb` with the captain's or the restaurant's sign-in screen.
 - **The first screen of the captain and restaurant apps** (security review; T1): their routers still take the route the platform names. Nothing there shows text from an address today; with their sign-in screens they take the customer app's two settings (`docs/code/apps/customer.md`, «The first screen is always home»).
 - **The code's title at large text** (critique; T2): at 130% on a narrow phone «الرقم» stands alone on its line before the number, and the fox is smaller for it. Nothing is cut.

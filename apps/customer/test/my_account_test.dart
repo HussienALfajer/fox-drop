@@ -59,6 +59,63 @@ void main() {
     expect(find.text('حسابي'), findsOneWidget);
   });
 
+  // CU §13, §5.3: the saved birthday can be taken away, and a failed save says
+  // whose fault it was.
+  testWidgets('takes the birthday away, and tells the two failures apart', (
+    tester,
+  ) async {
+    const born = {
+      'completed': true,
+      'phone': '+963944123456',
+      'profile': {
+        'firstName': 'سارة',
+        'lastName': 'الحلبي',
+        'gender': 'female',
+        'birthday': '1998-03-15',
+      },
+    };
+    final app = TestApp(signedIn: true);
+    app.server.on('/v1/customer/profile', [
+      const FakeAnswer(200, born),
+      const FakeAnswer.none(),
+      const FakeAnswer(500),
+      const FakeAnswer(200, born),
+    ]);
+    app.server.on('/v1/customer/contact', [
+      const FakeAnswer(200, {'phone': null, 'whatsapp': null}),
+    ]);
+    await app.pump(tester);
+    await tester.tap(find.byKey(const Key('open-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('الحلبي'), findsOneWidget);
+
+    await tester.tap(find.text('15/03/1998'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إزالة التاريخ'));
+    await tester.pumpAndSettle();
+    expect(find.text('15/03/1998'), findsNothing);
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر الاتصال بالخادم، حاول مرة أخرى'), findsOneWidget);
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('لم تُحفظ بياناتك بسبب عطل عندنا. حاول مرة أخرى.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    final saved = app.server
+        .to('/v1/customer/profile')
+        .where((request) => request.method == 'PUT')
+        .last;
+    expect(saved.data, containsPair('birthday', null));
+    expect(find.text('حسابي'), findsOneWidget);
+  });
+
   testWidgets('joins as a captain or adds a restaurant through WhatsApp', (
     tester,
   ) async {

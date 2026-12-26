@@ -42,8 +42,12 @@ void foxGolden(String name, List<Widget> Function() states) {
     goldenTest(
       '$name, every state by $time',
       fileName: '${name}_$time',
-      // What is busy moves without end: the first frame is the picture.
-      pumpBeforeTest: (tester) => tester.pump(),
+      // What is busy moves without end, so nothing is waited for but the edge
+      // of a field that takes the focus.
+      pumpBeforeTest: (tester) async {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      },
       // Alchemist draws the invisible input of a digit field as a black block
       // over the digits: it is scrolled out of its own frame.
       whilePerforming: (tester) async {

@@ -50,15 +50,22 @@ One screen, over the place the guest came from, in three steps: the number, the 
 
 ## 5.3 New account details (U4, Q2)
 
-One screen, «أكمل بياناتك»:
+One screen, «أكمل بياناتك», as the owner approved it on 2026-12-26:
 
-| Field                    | Rule                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| «الاسم» first name       | Required. 2 to 30 Arabic or Latin letters, with spaces and «-»                       |
-| «الكنية» last name       | Optional. Same rule                                                                  |
-| «الجنس» gender           | Required: «ذكر» or «أنثى»                                                            |
-| «تاريخ الميلاد» birthday | Optional. A past date from a date picker. No age check in V1                         |
-| Terms                    | Required checkbox: «أوافق على الشروط وسياسة الخصوصية», with links to both (AP §9.13) |
+| Field                    | Rule                                                                                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| «الاسم» first name       | Required. 2 to 30 Arabic or Latin letters of any language written with them («Çiğdem», «José»), with their marks, spaces and «-»; two letters at least                                 |
+| «الكنية» last name       | Optional. Same rule                                                                                                                                                                    |
+| «الجنس» gender           | Required: «ذكر» or «أنثى»                                                                                                                                                              |
+| «تاريخ الميلاد» birthday | Optional. A day before today in Syria, from three wheels (day, month, year). «تم» stays closed until the day is real and past; «إزالة التاريخ» takes it away again. No age check in V1 |
+| Terms                    | Required checkbox: «أوافق على الشروط وسياسة الخصوصية», with one link, «اقرأها», to both texts (AP §9.13)                                                                               |
+
+- **Two openings:** when an order waits at checkout, «خطوة أخيرة، ليصل طلبك باسمك», the button «حفظ والعودة إلى الطلب» and the restaurant with the total at the top (hidden on a short phone and while something is wrong). From anywhere else, «خطوة أخيرة ليكتمل حسابك» and «حفظ». After the save the customer is back where they were.
+- **No closing button** (owner, 2026-12-26). An app stopped here asks again when it opens.
+- **The fox** holds a board: «اسمك؟», then the name as it is typed, with the last name under it when there is room.
+- **What is wrong** is said at the first «حفظ», each under its place, and then follows what is typed: «اكتب اسمك», «الاسم: حروف فقط، من 2 إلى 30», «الكنية: حروف فقط، من 2 إلى 30», «اختر الجنس», «وافق على الشروط لتتابع». For a day that its month does not have: «لا يوجد يوم {اليوم} في {الشهر} {السنة}»; for one that is not past: «اختر تاريخاً قبل اليوم».
+- **A save that fails** loses nothing typed and says which of the two it was: no answer from the server, «تعذّر الاتصال بالخادم، حاول مرة أخرى», with the fox of a lost connection; or our own failure, «لم تُحفظ بياناتك بسبب عطل عندنا. حاول مرة أخرى.», with a red badge on his board.
+- **The customer is told who does not see them:** «الجنس وتاريخ الميلاد لا يظهران للمطعم ولا للكابتن».
 
 - **No order without them (owner, 2026-12-23):** the server refuses an order until this screen is saved (§10.6).
 - **Who sees what (Q2):**

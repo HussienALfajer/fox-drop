@@ -11,7 +11,7 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
 - **Details (CU §5.3):** `profiles`, one row per account, written by `PUT /v1/customer/profile` («أكمل بياناتك», and later edits in «حسابي»).
   The first save needs `acceptTerms` (`400 terms_required`), records `terms_accepted_at` and, in the same transaction, accepts the customer terms in force (`TermsService.acceptCurrent`, AP §9.13);
   a later version is accepted through `POST /v1/customer/terms/accept` (the content module).
-  Names are 2 to 30 Arabic or Latin letters with spaces and «-», two letters at least, Arabic marks such as the shadda allowed;
+  Names are 2 to 30 letters of any language in Arabic or Latin script (since slice D.17, «Çiğdem» and «José» too), with their marks, spaces and «-», two letters at least; accents typed apart from their letter are taken. «اسم المستلم» has the same rule (`personName`), and the customer app repeats it letter for letter (`profile/profile.dart`): change the two, and the list of names in both tests, together;
   the birthday is optional and before today on Syria's clock (`400 invalid_birthday`).
   `GET /v1/customer/profile` answers `completed: false` until the first save, so an app that stopped before the details shows them again whatever `newAccount` said.
 - **The zone check (CU §7.1):** `GET /v1/customer/location` (public, for guests too, CU §5.1) answers `served`, `no_restaurants` or `outside_zones`, with the zone.

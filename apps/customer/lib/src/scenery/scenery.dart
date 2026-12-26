@@ -1,7 +1,24 @@
 import 'dart:math' as math;
 
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The system's bars over the sky and the card: their icons go against the
+/// theme's own light.
+SystemUiOverlayStyle sceneryBars(ThemeData theme) {
+  final colors = theme.extension<FoxColors>()!;
+  final icons = theme.brightness == Brightness.dark
+      ? Brightness.light
+      : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: colors.tintSky.withValues(alpha: 0),
+    statusBarIconBrightness: icons,
+    statusBarBrightness: theme.brightness,
+    systemNavigationBarColor: colors.surface,
+    systemNavigationBarIconBrightness: icons,
+  );
+}
 
 /// How much room the drawing may take: beside the keyboard, with it closed, or
 /// at the end, when he stands alone.

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
+import 'fox_board.dart';
 import 'fox_motion.dart';
 import 'fox_parts.dart';
 import 'fox_scene.dart';
@@ -18,9 +19,13 @@ class Fox extends StatefulWidget {
     this.typed = '',
     this.of = 9,
     this.refusals = 0,
+    this.board,
   });
 
   final FoxScene scene;
+
+  /// What his board says, in a scene that has one.
+  final FoxBoard? board;
 
   /// The digits typed so far, and how many a whole number or code has.
   final String typed;
@@ -40,6 +45,9 @@ class Fox extends StatefulWidget {
   /// He is always laid out at this size and only transformed to the size he is
   /// given: each layout size would cost a new picture of about 230 shapes.
   static const _size = 340.0;
+
+  /// Below this height his board has room for one line alone.
+  static const _twoLines = 130.0;
 
   @override
   State<Fox> createState() => _FoxState();
@@ -204,63 +212,96 @@ class _FoxState extends State<Fox> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final old = _old;
+    final fox = _build();
     return ExcludeSemantics(
-      child: FittedBox(
-        child: SizedBox.square(
-          dimension: Fox._size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            fit: StackFit.expand,
-            children: [
-              if (old != null)
-                AnimatedBuilder(
-                  key: ValueKey(('leaving', old.scene)),
-                  animation: _stageClock,
-                  builder: (context, child) => Transform(
-                    alignment: Alignment.bottomCenter,
-                    transform: _matrix(_leavingPose),
-                    child: child,
-                  ),
-                  child: _Drawing(old.scene, typed: old.typed, of: old.of),
-                ),
+      // Only a board needs his height; the measuring costs a frame a blink.
+      child: widget.board == null
+          ? fox
+          : LayoutBuilder(
+              builder: (context, box) => _Small(
+                small: box.biggest.shortestSide < Fox._twoLines,
+                child: fox,
+              ),
+            ),
+    );
+  }
+
+  Widget _build() {
+    final old = _old;
+    return FittedBox(
+      child: SizedBox.square(
+        dimension: Fox._size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            if (old != null)
               AnimatedBuilder(
-                key: const ValueKey('stage'),
-                animation: _moves,
+                key: ValueKey(('leaving', old.scene)),
+                animation: _stageClock,
                 builder: (context, child) => Transform(
-                  key: Fox.bodyKey,
                   alignment: Alignment.bottomCenter,
-                  transform: _matrix(_pose),
+                  transform: _matrix(_leavingPose),
                   child: child,
                 ),
-                child: _Blinking(
-                  scene: widget.scene,
-                  still: _still,
-                  child: _Drawing(
-                    key: ValueKey(widget.scene),
-                    widget.scene,
-                    typed: widget.typed,
-                    of: widget.of,
-                    held: _held,
-                    touch: _touch,
-                    drawingKey: Fox.drawingKey,
-                  ),
+                child: _Drawing(
+                  old.scene,
+                  typed: old.typed,
+                  of: old.of,
+                  board: old.board,
                 ),
               ),
-              // What he can change to in place is read ahead, so he never
-              // leaves an empty stage. The others have the time to come.
-              for (final next in FoxScene.values)
-                if (next != widget.scene && next.standsLike(widget.scene))
-                  Offstage(
-                    key: ValueKey(('ahead', next)),
-                    child: _Drawing(next, typed: '', of: widget.of),
-                  ),
-            ],
-          ),
+            AnimatedBuilder(
+              key: const ValueKey('stage'),
+              animation: _moves,
+              builder: (context, child) => Transform(
+                key: Fox.bodyKey,
+                alignment: Alignment.bottomCenter,
+                transform: _matrix(_pose),
+                child: child,
+              ),
+              child: _Blinking(
+                scene: widget.scene,
+                still: _still,
+                child: _Drawing(
+                  key: ValueKey(widget.scene),
+                  widget.scene,
+                  typed: widget.typed,
+                  of: widget.of,
+                  board: widget.board,
+                  held: _held,
+                  touch: _touch,
+                  drawingKey: Fox.drawingKey,
+                ),
+              ),
+            ),
+            // What he can change to in place is read ahead, so he never
+            // leaves an empty stage. The others have the time to come.
+            for (final next in FoxScene.values)
+              if (next != widget.scene && next.standsLike(widget.scene))
+                Offstage(
+                  key: ValueKey(('ahead', next)),
+                  child: _Drawing(next, typed: '', of: widget.of),
+                ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Whether his board has room for one line alone. Only passing the limit
+/// rebuilds what reads it, not each size on the way.
+class _Small extends InheritedWidget {
+  const _Small({required this.small, required super.child});
+
+  final bool small;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Small>()!.small;
+
+  @override
+  bool updateShouldNotify(_Small old) => old.small != small;
 }
 
 class _HeldTime extends Animatable<double> {
@@ -280,6 +321,7 @@ class _Drawing extends StatelessWidget {
     super.key,
     required this.typed,
     required this.of,
+    this.board,
     this.held,
     this.touch,
     this.drawingKey,
@@ -288,6 +330,7 @@ class _Drawing extends StatelessWidget {
   final FoxScene scene;
   final String typed;
   final int of;
+  final FoxBoard? board;
   final Animation<double>? held;
   final Animation<double>? touch;
   final Key? drawingKey;
@@ -334,6 +377,16 @@ class _Drawing extends StatelessWidget {
           ),
         ),
       ),
+      if (board case final board? when scene.hasBoard)
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: FoxBoardPainter(
+              board: board,
+              small: _Small.of(context),
+              held: held,
+            ),
+          ),
+        ),
     ],
   );
 }

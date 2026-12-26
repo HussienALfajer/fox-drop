@@ -42,6 +42,9 @@ export const SCENES = {
   // Its badge stays: the badge's edge is one shape with the edge of him.
   'code-not-sent': {},
   'app-not-verified': {},
+  // The app writes on their board (fox_board.dart), which is in one place.
+  'details-ask': {},
+  'details-missing': {},
   offline: {
     parts: { far: [274, 275], near: [276, 277], still: [278, 279] },
     starts: [

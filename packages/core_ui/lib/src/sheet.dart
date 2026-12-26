@@ -13,7 +13,13 @@ class FoxSheet extends StatelessWidget {
     required this.closeLabel,
     required this.onClose,
     required this.child,
+    this.fill = true,
   });
+
+  /// Whether it takes all the height it may, for a list that scrolls by itself.
+  /// When false it is as high as its content, which scrolls once the screen is
+  /// too short for it.
+  final bool fill;
 
   final String title;
   final String closeLabel;
@@ -37,6 +43,7 @@ class FoxSheet extends StatelessWidget {
           0,
         ),
         child: Column(
+          mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: FoxSpace.sm,
           children: [
@@ -59,7 +66,17 @@ class FoxSheet extends StatelessWidget {
                 ),
               ],
             ),
-            Expanded(child: child),
+            if (fill)
+              Expanded(child: child)
+            else
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: FoxSpace.lg + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: child,
+                ),
+              ),
           ],
         ),
       ),
@@ -74,6 +91,7 @@ Future<T?> showFoxSheet<T>(
   required String title,
   required String closeLabel,
   required WidgetBuilder builder,
+  bool fill = true,
 }) {
   final colors = Theme.of(context).extension<FoxColors>()!;
   return showModalBottomSheet<T>(
@@ -100,6 +118,7 @@ Future<T?> showFoxSheet<T>(
         title: title,
         closeLabel: closeLabel,
         onClose: () => Navigator.of(context).pop(),
+        fill: fill,
         child: builder(context),
       ),
     ),

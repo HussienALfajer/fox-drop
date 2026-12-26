@@ -80,6 +80,17 @@ enum FoxScene {
     FoxMove.cheer,
     held: 1000,
     stands: {_Stand.beside},
+  ),
+
+  /// Asking for the customer's details, with their name on his board.
+  detailsAsk('details-ask', FoxMove.ready, held: 0, stands: {_Stand.board}),
+
+  /// A detail is missing or refused, or the save failed on our side.
+  detailsMissing(
+    'details-missing',
+    FoxMove.shake,
+    held: 600,
+    stands: {_Stand.board},
   );
 
   const FoxScene(
@@ -103,6 +114,9 @@ enum FoxScene {
   String get drawing => 'assets/fox/$_file.svg';
   String get eyesShut => 'assets/fox/$_file-eyes-shut.svg';
   String layer(FoxPart part) => 'assets/fox/$_file-${part.name}.svg';
+
+  /// Whether he holds a board, which shows a `FoxBoard`.
+  bool get hasBoard => _stands.contains(_Stand.board);
 
   /// Whether he stands in the same place in both drawings, so one can take the
   /// place of the other without him leaving the stage.
@@ -129,4 +143,4 @@ enum FoxPart {
   final double y;
 }
 
-enum _Stand { beside, behindMessage }
+enum _Stand { beside, behindMessage, board }

@@ -70,6 +70,8 @@ class Workshop extends StatelessWidget {
         useCases: [
           WidgetbookUseCase(name: 'phone', builder: phoneFieldPage),
           WidgetbookUseCase(name: 'code', builder: codeFieldPage),
+          WidgetbookUseCase(name: 'text', builder: textFieldPage),
+          WidgetbookUseCase(name: 'choice', builder: choicePage),
         ],
       ),
       WidgetbookComponent(

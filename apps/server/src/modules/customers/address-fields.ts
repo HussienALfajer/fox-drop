@@ -2,10 +2,12 @@ import { z } from 'zod';
 import { syrianOrTurkishPhone } from '../identity/index.js';
 import { addressLabels } from './schema.js';
 
-// CU §5.3: Arabic or Latin letters, with spaces and «-»; Arabic marks such
-// as the shadda may sit on a letter. Two letters at least.
-const nameCharacters = /^(?:[A-Za-z -]|(?=\p{Script_Extensions=Arabic})[\p{L}\p{M}])+$/u;
-const letter = /(?:[A-Za-z]|(?=\p{Script=Arabic})\p{L})/gu;
+// CU §5.3: any Arabic or Latin letter, with spaces and «-»; Arabic marks such
+// as the shadda, and accents typed apart, may sit on a letter. Two letters at
+// least. The customer app has the same rule (`profile/profile.dart`).
+const nameCharacters =
+  /^(?:[\u0300-\u036f -]|(?=[\p{Script=Latin}\p{Script_Extensions=Arabic}])[\p{L}\p{M}])+$/u;
+const letter = /(?=[\p{Script=Latin}\p{Script=Arabic}])\p{L}/gu;
 export const personName = (max: number) =>
   z
     .string()
