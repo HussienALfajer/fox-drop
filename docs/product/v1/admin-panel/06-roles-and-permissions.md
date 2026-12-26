@@ -55,6 +55,8 @@ V1 has five fixed roles. Permissions are stored as data, so V2 can add custom ro
 | Record cash-desk transactions (hand-in, reimbursement, payout, deposit, settlement, customer dues) | OWN, FIN                                                              |
 | Grant a hand-in grace to one captain (§8.5.4)                                                      | OWN, FIN                                                              |
 | Grant a bulk hand-in grace for one business day                                                    | OWN                                                                   |
+| Freeze cash stolen from a captain (§8.5.6, D35)                                                    | OWN, OPS                                                              |
+| Decide who bears frozen cash (§8.5.6, D35)                                                         | OWN                                                                   |
 | Off-cycle captain payout                                                                           | OWN                                                                   |
 | Change an outcome or responsible party after it was set (§8.9)                                     | OWN                                                                   |
 | Approve the outcome «وهمي» on a customer with earlier orders (§8.9, D33)                           | OWN                                                                   |

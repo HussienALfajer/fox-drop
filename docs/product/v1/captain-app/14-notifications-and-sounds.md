@@ -23,6 +23,7 @@
 | 16  | Hand-in reminder (22:00)                                                                   | Chime              | «عليك تسليم {المبلغ} اليوم. المكتب مفتوح حتى {الساعة}.»                                    |
 | 17  | Cutoff passed with cash due while online                                                   | Chime              | «سلّم نقد أمس قبل {الساعة} لتستمر العروض»                                                   |
 | 18  | Hand-in grace granted                                                                      | Silent push        | «مُنحت مهلة حتى {الساعة}»                                                                   |
+| 18a | Stolen cash frozen, or decided (AP §8.5.6)                                                 | Silent push        | «جُمّد {المبلغ} حتى قرار الإدارة» / «قرار الإدارة في النقد المسروق: {النتيجة}»               |
 | 19  | Desk receipt (hand-in, reimbursement, payout, deposit)                                     | Silent push        | «إيصال {رقم}: {النوع} {المبلغ}»                                                            |
 | 20  | Weekly statement                                                                           | Silent push        | «كشف الأسبوع جاهز: قبضت {المبلغ}»                                                          |
 | 21  | Bonus                                                                                      | Silent push        | «مكافأة {المبلغ}: {السبب}»                                                                 |
