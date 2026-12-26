@@ -110,7 +110,8 @@ Done.
 ## Evidence
 
 - `node scripts/verify.mjs --changed`, twice: on the whole branch before the review (passed, 8 min 32 s) and on the final tree (passed, 6 min 11 s).
-- `/verify` on an emulator was started and not finished: the app was installed, a guest filled a cart and reached checkout, then another project took the emulator, and the second one could not give a location. The owner stopped it to try the whole sign-in on their own phone (2026-12-26). So the screen has been seen in rendered tests only, never on a device, and never against the real server.
+- `/verify` on an emulator was started and not finished: the app was installed, a guest filled a cart and reached checkout, then another project took the emulator, and the second one could not give a location. The owner stopped it to try the whole sign-in on their own phone.
+- On the owner's phone (a Samsung), against the local server, on 2026-12-26: the whole sign-in, from the number to the saved details. The owner found everything right and accepted it. Not tried there: a save that fails without a connection, which the tests cover.
 - Rendered with the brand typeface, outside the repository: the nine states, by day and by night, at 390×844 and 360×640; the order pill; 130% text with a long name; a refused birthday; the sheet with «إزالة التاريخ».
 - `critic` on those renders and on the two vectors beside their pictures: no blocking finding. Fixed: typed names stood 4 further in than the date, and errors stood too near the next field. Left as approved: on a phone 640 high the first refusal does not show that the terms are missing too; the second one scrolls to them.
 - `reviewer` at medium, two rounds: no blocking finding. Fixed: a refused birthday's error went away when another field changed; room above the terms' error when its label takes two lines.
@@ -122,7 +123,7 @@ The server before the app: an older server refuses the names the new app accepts
 
 ## To check on staging
 
-On a real phone, with a new number (nothing of this screen has run on a device yet): complete the details from an order, with a Turkish name; airplane mode at «حفظ»; the birthday chosen, then removed from «بياناتي»; night.
+Accepted by the owner on their phone on 2026-12-26, against the local server. Still to try there: airplane mode at «حفظ».
 
 ## Notes for the next session
 
