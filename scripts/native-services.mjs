@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Starts compose.yaml's services as plain programs, for GitHub's Arm Macs, which cannot run
+// Docker: the iPhone simulator's job (.github/workflows/phone.yml) through
+// `node scripts/local-run.mjs up --no-docker`. The programs come from Homebrew and Centrifugo's
+// own release, so their patch versions may differ from the images'. Settings are read from
+// compose.yaml and infra/, never repeated here. Nothing stops them: the machine is thrown away.
+//
+// The environment holds the ports and the test secrets; the one argument is the data folder.
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const folder = process.argv[2];
+assert.ok(folder, 'name the data folder');
+assert.equal(process.platform, 'darwin', 'only for a Mac without Docker');
+mkdirSync(folder, { recursive: true });
+
+const { parse } = createRequire(path.join(root, 'infra', 'package.json'))('yaml');
+const compose = parse(readFileSync(path.join(root, 'compose.yaml'), 'utf8'), { merge: true });
+const env = process.env;
+const run = (file, args, options = {}) =>
+  execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options });
+
+/** A service's `environment` with Compose's `${NAME}`, `${NAME:-default}` and `${NAME:?message}`. */
+const environmentOf = (service) =>
+  Object.fromEntries(
+    Object.entries(compose.services[service].environment ?? {}).map(([name, value]) => [
+      name,
+      String(value).replace(
+        /\$\{(\w+)(?::[-?]([^}]*))?\}/g,
+        (_, variable, other) => env[variable] ?? other ?? '',
+      ),
+    ]),
+  );
+
+function start(name, file, args, extra = {}) {
+  const log = openSync(path.join(folder, `${name}.log`), 'w');
+  const child = spawn(file, args, {
+    detached: true,
+    env: { ...env, ...extra },
+    stdio: ['ignore', log, log],
+  });
+  child.on('error', (error) => {
+    throw error;
+  });
+  child.unref();
+}
+
+run('brew', ['install', '--quiet', 'postgresql@18', 'postgis', 'valkey', 'garage', 'imgproxy'], {
+  env: { ...env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_INSTALL_CLEANUP: '1' },
+  stdio: ['ignore', 'inherit', 'inherit'],
+});
+
+// Centrifugo, the version compose.yaml pins.
+const version = compose.services.centrifugo.image.split(':v')[1];
+const SHA256 = { '6.10.2': 'ca1c7b02763280a97a4605a6a359ef90c831f6520727b48b09eab8281f07c792' };
+const archive = `centrifugo_${version}_darwin_arm64.tar.gz`;
+const releases = 'https://github.com/centrifugal/centrifugo/releases/download';
+const answer = await fetch(`${releases}/v${version}/${archive}`);
+assert.ok(answer.ok, `${archive}: ${answer.status}`);
+const bytes = Buffer.from(await answer.arrayBuffer());
+assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[version], archive);
+writeFileSync(path.join(folder, archive), bytes);
+run('tar', ['-xzf', path.join(folder, archive), '-C', folder, 'centrifugo']);
+const proxied = environmentOf('centrifugo');
+start(
+  'centrifugo',
+  path.join(folder, 'centrifugo'),
+  ['--config', path.join(root, 'infra', 'centrifugo', 'config.yaml')],
+  {
+    ...proxied,
+    CENTRIFUGO_HTTP_SERVER_PORT: env.CENTRIFUGO_PORT,
+    CENTRIFUGO_PROXIES: proxied.CENTRIFUGO_PROXIES.replaceAll('host.docker.internal', '127.0.0.1'),
+  },
+);
+
+start('valkey', 'valkey-server', ['--port', env.VALKEY_PORT, '--requirepass', env.VALKEY_PASSWORD]);
+
+const garage = path.join(folder, 'garage.toml');
+writeFileSync(
+  garage,
+  readFileSync(path.join(root, 'infra', 'storage', 'garage.toml'), 'utf8')
+    .replaceAll('/var/lib/garage', path.join(folder, 'garage'))
+    .replace('[::]:3900', `127.0.0.1:${env.STORAGE_PORT}`)
+    .replace('[::]:3903', `127.0.0.1:${env.STORAGE_ADMIN_PORT}`)
+    .replace('rpc_bind_addr = "[::]:3901"', '$&\nrpc_public_addr = "127.0.0.1:3901"'),
+);
+start('garage', 'garage', ['-c', garage, 'server'], environmentOf('storage'));
+
+const imgproxy = readFileSync(path.join(root, 'infra', 'imgproxy', 'imgproxy.env'), 'utf8');
+start('imgproxy', 'imgproxy', [], {
+  ...Object.fromEntries(
+    imgproxy
+      .split(/\r?\n/)
+      .filter((line) => /^\w+=/.test(line))
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+  ),
+  ...environmentOf('imgproxy'),
+  IMGPROXY_S3_ENDPOINT: `http://127.0.0.1:${env.STORAGE_PORT}`,
+  IMGPROXY_BIND: `127.0.0.1:${env.IMGPROXY_PORT}`,
+});
+
+const bin = path.join(run('brew', ['--prefix', 'postgresql@18']).trim(), 'bin');
+const data = path.join(folder, 'postgres');
+const database = environmentOf('postgres');
+const admin = {
+  env: {
+    ...env,
+    ...database,
+    PGPASSWORD: database.POSTGRES_PASSWORD,
+    PGHOST: '127.0.0.1',
+    PGPORT: env.POSTGRES_PORT,
+    PGUSER: database.POSTGRES_USER,
+    PGDATABASE: database.POSTGRES_DB,
+  },
+};
+const password = path.join(folder, 'postgres-password');
+writeFileSync(password, database.POSTGRES_PASSWORD, { mode: 0o600 });
+run(path.join(bin, 'initdb'), [
+  ...['--pgdata', data, '--username', database.POSTGRES_USER, '--pwfile', password],
+  ...['--auth', 'scram-sha-256', '--encoding', 'UTF8', '--locale', 'en_US.UTF-8'],
+]);
+run(
+  path.join(bin, 'pg_ctl'),
+  [
+    ...['--pgdata', data, '--log', path.join(folder, 'postgres.log'), '--wait'],
+    ...['--options', `-p ${env.POSTGRES_PORT} -c listen_addresses=127.0.0.1 -k ''`, 'start'],
+  ],
+  { stdio: 'ignore' },
+);
+run(path.join(bin, 'createdb'), [database.POSTGRES_DB], {
+  env: { ...admin.env, PGDATABASE: 'postgres' },
+});
+run(
+  path.join(bin, 'psql'),
+  ['--file', path.join(root, 'apps', 'server', 'db', 'bootstrap.sql')],
+  admin,
+);

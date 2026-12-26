@@ -30,8 +30,7 @@ jobs:
       matrix:
         platform: ${{ fromJSON(inputs.platform == 'android' && '["android"]' || inputs.platform == 'ios' && '["ios"]' || '["android","ios"]') }}
     name: ${{ matrix.platform }}
-    # Docker needs an Intel Mac: GitHub's Arm ones cannot run a virtual machine.
-    runs-on: ${{ matrix.platform == 'ios' && 'macos-26-intel' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 60
     env:
       FLOW: ${{ inputs.flow || 'apps/customer/flows/sign-in.yaml' }}
@@ -104,12 +103,11 @@ jobs:
           image='system-images;android-36;google_apis;x86_64'
           yes | "$tools/sdkmanager" --install emulator platform-tools "$image" >/dev/null
           echo no | "$tools/avdmanager" create avd --name fox --package "$image" --device pixel_7
+          printf 'hw.ramSize=4096\nhw.cpu.ncore=4\n' >> "$ANDROID_AVD_HOME/fox.avd/config.ini"
 
-      - if: matrix.platform == 'ios'
-        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
-
+      # GitHub's Macs cannot run Docker (scripts/native-services.mjs).
       - name: Start FOX DROP
-        run: node scripts/local-run.mjs up
+        run: node scripts/local-run.mjs up ${{ matrix.platform == 'ios' && '--no-docker' || '' }}
 
       - name: Open the app on the phone
         run: node scripts/local-run.mjs phone $PHONE

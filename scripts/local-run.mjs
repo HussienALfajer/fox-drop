@@ -4,6 +4,7 @@
 // neither the development data of `docker compose up` nor another project's containers.
 //
 //   node scripts/local-run.mjs up            start everything, create and sign in an owner
+//                              [--no-docker] on GitHub's Macs (scripts/native-services.mjs)
 //   node scripts/local-run.mjs cycle         one order through its whole cycle, over HTTP
 //   node scripts/local-run.mjs status        what answers now
 //   node scripts/local-run.mjs login         the panel's sign-in values, with a fresh TOTP code
@@ -334,7 +335,7 @@ const CAPTAIN = '+963900000003';
 const RESTAURANT = { latitude: 36.5866, longitude: 37.0463 };
 const HOME = { latitude: 36.59, longitude: 37.046 };
 
-async function up() {
+async function up(args) {
   mkdirSync(home, { recursive: true });
   const state = readState();
   stopProcesses(state);
@@ -359,7 +360,11 @@ async function up() {
     );
   });
   built.catch(() => {}); // awaited below, after Compose
-  compose(['up', '--detach', '--wait', ...SERVICES]);
+  if (args.includes('--no-docker'))
+    run(process.execPath, [path.join(root, 'scripts', 'native-services.mjs'), home], {
+      env: environment(),
+    });
+  else compose(['up', '--detach', '--wait', ...SERVICES]);
   await built;
   serverCommand('database/migrate-command.js');
   serverCommand('storage/storage-setup-command.js');
@@ -632,6 +637,8 @@ async function phone(args) {
       },
       240,
     );
+    // A busy build machine makes Android call its own screens hung, over the app.
+    if (noScreen) adb(serial, ['shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1']);
   }
   writeFileSync(avdFile, avd);
 
@@ -914,7 +921,7 @@ function down(wipe) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
   const commands = {
-    up,
+    up: () => up(args),
     cycle,
     status,
     login,
