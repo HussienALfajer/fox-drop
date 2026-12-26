@@ -101,7 +101,8 @@ the apps' phone sign-in with a WhatsApp code, tokens and sessions, served to the
   Its session lives in `otp_sender_credentials`, one encrypted row per library key;
   a removed key keeps its row with a null value (no `DELETE`).
   `orderedSession` runs the writes one after the other and `close()` waits for the last, so a restart never finds an older value.
-  Baileys depends on libsignal (GPL-3.0): the server image stays private (owner decision 2026-11-06).
+  `keyStore` drops the `message-secret` entries that Baileys 7.2 began to write for every message (2026-12-26): only polls and edits need them, and their key names the person's number.
+  The server image stays private (owner decision 2026-11-06, because libsignal was GPL-3.0). Since libsignal 7 (Baileys 7.2.4) that library and Baileys' own packages are MIT, so the owner can decide again.
 - **Pairing** by the server command only, until the panel screen of §8.3.3 item 13 (design stop): `pnpm --filter @fox-drop/server otp:pair` locally, `node dist/modules/identity/otp-sender-pair-command.js` in a deploy (the `deploy` skill).
   It prints the QR code to stdout, keeps the new session in memory and saves the number and its session in one transaction once WhatsApp opens it.
 - **Codes** (architecture §8.3.2): 6 digits from `randomInt`, stored as an HMAC bound to the number (`signInCodeHash`), with the number's keyed hash, the device and the expiry, compared with `timingSafeEqual`.

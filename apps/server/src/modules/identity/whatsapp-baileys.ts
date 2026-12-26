@@ -78,6 +78,10 @@ export function keyStore(session: WhatsAppSessionStore): SignalKeyStore {
     set: async (data: SignalDataSet) => {
       const entries: Record<string, string | null> = {};
       for (const [type, values] of Object.entries(data)) {
+        // The secret of each message sent or received, for polls and edits the
+        // sender never reads: a row for good whose key names the person's
+        // number in clear.
+        if (type === 'message-secret') continue;
         for (const [id, value] of Object.entries(values ?? {})) {
           entries[`${type}:${id}`] = value ? JSON.stringify(value, BufferJSON.replacer) : null;
         }

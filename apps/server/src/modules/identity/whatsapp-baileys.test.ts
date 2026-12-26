@@ -37,6 +37,18 @@ describe('the session key store', () => {
     expect(a?.constructor.name).toBe('AppStateSyncKeyData');
     expect(Buffer.from(a?.keyData ?? [])).toEqual(Buffer.from([9]));
   });
+
+  it('never keeps a message’s secret, whose id names the person’s number', async () => {
+    const session = memorySession();
+    const store = keyStore(session);
+    const id = '963912345678@s.whatsapp.net_963987654321@s.whatsapp.net_m1';
+    await store.set({
+      'message-secret': { [id]: { secret: Buffer.alloc(32, 1) } },
+      'device-list': { '963912345678': ['0'] },
+    });
+    expect([...session.entries.keys()]).toEqual(['device-list:963912345678']);
+    expect(await store.get('message-secret', [id])).toEqual({});
+  });
 });
 
 describe('the ordered session', () => {
