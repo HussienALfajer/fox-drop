@@ -38274,7 +38274,7 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 30,
-                    "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$",
+                    "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$",
                     "description": "«الاسم»: 2 to 30 Arabic or Latin letters, spaces and «-»."
                   },
                   "lastName": {
@@ -38283,7 +38283,7 @@
                         "type": "string",
                         "minLength": 2,
                         "maxLength": 30,
-                        "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                        "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
                       },
                       {
                         "type": "null"
@@ -38345,7 +38345,7 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 30,
-            "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$",
+            "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$",
             "description": "«الاسم»: 2 to 30 Arabic or Latin letters, spaces and «-»."
           },
           "lastName": {
@@ -38354,7 +38354,7 @@
                 "type": "string",
                 "minLength": 2,
                 "maxLength": 30,
-                "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
               },
               {
                 "type": "null"
@@ -38491,7 +38491,7 @@
                       "type": "string",
                       "minLength": 2,
                       "maxLength": 60,
-                      "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                      "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
                     },
                     {
                       "type": "null"
@@ -38640,7 +38640,7 @@
                 "type": "string",
                 "minLength": 2,
                 "maxLength": 60,
-                "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
               },
               {
                 "type": "null"
@@ -38769,7 +38769,7 @@
                 "type": "string",
                 "minLength": 2,
                 "maxLength": 60,
-                "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
               },
               {
                 "type": "null"
@@ -38911,7 +38911,7 @@
                 "type": "string",
                 "minLength": 2,
                 "maxLength": 60,
-                "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
               },
               {
                 "type": "null"
@@ -51080,7 +51080,7 @@
                         "type": "string",
                         "minLength": 2,
                         "maxLength": 60,
-                        "pattern": "^(?:[ \\u0300-\\u036f-]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
+                        "pattern": "^(?:[\\u0300-\\u036f -]|(?=[\\p{Script=Latin}\\p{Script_Extensions=Arabic}])[\\p{L}\\p{M}])+$"
                       },
                       {
                         "type": "null"
