@@ -168,7 +168,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     final problems = _asked
         ? profileProblems(_draft)
         : const <ProfileProblem>{};
-    final wrong = problems.isNotEmpty || refusedBirthday != null;
+    final birthdayRefused =
+        refusedBirthday != null && refusedBirthday == _birthday;
+    final wrong = problems.isNotEmpty || birthdayRefused;
 
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -242,7 +244,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                       l10n,
                       colors,
                       problems: problems,
-                      birthdayRefused: refusedBirthday != null,
+                      birthdayRefused: birthdayRefused,
                       order: order,
                       busy: busy,
                     ),
@@ -392,6 +394,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       _Group(
         key: _termsPlace,
         problems: [terms],
+        // The row is higher than its box, which is space enough.
+        spacing: 0,
         child: Row(
           children: [
             Expanded(
@@ -447,28 +451,36 @@ class _Group extends StatelessWidget {
     required this.problems,
     required this.child,
     this.hint,
+    this.spacing = FoxSpace.sm,
   });
 
   final List<String?> problems;
   final String? hint;
+  final double spacing;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    spacing: FoxSpace.sm,
-    children: [
-      child,
-      for (final problem in problems.nonNulls) _Problem(problem),
-      if (hint case final hint?)
-        Text(
-          hint,
-          style: FoxType.caption.copyWith(
-            color: Theme.of(context).extension<FoxColors>()!.text2,
+  Widget build(BuildContext context) => Padding(
+    // A little further from what follows, which is not one more error.
+    padding: EdgeInsets.only(
+      bottom: problems.nonNulls.isEmpty ? 0 : FoxSpace.xs,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: spacing,
+      children: [
+        child,
+        for (final problem in problems.nonNulls) _Problem(problem),
+        if (hint case final hint?)
+          Text(
+            hint,
+            style: FoxType.caption.copyWith(
+              color: Theme.of(context).extension<FoxColors>()!.text2,
+            ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }
 

@@ -144,7 +144,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             onTap: _pickBirthday,
           ),
-          if (state case ProfileEditing(refusedBirthday: _?))
+          if (state case ProfileEditing(
+            :final refusedBirthday?,
+          ) when refusedBirthday == _birthday)
             Text(l10n.customerProfileInvalidBirthday),
           ListTile(
             key: const Key('profile-phone'),

@@ -135,12 +135,10 @@ class ProfileSaveController extends Notifier<ProfileSaveState> {
   @override
   ProfileSaveState build() => const ProfileEditing();
 
-  /// Something was typed or chosen: what the last save said is over.
+  /// Something was typed or chosen: a failed save is over. A refused birthday
+  /// stays refused; the screen says so while it is the one chosen.
   void changed() {
-    if (state case ProfileEditing(
-      :final failure,
-      :final refusedBirthday,
-    ) when failure != null || refusedBirthday != null) {
+    if (state case ProfileEditing(failure: _?)) {
       state = const ProfileEditing();
     }
   }

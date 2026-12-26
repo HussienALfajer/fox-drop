@@ -88,6 +88,8 @@ class FoxTextField extends StatelessWidget {
     OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(FoxRadius.full),
       borderSide: BorderSide(color: color, width: width),
+      // Else the text stands 4 further in than FoxPickField's.
+      gapPadding: 0,
     );
     final bad = error != null;
     final refused = edge(colors.bad, FoxStroke.thick);
