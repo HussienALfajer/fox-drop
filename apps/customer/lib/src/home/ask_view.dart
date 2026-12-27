@@ -60,12 +60,15 @@ class _AskViewState extends ConsumerState<AskView> {
 
   void _here() => unawaited(_point.useCurrentLocation());
 
+  /// The restaurants may take this view's place under the map, when the
+  /// phone's position arrives meanwhile: the pin counts all the same.
   Future<void> _map() async {
+    final point = _point;
     final chosen = await choosePointOnMap(
       context,
       ref.read(deliveryPointProvider),
     );
-    if (chosen != null && mounted) await _point.usePin(chosen);
+    if (chosen != null) await point.usePin(chosen);
   }
 
   void _openSetting(PositionFailure failure) => unawaited(
@@ -132,6 +135,7 @@ class _AskViewState extends ConsumerState<AskView> {
     onPressed: widget.asks.busy == null ? onPressed ?? _here : null,
   );
 
+  /// It does not wait for the phone, which may take its time to answer.
   Widget _mapButton(AppLocalizations l10n, {bool main = false}) => FoxButton(
     key: const Key('ask-map'),
     kind: main ? FoxButtonKind.main : FoxButtonKind.outline,
@@ -140,7 +144,9 @@ class _AskViewState extends ConsumerState<AskView> {
     busyLabel: widget.asks.busy == AskWay.map
         ? l10n.customerPlaceChecking
         : null,
-    onPressed: widget.asks.busy == null ? () => unawaited(_map()) : null,
+    onPressed: widget.asks.busy == null || widget.asks.busy == AskWay.here
+        ? () => unawaited(_map())
+        : null,
   );
 
   Widget _addressesButton(AppLocalizations l10n, {bool main = false}) =>

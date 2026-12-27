@@ -99,8 +99,9 @@ final homeShowsProvider = Provider.autoDispose<HomeShows>((ref) {
         PositionFailure.failed => Ask.noPosition,
       }, busy: busy);
     case PointChecked(coverage: PointCoverage.served):
+      // An answer with an error is one also over the list read before it.
       final home = ref.watch(homeProvider);
-      return home.hasError && !home.hasValue
+      return home.hasError
           ? HomeAsks(Ask.noHome, busy: home.isLoading ? AskWay.reload : null)
           : const HomeOpens();
     case PointChecked(coverage: PointCoverage.noRestaurants):
