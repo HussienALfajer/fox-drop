@@ -29,9 +29,12 @@ The six mark files share one frame that touches the drawing, so one replaces ano
 - The order stages carry a cream outline that shows on a dark ground. The heads, poses and scenes have none, so their thin blue lines (the speed lines of `riding`, the signal of `offline`, the dotted path of `outside-zone`) fade on a dark ground. The customer app draws the signal of `offline` in the drawings' light blue at night (owner, 2026-12-25).
 - The SVG files keep three decimals. With two, the edges that neighbouring shapes share no longer meet.
 - These files are the only copy of the drawings: the design files they came from are deleted (owner, 2026-12-25). Corrected here: the heads (`wink` has its tongue out, `celebrate` a party hat, and stray specks are gone), `outside-zone` (worried, not glad), `emergency-stop` (three fingers and a thumb, as on every open hand), `fox-pose-riding` (the orange scooter of the order stage), `fox-order-riding` (rides to the left, the way an Arabic screen reads) and `fox-order-cooking` (a kebab skewer and an onion).
-- `fox-scene-<name>-eyes-shut.svg`, beside each scene of signing in, of the details and `offline`, is a patch, not a whole drawing: the area of the eyes, shut, drawn over the open scene in the same frame for a blink. Its edge is a mask: a clip path softens the edge of every shape apart and lets a dark hairline through.
+- `fox-scene-<name>-eyes-shut.svg`, beside each scene of signing in, of the details and `offline`, and beside no other, is a patch, not a whole drawing: the area of the eyes, shut, drawn over the open scene in the same frame for a blink. Its edge is a mask: a clip path softens the edge of every shape apart and lets a dark hairline through.
 - `code-wrong` and `offline` are worried since 2026-12-25: a second face each, made by moving a mouth and a brow of two other scenes into the vector file. Nothing else in them changed.
 - `details-ask` and `details-missing` (owner, 2026-12-26) hold an empty board in the same place, so one takes the place of the other; the app writes the name on it. Their shut eyes are made of other scenes: the patch of `number-ask`, and the lashes of `code-not-sent` over the face of `details-missing` itself.
+- The other scenes, the home's among them, have no shut eyes: the approved home has no blink (owner, 2026-12-27).
+- `waiting`, `cooking`, `riding` and `at-door` of the order stages are cut by `scripts/fox-layers.mjs` into the parts that move, by the place of their shapes in the file: a drawing made again is refused until its cut is looked at.
+- Five scenes (`zone-voted`, `no-restaurants`, `no-results`, `no-notifications`, `no-orders`) and the order stage `ready` have an approved picture and no vector yet ([D.18b](../slices/D.18b-home-drawings.md)); the script's `AWAITED` names them, and the app shows nothing in their place.
 - There is no picture for a missing photo yet: it is drawn once the visual direction is chosen.
 
 ### Which drawing a screen uses
@@ -78,9 +81,11 @@ Owner, 2026-12-27. One indicator for the whole project, in place of the three do
 - It is the logo, not the character: «nothing loops while the customer waits» is about the fox himself.
 - With reduced motion the mark stays whole and only its strength changes, slowly.
 - A screen reader hears what is awaited, never the picture.
-- `FoxButton` in `core_ui` still draws the dots: the component is built with the customer's home screen and replaces them everywhere at once.
+- It is `FoxLoader` in `core_ui`; `FoxButton` shows it while it works, white on the orange and orange on every other ground.
 
 ## The food categories
+
+`food/food-<code>.svg`, one for each code the panel offers: `shawarma`, `burger`, `kebab`, `pizza`, `falafel`, `knafeh`, `chicken`, `juice`, in a frame of 120. What moves is a group with a name in the file (`pop`, `lift`, `skewer-1`), and the app's movement for it is in the customer app's `food_art.dart`.
 
 Owner, 2026-12-27. Each category has a drawing in the one style of the sign-in's foods (flat shapes, two or three tones, small white sparks), on a tint of the brand.
 

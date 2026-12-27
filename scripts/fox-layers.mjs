@@ -1,16 +1,20 @@
-// Cuts the fox's drawings into the layers the customer app moves
-// (docs/brand/README.md, «How the fox moves»): the drawing without the parts
-// that act, each acting part, and the eyes-shut patch. Only things he holds
-// are cut out, never the fox. docs/brand/character/ stays the only source.
+// Cuts the fox's drawings, and the foods', into the layers the customer app
+// moves (docs/brand/README.md, «How the fox moves»): a scene without the parts
+// that act, each acting part, and the eyes-shut patch; a stage of the running
+// order at what he holds or stands beside; a food at its named groups. He
+// himself is never cut. docs/brand/ stays the only source.
 //
 //   node scripts/fox-layers.mjs
-//     writes apps/customer/assets/fox/; fox-layers.test.mjs fails when stale
+//     writes apps/customer/assets/; fox-layers.test.mjs fails when stale
+import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SOURCE = 'docs/brand/character/scenes';
+const BRAND = 'docs/brand';
+export const SOURCE = `${BRAND}/character/scenes`;
 export const OUTPUT = 'apps/customer/assets/fox';
+export const FOOD_OUTPUT = 'apps/customer/assets/food';
 
 // By scene, the shapes that act, by their place in the drawing. `parts` become
 // files; `drawn` are left out because the app draws them itself, by how much is
@@ -73,6 +77,7 @@ export const SCENES = {
 // is in docs/brand/character/, its name moves from here to the lists above, and
 // `awaited` goes from its scene in the app.
 export const AWAITED = [
+  'order-stages/fox-order-ready',
   'scenes/fox-scene-zone-voted',
   'scenes/fox-scene-no-restaurants',
   'scenes/fox-scene-no-results',
@@ -80,6 +85,158 @@ export const AWAITED = [
   'scenes/fox-scene-no-orders',
 ];
 
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
+
+// The stages of the running order, in the drawing's own frame of 552. A layer
+// holds whole `shapes` of the drawing, by their place in it; `rest` takes all
+// that no other layer has. A shape that runs under two layers, such as the
+// cream edge around everything, is in both, each showing its side of a line
+// (`cut`); the sides lap over each other by a little, so no hairline opens
+// between them. `under` and `over` complete what the drawing hides: `over`
+// goes on top of the shape it names. `seal` stands for the drawing's shapes and
+// their order: one made again is refused, not cut in the wrong place.
+const HAND = [
+  [368, 263.4],
+  [371.6, 267.8],
+  [372.8, 273.8],
+  [377, 275.4],
+  [380.4, 277.4],
+  [382.4, 280.4],
+];
+const FINGER = [
+  [314.3, 232.6],
+  [318, 232.4],
+  [321, 233.4],
+  [322.9, 235.4],
+  [323.6, 238.5],
+  [323, 241.4],
+  [321.5, 244],
+  [319, 245.8],
+  [316.5, 247],
+  [312, 250.5],
+  [313, 258],
+  [312, 268],
+];
+const PAN_INK = [300, 301, 314, 320, 321];
+const PAN = [315, 319, 322, ...range(325, 330)];
+const DOOR_FRAME = [103, 104, 178, 179, 180];
+export const STAGES = {
+  waiting: {
+    seal: 'c3d4b7c95814',
+    layers: {
+      fox: { rest: true, cut: [[[0], '0 0 359 0 359 156 552 156 552 552 0 552']] },
+      paper: { shapes: [325, 326], cut: [[[0], '359 0 552 0 552 158.5 359 158.5']] },
+    },
+  },
+  cooking: {
+    seal: 'bfd2f12ae549',
+    layers: {
+      // The cream around each food lies under everything, as in the drawing.
+      'skewer-edge': { shapes: range(1, 6) },
+      'onion-edge': { shapes: [7] },
+      'carrot-edge': { shapes: [8, 9] },
+      'steam-edge': { shapes: [10] },
+      pan: {
+        shapes: PAN,
+        // The handle goes on inside his hand.
+        under:
+          '<path d="M350 292L382 272" stroke="#fefbf1" stroke-width="34"/>' +
+          '<path d="M350 292L382 272" stroke="#072654" stroke-width="17"/>' +
+          '<path d="M350 292L382 272" stroke="#174aa0" stroke-width="11.5"/>',
+        cut: [
+          [[0], '374 190 552 190 552 330 396 330 396 291 386 284 374 282'],
+          [
+            PAN_INK,
+            '364 262 374 250 381 246 396 242 414 229.5 437 204 486 202 552 190 552 330 400 330 396 291 386 284 374 282',
+          ],
+        ],
+      },
+      fox: {
+        rest: true,
+        cut: [
+          [
+            [0],
+            `0 0 338 0 338 200 345 243 378 243 378 262 ${HAND.slice(1).join(' ')} 383.4 283.5 390 283 399 290 403 330 552 330 552 552 0 552`,
+          ],
+          [
+            PAN_INK,
+            `0 0 338 0 338 200 345 243 362 250 362 261 ${HAND.join(' ')} 383.4 286 383 291 381 297 374 302 372 330 552 330 552 552 0 552`,
+          ],
+        ],
+      },
+      skewer: { shapes: range(331, 352) },
+      onion: { shapes: range(353, 358) },
+      carrot: { shapes: range(359, 372) },
+      steam: { shapes: [373, 374] },
+      // The pan again, its near wall alone, over the food that lies in it.
+      'pan-wall': {
+        cut: [
+          [
+            [0, ...PAN_INK, ...PAN],
+            '396.5 257.5 407.5 262 430 260 455 253 480 241 499 224 505 214 524 214 524 312 396.5 312',
+          ],
+        ],
+      },
+    },
+  },
+  riding: {
+    seal: '51ca2ab50752',
+    layers: {
+      fox: { rest: true },
+      'line-1': { shapes: [291, 292] },
+      'line-2': { shapes: [293, 294] },
+    },
+  },
+  'at-door': {
+    seal: 'abf7ab3f5679',
+    layers: {
+      door: {
+        shapes: [...range(2, 36), ...DOOR_FRAME, ...range(282, 290)],
+        cut: [
+          [[0], '294 0 552 0 552 552 304 552 304 214 290 208 290 170 294 163'],
+          [[1], '300 0 552 0 552 552 314 552 314 262 313.4 256 313.4 212 300 208'],
+        ],
+        // The bell goes on under his finger.
+        over: {
+          282:
+            '<path fill="#faf1e2" d="M316.6 232.5H326V249H316.6Z"/>' +
+            '<path fill="none" stroke="#072a64" stroke-width="2.7" d="M315.4 232.5L315.9 249"/>' +
+            '<ellipse cx="325.7" cy="234.8" rx="6.4" ry="10.6" fill="#fc702e" stroke="#073883" stroke-width="1.4"/>',
+        },
+      },
+      fox: {
+        rest: true,
+        cut: [
+          [
+            [0],
+            `0 0 299 0 299 166 295 172 295 206 308 212 308 233 ${FINGER.join(' ')} 309 300 309 552 0 552`,
+          ],
+          [
+            [1],
+            `0 0 294 0 294 163 290 170 290 208 303 214 303 234 ${FINGER.join(' ')} 306 300 303 552 0 552`,
+          ],
+        ],
+      },
+      ring: { shapes: [326, 327] },
+    },
+  },
+};
+
+/** The heads of the thin bar, one for each stage. They are not cut. */
+export const HEADS = ['smile', 'cooking', 'delivering', 'riding', 'happy'];
+
+export const FOODS = [
+  'shawarma',
+  'burger',
+  'kebab',
+  'pizza',
+  'falafel',
+  'knafeh',
+  'chicken',
+  'juice',
+];
+
+const read = (file) => readFileSync(`${BRAND}/${file}.svg`, 'utf8').replace(/\r\n/g, '\n');
 const HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">\n';
 
 /** The shapes of a drawing, one `<path>` each. */
@@ -110,27 +267,141 @@ export function layersOf(scene, svg) {
       file(indexes.map((index) => all[index])),
     ]),
     ...(blinks
-      ? [
-          [
-            `${scene}-eyes-shut.svg`,
-            readFileSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`, 'utf8').replace(
-              /\r\n/g,
-              '\n',
-            ),
-          ],
-        ]
+      ? [[`${scene}-eyes-shut.svg`, read(`character/scenes/fox-scene-${scene}-eyes-shut`)]]
       : []),
   ]);
 }
 
+/** The shapes of a drawing in groups that are only turned and moved. */
+export function placedShapes(svg) {
+  const shapes = [];
+  const groups = [];
+  for (const [tag] of svg.replace(/^[\s\S]*?<svg[^>]*>/, '').matchAll(/<[^>]+>/g)) {
+    if (/^<g transform="[^"]*">$/.test(tag)) groups.push(tag);
+    else if (tag === '</g>') groups.pop();
+    else if (/^<path [^>]*\/>$/.test(tag))
+      shapes.push(`${groups.join('')}${tag}${'</g>'.repeat(groups.length)}`);
+    else if (tag !== '</svg>') throw new Error(`the drawing holds more than paths: ${tag}`);
+  }
+  return shapes;
+}
+
+export const sealOf = (shapes) =>
+  createHash('sha256')
+    .update(
+      shapes.map((shape) => /^(.*)<path.* d="(M\S+ \S+)/.exec(shape).slice(1).join('')).join('\n'),
+    )
+    .digest('hex')
+    .slice(0, 12);
+
+/** The layers of a stage of the order, given its drawing: file name -> text. */
+export function stageLayersOf(stage, svg) {
+  const { seal, layers } = STAGES[stage];
+  const all = placedShapes(svg);
+  if (!svg.includes('viewBox="0 0 552 552"') || sealOf(all) !== seal)
+    throw new Error(
+      `${stage}: its shapes are not the ones that were cut (${sealOf(all)}); look at the drawing again`,
+    );
+  const whole = new Set(Object.values(layers).flatMap(({ shapes = [] }) => shapes));
+  return new Map(
+    Object.entries(layers).map(([name, { shapes = [], rest, cut = [], under = '', over = {} }]) => {
+      const windows = new Map(
+        cut.flatMap(([indexes, points], side) =>
+          indexes.map((index) => [index, { id: `side-${side}`, points }]),
+        ),
+      );
+      const held = new Set([
+        ...shapes,
+        ...windows.keys(),
+        ...(rest ? all.keys().filter((index) => !whole.has(index)) : []),
+      ]);
+      const lines = [
+        ...cut.map(
+          ([, points], side) =>
+            `<clipPath id="side-${side}"><path d="M${points.replaceAll(',', ' ')}Z"/></clipPath>`,
+        ),
+        ...(under ? [under] : []),
+        ...[...held]
+          .sort((a, b) => a - b)
+          .flatMap((index) => [
+            windows.has(index)
+              ? `<g clip-path="url(#${windows.get(index).id})">${all[index]}</g>`
+              : all[index],
+            ...(over[index] ? [over[index]] : []),
+          ]),
+      ];
+      return [
+        `order-${stage}-${name}.svg`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 552">\n${lines.join('\n')}\n</svg>\n`,
+      ];
+    }),
+  );
+}
+
+/**
+ * The layers of a food, given its drawing, in the order they lie: each group
+ * with a name is one, and what lies between two of them is a `still` one.
+ */
+export function foodLayersOf(food, svg) {
+  const layers = [];
+  const groups = [];
+  let named = null;
+  for (const [tag] of svg.replace(/^[\s\S]*?<svg[^>]*>/, '').matchAll(/<[^>]+>/g)) {
+    if (tag === '</svg>') break;
+    if (tag === '</g>') {
+      if (groups.pop() === named) named = null;
+      continue;
+    }
+    const id = /^<g id="([^"]+)"/.exec(tag)?.[1];
+    if (tag.startsWith('<g')) {
+      const group = { id, open: tag.replace(/ id="[^"]*"/, '') };
+      groups.push(group);
+      if (id) named = group;
+      continue;
+    }
+    const name = named?.id ?? null;
+    if (layers.at(-1)?.name !== name) layers.push({ name, lines: [] });
+    layers.at(-1).lines.push(
+      `${groups
+        .map(({ open }) => open)
+        .filter((open) => open !== '<g>')
+        .join('')}${tag}${'</g>'.repeat(groups.filter(({ open }) => open !== '<g>').length)}`,
+    );
+  }
+  let still = 0;
+  return new Map(
+    layers.map(({ name, lines }) => [
+      `${food}-${name ?? `still-${++still}`}.svg`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">\n${lines.join('\n')}\n</svg>\n`,
+    ]),
+  );
+}
+
+/** Every file of the app's two folders, from the drawings as they are now. */
+export function allLayers() {
+  return {
+    [OUTPUT]: new Map([
+      ...Object.keys(SCENES).flatMap((scene) => [
+        ...layersOf(scene, read(`character/scenes/fox-scene-${scene}`)),
+      ]),
+      ...Object.keys(STAGES).flatMap((stage) => [
+        ...stageLayersOf(stage, read(`character/order-stages/fox-order-${stage}`)),
+      ]),
+      ...HEADS.map((head) => [`head-${head}.svg`, read(`character/heads/fox-head-${head}`)]),
+    ]),
+    [FOOD_OUTPUT]: new Map(
+      FOODS.flatMap((food) => [...foodLayersOf(food, read(`food/food-${food}`))]),
+    ),
+  };
+}
+
 function main() {
-  // All of them first: a drawing that is refused leaves the folder as it was.
-  const files = Object.keys(SCENES).flatMap((scene) => [
-    ...layersOf(scene, readFileSync(`${SOURCE}/fox-scene-${scene}.svg`, 'utf8')),
-  ]);
-  mkdirSync(OUTPUT, { recursive: true });
-  for (const old of readdirSync(OUTPUT)) rmSync(path.join(OUTPUT, old));
-  for (const [name, text] of files) writeFileSync(path.join(OUTPUT, name), text);
+  // All of them first: a drawing that is refused leaves the folders as they were.
+  for (const [folder, files] of Object.entries(allLayers())) {
+    mkdirSync(folder, { recursive: true });
+    for (const old of readdirSync(folder)) rmSync(path.join(folder, old));
+    for (const [name, text] of files) writeFileSync(path.join(folder, name), text);
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -42,8 +42,14 @@ flutter:
   default-flavor: development
   uses-material-design: true
   assets:
-    # The fox's layers (node scripts/fox-layers.mjs), compiled when the app is
-    # built, so the phone reads no XML.
+    # The fox's layers and the foods' (node scripts/fox-layers.mjs), compiled
+    # when the app is built, so the phone reads no XML. The compiler's removal of
+    # what is painted over is off: it loses thin shapes and opens hairlines.
     - path: assets/fox/
       transformers:
         - package: vector_graphics_compiler
+          args: ['--no-optimize-overdraw']
+    - path: assets/food/
+      transformers:
+        - package: vector_graphics_compiler
+          args: ['--no-optimize-overdraw']

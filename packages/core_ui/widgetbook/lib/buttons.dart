@@ -120,3 +120,75 @@ Widget roundButtonPage(BuildContext context) => StatesPage([
     ),
   ),
 ]);
+
+/// The loader in its three places: under the text of a button, over the first
+/// block of a page, and above a list that is pulled.
+Widget loaderPage(BuildContext context) => const _LoaderPage();
+
+class _LoaderPage extends StatefulWidget {
+  const _LoaderPage();
+
+  @override
+  State<_LoaderPage> createState() => _LoaderPageState();
+}
+
+class _LoaderPageState extends State<_LoaderPage> {
+  double _pulled = 0.4;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return StatesPage([
+      (
+        'في زر',
+        FoxButton(
+          label: 'إرسال الرمز',
+          busyLabel: 'جارٍ الإرسال',
+          onPressed: () {},
+        ),
+      ),
+      (
+        'فوق أول مستطيل من صفحة تُحمَّل',
+        Container(
+          height: 122,
+          decoration: BoxDecoration(
+            color: colors.sunken,
+            borderRadius: BorderRadius.circular(FoxRadius.lg),
+          ),
+          child: const Center(
+            child: FoxLoader(label: 'جارٍ التحميل', width: 38),
+          ),
+        ),
+      ),
+      (
+        'فوق قائمة تُسحب: يمتلئ مع السحب، ثم يكمل وحده',
+        Row(
+          spacing: FoxSpace.lg,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                shape: BoxShape.circle,
+                boxShadow: [colors.float],
+              ),
+              child: Center(
+                child: FoxLoader(
+                  label: 'جارٍ التحديث',
+                  pulled: _pulled < 1 ? _pulled : null,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Slider(
+                value: _pulled,
+                onChanged: (pulled) => setState(() => _pulled = pulled),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ]);
+  }
+}

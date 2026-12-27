@@ -43,9 +43,20 @@ Checkpoints: the vectors (**the owner looks at the six beside their pictures**);
 
 ## Stopped at
 
-The loader, the icons and the home's scenes are built (D.18c can use them). Next: the running order, the foods, the workshop. The six new drawings wait for Figma's Vectorize on the owner's computer.
+Everything that needs no computer is built (2026-12-27, in the cloud): the loader, the icons, the home's ten scenes, the running order but `ready`, the heads, the foods, the workshop. Left, on the owner's computer: the six vectors, then the workshop seen by the owner. The pull request stays a draft until then.
 
 ## Evidence
+
+EVIDENCE
+
+Decided while building:
+
+- **The drawing was read from the branch `design/home-drawings`** (the owner's choice, 2026-12-27), which is never merged.
+- **`FoxScene` and `OrderStage` have the six names now,** marked `awaited`, so D.18c builds with them; nothing is shown in their place.
+- **One file more than the plan:** the loops are in `fox/order_motion.dart`, beside `order_fox.dart`, as the sign-in's are in `fox_motion.dart`.
+- **The compiler's overdraw optimizer is off** for every drawing, the sign-in's too: it lost thin shapes and opened hairlines. The files are smaller.
+- **The speed lines keep the cream edge** of the drawing; in the prototype they were bare strokes. At rest the parts must make the drawing.
+- **The mix ends within a second** (950 ms; 1,070 in the prototype), as the brand's rule says. **The sparks grow in their place.**
 
 ## Before deploying
 
@@ -57,6 +68,13 @@ The workshop, on the owner's machine: the six new drawings, each stage of the or
 
 ## Notes for the next session
 
-- Figma is allowed for this slice only, and in the browser only: ask the owner before the desktop app or their mouse. The other steps do not wait for the vectors.
-- The size of the app: report the assets' weight before and after in the pull request. The app is used on weak phones and slow connections.
-- D.18a and this slice share no file and can run together.
+What is left, in order, on the owner's computer:
+
+1. **Vectorize the six** in Figma in the browser (the owner allowed it for this slice only; the desktop app or the mouse is asked for first), from `.claude/state/home/fox/`: `zone-voted`, `no-restaurants`, `no-results`, `no-notifications`, `no-orders` and `order-ready`. The green ground is removed; paths alone, three decimals. The five scenes are 1024 and become `docs/brand/character/scenes/fox-scene-<name>.svg`. `order-ready` becomes `order-stages/fox-order-ready.svg` in a frame of 552: trim the picture to its edges, fit it to the square standing on the bottom, then scale it by 0.95 and move it by (14, 4), which seats his shoes where the other stages' are.
+2. **The owner looks at the six** beside their pictures.
+3. **Cut them:** in `scripts/fox-layers.mjs`, take the names off `AWAITED`; add the five to `SCENES` with `blinks: false`; add `ready` to `STAGES` with two layers, `fox` (`rest`) and `sparks` (the three orange strokes, and their side of the cream edge). The approved line between the two is `368 208 398 180 552 180 552 284 388 280 386 262 366 234`, in the frame of 552, for the sparks' side. The script's error gives the `seal`. Run it, then its test.
+4. **In the app:** remove `awaited: true` from the five scenes and from `OrderStage.ready`; its two loops are written already. Add `ready` to `_names` in `order_fox_test.dart`. When nothing is awaited, the field and `AWAITED` go too.
+5. **The workshop,** `flutter run -d chrome` from `packages/core_ui/widgetbook`: the pages `fox/scenes`, `fox/order`, `fox/order-try`, `food/categories` and `buttons/loader`, by day and by night, then the owner. Fix what they find, run `--changed`, and finish the pull request.
+
+- Figma is allowed for this slice only, and in the browser only: ask the owner before the desktop app or their mouse.
+- The size of the drawings in the app, compiled and compressed: 572 KB before, 1,039 KB now; the six will add about 200 KB.
