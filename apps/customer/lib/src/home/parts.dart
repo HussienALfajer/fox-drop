@@ -16,6 +16,91 @@ bool shortPhone(BuildContext context) =>
 /// amount with its sign.
 String fromLeft(String text) => '\u2066$text\u2069';
 
+/// How high [text] stands in [width], over [lines] lines at most.
+double textHeight(
+  BuildContext context,
+  String text,
+  TextStyle style, {
+  double width = double.infinity,
+  int lines = 1,
+}) => _laid(context, text, style, width, lines).height;
+
+/// How wide [text] is in one line.
+double textWidth(BuildContext context, String text, TextStyle style) =>
+    _laid(context, text, style, double.infinity, 1).width.ceilToDouble();
+
+Size _laid(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  double width,
+  int lines,
+) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: lines,
+  )..layout(maxWidth: width);
+  final size = painter.size;
+  painter.dispose();
+  return size;
+}
+
+/// Words that change while they are looked at: the old ones rise and fade, then
+/// the new ones come up into their place.
+class ChangingText extends StatelessWidget {
+  const ChangingText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.lines = 1,
+  });
+
+  final String text;
+  final TextStyle style;
+  final int lines;
+
+  static const _rise = 10.0;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : FoxMotion.swap,
+    switchInCurve: FoxMotion.out,
+    switchOutCurve: FoxMotion.out.flipped,
+    layoutBuilder: (now, before) => Stack(
+      alignment: AlignmentDirectional.topStart,
+      children: [...before, ?now],
+    ),
+    transitionBuilder: (child, shown) => AnimatedBuilder(
+      animation: shown,
+      child: child,
+      builder: (context, child) => Opacity(
+        opacity: (shown.value * 2 - 1).clamp(0, 1),
+        child: Transform.translate(
+          offset: Offset(
+            0,
+            (child!.key == ValueKey(text) ? _rise : -_rise) * (1 - shown.value),
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    child: Text(
+      text,
+      key: ValueKey(text),
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
+  );
+}
+
 /// The name at the top of a tab, on the page's own ground: the bar below is the
 /// way out, so it has no arrow.
 AppBar tabTitle(BuildContext context, String title) {

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth.dart';
-import 'home_screen.dart';
+import 'orders/active_orders_bar.dart';
 import 'platform.dart';
 
 /// The blocking update or maintenance screen (CU §4.2, §4.7), with the

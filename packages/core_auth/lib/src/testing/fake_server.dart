@@ -26,10 +26,17 @@ class FakeServer implements HttpClientAdapter {
   /// Completes each answer after the gate, when set.
   Completer<void>? gate;
 
+  /// [path] alone answers every method; `POST /path` only that one, where a
+  /// path is both read and written.
   void on(String path, List<FakeAnswer> answers) => routes[path] = answers;
 
-  List<RequestOptions> to(String path) =>
-      requests.where((r) => r.uri.path == path).toList();
+  /// The requests to [path], of one method when it starts with it.
+  List<RequestOptions> to(String path) => requests
+      .where((r) => r.uri.path == path || _withMethod(r) == path)
+      .toList();
+
+  String _withMethod(RequestOptions options) =>
+      '${options.method} ${options.uri.path}';
 
   /// A client on this fake, with no interceptors.
   CoreApi client() {
@@ -50,7 +57,7 @@ class FakeServer implements HttpClientAdapter {
     // A copy: a repeated call sends the same options with a new header.
     requests.add(options.copyWith(headers: Map.of(options.headers)));
     await gate?.future;
-    final answers = routes[options.uri.path];
+    final answers = routes[_withMethod(options)] ?? routes[options.uri.path];
     if (answers == null || answers.isEmpty) {
       return ResponseBody.fromString('{}', 404);
     }

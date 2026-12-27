@@ -144,6 +144,9 @@ class CartController extends AsyncNotifier<CartState> {
 
   DateTime _now() => ref.read(clockProvider)();
 
+  /// How long [cart] is still kept when nothing touches it (CU §10.1).
+  Duration left(Cart cart) => cartLifetime - _now().difference(cart.changedAt);
+
   @override
   Future<CartState> build() async {
     try {

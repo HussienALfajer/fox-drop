@@ -131,13 +131,14 @@ class _Faded extends StatelessWidget {
 }
 
 /// The restaurant's logo on its ground, or what stands for it.
-class _Logo extends ConsumerWidget {
-  const _Logo({
+class RestaurantLogo extends ConsumerWidget {
+  const RestaurantLogo({
+    super.key,
     required this.card,
     required this.side,
     required this.radius,
     required this.art,
-    required this.closed,
+    this.closed = false,
     this.groundStays = false,
   });
 
@@ -345,7 +346,7 @@ class RestaurantCardView extends ConsumerWidget {
                           color: colors.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: _Logo(
+                        child: RestaurantLogo(
                           card: card,
                           side: _logo,
                           radius: FoxRadius.full,
@@ -580,7 +581,7 @@ class RestaurantRow extends ConsumerWidget {
                   child: Row(
                     spacing: FoxSpace.md,
                     children: [
-                      _Logo(
+                      RestaurantLogo(
                         card: card,
                         side: FoxSize.tileLg,
                         radius: FoxRadius.md,

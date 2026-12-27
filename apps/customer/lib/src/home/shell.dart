@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../browsing/categories.dart';
 import '../orders/my_orders.dart';
+import '../orders/order_live.dart';
+import 'dock.dart';
 import 'place.dart';
 
 /// The app's four tabs (CU §6.1), in the bar's order, with their paths.
@@ -56,9 +58,60 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
+  /// Kept for the end, when `ref` is no longer to be used.
+  late final _orders = ref.read(runningOrdersProvider.notifier);
+  late final _lifecycle = AppLifecycleListener(
+    onHide: () => _hide(true),
+    onShow: () => _hide(false),
+  );
+  bool _hidden = false;
+  bool _covered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+    _orders;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _covered = !TickerMode.valuesOf(context).enabled;
+    _follow();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _orders.letGo();
+    super.dispose();
+  }
+
+  void _hide(bool hidden) {
+    _hidden = hidden;
+    // Now: no frame comes while the app is in the background.
+    _orders.follow(_follows);
+  }
+
+  /// The home and the search show the running orders.
+  bool get _docks => const {
+    HomeTab.home,
+    HomeTab.search,
+  }.contains(HomeTab.values[widget.tabs.currentIndex]);
+
+  /// The orders are followed while they can be seen, and let go under another
+  /// screen, on the other tabs and in the background (CU §4.3).
+  bool get _follows => _docks && !_covered && !_hidden;
+
+  void _follow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _orders.follow(_follows);
+  });
+
   @override
   void didUpdateWidget(HomeShell old) {
     super.didUpdateWidget(old);
+    _follow();
     final now = widget.tabs.currentIndex;
     if (now == old.tabs.currentIndex || now != HomeTab.orders.index) return;
     // «طلباتي» stays as it was read; what changed since is read behind it,
@@ -105,15 +158,25 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       child: Scaffold(
         extendBody: true,
         body: tabs,
-        bottomNavigationBar: FoxNavBar(
-          places: [
-            for (final tab in HomeTab.values)
-              (glyph: tab.glyph, label: tab.label(l10n)),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_docks)
+              HomeDock(
+                home: home,
+                ground: asks ? colors.surface : colors.canvas,
+              ),
+            FoxNavBar(
+              places: [
+                for (final tab in HomeTab.values)
+                  (glyph: tab.glyph, label: tab.label(l10n)),
+              ],
+              chosen: tabs.currentIndex,
+              ground: asks ? null : colors.canvas,
+              keyOf: (place) => HomeTab.values[place].key,
+              onChosen: (place) => _open(HomeTab.values[place]),
+            ),
           ],
-          chosen: tabs.currentIndex,
-          ground: asks ? null : colors.canvas,
-          keyOf: (place) => HomeTab.values[place].key,
-          onChosen: (place) => _open(HomeTab.values[place]),
         ),
       ),
     );

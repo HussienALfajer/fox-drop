@@ -205,8 +205,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'orders/:id',
                     parentNavigatorKey: root,
-                    builder: (context, state) =>
-                        OrderScreen(orderId: state.pathParameters['id']!),
+                    // It grows out of its card or its bar on the home.
+                    pageBuilder: (context, state) => openedPage(
+                      state,
+                      OrderScreen(orderId: state.pathParameters['id']!),
+                    ),
                   ),
                 ],
               ),
@@ -346,7 +349,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/blocked',
         builder: (context, state) => const BlockedScreen(),
       ),
-      GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
+      GoRoute(
+        path: '/cart',
+        pageBuilder: (context, state) => openedPage(state, const CartScreen()),
+      ),
       // CU §7.1, §7.4 «اختر على الخريطة»: answers the confirmed point.
       GoRoute(
         path: '/pin',

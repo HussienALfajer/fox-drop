@@ -1,5 +1,7 @@
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/location/position.dart';
+import 'package:customer/src/cart/cart.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +19,8 @@ const normalId = '00000000-0000-4000-8000-0000000000e1';
 const largeId = '00000000-0000-4000-8000-0000000000e2';
 const cheeseId = '00000000-0000-4000-8000-0000000000e3';
 const garlicId = '00000000-0000-4000-8000-0000000000e4';
+const runningId = '00000000-0000-4000-8000-0000000000e1';
+const otherRunningId = '00000000-0000-4000-8000-0000000000e5';
 
 Map<String, Object?> try_(int minor) => {'amount': '$minor', 'currency': 'TRY'};
 
@@ -313,3 +317,228 @@ FakeAnswer zoneAnswer(String state, {String? zone = 'حي المحطة'}) =>
           ? null
           : {'id': '00000000-0000-4000-8000-0000000000a1', 'name': zone},
     });
+
+/// An order as its own read and the list of the running ones answer it.
+Map<String, Object?> orderJson({
+  String id = runningId,
+  String restaurantId = shamId,
+  String restaurant = 'مطعم الشام',
+  String placedAt = '2026-11-07T12:00:00.000Z',
+  String status = 'placed',
+  int version = 1,
+  Map<String, Object?>? captain,
+  Map<String, Object?>? cancellation,
+  Map<String, Object?>? rejection,
+  Map<String, Object?>? outcome,
+  List<Map<String, Object?>>? lines,
+  String? promisedAt,
+  Map<String, Object?>? itemReport,
+  List<Map<String, Object?>> removedLines = const [],
+  Map<String, Object?>? doorPing,
+  String? recipient,
+  String? promoCode,
+  String discount = '0',
+  String total = '14000',
+  Map<String, Object?>? redeliveryOf,
+  Map<String, Object?>? delivery,
+  List<Map<String, Object?>> timeline = const [],
+  String rounding = '0',
+  String? payIn,
+  bool orderAgain = false,
+  String? lateApologyAt,
+}) => {
+  'lateApologyAt': lateApologyAt,
+  'id': id,
+  'number': '10423',
+  'redeliveryOf': redeliveryOf,
+  'status': status,
+  'version': version,
+  'placedAt': placedAt,
+  'promisedAt': promisedAt,
+  'cancellation': cancellation,
+  'rejection': rejection,
+  'outcome': outcome,
+  'delivery': delivery,
+  'itemReport': itemReport,
+  'doorPing': doorPing,
+  'restaurant': {'id': restaurantId, 'nameAr': restaurant, 'nameEn': null},
+  'captain': captain,
+  'currency': 'TRY',
+  'money': {
+    'itemsValue': '13000',
+    'deliveryFee': '1000',
+    'deliveryFree': false,
+    'discount': discount,
+    'rounding': rounding,
+    'total': total,
+  },
+  'promoCode': promoCode,
+  'equivalents': <Object>[],
+  'lines':
+      lines ??
+      [
+        {
+          'position': 0,
+          'itemId': shawarmaId,
+          'name': 'شاورما دجاج',
+          'quantity': 2,
+          'note': null,
+          'options': <Object>[],
+          'unitPrice': '6500',
+          'lineTotal': '13000',
+          'added': false,
+          'quantityBefore': null,
+        },
+      ],
+  'removedLines': removedLines,
+  'timeline': timeline,
+  'orderAgain': orderAgain,
+  'edited': removedLines.isNotEmpty,
+  'payIn': payIn,
+  'note': null,
+  'estimate': {'fromMin': 30, 'toMin': 40},
+  'address': {
+    'location': {'latitude': 36.5862, 'longitude': 37.0463},
+    'neighbourhood': 'الحي الشمالي',
+    'label': null,
+    'customLabel': null,
+    'street': 'شارع القلعة، بناء 4',
+    'floor': null,
+    'landmark': 'قرب جامع النور',
+    'recipientName': recipient,
+    'directions': null,
+  },
+};
+
+String orderId(int n) =>
+    '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+
+/// An order as «طلباتي» lists it.
+Map<String, Object?> pastOrder(
+  int n, {
+  String status = 'delivered',
+  bool active = false,
+  bool redelivery = false,
+  String restaurantId = shamId,
+  String restaurant = 'مطعم الشام',
+  DateTime? placedAt,
+  List<String> items = const ['شاورما'],
+  int total = 14000,
+}) => {
+  'id': orderId(n),
+  'number': '${10400 + n}',
+  'restaurant': {'id': restaurantId, 'nameAr': restaurant, 'nameEn': null},
+  'placedAt': (placedAt ?? DateTime.utc(2026, 11, 7, 12)).toIso8601String(),
+  'status': status,
+  'active': active,
+  'total': try_(total),
+  'redelivery': redelivery,
+  'lines': [
+    for (final item in items) {'name': item, 'quantity': 2},
+  ],
+  'orderAgain': !active && !redelivery,
+};
+
+/// The running orders, in their list and each as its own read answers it.
+void runs(TestApp app, List<Map<String, Object?>> orders) {
+  app.server.on('/v1/customer/orders/active', [
+    FakeAnswer(200, {'orders': orders}),
+  ]);
+  for (final order in orders) {
+    answers(app, order);
+  }
+}
+
+/// What the server answers of [order] from now on.
+void answers(TestApp app, Map<String, Object?> order) =>
+    app.server.on('/v1/customer/orders/${order['id']}', [
+      FakeAnswer(200, {'order': order}),
+    ]);
+
+/// The page of «طلباتي» that the home reads.
+void ordered(TestApp app, List<Map<String, Object?>> orders) =>
+    app.server.on('GET /v1/customer/orders', [
+      FakeAnswer(200, {'orders': orders, 'next': null}),
+    ]);
+
+/// Lets what moves come to its place. The fox of a running order never rests,
+/// so `pumpAndSettle` would wait for him.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 16; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const homePhone = Size(390, 844);
+
+/// The home of a customer whose place is kept, with restaurants enough to be
+/// scrolled.
+Future<TestApp> homeApp(
+  WidgetTester tester, {
+  bool signedIn = true,
+  Size size = homePhone,
+  double textScale = 1,
+  bool still = false,
+  FakeAnswer? home,
+  List<Map<String, Object?>> orders = const [],
+  List<Map<String, Object?>> past = const [],
+  List<Override> overrides = const [],
+  void Function(TestApp app)? before,
+}) async {
+  final platform = tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: still,
+    );
+  addTearDown(platform.clearAllTestValues);
+  final app = TestApp(signedIn: signedIn, overrides: overrides)
+    ..keepPlace(account: signedIn ? accountId : null);
+  app.server
+    ..on('/v1/customer/restaurants', [
+      home ??
+          homeAnswer(
+            [
+              card(shamId, 'مطعم الشام'),
+              card(nourId, 'مطعم النور'),
+              for (var i = 3; i < 9; i++) card(orderId(900 + i), 'مطعم $i'),
+            ],
+            sections: [section('categories')],
+          ),
+    ])
+    ..on('/v1/customer/restaurants/$shamId', [FakeAnswer(200, shamPage())]);
+  runs(app, orders);
+  ordered(app, past);
+  before?.call(app);
+  await app.pump(tester, size: size, settle: false);
+  await settle(tester);
+  return app;
+}
+
+/// Scrolls the home by [distance]; back with a negative one.
+Future<void> scrollHome(WidgetTester tester, double distance) async {
+  await tester.drag(find.byKey(const Key('home-page')), Offset(0, -distance));
+  await settle(tester);
+}
+
+/// A line of the cart: [unitPrice] in minor units.
+CartLine cartLine({int quantity = 1, int unitPrice = 6500, String? note}) =>
+    CartLine(
+      itemId: shawarmaId,
+      name: 'شاورما دجاج',
+      optionIds: const [],
+      optionNames: const [],
+      quantity: quantity,
+      note: note,
+      unitPrice: '$unitPrice',
+      currency: 'TRY',
+    );
+
+/// Fills the cart from «مطعم الشام», or another restaurant.
+Future<void> fillCart(
+  TestApp app, {
+  String restaurantId = shamId,
+  String restaurant = 'مطعم الشام',
+  List<CartLine>? lines,
+}) => app.container
+    .read(cartProvider.notifier)
+    .replaceWith(restaurantId, restaurant, lines ?? [cartLine()]);

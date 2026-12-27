@@ -100,7 +100,7 @@ Future<void> _choose(WidgetTester tester, TestApp app, int category) async {
   app.container
       .read(chosenCategoryProvider.notifier)
       .choose(_category(category));
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 void _contact(TestApp app) => app.server.on('/v1/customer/contact', [
@@ -192,6 +192,78 @@ final _states = [
   ),
 ];
 
+/// Two orders with long words, one at each end of its way.
+final _running = [
+  orderJson(
+    restaurant: _longName,
+    status: 'arrived',
+    total: '1249999950',
+    captain: const {
+      'firstName': 'سامر',
+      'vehicle': 'motorbike',
+      'atRestaurant': false,
+      'canCall': false,
+    },
+  ),
+  orderJson(
+    id: otherRunningId,
+    restaurantId: _id(2),
+    restaurant: _longName,
+    placedAt: '2026-11-07T12:10:00.000Z',
+    total: '1249999950',
+  ),
+];
+
+final _past = [
+  for (final (i, id) in [_id(1), _id(2), _id(3)].indexed)
+    pastOrder(
+      i + 1,
+      restaurantId: id,
+      restaurant: _longName,
+      items: const ['شاورما دجاج عربي كبيرة بالجبنة', 'بطاطا', 'عصير', 'كولا'],
+      total: 1249999950,
+    ),
+];
+
+/// D.18e: the running orders, the cart and «اطلب مرة أخرى».
+_State _mine(
+  String name, {
+  List<Map<String, Object?>> orders = const [],
+  bool cart = false,
+  bool past = false,
+  int? category,
+}) => _state(
+  name,
+  before: (app) {
+    runs(app, orders);
+    ordered(app, past ? _past : const []);
+  },
+  then: (tester, app) async {
+    if (cart) {
+      await fillCart(app, lines: [cartLine(quantity: 50, unitPrice: 24999999)]);
+    }
+    category == null
+        ? await settle(tester)
+        : await _choose(tester, app, category);
+  },
+);
+
+final _mineStates = [
+  _mine('a cart', cart: true),
+  for (final (i, each) in _running.reversed.indexed) ...[
+    _mine('the order ${i + 1}', orders: [each]),
+    _mine('the order ${i + 1} and a cart', orders: [each], cart: true),
+  ],
+  _mine(
+    'two orders, a cart and past ones',
+    orders: _running,
+    cart: true,
+    past: true,
+  ),
+  _mine('past orders', past: true),
+  _mine('an order in a category', orders: [_running.last], category: 1),
+];
+
 const _looks = [
   (Size(390, 844), 1.0),
   (Size(360, 640), 1.0),
@@ -205,7 +277,7 @@ Future<TestApp> _open(
   required double textScale,
   bool signedIn = true,
   void Function(TestApp app)? before,
-  bool settle = true,
+  bool comes = true,
 }) async {
   final platform = tester.platformDispatcher
     ..textScaleFactorTestValue = textScale;
@@ -225,8 +297,11 @@ Future<TestApp> _open(
       }),
     ]);
   before?.call(app);
-  await app.pump(tester, size: size, settle: settle);
-  if (settle) expect(find.byKey(const Key('banners')), findsOneWidget);
+  await app.pump(tester, size: size, settle: false);
+  if (comes) {
+    await settle(tester);
+    expect(find.byKey(const Key('home-search')), findsOneWidget);
+  }
   return app;
 }
 
@@ -244,7 +319,7 @@ void _targets(WidgetTester tester) {
 // D.18d: the home with all it may hold: nothing overflows and every target is
 // 48, from its top to its end.
 void main() {
-  for (final state in _states) {
+  for (final state in [..._states, ..._mineStates]) {
     for (final (size, textScale) in _looks) {
       testWidgets(
         '${state.name}, ${size.width.round()} × ${size.height.round()} at '
@@ -265,7 +340,7 @@ void main() {
               Offset(size.width / 2, size.height * 0.7),
               Offset(0, -size.height * 0.4),
             );
-            await tester.pumpAndSettle();
+            await settle(tester);
             expect(tester.takeException(), isNull);
             _targets(tester);
           }
@@ -289,7 +364,7 @@ void main() {
         tester,
         size: size,
         textScale: textScale,
-        settle: false,
+        comes: false,
         before: (app) => gate = app.server.gate = Completer<void>(),
       );
       for (var i = 0; i < 10; i++) {
