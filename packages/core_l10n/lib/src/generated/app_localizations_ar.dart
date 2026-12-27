@@ -1894,6 +1894,32 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.';
 
   @override
+  String get customerOrderAgainNothing =>
+      'كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.';
+
+  @override
+  String customerCartHolds(int count, String restaurant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سلتك فيها $count صنف من $restaurant',
+      many: 'سلتك فيها $count صنفاً من $restaurant',
+      few: 'سلتك فيها $count أصناف من $restaurant',
+      two: 'سلتك فيها صنفان من $restaurant',
+      one: 'سلتك فيها صنف واحد من $restaurant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCartStartNew(String restaurant) {
+    return 'هل تفرغها وتبدأ سلة جديدة من $restaurant؟';
+  }
+
+  @override
+  String get customerCartReplaceSame => 'هل تفرغها وتضع طلبك السابق مكانها؟';
+
+  @override
   String customerItemsMore(String items, int count) {
     return '$items +$count';
   }

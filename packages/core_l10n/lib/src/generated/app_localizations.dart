@@ -3070,7 +3070,7 @@ abstract class AppLocalizations {
   /// **'طلباتك الجارية'**
   String get customerRunningOrders;
 
-  /// The same bar for a screen reader.
+  /// The same bar where there is no room for the number's circle, and for a screen reader.
   ///
   /// In ar, this message translates to:
   /// **'طلباتك الجارية: {count}'**
@@ -3117,6 +3117,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.'**
   String get customerOrderAgainFailed;
+
+  /// Under the past orders when nothing of one can be added (CU §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.'**
+  String get customerOrderAgainNothing;
+
+  /// The title of the question before «أعد الطلب» replaces the cart (CU §10.1, §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سلتك فيها صنف واحد من {restaurant}} =2{سلتك فيها صنفان من {restaurant}} few{سلتك فيها {count} أصناف من {restaurant}} many{سلتك فيها {count} صنفاً من {restaurant}} other{سلتك فيها {count} صنف من {restaurant}}}'**
+  String customerCartHolds(int count, String restaurant);
+
+  /// The question under it when the order is from another restaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تفرغها وتبدأ سلة جديدة من {restaurant}؟'**
+  String customerCartStartNew(String restaurant);
+
+  /// The question under it when the order is from the same restaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تفرغها وتضع طلبك السابق مكانها؟'**
+  String get customerCartReplaceSame;
 
   /// The first items of a past order and how many more it has.
   ///
