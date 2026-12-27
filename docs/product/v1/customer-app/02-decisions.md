@@ -101,3 +101,13 @@ Decided while the screens were being designed, kept in `docs/backlog.md` until 2
 | ID  | Rule                                                                                                                          | Why                                   |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | Q27 | The maximum order is compared with the items value before discounts, and is not re-checked after the order is placed (§10.2). | The minimum order works the same way. |
+
+## 2.6 Owner decisions on the home screen (2026-12-27)
+
+Decided on the approved drawing of the home (slices D.18a to D.18e).
+
+| ID  | Topic               | Decision                                                                                                                                                                     |
+| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U23 | The bottom bar      | «الرئيسية» stands alone in a circle and the other three tabs share one pill. The chosen tab is in a coloured circle over its icon and its word (§6.1).                       |
+| U24 | The last place      | The app opens on the last place that was served, without asking again, and checks it behind. Signing out forgets the saved address and its name, and keeps the point (§7.1). |
+| U25 | Thanks for the vote | «شكراً، وصلنا صوتك» in place of «شكراً، سنخبرك عندما نصل إلى منطقتك»: nobody is told later, so the app does not promise it (§7.2).                                             |

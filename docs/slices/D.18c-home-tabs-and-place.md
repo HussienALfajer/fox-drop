@@ -1,6 +1,6 @@
 # D.18c The four tabs and the delivery place
 
-Status: Planned · Tier: T1 · Branch: `feat/home-tabs-and-place`
+Status: In progress · Tier: T1 · Branch: `feat/home-tabs-and-place`
 Spec: CU §6.1, §7.1, §7.2, §5.1, Appendix B; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 1 (choosing a location) and 4
 
 ## Goal
@@ -57,7 +57,7 @@ Checkpoints: the bar; the tabs; the guest's tabs; the asking views; the panel; t
 
 ## Stopped at
 
-Not started.
+Built in the cloud on D.18b's branch, whole but for what needs the owner's computer («Left for the computer» below).
 
 ## Evidence
 

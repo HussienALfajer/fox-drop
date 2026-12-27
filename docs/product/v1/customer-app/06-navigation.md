@@ -4,11 +4,12 @@
 
 ## 6.1 Screen map
 
-- **Bottom bar:**
+- **Bottom bar** (U23): «الرئيسية» in a circle of its own, the other three in one pill, the chosen one in a coloured circle:
   - «الرئيسية» (home)
   - «البحث» (search)
   - «طلباتي» (my orders)
   - «حسابي» (my account)
+- **Moving between the tabs:** each tab keeps its place. What opens over a tab covers the bar. The phone's back closes what is open, then returns to «الرئيسية», then leaves the app. Pressing «الرئيسية» again goes to its top.
 - **Floating cart button:** shows while the cart is not empty, with the item count and the items value.
 - **Active-order bar:** pinned above the bottom bar on home and search while an order is active: «طلبك من {المطعم}: {الحالة}». With several active orders, it shows their count and opens a list.
 - **Screens:**
