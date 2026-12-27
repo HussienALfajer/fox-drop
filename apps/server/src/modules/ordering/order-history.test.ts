@@ -496,6 +496,40 @@ describe('the lines and «اطلب مرة أخرى» of «طلباتي»', () =>
     expect((await rowOf(cancelled.id, customer)).orderAgain).toBe(true);
   });
 
+  it('offers a rejected order again, never a failed one', async () => {
+    const { id: restaurantId, items } = await menuOf('مطعم الرفض');
+    const customer = await signedIn('customer');
+    const failed = await placedAt(restaurantId, [items[0]!], customer);
+    await accept(failed.id, restaurantId);
+    await markDelivered(failed.id);
+    await sql.query(
+      "UPDATE ordering.orders SET status = 'failed', delivered_at = NULL, outcome = 'failed_other' WHERE id = $1",
+      [failed.id],
+    );
+    expect(await rowOf(failed.id, customer)).toMatchObject({ orderAgain: false, active: false });
+
+    const rejected = await placedAt(restaurantId, [items[0]!], customer);
+    const answer = await app.inject({
+      method: 'POST',
+      url: `/v1/merchant/orders/${rejected.id}/reject`,
+      headers: {
+        ...(await signedIn('merchant', { restaurantId, device: 'كاشير 2' })),
+        'idempotency-key': randomUUID(),
+      },
+      payload: {
+        reason: 'restaurant_closed',
+        items: [],
+        pauseMin: null,
+        busyExtraMin: null,
+      },
+    });
+    expect(answer.statusCode, answer.body).toBe(200);
+    expect(await rowOf(rejected.id, customer)).toMatchObject({
+      status: 'rejected',
+      orderAgain: true,
+    });
+  });
+
   it('offers an order of a restaurant in test mode to an admin test account only', async () => {
     const { id: restaurantId, items } = await menuOf('مطعم تجريبي');
     const customer = await signedIn('customer');

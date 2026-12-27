@@ -41,9 +41,15 @@ Tests written first:
 
 ## Stopped at
 
-The server, the contract, the panel and the docs are written; the full check and the review are next.
+Built and reviewed; the panel's browser test runs in the draft pull request's CI, since the session's machine has no browser.
 
 ## Evidence
+
+- Red phase: 12 of the 17 server tests of the two files failed for the missing field, migration and lines before the code. The panel's spec was written with the page and first ran in CI.
+- `node scripts/verify.mjs --changed` in the cloud: the contract, format, Dart analysis and Dart tests passed; the server 2908 of 2909 and the Flutter tests all but one of `core_auth`. The two that failed (`captain-offboarding.test.ts` past its 5 s, `session_test.dart` on a timing) are not of this slice, ran while two reviews shared the machine, and passed when run again alone. The web step needs Chromium, which that machine does not have: `verify.mjs lint` and the web apps' builds and unit tests passed on their own.
+- `scripts/local-run.mjs`: `cycle` passed whole (the ledger's 18 checks too). Over HTTP: a drawing chosen, an unknown one refused with `invalid_value`, a body without it keeps it, the customer's list answers it, and the delivered order comes back in «طلباتي» with its lines and `orderAgain`.
+- Review: `reviewer` (high): one minor finding, a rejected and a failed order had no test, fixed. `security-reviewer` (xhigh): no findings.
+- Not seen: the select on the rendered page, by a person or the `critic`. The page is unstyled.
 
 ## Before deploying
 
@@ -56,6 +62,8 @@ In «التصنيفات», each of the eight names shows its drawing; give one t
 ## Notes for the next session
 
 - The plan was critiqued by a fresh `reviewer` (high) on 2026-12-27: no blocking finding, five to fix, two minor. Fixed here: the customer test the new client breaks and the wider deploy order; where the fill is tested; an unknown code in the panel; CU §12.3 left to D.18e; the staging check. In D.18e: how far back the rail reads. The size: accepted by the owner.
+- Built on `feat/home-screen-server`: another session had started on `feat/home-server`, on the owner's machine, and pushed nothing.
+- In the Dart client the panel's removed lines now share the history's line model: the generator names one class for two equal shapes. No app reads the panel's.
 - The food drawings themselves are D.18b's. Until D.18d nothing shows them.
 - `GET /v1/customer/restaurants?home=true` and `GET platform` already answer everything else the drawing shows: categories, free delivery, state, rating, favourite, sections, banners, the platform's hours. Filtering happens on the phone.
 - Out of scope: the customer account channel (backlog, server gaps). The home follows each active order's own channel.
