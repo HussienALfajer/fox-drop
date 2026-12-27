@@ -71,19 +71,12 @@ export const SCENES = {
   evening: { blinks: false },
   night: { blinks: false },
   'sign-in': { blinks: false },
+  'zone-voted': { blinks: false },
+  'no-restaurants': { blinks: false },
+  'no-results': { blinks: false },
+  'no-notifications': { blinks: false },
+  'no-orders': { blinks: false },
 };
-
-// Approved pictures that wait for Figma's Vectorize (D.18b, step 1). When one
-// is in docs/brand/character/, its name moves from here to the lists above, and
-// `awaited` goes from its scene in the app.
-export const AWAITED = [
-  'order-stages/fox-order-ready',
-  'scenes/fox-scene-zone-voted',
-  'scenes/fox-scene-no-restaurants',
-  'scenes/fox-scene-no-results',
-  'scenes/fox-scene-no-notifications',
-  'scenes/fox-scene-no-orders',
-];
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
@@ -222,6 +215,32 @@ export const STAGES = {
           [
             [0, ...PAN_INK, ...PAN],
             '396.5 257.5 407.5 262 430 260 455 253 480 241 499 224 505 214 524 214 524 312 396.5 312',
+          ],
+        ],
+      },
+    },
+  },
+  ready: {
+    seal: '12fe6ff3201b',
+    layers: {
+      edge: { copies: [0] },
+      // The cream around the sparks touches his in two narrow places. Each side
+      // is rounded there, the way the rest of its edge is.
+      sparks: {
+        shapes: [165, 166, 167],
+        cut: [
+          [
+            [0],
+            '552 165 398 165 376 190 365 200 358 207 361.8 220.4 362.6 225 365 229.5 369 232.8 374 234.3 377 234.3 376 242 381 252 382.4 257.4 383 261 385 264.5 388 267.6 393 271 400 275 552 285',
+          ],
+        ],
+      },
+      fox: {
+        rest: true,
+        cut: [
+          [
+            [0],
+            '0 0 398 0 398 165 376 190 365 200 356 212 362.3 220.5 365.2 226 367.6 232.5 373 236 375 250 382.6 257.6 385.5 262 387.6 267.3 393 271 400 275 552 285 552 552 0 552',
           ],
         ],
       },

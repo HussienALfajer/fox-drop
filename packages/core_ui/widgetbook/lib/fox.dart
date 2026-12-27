@@ -45,7 +45,7 @@ Widget foxScenesPage(BuildContext context) {
                   ),
                 ),
                 Text(
-                  scene.awaited ? '${scene.name}: بانتظار رسمه' : scene.name,
+                  scene.name,
                   textAlign: TextAlign.center,
                   style: FoxType.caption.copyWith(color: colors.text),
                 ),
@@ -82,9 +82,7 @@ Widget orderFoxPage(BuildContext context) {
                       child: OrderHead(stage),
                     ),
                     Text(
-                      stage.awaited
-                          ? '${stage.name}: بانتظار رسمه'
-                          : stage.name,
+                      stage.name,
                       style: FoxType.caption.copyWith(color: colors.text),
                     ),
                   ],

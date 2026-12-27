@@ -78,7 +78,7 @@ void main() {
   ) async {
     for (final scene in FoxScene.values) {
       for (final file in [
-        if (!scene.awaited) scene.drawing,
+        scene.drawing,
         if (scene.blinks) scene.eyesShut,
         for (final part in scene.parts) scene.layer(part),
       ]) {
@@ -283,7 +283,7 @@ void main() {
     await tester.runAsync(() async {
       for (final scene in FoxScene.values) {
         for (final file in [
-          if (!scene.awaited) scene.drawing,
+          scene.drawing,
           if (scene.blinks) scene.eyesShut,
           for (final part in scene.parts) scene.layer(part),
         ]) {

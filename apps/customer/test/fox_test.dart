@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:customer/src/fox/fox.dart';
 import 'package:customer/src/fox/fox_scene.dart';
 import 'package:flutter/rendering.dart';
@@ -87,23 +85,12 @@ Object _picture(WidgetTester tester) {
 
 void main() {
   testWidgets('each scene shows its own drawing', (tester) async {
-    for (final scene in FoxScene.values.where((scene) => !scene.awaited)) {
+    for (final scene in FoxScene.values) {
       await tester.pumpWidget(_stage(scene));
       await _load(tester);
       await _rest(tester);
       expect(tester.takeException(), isNull, reason: scene.name);
       expect(find.byKey(ValueKey(scene)), findsOneWidget, reason: scene.name);
-    }
-  });
-
-  testWidgets('a scene whose drawing is still awaited shows nothing, and only '
-      'such a scene does', (tester) async {
-    for (final scene in FoxScene.values.where((scene) => scene.awaited)) {
-      expect(File(scene.drawing).existsSync(), isFalse, reason: scene.name);
-      await tester.pumpWidget(_stage(scene));
-      await _rest(tester);
-      expect(tester.takeException(), isNull, reason: scene.name);
-      expect(find.byType(VectorGraphic), findsNothing, reason: scene.name);
     }
   });
 

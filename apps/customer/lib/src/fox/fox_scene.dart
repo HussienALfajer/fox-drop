@@ -98,16 +98,10 @@ enum FoxScene {
   locate('locate', FoxMove.none, held: 0, blinks: false),
   locationOff('location-off', FoxMove.none, held: 0, blinks: false),
   outsideZone('outside-zone', FoxMove.none, held: 0, blinks: false),
-  zoneVoted('zone-voted', FoxMove.none, held: 0, blinks: false, awaited: true),
+  zoneVoted('zone-voted', FoxMove.none, held: 0, blinks: false),
 
   /// No restaurant delivers to the place.
-  noRestaurants(
-    'no-restaurants',
-    FoxMove.none,
-    held: 0,
-    blinks: false,
-    awaited: true,
-  ),
+  noRestaurants('no-restaurants', FoxMove.none, held: 0, blinks: false),
 
   /// Orders are stopped for an emergency, and outside the platform's hours.
   emergencyStop('emergency-stop', FoxMove.none, held: 0, blinks: false),
@@ -123,15 +117,9 @@ enum FoxScene {
   signIn('sign-in', FoxMove.none, held: 0, blinks: false),
 
   /// Nothing here: after filtering, among the notifications, among the orders.
-  noResults('no-results', FoxMove.none, held: 0, blinks: false, awaited: true),
-  noNotifications(
-    'no-notifications',
-    FoxMove.none,
-    held: 0,
-    blinks: false,
-    awaited: true,
-  ),
-  noOrders('no-orders', FoxMove.none, held: 0, blinks: false, awaited: true);
+  noResults('no-results', FoxMove.none, held: 0, blinks: false),
+  noNotifications('no-notifications', FoxMove.none, held: 0, blinks: false),
+  noOrders('no-orders', FoxMove.none, held: 0, blinks: false);
 
   const FoxScene(
     this._file,
@@ -139,7 +127,6 @@ enum FoxScene {
     required this.held,
     this.parts = const [],
     this.blinks = true,
-    this.awaited = false,
     Set<_Stand> stands = const {},
   }) : _stands = stands;
 
@@ -154,10 +141,6 @@ enum FoxScene {
 
   /// Whether it has a drawing of the eyes shut (docs/brand/README.md).
   final bool blinks;
-
-  /// Its picture is approved and its vector is not made yet (D.18b): nothing is
-  /// shown. `AWAITED` in `scripts/fox-layers.mjs` says the same.
-  final bool awaited;
   final Set<_Stand> _stands;
 
   String get drawing => 'assets/fox/$_file.svg';
