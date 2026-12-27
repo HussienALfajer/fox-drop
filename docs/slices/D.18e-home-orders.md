@@ -48,7 +48,7 @@ Everything that needs no computer is built and reviewed (2026-12-27, in the clou
 ## Evidence
 
 - Every test of the customer app passes (789). New: `order_card_test.dart`, `dock_test.dart` and `again_rail_test.dart` hold the plan's list; `home_full_layout_test.dart` has eight more states with long names and amounts at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48. They were written after their code, not before as the plan asks; four of the review's fixes were taken out again to see their tests fail.
-- `node scripts/verify.mjs --changed`: see the pull request. Its web step needs Chromium, which the cloud machine does not have: CI runs it.
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, Prettier, Dart analysis, format and every Flutter test of the eight packages passed. Its web steps need Chromium, which that machine does not have: CI runs them.
 - `reviewer` (medium, two rounds): one blocking finding (an order placed after the app began under another screen, as a notification opens it, was missing from the home), one to fix and four minor; the second round found one more to fix, with reduced motion. All fixed, each with a test.
 - `critic` (two rounds) on 23 states drawn by the app's widgets, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
 
@@ -64,7 +64,7 @@ On a phone, with the restaurant and captain apps or the panel moving the order: 
 
 In this order:
 
-1. **D.18b, D.18c and D.18d,** as their slice files say. The stage «طلبك جاهز» shows no fox on the card and in the bar until D.18b's last drawings come; nothing is to change in this slice's code then.
+1. **D.18c and D.18d,** as their slice files say. D.18b merged with its last drawings (#525) while this slice was built on the older branch: here «طلبك جاهز» shows no fox on the card and in the bar, and it will after step 3, with nothing to change in this slice's code.
 2. **The server of D.18a** on staging, before any app built from here: the past orders of the home come from it.
 3. **Put this branch on `main`** once D.18d is merged there (`git rebase --onto origin/main <D.18d's last commit>`), then `--changed`.
 4. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: `cart`, `order`, `both`, `many`, `catOrder`, `user`. Look first at these, which the cloud's typeface could not show: the bar beside the cart, where the head and the restaurant's name need the brand's narrower letters; five-digit amounts; «أعد الطلب» on its card.
