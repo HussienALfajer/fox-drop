@@ -314,6 +314,20 @@ void main() {
     await app.done(tester);
   });
 
+  testWidgets('with reduced motion nothing moves', (tester) async {
+    final app = await homeApp(
+      tester,
+      still: true,
+      past: [pastOrder(1)],
+      before: (app) => answers(app, _order(falafel: true)),
+    );
+    await _press(tester, _again);
+    expect(find.text('لم نضف: فلافل لأنها غير متوفرة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(tester.hasRunningAnimations, isFalse);
+    await app.done(tester);
+  });
+
   testWidgets('a second press while it waits sends nothing', (tester) async {
     final app = await _open(tester);
     app.server.gate = Completer<void>();

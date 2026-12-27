@@ -14,8 +14,10 @@ import '../browsing/restaurant_card.dart';
 import '../cart/cart.dart';
 import '../orders/my_orders.dart';
 import '../orders/order_again.dart' hide RestaurantCard;
+import 'dock.dart';
 import 'opening.dart';
 import 'parts.dart';
+import 'steady.dart';
 
 /// When an order was placed, in days of the city's calendar; a date after a
 /// month.
@@ -87,14 +89,9 @@ class AgainRail extends ConsumerWidget {
         ),
         _InView(
           shows: note,
-          child: AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : FoxMotion.swap,
-            curve: FoxMotion.out,
-            alignment: Alignment.topCenter,
+          child: SoftSize(
             child: note == null
-                ? const SizedBox(width: double.infinity)
+                ? null
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(
                       FoxSpace.lg,
@@ -388,7 +385,10 @@ class _Again extends ConsumerWidget {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return await showFoxSheet<bool>(
           context,
-          title: l10n.customerCartHolds(cart.lines.length, cart.restaurantName),
+          title: l10n.customerCartHolds(
+            cartSum(cart).count,
+            cart.restaurantName,
+          ),
           closeLabel: l10n.signInClose,
           fill: false,
           builder: (context) => Column(
