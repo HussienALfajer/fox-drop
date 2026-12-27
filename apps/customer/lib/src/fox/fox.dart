@@ -340,7 +340,7 @@ class _Drawing extends StatelessWidget {
     clipBehavior: Clip.none,
     fit: StackFit.expand,
     children: [
-      if (!scene.awaited) FoxLayer(scene.drawing, key: drawingKey),
+      FoxLayer(scene.drawing, key: drawingKey),
       for (final part in scene.parts)
         AnimatedBuilder(
           animation: held ?? kAlwaysCompleteAnimation,

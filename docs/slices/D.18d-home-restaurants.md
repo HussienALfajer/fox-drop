@@ -108,7 +108,7 @@ In this order:
   - a banner's picture is whole, 322×134, and 240×100 on a short phone
   - a restaurant without a picture shows its first category's food on that category's colour, else the fox mark
   - «عرض الكل», the bell and a banner grow into their page as a restaurant does
-  - a refresh that fails says «تعذّر تحميل المطاعم» and keeps the list
+  - an error of the server over a list already read shows the question «تعذّر تحميل المطاعم» in its place, as D.18c decided; this slice kept the list under a note before the merge. No answer at all keeps the list, with its message
   - an action that would squeeze the message's text goes under it
 - **The logo that travels into the restaurant's page** in the drawing waits for that page's design.
 - **More files than the plan** (its 43): the home's movements are in `home/stage.dart`, `pull.dart`, `glide.dart` and `spring.dart`; a section and its page in `browsing/home_section.dart`; `rail.dart`, `trade.dart` and `refresh.dart` beside them; `account_banners.dart` became `office_sheet.dart`.

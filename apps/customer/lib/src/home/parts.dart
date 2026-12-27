@@ -157,10 +157,8 @@ class BadNote extends StatelessWidget {
   }
 }
 
-/// [text] over the page for a while, near the tabs' bar.
-void showBadNote(BuildContext context, String text) => badNoteOn(context)(text);
-
-/// The same, ready for after a wait in which [context] may go.
+/// Shows a text over the page for a while, near the tabs' bar; ready for after
+/// a wait in which [context] may go.
 void Function(String text) badNoteOn(BuildContext context) {
   final messenger = ScaffoldMessenger.of(context);
   final colors = Theme.of(context).extension<FoxColors>()!;

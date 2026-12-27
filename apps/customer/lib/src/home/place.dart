@@ -71,7 +71,20 @@ enum Ask {
 /// A way out of a question.
 enum AskWay { here, map, reload }
 
-final homeShowsProvider = Provider.autoDispose<HomeShows>((ref) {
+final homeShowsProvider =
+    NotifierProvider.autoDispose<HomeShowsNotifier, HomeShows>(
+      HomeShowsNotifier.new,
+    );
+
+class HomeShowsNotifier extends Notifier<HomeShows> {
+  /// What it showed last.
+  HomeShows? _last;
+
+  @override
+  HomeShows build() => _last = _shows(ref, _last);
+}
+
+HomeShows _shows(Ref ref, HomeShows? last) {
   final state = ref.watch(deliveryPointProvider);
   final busy = switch (state) {
     PointLocating(byPhone: true) => AskWay.here,
@@ -99,17 +112,25 @@ final homeShowsProvider = Provider.autoDispose<HomeShows>((ref) {
         PositionFailure.failed => Ask.noPosition,
       }, busy: busy);
     case PointChecked(coverage: PointCoverage.served):
+      // An answer with an error is one also over the list read before it.
       final home = ref.watch(homeHereProvider);
       final reads = ref.watch(homeProvider.select((home) => home.isLoading));
-      return home.hasError && !home.hasValue
-          ? HomeAsks(Ask.noHome, busy: reads ? AskWay.reload : null)
+      if (home.hasError) {
+        return HomeAsks(Ask.noHome, busy: reads ? AskWay.reload : null);
+      }
+      // Asked for again, the kept list comes first: it would show for a moment
+      // and go when the server fails again.
+      return last is HomeAsks &&
+              last.ask == Ask.noHome &&
+              (home.value?.pending ?? false)
+          ? const HomeAsks(Ask.noHome, busy: AskWay.reload)
           : const HomeOpens();
     case PointChecked(coverage: PointCoverage.noRestaurants):
       return HomeAsks(Ask.noRestaurants, busy: busy);
     case PointChecked(:final vote):
       return HomeAsks(Ask.outside, busy: busy, vote: vote);
   }
-});
+}
 
 /// The name of the place that shows: its saved address and its
 /// neighbourhood, or what it is outside every zone.

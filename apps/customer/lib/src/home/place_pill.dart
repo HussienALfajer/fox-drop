@@ -11,9 +11,12 @@ import 'place_panel.dart';
 /// «التوصيل إلى» with the place's name, over the scenery; it opens the panel
 /// that changes the place (CU §7.2).
 class PlacePill extends StatelessWidget {
-  const PlacePill({super.key, required this.place});
+  const PlacePill({super.key, required this.place, this.checking = false});
 
   final PointChecked place;
+
+  /// Whether another place is being checked while this one shows.
+  final bool checking;
 
   static const _minHeight = 56.0;
   static const _most = 236.0;
@@ -72,8 +75,9 @@ class PlacePill extends StatelessWidget {
         builder: (context, open) => FoxPress(
           key: const Key('place-pill'),
           label: l10n.customerChangePlace(name),
+          value: checking ? l10n.customerPlaceChecking : null,
           onPressed: open,
-          child: _Pill(name: name),
+          child: _Pill(name: name, checking: checking),
         ),
       ),
     );
@@ -81,12 +85,14 @@ class PlacePill extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.name});
+  const _Pill({required this.name, required this.checking});
 
   final String name;
+  final bool checking;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     return Container(
       constraints: const BoxConstraints(minHeight: PlacePill._minHeight),
@@ -103,14 +109,17 @@ class _Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: FoxSpace.sm,
         children: [
-          const FoxMark(),
+          if (checking)
+            FoxLoader(label: l10n.customerPlaceChecking)
+          else
+            const FoxMark(),
           Flexible(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).customerDeliverTo,
+                  l10n.customerDeliverTo,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: FoxType.caption.copyWith(color: colors.text2),

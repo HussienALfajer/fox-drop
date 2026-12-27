@@ -537,8 +537,8 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
           PositionFailure.serviceOff => l10n.customerLocationServiceOff,
           PositionFailure.denied ||
           PositionFailure.blocked => l10n.customerLocationDenied,
-          PositionFailure.failed => l10n.customerLocationFailedLine,
-          null => l10n.customerServerFailedLine,
+          PositionFailure.failed => l10n.customerLocationFailed,
+          null => l10n.customerPlaceServerFailed,
         }),
         if (failure == PositionFailure.serviceOff ||
             failure == PositionFailure.blocked)

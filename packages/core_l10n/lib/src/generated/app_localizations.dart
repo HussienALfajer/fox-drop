@@ -1036,6 +1036,12 @@ abstract class AppLocalizations {
   /// **'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
   String get customerServerFailedLine;
 
+  /// In the place's panel: the choice was not checked, and the place stays (CU §7.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get customerPlaceServerFailed;
+
   /// The home's restaurants did not come; the place is kept.
   ///
   /// In ar, this message translates to:
@@ -1053,6 +1059,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا نوصل إلى هذا المكان بعد. صوتك يساعدنا أن نعرف أين نصل أولاً.'**
   String get customerOutsideLine;
+
+  /// The start of customerOutsideLine, where a short phone with large text has no room for all of it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نوصل إلى هذا المكان بعد.'**
+  String get customerOutsideShort;
 
   /// The vote was not answered; it can be sent again.
   ///

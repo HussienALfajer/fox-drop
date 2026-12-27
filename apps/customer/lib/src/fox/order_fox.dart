@@ -269,7 +269,6 @@ class _StageState extends State<_Stage> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final stage = widget.stage;
-    if (stage.awaited) return const SizedBox.expand();
     final night =
         !widget.atRest && Theme.of(context).brightness == Brightness.dark;
     final layers = Stack(

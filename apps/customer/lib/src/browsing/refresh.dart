@@ -18,7 +18,7 @@ enum HomeRead {
   /// No answer: the kept home stays, and its message says so.
   offline,
 
-  /// The server answered with an error; what was on the screen stays.
+  /// The server answered with an error; the question takes the list's place.
   failed,
 }
 

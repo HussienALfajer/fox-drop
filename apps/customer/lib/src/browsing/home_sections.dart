@@ -161,9 +161,8 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
               TextDirection.rtl,
             ),
           );
-        case HomeRead.failed:
-          showBadNote(context, l10n.customerRestaurantsFailed);
-        case HomeRead.offline || null:
+        // Each of the others shows by itself.
+        case HomeRead.offline || HomeRead.failed || null:
       }
     });
     final page = CustomScrollView(

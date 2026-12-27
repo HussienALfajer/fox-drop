@@ -36,14 +36,12 @@ enum OrderStage {
     ],
   ),
 
-  /// He bounces with the bag. The picture is approved and its vector is not
-  /// made yet (D.18b): nothing is shown.
+  /// He bounces with the bag. The sparks come out from behind him.
   ready(
     'ready',
     head: 'delivering',
     length: Duration(milliseconds: 2400),
-    layers: [('fox', _cheer), ('sparks', _sparks)],
-    awaited: true,
+    layers: [(edge, null), ('sparks', _sparks), ('fox', _cheer)],
   ),
 
   /// He rides. Two bounces, and one turn of the wheels.
@@ -80,7 +78,6 @@ enum OrderStage {
     required this.length,
     required this.layers,
     this.whole,
-    this.awaited = false,
   });
 
   /// The cream edge as it is drawn. It is shown only while he stands still:
@@ -99,7 +96,6 @@ enum OrderStage {
 
   /// How all of them move together.
   final OrderMove? whole;
-  final bool awaited;
 
   String layer(String name) => 'assets/fox/order-$_file-$name.svg';
 }

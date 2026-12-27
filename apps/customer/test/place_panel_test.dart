@@ -140,7 +140,9 @@ void main() {
     app.server.on(_location, [const FakeAnswer.none()]);
     await _press(tester, 'place-address-$homeAddressId');
     expect(
-      find.text('تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'),
+      find.text(
+        'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+      ),
       findsOneWidget,
     );
     expect(find.text('خدمة الموقع متوقفة'), findsNothing);
@@ -152,6 +154,15 @@ void main() {
     app.server.on(_location, [zoneAnswer('served')]);
     await _press(tester, 'place-address-$homeAddressId');
     expect(_place('البيت، حي المحطة'), findsOneWidget);
+  });
+
+  testWidgets('no position: the panel says it, before what to do', (
+    tester,
+  ) async {
+    await _open(tester, position: (fix: null, failure: PositionFailure.failed));
+    await _press(tester, 'place-here');
+    expect(find.text('تعذّر تحديد موقعك الآن. حاول مجدداً.'), findsOneWidget);
+    expect(_place('حي المحطة'), findsOneWidget);
   });
 
   testWidgets('one choice at a time, and the place stays meanwhile', (

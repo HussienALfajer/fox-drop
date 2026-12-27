@@ -14,11 +14,10 @@ import 'package:vector_graphics/vector_graphics.dart';
 import 'package:vector_graphics_compiler/vector_graphics_compiler.dart'
     show encodeSvg;
 
-final _drawn = OrderStage.values.where((stage) => !stage.awaited).toList();
-
 const _names = {
   OrderStage.waiting: 'waiting',
   OrderStage.cooking: 'cooking',
+  OrderStage.ready: 'ready',
   OrderStage.riding: 'riding',
   OrderStage.atDoor: 'at-door',
 };
@@ -114,11 +113,10 @@ void main() {
     tester,
   ) async {
     final files = [
-      for (final stage in _drawn) ...[
+      for (final stage in OrderStage.values) ...[
         for (final (name, _) in stage.layers) stage.layer(name),
-      ],
-      for (final stage in OrderStage.values)
         'assets/fox/head-${stage.head}.svg',
+      ],
     ];
     for (final file in files) {
       final info = await tester.runAsync(
@@ -143,7 +141,7 @@ void main() {
   });
 
   testWidgets('at rest the parts together are the drawing', (tester) async {
-    for (final stage in _drawn) {
+    for (final stage in OrderStage.values) {
       Future<ByteData> seen(Widget child) async {
         await tester.pumpWidget(
           _stage(
@@ -250,7 +248,7 @@ void main() {
   });
 
   testWidgets('he goes on for as long as the stage lasts', (tester) async {
-    for (final stage in _drawn) {
+    for (final stage in OrderStage.values) {
       await tester.pumpWidget(_stage(_fox(stage)));
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -516,16 +514,6 @@ void main() {
     await tester.pumpWidget(_stage(_fox(OrderStage.atDoor)));
     await run(2000);
     expect(find.byType(FoxLayer), findsNWidgets(4));
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('the stage whose drawing is awaited shows nothing', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_stage(_fox(OrderStage.ready)));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(FoxLayer), findsNothing);
-    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 }

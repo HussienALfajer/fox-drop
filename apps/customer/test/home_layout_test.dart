@@ -140,6 +140,22 @@ Future<TestApp> _show(
 // What a phone shows of each state: nothing overflows, every target is 48 and
 // what is needed is in reach.
 void main() {
+  testWidgets('a vote that failed never hides that nothing is delivered here', (
+    tester,
+  ) async {
+    final failed = _states.firstWhere(
+      (state) => state.name == 'a vote that failed',
+    );
+    final app = await _show(
+      tester,
+      failed,
+      size: const Size(360, 640),
+      textScale: 1.3,
+    );
+    expect(find.text('لا نوصل إلى هذا المكان بعد.'), findsOneWidget);
+    await app.done(tester);
+  });
+
   for (final state in _states) {
     for (final (size, textScale) in const [
       (Size(390, 844), 1.0),

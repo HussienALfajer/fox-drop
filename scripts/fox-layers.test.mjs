@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 
 import {
   allLayers,
-  AWAITED,
   foodLayersOf,
   FOODS,
   layersOf,
@@ -53,14 +52,6 @@ describe('the fox’s layers', () => {
       assert.equal(existsSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`), blinks, scene);
       assert.equal(layersOf(scene, source(scene)).has(`${scene}-eyes-shut.svg`), blinks, scene);
     }
-  });
-
-  it('wait only for drawings that are not there yet', () => {
-    for (const name of AWAITED)
-      assert.ok(
-        !existsSync(`docs/brand/character/${name}.svg`),
-        `${name} has come: cut it, and take it off AWAITED`,
-      );
   });
 });
 

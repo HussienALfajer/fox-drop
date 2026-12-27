@@ -593,6 +593,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
 
   @override
+  String get customerPlaceServerFailed =>
+      'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
   String get customerRestaurantsFailed => 'تعذّر تحميل المطاعم';
 
   @override
@@ -602,6 +606,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get customerOutsideLine =>
       'لا نوصل إلى هذا المكان بعد. صوتك يساعدنا أن نعرف أين نصل أولاً.';
+
+  @override
+  String get customerOutsideShort => 'لا نوصل إلى هذا المكان بعد.';
 
   @override
   String get customerVoteFailed =>

@@ -61,7 +61,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final shows = ref.watch(homeShowsProvider);
-    final place = shownPlace(ref.watch(deliveryPointProvider));
+    final point = ref.watch(deliveryPointProvider);
+    final place = shownPlace(point);
     final signedIn = ref.watch(signedInProvider);
     final cart = ref.watch(cartProvider).value?.cart;
     final active = signedIn
@@ -159,7 +160,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     start: FoxSpace.lg,
                     child: child!,
                   ),
-                  child: PlacePill(place: place),
+                  child: PlacePill(
+                    place: place,
+                    // A question says so on its own button.
+                    checking: !asks && point is PointLocating,
+                  ),
                 ),
               if (!asks) ...[
                 StageMask(stage: _stage, height: sky),

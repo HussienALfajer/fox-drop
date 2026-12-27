@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:core_auth/testing.dart';
 import 'package:core_maps/core_maps.dart';
-import 'package:customer/src/browsing/refresh.dart';
-import 'package:customer/src/home/pull.dart';
 import 'package:customer/src/location/delivery_point.dart';
 import 'package:customer/src/router.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -148,30 +146,27 @@ void main() {
       await app.done(tester);
     });
 
-    testWidgets('that fails says so and keeps the list; the next one waits '
-        'for its own answer', (tester) async {
+    testWidgets('that fails says so in place of the list; the way out '
+        'waits for its own answer', (tester) async {
       final app = await _open(tester);
       app.server.on(_home, [const FakeAnswer(500)]);
       await pullHome(tester);
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
       expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
-      expect(find.text('مطعم الشام'), findsOneWidget);
+      expect(find.text('مطعم الشام'), findsNothing);
       expect(_said(tester), isNot(contains('حُدّثت القائمة')));
-      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       app.server.on(_home, [_answer('مطعم الشام الجديد')]);
       final gate = app.server.gate = Completer<void>();
-      await pullHome(tester);
+      await tester.tap(find.byKey(const Key('ask-reload')));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
       }
-      expect(app.container.read(homeRefreshProvider), isTrue);
-      expect(tester.widget<PullMark>(find.byType(PullMark)).pull.reads, isTrue);
       gate.complete();
       app.server.gate = null;
       await tester.pumpAndSettle();
       expect(find.text('مطعم الشام الجديد'), findsOneWidget);
-      expect(_said(tester), contains('حُدّثت القائمة'));
       await app.done(tester);
     });
 
