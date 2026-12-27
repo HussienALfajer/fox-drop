@@ -156,6 +156,15 @@ void main() {
     expect(_place('البيت، حي المحطة'), findsOneWidget);
   });
 
+  testWidgets('no position: the panel says it, before what to do', (
+    tester,
+  ) async {
+    await _open(tester, position: (fix: null, failure: PositionFailure.failed));
+    await _press(tester, 'place-here');
+    expect(find.text('تعذّر تحديد موقعك الآن. حاول مجدداً.'), findsOneWidget);
+    expect(_place('حي المحطة'), findsOneWidget);
+  });
+
   testWidgets('one choice at a time, and the place stays meanwhile', (
     tester,
   ) async {

@@ -62,6 +62,7 @@ Built, reviewed and seen on the emulator (2026-12-28), on `main` with D.18b in i
 ## Evidence
 
 - `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
+- The same on the final tree on the owner's computer (2026-12-28), web step included: «the checks of the change passed», 5 min 55 s; then two tests more, their two files run alone (88 passed).
 - The customer app's tests: 551, of them 156 in the five new files. Tests first: the tabs' and the bar's were partly written with their code, and the place's after it, not before as the plan asks. The tests of what the review found were run against the code before the fix and failed there.
 - `reviewer` (medium, two rounds): one blocking finding (a position arriving while the panel closes took the home away with it), five to fix, four minor; then one to fix and three minor. All fixed.
 - `critic` (one round) on 63 pictures of 21 states drawn by the app's widgets, at 390×844 by day and by night and at 360×640 with 130% text, beside the approved drawing: nothing that stops a customer, five findings, all fixed and rendered again. The pictures used another typeface.
