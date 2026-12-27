@@ -342,6 +342,7 @@ class TestApp {
     WidgetTester tester, {
     Size size = _tallPhone,
     bool settle = true,
+    TextScaler? textScaler,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -379,7 +380,17 @@ class TestApp {
       ],
     );
     await tester.pumpWidget(
-      TestScope(container: container, child: const CustomerApp()),
+      TestScope(
+        container: container,
+        child: textScaler == null
+            ? const CustomerApp()
+            : MediaQuery(
+                data: MediaQueryData.fromView(
+                  tester.view,
+                ).copyWith(textScaler: textScaler),
+                child: const CustomerApp(),
+              ),
+      ),
     );
     if (settle) await tester.pumpAndSettle();
   }

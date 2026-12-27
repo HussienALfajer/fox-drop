@@ -49,9 +49,7 @@ class CategoryRowSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizes = _Sizes(context);
-    final name = MediaQuery.textScalerOf(
-      context,
-    ).scale(FoxType.label.fontSize! * FoxType.label.height!);
+    final name = lineHeight(context, FoxType.label);
     return FoxSkeleton(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

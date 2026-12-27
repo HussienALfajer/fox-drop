@@ -28,12 +28,9 @@ class HomeHeader extends ConsumerWidget {
   /// How high it is with the phone's text, its padding with it.
   static double heightOf(BuildContext context) {
     final short = shortPhone(context);
-    const style = FoxType.body;
-    final line = MediaQuery.textScalerOf(
-      context,
-    ).scale(style.fontSize! * style.height!);
+    final line = lineHeight(context, FoxType.body);
     return (short ? FoxSpace.sm : FoxSpace.lg) +
-        math.max(_side(context), line.ceilToDouble() + 2 * FoxSpace.sm) +
+        math.max(_side(context), line + 2 * FoxSpace.sm) +
         FoxSpace.sm;
   }
 

@@ -77,11 +77,6 @@ _Facts _factsOf(BuildContext context, WidgetRef ref, RestaurantCard card) =>
       ref.watch(serverClockProvider).now(),
     );
 
-/// How high one line of [style] is with the phone's text.
-double _line(BuildContext context, TextStyle style) => MediaQuery.textScalerOf(
-  context,
-).scale(style.fontSize! * style.height!).ceilToDouble();
-
 /// What stands for a restaurant without a picture of its own: the food of its
 /// first category on that category's ground, else the fox mark.
 class _Stand {
@@ -268,21 +263,22 @@ class RestaurantCardView extends ConsumerWidget {
   }
 
   static double _pillHeight(BuildContext context) =>
-      math.max(_pill, _line(context, FoxType.label) + FoxSpace.xs);
+      math.max(_pill, lineHeight(context, FoxType.label) + FoxSpace.xs);
 
   /// How high a row of [cards] is with the phone's text: every card of it is
   /// the same, and only a state's badge makes the last line higher.
   static double heightOf(BuildContext context, List<RestaurantCard> cards) {
     final fee =
-        FoxSpace.xs + math.max(FoxSize.iconSm, _line(context, FoxType.label));
+        FoxSpace.xs +
+        math.max(FoxSize.iconSm, lineHeight(context, FoxType.label));
     final badged = cards.any((card) => card.state.state.name != 'open');
     final last = badged ? math.max(fee, _edge + _pillHeight(context)) : fee;
     return _edge +
         _cover(context) +
         (_logo - _over) +
         _edge +
-        _line(context, FoxType.strong) +
-        _line(context, FoxType.caption) +
+        lineHeight(context, FoxType.strong) +
+        lineHeight(context, FoxType.caption) +
         last +
         FoxSpace.md;
   }

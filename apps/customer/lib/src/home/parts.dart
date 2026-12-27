@@ -12,6 +12,12 @@ import '../fox/fox_scene.dart';
 bool shortPhone(BuildContext context) =>
     MediaQuery.sizeOf(context).height < 700;
 
+/// How high one line of [style] is with the phone's text. The size alone goes
+/// through the scaler: Android makes a larger number grow less.
+double lineHeight(BuildContext context, TextStyle style) =>
+    (MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!)
+        .ceilToDouble();
+
 /// [text] read from the left in the middle of Arabic: a range of numbers, or an
 /// amount with its sign.
 String fromLeft(String text) => '\u2066$text\u2069';
@@ -305,6 +311,8 @@ class EmptyPart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;
+    // On a short phone the button stays clear of the bar.
+    final gap = shortPhone(context) ? FoxSpace.sm : FoxSpace.lg;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         FoxSpace.lg,
@@ -315,7 +323,7 @@ class EmptyPart extends StatelessWidget {
       child: Column(
         children: [
           _Picture(scene, part: true),
-          const SizedBox(height: FoxSpace.lg),
+          SizedBox(height: gap),
           Semantics(
             header: true,
             child: EvenTitle(
@@ -331,7 +339,7 @@ class EmptyPart extends StatelessWidget {
               style: FoxType.body.copyWith(color: colors.text2),
             ),
           if (action case final action?) ...[
-            const SizedBox(height: FoxSpace.lg),
+            SizedBox(height: gap),
             FoxButton(
               kind: FoxButtonKind.outline,
               wide: false,

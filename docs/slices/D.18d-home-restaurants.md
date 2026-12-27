@@ -1,6 +1,6 @@
 # D.18d The home screen's restaurants
 
-Status: Built, waits for the computer · Tier: T1 · Branch: `feat/home-restaurants`
+Status: Built, waits for the owner's look · Tier: T1 · Branch: `feat/home-restaurants`
 Spec: CU §6.2, §8.1, §8.2, §8.4, §9.6, §4.5, §4.7, §5.5, §13 «الإشعارات», Appendix B; AP §9.11.2, §9.11.3; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 7, 25 (favourites), 26 and 27 (their messages on the home)
 
 ## Goal
@@ -66,14 +66,18 @@ Checkpoints: header and scenery; messages; banners; loading and failure; categor
 
 ## Stopped at
 
-Built, reviewed, and brought up to `main`, D.18b and D.18c included (merge `705e60af`, 2026-12-28; `--changed` passed). Left: what is under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
+Built, on top of `main` (merge `705e60af`), seen on the emulator, its faults fixed, 2026-12-28. Left: the owner's look and what follows it, under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
 
 ## Evidence
 
 - `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
 - Tests first for the parts of `core_ui`; the screen's own were partly written with their code, not before as the plan asks. New: `home_notices_test.dart` (every pair of messages, the stronger first, then the weaker when it ends), `category_row_test.dart`, `all_restaurants_test.dart`, `opening_test.dart`, `home_refresh_test.dart` and `home_full_layout_test.dart` (13 states with long names at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48).
 - `reviewer` (medium, two rounds): one blocking finding (another place's restaurants stayed under the new place's name), nine to fix, seven minor; then one blocking and one minor in the first one's fix. All fixed, each with a test.
-- `critic` (two rounds) on the home drawn by the app's widgets in 20 states, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed; none in the second round. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
+- `critic` (two rounds) on the home drawn by the app's widgets in 20 states, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed; none in the second round. The pictures used another typeface: the next line is the real app.
+- **The emulator** (2026-12-28, Android 16, debug build, the local server with its answers set for each state): 20 states by day, by night and at 360×640 with 130% text, and eight movements recorded. Three faults, each fixed with a test: the categories' row pushed the page down when its read answered; the scenery and the place's pill stayed away after a short category was left; a card stayed blank for a moment after its restaurant's page went back into it. The night and most of the short phone's pictures are from the build before these fixes, which change no still picture.
+- `critic` on those renders beside the approved drawing: one blocking finding, a card 2 px too low for its text at 130% (Android's text grows on a curve, which the tests' linear scale hid), fixed with Android's own table in `home_full_layout_test.dart`; «إزالة التصفية» touched the bar on the short phone, fixed. Not changed: at 360×640 with 130% the first restaurant's name needs a scroll; the closed row and the words of a server's failure are as approved, and wait for the owner in the backlog.
+- `reviewer` (medium), third round on the merge and fourth on the emulator's fixes: no blocking finding; three stale documents, fixed.
+- Not seen: a real phone, a release build's smoothness, a guest's home, «9+» on the bell, the fox of the morning, noon and evening, and TalkBack.
 
 ## Before deploying
 
@@ -88,11 +92,8 @@ On a phone: the home by day and by night; choose a category and go back; each fi
 In this order:
 
 1. **The server of D.18a** on staging, before any app built from here.
-2. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state the plan names. Look first at these, which the cloud's typeface could not show: the first restaurant's name without scrolling; «إزالة التصفية» clear of the bottom bar; a closed restaurant's badge on a card; the section's line beside «عرض الكل»; real banner pictures.
-3. **The movements** on the same emulator: a category chosen and left, quick presses, the pull, a message that comes and goes, a restaurant opened from a card and from a row and the phone's back in the middle of it, the heart.
-4. **The `critic`** on those renders.
-5. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
-6. **New staging APKs** of the customer app.
+2. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
+3. **New staging APKs** of the customer app.
 
 ## Notes for the next session
 
