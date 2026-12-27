@@ -5,39 +5,60 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../location/delivery_point.dart';
-import 'parts.dart';
 import 'place.dart';
 import 'place_panel.dart';
 
 /// «التوصيل إلى» with the place's name, over the scenery; it opens the panel
 /// that changes the place (CU §7.2).
 class PlacePill extends StatelessWidget {
-  const PlacePill({super.key, required this.place, this.origin});
+  const PlacePill({super.key, required this.place});
 
   final PointChecked place;
-
-  /// Where the panel can be opened from without a press.
-  final GlobalKey<PlacePanelOriginState>? origin;
 
   static const _minHeight = 56.0;
   static const _most = 236.0;
 
-  /// Large text has a second line for a long name, where the phone has room.
-  static int _lines(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) > 1.1 && !shortPhone(context)
-      ? 2
-      : 1;
+  /// Large text has a wider pill and a second line for a long name.
+  static bool _large(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.1;
+  static const _largeMost = 246.0;
 
-  /// The most it takes, with the phone's text.
-  static double heightOf(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    double line(TextStyle style) =>
-        (scaler.scale(style.fontSize!) * style.height!).ceilToDouble();
+  static double _side(BuildContext context) =>
+      _large(context) ? FoxSpace.md : FoxSpace.lg;
+  static double _width(BuildContext context) =>
+      _large(context) ? _largeMost : _most;
+  static int _lines(BuildContext context) => _large(context) ? 2 : 1;
+
+  /// How high it stands with this name and the phone's text.
+  static double heightOf(BuildContext context, PointChecked place) {
+    final l10n = AppLocalizations.of(context);
+    final room =
+        _width(context) -
+        2 * (_side(context) + FoxStroke.thin) -
+        FoxSize.icon -
+        FoxSize.iconSm -
+        2 * FoxSpace.sm;
+    double text(String text, TextStyle style, int lines) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: lines,
+        ellipsis: '…',
+      )..layout(maxWidth: room);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
     return math.max(
       _minHeight,
       2 * (FoxSpace.xs + FoxStroke.thin) +
-          line(FoxType.caption) +
-          _lines(context) * line(FoxType.strong),
+          text(l10n.customerDeliverTo, FoxType.caption, 1) +
+          text(placeName(l10n, place), FoxType.strong, _lines(context)),
     );
   }
 
@@ -46,9 +67,8 @@ class PlacePill extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final name = placeName(l10n, place);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _most),
+      constraints: BoxConstraints(maxWidth: _width(context)),
       child: PlacePanelOrigin(
-        key: origin,
         builder: (context, open) => FoxPress(
           key: const Key('place-pill'),
           label: l10n.customerChangePlace(name),
@@ -70,8 +90,8 @@ class _Pill extends StatelessWidget {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return Container(
       constraints: const BoxConstraints(minHeight: PlacePill._minHeight),
-      padding: const EdgeInsets.symmetric(
-        horizontal: FoxSpace.lg,
+      padding: EdgeInsets.symmetric(
+        horizontal: PlacePill._side(context),
         vertical: FoxSpace.xs,
       ),
       decoration: BoxDecoration(

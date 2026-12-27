@@ -15,7 +15,6 @@ import 'emergency_stop.dart';
 import 'home/ask_view.dart';
 import 'home/parts.dart';
 import 'home/place.dart';
-import 'home/place_panel.dart' show PlacePanelOriginState;
 import 'home/place_pill.dart';
 import 'home/shell.dart';
 import 'location/delivery_point.dart';
@@ -35,8 +34,6 @@ class HomeScreen extends ConsumerWidget {
   static const _sky = 96.0;
   static const _shortSky = 70.0;
 
-  static final _pill = GlobalKey<PlacePanelOriginState>();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shows = ref.watch(homeShowsProvider);
@@ -53,7 +50,9 @@ class HomeScreen extends ConsumerWidget {
     final named =
         place is PointChecked && !(shows is HomeAsks && !shows.ask.hasPlace);
     final top = media.padding.top + FoxSpace.xs;
-    final pill = PlacePill.heightOf(context);
+    final pill = place is PointChecked
+        ? PlacePill.heightOf(context, place)
+        : 0.0;
     // The tabs' bar, which stands over the page.
     final under = media.padding.bottom;
     final bars = active.isNotEmpty || cart != null;
@@ -67,7 +66,6 @@ class HomeScreen extends ConsumerWidget {
       final HomeAsks asks => AskView(
         asks: asks,
         top: named ? top + pill : media.padding.top,
-        pill: _pill,
       ),
       HomeOpens() => _Open(
         sky: math.max(
@@ -121,7 +119,7 @@ class HomeScreen extends ConsumerWidget {
               PositionedDirectional(
                 top: top,
                 start: FoxSpace.lg,
-                child: PlacePill(place: place, origin: _pill),
+                child: PlacePill(place: place),
               ),
           ],
         ),

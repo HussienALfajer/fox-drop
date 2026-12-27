@@ -1,5 +1,6 @@
 import 'package:core_auth/testing.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:customer/src/home/parts.dart';
 import 'package:customer/src/home/place_panel.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,6 +200,30 @@ void main() {
       await app.done(tester);
     });
   }
+
+  testWidgets('a title on two lines breaks near its middle', (tester) async {
+    const title = 'لا توجد مطاعم توصل إلى موقعك حالياً';
+    const style = TextStyle(fontSize: 10);
+    Future<Size> show(double width) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: const EvenTitle(title, style: style),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.text(title));
+    }
+
+    final one = await show(700);
+    final two = await show(one.width - 10);
+    expect(two.height, one.height * 2);
+    expect(two.width, lessThan(one.width * 0.65));
+  });
 
   for (final brightness in Brightness.values) {
     testWidgets('with reduced motion nothing moves by ${brightness.name}', (

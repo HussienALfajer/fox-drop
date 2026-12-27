@@ -22,20 +22,12 @@ import 'place_panel.dart';
 /// «أين نوصل طلبك؟» and every answer that needs something from the customer
 /// (CU §7.1, §7.2): the fox, what it is, one main button and one beside it.
 class AskView extends ConsumerStatefulWidget {
-  const AskView({
-    super.key,
-    required this.asks,
-    required this.top,
-    required this.pill,
-  });
+  const AskView({super.key, required this.asks, required this.top});
 
   final HomeAsks asks;
 
   /// The height taken at the top, where the place stands over the scenery.
   final double top;
-
-  /// The place's name, which opens the panel where no button here does.
-  final GlobalKey<PlacePanelOriginState> pill;
 
   @override
   ConsumerState<AskView> createState() => _AskViewState();
@@ -107,9 +99,7 @@ class _AskViewState extends ConsumerState<AskView> {
     _stopWaiting();
     // Its button is there once this frame is built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      (_addresses[widget.asks.ask]!.currentState ?? widget.pill.currentState)
-          ?.open();
+      if (mounted) _addresses[widget.asks.ask]!.currentState?.open();
     });
     setState(() {});
   }
@@ -129,7 +119,7 @@ class _AskViewState extends ConsumerState<AskView> {
   Widget _hereButton(
     AppLocalizations l10n, {
     String? label,
-    FoxGlyph glyph = FoxGlyph.locate,
+    FoxGlyph? glyph = FoxGlyph.locate,
     bool main = true,
     AskWay way = AskWay.here,
     VoidCallback? onPressed,
@@ -216,6 +206,8 @@ class _AskViewState extends ConsumerState<AskView> {
           _hereButton(
             l10n,
             main: false,
+            // The sign of «استخدم موقعي الحالي» would promise the position.
+            glyph: null,
             label: l10n.customerOpenAppSettings,
             onPressed: () => _openSetting(PositionFailure.blocked),
           ),
@@ -304,7 +296,11 @@ class _AskViewState extends ConsumerState<AskView> {
       l10n,
       ref.watch(hasAddressesProvider),
     );
-    final guest = !ref.watch(signedInProvider) && ask != Ask.noAnswer;
+    // Without the server, a sign-in helps nobody.
+    final guest =
+        !ref.watch(signedInProvider) &&
+        ask != Ask.noAnswer &&
+        ask != Ask.noHome;
     return ColoredBox(
       color: colors.tintSky,
       child: LayoutBuilder(
@@ -334,7 +330,7 @@ class _AskViewState extends ConsumerState<AskView> {
                       Semantics(
                         header: true,
                         liveRegion: ask != Ask.first,
-                        child: Text(
+                        child: EvenTitle(
                           title,
                           style: FoxType.heading.copyWith(color: colors.text),
                         ),

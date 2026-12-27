@@ -57,21 +57,43 @@ Checkpoints: the bar; the tabs; the guest's tabs; the asking views; the panel; t
 
 ## Stopped at
 
-Built in the cloud on D.18b's branch, whole but for what needs the owner's computer («Left for the computer» below).
+Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18b's branch. Left: what is under «Left for the computer», and three of D.18b's drawings. The pull request stays a draft until then.
 
 ## Evidence
 
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
+- The customer app's tests: 551, of them 156 in the five new files. Tests first: the tabs' and the bar's were partly written with their code, and the place's after it, not before as the plan asks. The tests of what the review found were run against the code before the fix and failed there.
+- `reviewer` (medium, two rounds): one blocking finding (a position arriving while the panel closes took the home away with it), five to fix, four minor; then one to fix and three minor. All fixed.
+- `critic` (one round) on 63 pictures of 21 states drawn by the app's widgets, at 390×844 by day and by night and at 360×640 with 130% text, beside the approved drawing: nothing that stops a customer, five findings, all fixed and rendered again. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
+
 ## Before deploying
 
-New staging APKs of the customer app.
+The server of D.18a first (migration `0153`), as before any customer app built after it. Then new staging APKs of the customer app.
 
 ## To check on staging
 
 On a phone: the first opening with the permission given, refused, and with the location service off; a place outside the zones, the vote, then the vote in airplane mode; the four tabs as a guest; change the place from the panel; close the app and open it.
 
+## Left for the computer
+
+In this order:
+
+1. **D.18b first:** its six drawings. Here `zone-voted` (after the vote), `no-restaurants` and `no-orders` show an empty stage until then; nothing is to change in this slice's code when they come.
+2. **Put this branch on `main`** once D.18b is merged there (`git rebase --onto origin/main <D.18b's last commit>`), then `--changed`.
+3. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state named in the plan; the busy ones (locating, checking a point, sending the vote); the panel with a failed choice, with addresses that did not load and with ten of them; the bar's movement under quick presses; the panel growing out of the pill; the phone's back. Look first at «الرئيسية» inside its circle and «استخدم موقعي الحالي» on one line, both at 130%.
+4. **The `critic`** on those renders, for what the pictures could not show.
+5. **The owner on their phone,** and their word on what was not drawn (below). Then the roadmap, `gh pr ready` and auto-merge.
+
 ## Notes for the next session
 
-- After D.18b: it uses its scenes, icons and loader.
 - Outside Azaz, a phone trial needs an entry file that is not committed and overrides `positionSourceProvider` with a point in Azaz (36.59, 37.046).
-- The restaurants below the pill keep today's undesigned look until D.18d, and the order bar until D.18e.
-- Not drawn, decided here: a point chosen on the map outside every zone is shown as «النقطة المختارة», since «موقعك الحالي» is true of the phone's position only. Show it to the owner.
+- The restaurants below the pill keep today's undesigned look until D.18d, and the order's and the cart's bars until D.18e. The home shows them over the tabs' bar.
+- **Not drawn, decided here; show them to the owner:**
+  - a point chosen on the map outside every zone is «النقطة المختارة», since «موقعك الحالي» is true of the phone's position only
+  - when the phone no longer asks for the permission, the second button is «فتح إعدادات التطبيق», without an icon
+  - a customer with saved addresses and no permission has a third button, «اختر من عناوينك»
+  - a choice that fails inside the panel is told there, and the place stays
+  - «البحث» without a place asks for one, as drawn; the messages of CU §6.2 are not shown over a question
+  - a guest whose restaurants did not load is not offered the sign-in; the line there says «عنوانك محفوظ», which for a guest is a point and not an address
+- **More files than the plan** (58 hand-written): the home's logic is in `home/place.dart` and its shared parts in `home/parts.dart`; `scenery_card.dart` came out of the sign-in; `my_orders.dart` reads again behind its list; the kept home, the categories and checkout follow a place that shows before it is checked; and the tests of the screens that open from the home.
+- `core_ui` gained what the plan did not name: the outlined button and `FoxMark`, and `FoxPress` is exported.

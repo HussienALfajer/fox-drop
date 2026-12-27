@@ -56,9 +56,9 @@ class TabGuest extends StatelessWidget {
           const SizedBox(height: FoxSpace.lg),
           Semantics(
             header: true,
-            child: Text(
+            child: EvenTitle(
               title,
-              textAlign: TextAlign.center,
+              centred: true,
               style: FoxType.heading.copyWith(color: colors.text),
             ),
           ),

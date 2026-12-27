@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,6 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           title: l10n.customerWhereToDeliver,
           line: l10n.customerSearchNoPlaceLine,
           action: l10n.customerSetPlace,
+          glyph: FoxGlyph.pin,
           onAction: () => context.go('/'),
         ),
       );

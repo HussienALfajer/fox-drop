@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +20,66 @@ AppBar tabTitle(BuildContext context, String title) {
     backgroundColor: colors.canvas,
     title: Text(title),
   );
+}
+
+/// A title that needs two lines breaks near its middle: no word is left alone
+/// on the second.
+class EvenTitle extends StatelessWidget {
+  const EvenTitle(
+    this.text, {
+    super.key,
+    required this.style,
+    this.centred = false,
+  });
+
+  final String text;
+  final TextStyle style;
+  final bool centred;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Align(
+      alignment: centred ? Alignment.center : AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: _width(context, box.maxWidth)),
+        child: Text(
+          text,
+          textAlign: centred ? TextAlign.center : null,
+          style: style,
+        ),
+      ),
+    ),
+  );
+
+  /// The least width that needs no line more than [most] does.
+  double _width(BuildContext context, double most) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: most);
+    final height = painter.height;
+    var (short, enough) = (0.0, painter.width.ceilToDouble());
+    if (painter.computeLineMetrics().length > 1) {
+      while (enough - short > 1) {
+        final width = ((short + enough) / 2).ceilToDouble();
+        if (width == enough) break;
+        painter.layout(maxWidth: width);
+        // A word wider than the line is cut in it, not kept whole.
+        if (painter.height > height || painter.minIntrinsicWidth > width) {
+          short = width;
+        } else {
+          enough = width;
+        }
+      }
+    }
+    painter.dispose();
+    return math.min(enough, most);
+  }
 }
 
 /// What went wrong, on its own ground.
@@ -91,6 +153,7 @@ class EmptyView extends StatelessWidget {
     required this.title,
     required this.line,
     required this.action,
+    this.glyph,
     required this.onAction,
   });
 
@@ -98,6 +161,7 @@ class EmptyView extends StatelessWidget {
   final String title;
   final String line;
   final String action;
+  final FoxGlyph? glyph;
   final VoidCallback onAction;
 
   static const _least = 220.0;
@@ -118,9 +182,9 @@ class EmptyView extends StatelessWidget {
         const SizedBox(height: FoxSpace.lg),
         Semantics(
           header: true,
-          child: Text(
+          child: EvenTitle(
             title,
-            textAlign: TextAlign.center,
+            centred: true,
             style: FoxType.name.copyWith(color: colors.text),
           ),
         ),
@@ -134,7 +198,11 @@ class EmptyView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: _least),
             child: IntrinsicWidth(
-              child: FoxButton(label: action, onPressed: onAction),
+              child: FoxButton(
+                glyph: glyph,
+                label: action,
+                onPressed: onAction,
+              ),
             ),
           ),
         ),

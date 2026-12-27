@@ -237,6 +237,8 @@ void main() {
     await _press(tester, 'ask-here');
     expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
     expect(find.text('حي المحطة'), findsOneWidget);
+    // Without the server a sign-in helps nobody.
+    expect(find.byKey(const Key('place-sign-in')), findsNothing);
     app.server.on('/v1/customer/restaurants', [
       FakeAnswer(200, {
         'restaurants': [card(shamId, 'مطعم الشام')],
@@ -351,14 +353,13 @@ void main() {
   });
 
   // Every question that offers the sign-in leads to the addresses after it.
-  for (final (name, failure, zone, restaurants) in const [
-    ('no permission', PositionFailure.denied, 'served', 200),
-    ('a permission of the settings', PositionFailure.blocked, 'served', 200),
-    ('the service off', PositionFailure.serviceOff, 'served', 200),
-    ('no position', PositionFailure.failed, 'served', 200),
-    ('outside every zone', null, 'outside_zones', 200),
-    ('no restaurants', null, 'no_restaurants', 200),
-    ('restaurants that did not come', null, 'served', 500),
+  for (final (name, failure, zone) in const [
+    ('no permission', PositionFailure.denied, 'served'),
+    ('a permission of the settings', PositionFailure.blocked, 'served'),
+    ('the service off', PositionFailure.serviceOff, 'served'),
+    ('no position', PositionFailure.failed, 'served'),
+    ('outside every zone', null, 'outside_zones'),
+    ('no restaurants', null, 'no_restaurants'),
   ]) {
     testWidgets('$name: a guest who signs in meets their addresses', (
       tester,
@@ -369,10 +370,7 @@ void main() {
         zone: [zoneAnswer(zone)],
         before: (app) => app
           ..signInAnswers()
-          ..addresses(threeAddresses)
-          ..server.on('/v1/customer/restaurants', [
-            FakeAnswer(restaurants, const {'restaurants': <Object>[]}),
-          ]),
+          ..addresses(threeAddresses),
       );
       await _press(tester, 'ask-here');
       await _press(tester, 'place-sign-in');
@@ -382,16 +380,7 @@ void main() {
       await tester.tapAt(const Offset(400, 590));
       await tester.pumpAndSettle();
       // They reach them again from the question itself.
-      await tester.tap(
-        find
-            .byWidgetPredicate(
-              (w) =>
-                  w.key == const Key('ask-addresses') ||
-                  w.key == const Key('place-pill'),
-            )
-            .last,
-      );
-      await tester.pumpAndSettle();
+      await _press(tester, 'ask-addresses');
       expect(find.text('عناويني'), findsOneWidget);
       await app.done(tester);
     });
