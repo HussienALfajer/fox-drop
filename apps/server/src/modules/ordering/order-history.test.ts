@@ -4,7 +4,9 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiModule } from '../../api.module.js';
+import { DATABASE } from '../../database/database.module.js';
 import { createDatabase, type Database } from '../../database/database.js';
+import { statementsOf } from '../../database/statements.fixture.js';
 import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { createApiApp } from '../../http/create-api-app.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
@@ -12,6 +14,8 @@ import { CaptainsService } from '../captains/index.js';
 import { FxService } from '../fx/index.js';
 import { GeoService, type Point } from '../geo/index.js';
 import {
+  ADMIN_SESSION_COOKIE,
+  AdminSessionsService,
   CODE_SENDER,
   type DevelopmentCodeSender,
   MerchantAccountsService,
@@ -190,12 +194,13 @@ async function placedAt(
   restaurantId: string,
   itemIds: string[],
   headers: Record<string, string>,
+  quantities: number[] = [],
 ): Promise<{ id: string; customer: Record<string, string> }> {
   const prices: Record<number, string> = { 0: '12000', 1: '8000' };
   const lines = itemIds.map((itemId, index) => ({
     itemId,
     optionIds: [],
-    quantity: 1,
+    quantity: quantities[index] ?? 1,
     note: null,
     knownUnitPrice: prices[index]!,
   }));
@@ -247,6 +252,8 @@ const history = async (headers: Record<string, string>, cursor?: string) => {
       active: boolean;
       total: { amount: string; currency: string };
       redelivery: boolean;
+      lines: { name: string; quantity: number }[];
+      orderAgain: boolean;
     }[];
     next: string | null;
   };
@@ -291,6 +298,11 @@ describe('GET /v1/customer/orders (CU §12.3)', () => {
       // 12000 + 8000 + the 4000 fee.
       total: { amount: '24000', currency: 'TRY' },
       redelivery: false,
+      lines: [
+        { name: 'شاورما', quantity: 1 },
+        { name: 'فلافل', quantity: 1 },
+      ],
+      orderAgain: false,
     });
     expect(first.orders[1]).toMatchObject({ status: 'cancelled', active: false });
     expect((await detail(past[0]!, customer)).timeline.map((step) => step.step)).toEqual([
@@ -357,5 +369,211 @@ describe('GET /v1/customer/orders (CU §12.3)', () => {
     expect(Date.parse(after.timeline[0]!.at)).toBeLessThanOrEqual(
       Date.parse(after.timeline[1]!.at),
     );
+  });
+});
+
+// The customer cancels the order they placed.
+const cancel = async (order: { id: string; customer: Record<string, string> }) => {
+  const cancelled = await app.inject({
+    method: 'POST',
+    url: `/v1/customer/orders/${order.id}/cancel`,
+    headers: { ...order.customer, 'idempotency-key': randomUUID() },
+    payload: { reason: 'changed_mind', note: null },
+  });
+  expect(cancelled.statusCode).toBe(200);
+};
+
+const accept = async (orderId: string, restaurantId: string) => {
+  const accepted = await app.inject({
+    method: 'POST',
+    url: `/v1/merchant/orders/${orderId}/accept`,
+    headers: { ...(await signedIn('merchant', { restaurantId })), 'idempotency-key': randomUUID() },
+    payload: { prepMin: 20 },
+  });
+  expect(accepted.statusCode).toBe(200);
+};
+
+// An accepted order as its delivery leaves it; the delivery itself has its
+// own tests (deliver.test.ts).
+const markDelivered = async (orderId: string) => {
+  const { rowCount } = await sql.query(
+    `UPDATE ordering.orders
+        SET status = 'delivered', ready_at = now(), picked_up_at = now(), ready_by_pickup = false,
+            delivered_at = now(), outcome = 'normal'
+      WHERE id = $1`,
+    [orderId],
+  );
+  expect(rowCount).toBe(1);
+};
+
+// The one row of an order in «طلباتي», which must say what the order's own
+// answer says.
+const rowOf = async (orderId: string, headers: Record<string, string>) => {
+  const row = (await history(headers)).orders.find((order) => order.id === orderId)!;
+  expect(row.orderAgain).toBe((await detail(orderId, headers)).orderAgain);
+  return row;
+};
+
+// CU §8.1, §12.3 (slice D.18a): what «اطلب مرة أخرى» on the home needs of a
+// past order.
+describe('the lines and «اطلب مرة أخرى» of «طلباتي»', () => {
+  it('gives the lines in their order, without the ones an edit removed', async () => {
+    const { id: restaurantId, items } = await menuOf('مطعم التعديل');
+    const customer = await signedIn('customer');
+    const order = await placedAt(restaurantId, items, customer, [2, 3]);
+    expect((await rowOf(order.id, customer)).lines).toEqual([
+      { name: 'شاورما', quantity: 2 },
+      { name: 'فلافل', quantity: 3 },
+    ]);
+
+    await accept(order.id, restaurantId);
+    const { rows } = await sql.query(
+      `INSERT INTO identity.admin_accounts (name, email, status, password_hash, totp_secret_encrypted)
+       VALUES ('عمليات', 'order-history@example.test', 'active', 'not used', 'not used') RETURNING id`,
+    );
+    await sql.query(
+      "INSERT INTO identity.admin_account_roles (account_id, role_code) VALUES ($1, 'OPS')",
+      [rows[0].id],
+    );
+    const { token } = await app
+      .get(AdminSessionsService)
+      .start(db.db, rows[0].id, { ipAddress: '203.0.113.9', device: 'test' }, new Date());
+    const edited = await app.inject({
+      method: 'POST',
+      url: `/v1/admin/orders/${order.id}/edit`,
+      cookies: { [ADMIN_SESSION_COOKIE]: token },
+      headers: { 'idempotency-key': randomUUID() },
+      payload: {
+        // Only the second line stays, once less.
+        keep: [{ position: 1, quantity: 2 }],
+        add: [],
+        deliveryFee: null,
+        extraPrepMin: null,
+        version: 2,
+        reason: 'نفد الصنف',
+      },
+    });
+    expect(edited.statusCode, edited.body).toBe(200);
+    expect((await rowOf(order.id, customer)).lines).toEqual([{ name: 'فلافل', quantity: 2 }]);
+  });
+
+  it('offers a delivered or cancelled order again, never an active one or a re-delivery', async () => {
+    const { id: restaurantId, items } = await menuOf('مطعم الإعادة');
+    const customer = await signedIn('customer');
+    const delivered = await placedAt(restaurantId, [items[0]!], customer);
+    expect(await rowOf(delivered.id, customer)).toMatchObject({ orderAgain: false, active: true });
+    await accept(delivered.id, restaurantId);
+    expect((await rowOf(delivered.id, customer)).orderAgain).toBe(false);
+    await markDelivered(delivered.id);
+    expect(await rowOf(delivered.id, customer)).toMatchObject({ orderAgain: true, active: false });
+
+    const cancelled = await placedAt(restaurantId, [items[0]!], customer);
+    await cancel(cancelled);
+    expect((await rowOf(cancelled.id, customer)).orderAgain).toBe(true);
+
+    // The delivered order becomes the free re-delivery of another (AP
+    // §9.9.3), as redeliveries.ts writes one.
+    await sql.query(
+      `UPDATE ordering.orders o
+          SET redelivery_of_id = src.id, redelivery_of_placed_at = src.placed_at,
+              redelivery_of_number = src.number, redelivery_ticket_id = gen_random_uuid(),
+              redelivery_responsible = 'platform', redelivery_charge_pay = false,
+              total = 0, delivery_fee = 0, discount = 0, rounding = 0
+         FROM ordering.orders src
+        WHERE o.id = $1 AND src.id = $2`,
+      [delivered.id, cancelled.id],
+    );
+    expect(await rowOf(delivered.id, customer)).toMatchObject({
+      orderAgain: false,
+      redelivery: true,
+    });
+
+    // Only while customers see the restaurant.
+    const merchants = app.get(MerchantsService);
+    await merchants.setAccountStatus(restaurantId, 'suspended', change);
+    expect((await rowOf(cancelled.id, customer)).orderAgain).toBe(false);
+    await merchants.setAccountStatus(restaurantId, 'active', change);
+    expect((await rowOf(cancelled.id, customer)).orderAgain).toBe(true);
+  });
+
+  it('offers a rejected order again, never a failed one', async () => {
+    const { id: restaurantId, items } = await menuOf('مطعم الرفض');
+    const customer = await signedIn('customer');
+    const failed = await placedAt(restaurantId, [items[0]!], customer);
+    await accept(failed.id, restaurantId);
+    await markDelivered(failed.id);
+    await sql.query(
+      "UPDATE ordering.orders SET status = 'failed', delivered_at = NULL, outcome = 'failed_other' WHERE id = $1",
+      [failed.id],
+    );
+    expect(await rowOf(failed.id, customer)).toMatchObject({ orderAgain: false, active: false });
+
+    const rejected = await placedAt(restaurantId, [items[0]!], customer);
+    const answer = await app.inject({
+      method: 'POST',
+      url: `/v1/merchant/orders/${rejected.id}/reject`,
+      headers: {
+        ...(await signedIn('merchant', { restaurantId, device: 'كاشير 2' })),
+        'idempotency-key': randomUUID(),
+      },
+      payload: {
+        reason: 'restaurant_closed',
+        items: [],
+        pauseMin: null,
+        busyExtraMin: null,
+      },
+    });
+    expect(answer.statusCode, answer.body).toBe(200);
+    expect(await rowOf(rejected.id, customer)).toMatchObject({
+      status: 'rejected',
+      orderAgain: true,
+    });
+  });
+
+  it('offers an order of a restaurant in test mode to an admin test account only', async () => {
+    const { id: restaurantId, items } = await menuOf('مطعم تجريبي');
+    const customer = await signedIn('customer');
+    const order = await placedAt(restaurantId, [items[0]!], customer);
+    await cancel(order);
+    await sql.query("UPDATE merchants.restaurants SET account_status = 'test' WHERE id = $1", [
+      restaurantId,
+    ]);
+    expect((await rowOf(order.id, customer)).orderAgain).toBe(false);
+    const flag = (flagged: boolean) =>
+      sql.query(
+        `INSERT INTO customers.test_account_flags (customer_account_id, flagged, at, by)
+         SELECT customer_account_id, $2, now(), gen_random_uuid() FROM ordering.orders WHERE id = $1`,
+        [order.id, flagged],
+      );
+    await flag(true);
+    expect((await rowOf(order.id, customer)).orderAgain).toBe(true);
+    await flag(false);
+    expect((await rowOf(order.id, customer)).orderAgain).toBe(false);
+  });
+
+  it('sends the same statements for a full page as for one order', async () => {
+    const places = [
+      await menuOf('مطعم الصفحة ١'),
+      await menuOf('مطعم الصفحة ٢'),
+      await menuOf('مطعم الصفحة ٣'),
+    ];
+    const customer = await signedIn('customer');
+    const placeAndCancel = async (index: number) => {
+      const { id, items } = places[index % places.length]!;
+      await cancel(await placedAt(id, items, customer));
+    };
+    const { pool } = app.get<Database>(DATABASE);
+    await placeAndCancel(0);
+    await history(customer);
+    const one = await statementsOf(pool, () => history(customer));
+    expect(one.filter((text) => text.includes('"ordering"."order_lines"'))).toHaveLength(1);
+
+    for (let index = 1; index < 20; index += 1) await placeAndCancel(index);
+    const page = await history(customer);
+    expect(page.orders).toHaveLength(20);
+    expect(new Set(page.orders.map((order) => order.restaurant.id)).size).toBe(3);
+    expect(page.orders.every((order) => order.orderAgain && order.lines.length === 2)).toBe(true);
+    const full = await statementsOf(pool, () => history(customer));
+    expect(full).toHaveLength(one.length);
   });
 });

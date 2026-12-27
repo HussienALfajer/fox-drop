@@ -14,7 +14,6 @@ import 'package:core_api/src/model/admin_peak_bonus_dto_output_in_force_windows_
 import 'package:core_api/src/model/admin_order_dto_output_order_no_answer.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_timeline_inner.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_outcome_change.dart';
-import 'package:core_api/src/model/admin_order_dto_output_order_removed_lines_inner.dart';
 import 'package:core_api/src/model/admin_order_card_dto_output_order_moments.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_money.dart';
 import 'package:core_api/src/model/admin_order_card_dto_output_order_captain.dart';
@@ -24,6 +23,7 @@ import 'package:core_api/src/model/admin_order_dto_output_order_item_report.dart
 import 'package:core_api/src/model/admin_order_dto_output_order_time_change.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_acceptance.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_rejection.dart';
+import 'package:core_api/src/model/customer_order_history_dto_output_orders_inner_lines_inner.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_handover.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_redelivery.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_delivery.dart';
@@ -212,7 +212,8 @@ abstract class AdminOrderDtoOutputOrder
 
   /// Lines an edit removed.
   @BuiltValueField(wireName: r'removedLines')
-  BuiltList<AdminOrderDtoOutputOrderRemovedLinesInner> get removedLines;
+  BuiltList<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>
+  get removedLines;
 
   @BuiltValueField(wireName: r'rejection')
   AdminOrderDtoOutputOrderRejection? get rejection;
@@ -526,7 +527,7 @@ class _$AdminOrderDtoOutputOrderSerializer
     yield serializers.serialize(
       object.removedLines,
       specifiedType: const FullType(BuiltList, [
-        FullType(AdminOrderDtoOutputOrderRemovedLinesInner),
+        FullType(CustomerOrderHistoryDtoOutputOrdersInnerLinesInner),
       ]),
     );
     yield r'rejection';
@@ -1007,10 +1008,14 @@ class _$AdminOrderDtoOutputOrderSerializer
               serializers.deserialize(
                     value,
                     specifiedType: const FullType(BuiltList, [
-                      FullType(AdminOrderDtoOutputOrderRemovedLinesInner),
+                      FullType(
+                        CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+                      ),
                     ]),
                   )
-                  as BuiltList<AdminOrderDtoOutputOrderRemovedLinesInner>;
+                  as BuiltList<
+                    CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+                  >;
           result.removedLines.replace(valueDes);
           break;
         case r'rejection':

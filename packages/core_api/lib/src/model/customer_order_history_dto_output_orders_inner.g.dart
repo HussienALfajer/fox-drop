@@ -150,6 +150,10 @@ class _$CustomerOrderHistoryDtoOutputOrdersInner
   final CaptainWentOfflineDtoOutputHandIn? total;
   @override
   final bool redelivery;
+  @override
+  final BuiltList<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner> lines;
+  @override
+  final bool orderAgain;
 
   factory _$CustomerOrderHistoryDtoOutputOrdersInner([
     void Function(CustomerOrderHistoryDtoOutputOrdersInnerBuilder)? updates,
@@ -165,6 +169,8 @@ class _$CustomerOrderHistoryDtoOutputOrdersInner
     required this.active,
     this.total,
     required this.redelivery,
+    required this.lines,
+    required this.orderAgain,
   }) : super._();
   @override
   CustomerOrderHistoryDtoOutputOrdersInner rebuild(
@@ -186,7 +192,9 @@ class _$CustomerOrderHistoryDtoOutputOrdersInner
         status == other.status &&
         active == other.active &&
         total == other.total &&
-        redelivery == other.redelivery;
+        redelivery == other.redelivery &&
+        lines == other.lines &&
+        orderAgain == other.orderAgain;
   }
 
   @override
@@ -200,6 +208,8 @@ class _$CustomerOrderHistoryDtoOutputOrdersInner
     _$hash = $jc(_$hash, active.hashCode);
     _$hash = $jc(_$hash, total.hashCode);
     _$hash = $jc(_$hash, redelivery.hashCode);
+    _$hash = $jc(_$hash, lines.hashCode);
+    _$hash = $jc(_$hash, orderAgain.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -216,7 +226,9 @@ class _$CustomerOrderHistoryDtoOutputOrdersInner
           ..add('status', status)
           ..add('active', active)
           ..add('total', total)
-          ..add('redelivery', redelivery))
+          ..add('redelivery', redelivery)
+          ..add('lines', lines)
+          ..add('orderAgain', orderAgain))
         .toString();
   }
 }
@@ -269,6 +281,18 @@ class CustomerOrderHistoryDtoOutputOrdersInnerBuilder
   bool? get redelivery => _$this._redelivery;
   set redelivery(bool? redelivery) => _$this._redelivery = redelivery;
 
+  ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>? _lines;
+  ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner> get lines =>
+      _$this._lines ??=
+          ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>();
+  set lines(
+    ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>? lines,
+  ) => _$this._lines = lines;
+
+  bool? _orderAgain;
+  bool? get orderAgain => _$this._orderAgain;
+  set orderAgain(bool? orderAgain) => _$this._orderAgain = orderAgain;
+
   CustomerOrderHistoryDtoOutputOrdersInnerBuilder() {
     CustomerOrderHistoryDtoOutputOrdersInner._defaults(this);
   }
@@ -284,6 +308,8 @@ class CustomerOrderHistoryDtoOutputOrdersInnerBuilder
       _active = $v.active;
       _total = $v.total?.toBuilder();
       _redelivery = $v.redelivery;
+      _lines = $v.lines.toBuilder();
+      _orderAgain = $v.orderAgain;
       _$v = null;
     }
     return this;
@@ -342,6 +368,12 @@ class CustomerOrderHistoryDtoOutputOrdersInnerBuilder
               r'CustomerOrderHistoryDtoOutputOrdersInner',
               'redelivery',
             ),
+            lines: lines.build(),
+            orderAgain: BuiltValueNullFieldError.checkNotNull(
+              orderAgain,
+              r'CustomerOrderHistoryDtoOutputOrdersInner',
+              'orderAgain',
+            ),
           );
     } catch (_) {
       late String _$failedField;
@@ -351,6 +383,9 @@ class CustomerOrderHistoryDtoOutputOrdersInnerBuilder
 
         _$failedField = 'total';
         _total?.build();
+
+        _$failedField = 'lines';
+        lines.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
           r'CustomerOrderHistoryDtoOutputOrdersInner',

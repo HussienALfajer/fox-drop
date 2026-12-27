@@ -139,6 +139,12 @@ class CustomerCategoriesDto extends createZodDto(
             .string()
             .nullable()
             .describe('Its key in public-media, shown through /media/; null without one.'),
+          drawing: z
+            .string()
+            .nullable()
+            .describe(
+              "The app's own drawing for it, such as shawarma, shown in place of the image; null without one. Not an enum: for a code the app does not know it shows the image.",
+            ),
         }),
       )
       .describe('The active categories, in the panel’s order.'),
@@ -158,7 +164,12 @@ export class CustomerCategoriesController {
   async list() {
     const active = await this.categories.active();
     return {
-      categories: active.map(({ id, name, imageKey }) => ({ id, name, imageKey })),
+      categories: active.map(({ id, name, imageKey, drawing }) => ({
+        id,
+        name,
+        imageKey,
+        drawing,
+      })),
     };
   }
 }

@@ -1,6 +1,7 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   and,
+  asc,
   desc,
   eq,
   gt,
@@ -58,7 +59,8 @@ type OrderStatus = (typeof orderStatuses)[number];
 // CU §12.3 «طلباتي» (owner decision 2026-11-18): past orders in pages of 20.
 export const ORDER_HISTORY_PAGE = 20;
 
-// An order in «طلباتي»: the restaurant, the date, the status and the total.
+// An order in «طلباتي»: the restaurant, the date, the status, the total and
+// its lines in their order, without those an edit removed.
 export interface OrderSummary {
   id: string;
   number: bigint;
@@ -69,6 +71,7 @@ export interface OrderSummary {
   total: bigint;
   redeliveryOfId: string | null;
   active: boolean;
+  lines: { name: string; quantity: number }[];
 }
 
 // AP §4.8: a city's first order number (owner decision 2026-11-06).
@@ -909,6 +912,36 @@ export class OrdersService implements OnModuleInit {
     return row?.deliveredAt ?? null;
   }
 
+  // The lines of these orders by order, each in its position, without those
+  // an edit removed: one read for them all, by the partition key too.
+  private async linesOf(
+    page: { id: string; placedAt: Date }[],
+  ): Promise<Map<string, { orderId: string; name: string; quantity: number }[]>> {
+    if (page.length === 0) return new Map();
+    const rows = await this.database.db
+      .select({
+        orderId: orderLines.orderId,
+        name: orderLines.itemName,
+        quantity: orderLines.quantity,
+      })
+      .from(orderLines)
+      .where(
+        and(
+          inArray(
+            orderLines.orderId,
+            page.map((row) => row.id),
+          ),
+          inArray(
+            orderLines.orderPlacedAt,
+            page.map((row) => row.placedAt),
+          ),
+          isNull(orderLines.removedByEdit),
+        ),
+      )
+      .orderBy(asc(orderLines.orderId), asc(orderLines.position));
+    return Map.groupBy(rows, (row) => row.orderId);
+  }
+
   // CU §12.3 «طلباتي» (slice 2.28b): the customer's orders, the active ones
   // first, then the past ones, each newest first, in pages of
   // ORDER_HISTORY_PAGE. The first page (no cursor) holds every active order
@@ -955,10 +988,13 @@ export class OrdersService implements OnModuleInit {
       .orderBy(desc(orders.placedAt), desc(orders.id))
       .limit(ORDER_HISTORY_PAGE + 1);
     const more = past.length > ORDER_HISTORY_PAGE;
+    const page = [...active, ...past.slice(0, ORDER_HISTORY_PAGE)];
+    const lines = await this.linesOf(page);
     return {
-      orders: [...active, ...past.slice(0, ORDER_HISTORY_PAGE)].map((row) => ({
+      orders: page.map((row) => ({
         ...row,
         active: UNTIL_ENDED.includes(row.status),
+        lines: (lines.get(row.id) ?? []).map(({ name, quantity }) => ({ name, quantity })),
       })),
       more,
     };

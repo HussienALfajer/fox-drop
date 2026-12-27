@@ -14,6 +14,7 @@ part 'customer_categories_dto_output_categories_inner.g.dart';
 /// * [id]
 /// * [name]
 /// * [imageKey] - Its key in public-media, shown through /media/; null without one.
+/// * [drawing] - The app's own drawing for it, such as shawarma, shown in place of the image; null without one. Not an enum: for a code the app does not know it shows the image.
 @BuiltValue()
 abstract class CustomerCategoriesDtoOutputCategoriesInner
     implements
@@ -30,6 +31,10 @@ abstract class CustomerCategoriesDtoOutputCategoriesInner
   /// Its key in public-media, shown through /media/; null without one.
   @BuiltValueField(wireName: r'imageKey')
   String? get imageKey;
+
+  /// The app's own drawing for it, such as shawarma, shown in place of the image; null without one. Not an enum: for a code the app does not know it shows the image.
+  @BuiltValueField(wireName: r'drawing')
+  String? get drawing;
 
   CustomerCategoriesDtoOutputCategoriesInner._();
 
@@ -77,6 +82,13 @@ class _$CustomerCategoriesDtoOutputCategoriesInnerSerializer
         ? null
         : serializers.serialize(
             object.imageKey,
+            specifiedType: const FullType.nullable(String),
+          );
+    yield r'drawing';
+    yield object.drawing == null
+        ? null
+        : serializers.serialize(
+            object.drawing,
             specifiedType: const FullType.nullable(String),
           );
   }
@@ -133,6 +145,16 @@ class _$CustomerCategoriesDtoOutputCategoriesInnerSerializer
                   as String?;
           if (valueDes == null) continue;
           result.imageKey = valueDes;
+          break;
+        case r'drawing':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.drawing = valueDes;
           break;
         default:
           unhandled.add(key);

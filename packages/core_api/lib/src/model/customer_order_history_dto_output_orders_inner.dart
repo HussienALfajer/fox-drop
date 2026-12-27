@@ -6,6 +6,7 @@
 import 'package:core_api/src/model/captain_went_offline_dto_output_hand_in.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_restaurant.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:core_api/src/model/customer_order_history_dto_output_orders_inner_lines_inner.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -22,6 +23,8 @@ part 'customer_order_history_dto_output_orders_inner.g.dart';
 /// * [active] - Placed to arrived: listed first.
 /// * [total]
 /// * [redelivery] - A free re-delivery (AP §9.9.3): no «اطلب مرة أخرى».
+/// * [lines] - The order's lines in their order, without the ones an edit of FOX DROP removed.
+/// * [orderAgain] - «اطلب مرة أخرى» is offered, by the rule of the order's own answer (GET orders/{orderId}).
 @BuiltValue()
 abstract class CustomerOrderHistoryDtoOutputOrdersInner
     implements
@@ -55,6 +58,14 @@ abstract class CustomerOrderHistoryDtoOutputOrdersInner
   /// A free re-delivery (AP §9.9.3): no «اطلب مرة أخرى».
   @BuiltValueField(wireName: r'redelivery')
   bool get redelivery;
+
+  /// The order's lines in their order, without the ones an edit of FOX DROP removed.
+  @BuiltValueField(wireName: r'lines')
+  BuiltList<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner> get lines;
+
+  /// «اطلب مرة أخرى» is offered, by the rule of the order's own answer (GET orders/{orderId}).
+  @BuiltValueField(wireName: r'orderAgain')
+  bool get orderAgain;
 
   CustomerOrderHistoryDtoOutputOrdersInner._();
 
@@ -132,6 +143,18 @@ class _$CustomerOrderHistoryDtoOutputOrdersInnerSerializer
     yield r'redelivery';
     yield serializers.serialize(
       object.redelivery,
+      specifiedType: const FullType(bool),
+    );
+    yield r'lines';
+    yield serializers.serialize(
+      object.lines,
+      specifiedType: const FullType(BuiltList, [
+        FullType(CustomerOrderHistoryDtoOutputOrdersInnerLinesInner),
+      ]),
+    );
+    yield r'orderAgain';
+    yield serializers.serialize(
+      object.orderAgain,
       specifiedType: const FullType(bool),
     );
   }
@@ -239,6 +262,30 @@ class _$CustomerOrderHistoryDtoOutputOrdersInnerSerializer
                   )
                   as bool;
           result.redelivery = valueDes;
+          break;
+        case r'lines':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(BuiltList, [
+                      FullType(
+                        CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+                      ),
+                    ]),
+                  )
+                  as BuiltList<
+                    CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+                  >;
+          result.lines.replace(valueDes);
+          break;
+        case r'orderAgain':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )
+                  as bool;
+          result.orderAgain = valueDes;
           break;
         default:
           unhandled.add(key);

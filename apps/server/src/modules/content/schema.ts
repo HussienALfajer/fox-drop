@@ -133,6 +133,10 @@ export const categories = content.table(
     name: text('name').notNull(),
     // Its key in public-media (architecture §5.8); null without an image.
     imageKey: text('image_key'),
+    // Which of the customer app's own drawings it has (slice D.18a); null
+    // without one, when its image shows. The CHECK is on the shape alone: the
+    // list is in categories.service.ts, so a new drawing needs no migration.
+    drawing: text('drawing'),
     active: boolean('active').notNull().default(true),
     position: integer('position').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -142,5 +146,6 @@ export const categories = content.table(
       .on(table.name)
       .where(sql`${table.active}`),
     check('categories_name', sql`char_length(${table.name}) BETWEEN 1 AND 40`),
+    check('categories_drawing', sql`${table.drawing} ~ '^[a-z0-9-]{1,40}$'`),
   ],
 );

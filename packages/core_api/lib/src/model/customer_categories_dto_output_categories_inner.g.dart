@@ -14,6 +14,8 @@ class _$CustomerCategoriesDtoOutputCategoriesInner
   final String name;
   @override
   final String? imageKey;
+  @override
+  final String? drawing;
 
   factory _$CustomerCategoriesDtoOutputCategoriesInner([
     void Function(CustomerCategoriesDtoOutputCategoriesInnerBuilder)? updates,
@@ -24,6 +26,7 @@ class _$CustomerCategoriesDtoOutputCategoriesInner
     required this.id,
     required this.name,
     this.imageKey,
+    this.drawing,
   }) : super._();
   @override
   CustomerCategoriesDtoOutputCategoriesInner rebuild(
@@ -40,7 +43,8 @@ class _$CustomerCategoriesDtoOutputCategoriesInner
     return other is CustomerCategoriesDtoOutputCategoriesInner &&
         id == other.id &&
         name == other.name &&
-        imageKey == other.imageKey;
+        imageKey == other.imageKey &&
+        drawing == other.drawing;
   }
 
   @override
@@ -49,6 +53,7 @@ class _$CustomerCategoriesDtoOutputCategoriesInner
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, imageKey.hashCode);
+    _$hash = $jc(_$hash, drawing.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -60,7 +65,8 @@ class _$CustomerCategoriesDtoOutputCategoriesInner
           )
           ..add('id', id)
           ..add('name', name)
-          ..add('imageKey', imageKey))
+          ..add('imageKey', imageKey)
+          ..add('drawing', drawing))
         .toString();
   }
 }
@@ -85,6 +91,10 @@ class CustomerCategoriesDtoOutputCategoriesInnerBuilder
   String? get imageKey => _$this._imageKey;
   set imageKey(String? imageKey) => _$this._imageKey = imageKey;
 
+  String? _drawing;
+  String? get drawing => _$this._drawing;
+  set drawing(String? drawing) => _$this._drawing = drawing;
+
   CustomerCategoriesDtoOutputCategoriesInnerBuilder() {
     CustomerCategoriesDtoOutputCategoriesInner._defaults(this);
   }
@@ -95,6 +105,7 @@ class CustomerCategoriesDtoOutputCategoriesInnerBuilder
       _id = $v.id;
       _name = $v.name;
       _imageKey = $v.imageKey;
+      _drawing = $v.drawing;
       _$v = null;
     }
     return this;
@@ -130,6 +141,7 @@ class CustomerCategoriesDtoOutputCategoriesInnerBuilder
             'name',
           ),
           imageKey: imageKey,
+          drawing: drawing,
         );
     replace(_$result);
     return _$result;

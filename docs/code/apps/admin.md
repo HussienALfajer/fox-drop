@@ -301,6 +301,9 @@ The admin panel «لوحة الإدارة»: a static single-page app (architect
   The page «الصور» itself moved into the restaurant profile (slice 2.30d).
 - **«التصنيفات» (AP §9.13, AP §6; slice 2.27a):** `/categories` (`content.read` or `content.categories`, `canSeeCategories`; in the side menu and «المحتوى») lists the categories in their order with their image, removed ones marked «(محذوف)»;
   `content.categories` (OWN, DATA) adds one, renames it, uploads its icon or image (`useSetImage` with the target `category`, purpose `category_image`), moves it up and down (`moved`, every id sent) and removes or brings it back.
+  Its form also picks «الرسم في التطبيق» (slice D.18a): the server's eight codes with their Arabic names (`categoryDrawings`, `drawingKeys`) and «بلا رسم: تظهر الصورة المرفوعة».
+  `drawing` is sent only when it was changed, and a saved code the page does not know stays as an option of its own, «رسم لا تعرفه هذه الصفحة», so renaming never touches it.
+  An edit stays pending until the list is read again.
   It takes no key.
   A restaurant's categories are its profile's «البيانات» (slice 2.30d).
 - **«أقسام الرئيسية» (AP §9.11.3, AP §6; slice 2.27b, owner decision 2026-11-18):** `/home-sections` (`marketing.read` or `marketing.manage`, `canSeeHomeSections`; the `city` parameter as on the board; in the side menu) lists the city's sections in the customer home's order, each with its name (`kindKeys`, keyed by the API's kinds; a custom section by its title), what it shows (`explainKeys`) and «ظاهر» or «مخفي».

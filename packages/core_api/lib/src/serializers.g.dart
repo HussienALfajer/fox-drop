@@ -822,7 +822,6 @@ Serializers _$serializers =
           ..add(AdminOrderDtoOutputOrderRedelivery.serializer)
           ..add(AdminOrderDtoOutputOrderRedeliveryResponsibleEnum.serializer)
           ..add(AdminOrderDtoOutputOrderRejection.serializer)
-          ..add(AdminOrderDtoOutputOrderRemovedLinesInner.serializer)
           ..add(AdminOrderDtoOutputOrderStatusEnum.serializer)
           ..add(AdminOrderDtoOutputOrderTimeChange.serializer)
           ..add(AdminOrderDtoOutputOrderTimelineInner.serializer)
@@ -1695,6 +1694,7 @@ Serializers _$serializers =
           ..add(CustomerOrderDtoOutputOrderStatusEnum.serializer)
           ..add(CustomerOrderHistoryDtoOutput.serializer)
           ..add(CustomerOrderHistoryDtoOutputOrdersInner.serializer)
+          ..add(CustomerOrderHistoryDtoOutputOrdersInnerLinesInner.serializer)
           ..add(CustomerOrderHistoryDtoOutputOrdersInnerStatusEnum.serializer)
           ..add(CustomerOrderRouteDtoOutput.serializer)
           ..add(CustomerOrderRouteDtoOutputCaptain.serializer)
@@ -3233,9 +3233,14 @@ Serializers _$serializers =
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [
-              const FullType(AdminOrderDtoOutputOrderRemovedLinesInner),
+              const FullType(
+                CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+              ),
             ]),
-            () => ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner>(),
+            () =>
+                ListBuilder<
+                  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+                >(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [
@@ -4626,6 +4631,17 @@ Serializers _$serializers =
               const FullType(CustomerOrderHistoryDtoOutputOrdersInner),
             ]),
             () => ListBuilder<CustomerOrderHistoryDtoOutputOrdersInner>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [
+              const FullType(
+                CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+              ),
+            ]),
+            () =>
+                ListBuilder<
+                  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+                >(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [

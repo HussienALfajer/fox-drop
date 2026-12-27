@@ -13,6 +13,7 @@ part 'admin_update_category_dto.g.dart';
 /// Properties:
 /// * [name]
 /// * [active] - False removes it.
+/// * [drawing] - shawarma, burger, kebab, pizza, falafel, knafeh, chicken or juice (400 invalid_value for another), or null for none; left out, it stays as it is.
 @BuiltValue()
 abstract class AdminUpdateCategoryDto
     implements Built<AdminUpdateCategoryDto, AdminUpdateCategoryDtoBuilder> {
@@ -22,6 +23,10 @@ abstract class AdminUpdateCategoryDto
   /// False removes it.
   @BuiltValueField(wireName: r'active')
   bool get active;
+
+  /// shawarma, burger, kebab, pizza, falafel, knafeh, chicken or juice (400 invalid_value for another), or null for none; left out, it stays as it is.
+  @BuiltValueField(wireName: r'drawing')
+  String? get drawing;
 
   AdminUpdateCategoryDto._();
 
@@ -63,6 +68,13 @@ class _$AdminUpdateCategoryDtoSerializer
       object.active,
       specifiedType: const FullType(bool),
     );
+    if (object.drawing != null) {
+      yield r'drawing';
+      yield serializers.serialize(
+        object.drawing,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
   }
 
   @override
@@ -107,6 +119,16 @@ class _$AdminUpdateCategoryDtoSerializer
                   )
                   as bool;
           result.active = valueDes;
+          break;
+        case r'drawing':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.drawing = valueDes;
           break;
         default:
           unhandled.add(key);

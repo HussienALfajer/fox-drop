@@ -14,6 +14,8 @@ class _$AdminCategoryDtoOutput extends AdminCategoryDtoOutput {
   @override
   final String? imageKey;
   @override
+  final String? drawing;
+  @override
   final bool active;
 
   factory _$AdminCategoryDtoOutput([
@@ -24,6 +26,7 @@ class _$AdminCategoryDtoOutput extends AdminCategoryDtoOutput {
     required this.id,
     required this.name,
     this.imageKey,
+    this.drawing,
     required this.active,
   }) : super._();
   @override
@@ -42,6 +45,7 @@ class _$AdminCategoryDtoOutput extends AdminCategoryDtoOutput {
         id == other.id &&
         name == other.name &&
         imageKey == other.imageKey &&
+        drawing == other.drawing &&
         active == other.active;
   }
 
@@ -51,6 +55,7 @@ class _$AdminCategoryDtoOutput extends AdminCategoryDtoOutput {
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, imageKey.hashCode);
+    _$hash = $jc(_$hash, drawing.hashCode);
     _$hash = $jc(_$hash, active.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -62,6 +67,7 @@ class _$AdminCategoryDtoOutput extends AdminCategoryDtoOutput {
           ..add('id', id)
           ..add('name', name)
           ..add('imageKey', imageKey)
+          ..add('drawing', drawing)
           ..add('active', active))
         .toString();
   }
@@ -83,6 +89,10 @@ class AdminCategoryDtoOutputBuilder
   String? get imageKey => _$this._imageKey;
   set imageKey(String? imageKey) => _$this._imageKey = imageKey;
 
+  String? _drawing;
+  String? get drawing => _$this._drawing;
+  set drawing(String? drawing) => _$this._drawing = drawing;
+
   bool? _active;
   bool? get active => _$this._active;
   set active(bool? active) => _$this._active = active;
@@ -97,6 +107,7 @@ class AdminCategoryDtoOutputBuilder
       _id = $v.id;
       _name = $v.name;
       _imageKey = $v.imageKey;
+      _drawing = $v.drawing;
       _active = $v.active;
       _$v = null;
     }
@@ -131,6 +142,7 @@ class AdminCategoryDtoOutputBuilder
             'name',
           ),
           imageKey: imageKey,
+          drawing: drawing,
           active: BuiltValueNullFieldError.checkNotNull(
             active,
             r'AdminCategoryDtoOutput',

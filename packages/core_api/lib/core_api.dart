@@ -483,7 +483,6 @@ export 'package:core_api/src/model/admin_order_dto_output_order_reassign_choices
 export 'package:core_api/src/model/admin_order_dto_output_order_reassignments_inner.dart';
 export 'package:core_api/src/model/admin_order_dto_output_order_redelivery.dart';
 export 'package:core_api/src/model/admin_order_dto_output_order_rejection.dart';
-export 'package:core_api/src/model/admin_order_dto_output_order_removed_lines_inner.dart';
 export 'package:core_api/src/model/admin_order_dto_output_order_time_change.dart';
 export 'package:core_api/src/model/admin_order_dto_output_order_timeline_inner.dart';
 export 'package:core_api/src/model/admin_order_dto_output_order_timeline_inner_actor.dart';
@@ -999,6 +998,7 @@ export 'package:core_api/src/model/customer_order_dto_output_order_delivery.dart
 export 'package:core_api/src/model/customer_order_dto_output_order_redeliveries_inner.dart';
 export 'package:core_api/src/model/customer_order_history_dto_output.dart';
 export 'package:core_api/src/model/customer_order_history_dto_output_orders_inner.dart';
+export 'package:core_api/src/model/customer_order_history_dto_output_orders_inner_lines_inner.dart';
 export 'package:core_api/src/model/customer_order_route_dto_output.dart';
 export 'package:core_api/src/model/customer_order_route_dto_output_captain.dart';
 export 'package:core_api/src/model/customer_place_order_dto.dart';

@@ -115,7 +115,13 @@ describe("the panel's «التصنيفات»", () => {
     const added = await owner('POST', '/v1/admin/content/categories', { name: ' شاورما ' });
     expect(added.statusCode).toBe(201);
     const shawarma = added.json();
-    expect(shawarma).toEqual({ id: shawarma.id, name: 'شاورما', imageKey: null, active: true });
+    expect(shawarma).toEqual({
+      id: shawarma.id,
+      name: 'شاورما',
+      imageKey: null,
+      drawing: null,
+      active: true,
+    });
     const pizza = (await owner('POST', '/v1/admin/content/categories', { name: 'بيتزا' })).json();
 
     // Two active categories never share a name.
@@ -184,6 +190,108 @@ describe("the panel's «التصنيفات»", () => {
     );
     const sup = await admin(['SUP']);
     expect((await sup('GET', '/v1/admin/content/categories')).statusCode).toBe(403);
+  });
+});
+
+describe('a category’s drawing (AP §9.13, slice D.18a)', () => {
+  const add = async (call: Awaited<ReturnType<typeof admin>>, name: string) =>
+    (await call('POST', '/v1/admin/content/categories', { name })).json().id as string;
+  const drawingOf = async (id: string) =>
+    (await customer('categories'))
+      .json()
+      .categories.find((entry: { id: string }) => entry.id === id).drawing;
+
+  it('is chosen, changed and cleared, audited, and reaches the customer', async () => {
+    const data = await admin(['DATA']);
+    const id = await add(data, 'رسم يتغير');
+    const save = (fields: object) =>
+      data('PUT', `/v1/admin/content/categories/${id}`, {
+        name: 'رسم يتغير',
+        active: true,
+        ...fields,
+      });
+    // A new category has none, and the customer's list says so.
+    expect(await drawingOf(id)).toBeNull();
+
+    const chosen = await save({ drawing: 'burger' });
+    expect(chosen.statusCode).toBe(200);
+    expect(chosen.json()).toMatchObject({ id, drawing: 'burger' });
+    expect(await drawingOf(id)).toBe('burger');
+    const list = (await data('GET', '/v1/admin/content/categories')).json().categories;
+    expect(list.find((entry: { id: string }) => entry.id === id)).toMatchObject({
+      drawing: 'burger',
+    });
+
+    expect((await save({ drawing: 'pizza' })).json().drawing).toBe('pizza');
+    expect((await save({ drawing: null })).json().drawing).toBeNull();
+    expect(await drawingOf(id)).toBeNull();
+
+    const { rows } = await sql.query(
+      "SELECT changes -> 'drawing' AS drawing FROM audit.events WHERE target_id = $1 AND action = 'content.category.update' ORDER BY occurred_at",
+      [`category:${id}`],
+    );
+    expect(rows.map((row) => row.drawing)).toEqual([
+      { before: null, after: 'burger' },
+      { before: 'burger', after: 'pizza' },
+      { before: 'pizza', after: null },
+    ]);
+  });
+
+  it('stays as it is when an edit does not name it', async () => {
+    const owner = await admin(['OWN']);
+    const id = await add(owner, 'رسم يبقى');
+    const save = (body: object) => owner('PUT', `/v1/admin/content/categories/${id}`, body);
+    await save({ name: 'رسم يبقى', active: true, drawing: 'juice' });
+    // A panel page opened before the deploy renames, removes and brings back.
+    const renamed = await save({ name: 'رسم باقٍ', active: true });
+    expect(renamed.json()).toMatchObject({ name: 'رسم باقٍ', drawing: 'juice' });
+    expect((await save({ name: 'رسم باقٍ', active: false })).json().drawing).toBe('juice');
+    expect((await save({ name: 'رسم باقٍ', active: true })).json().drawing).toBe('juice');
+    expect(await drawingOf(id)).toBe('juice');
+  });
+
+  it('refuses a code outside the list and changes nothing', async () => {
+    const owner = await admin(['OWN']);
+    const id = await add(owner, 'رسم مرفوض');
+    await owner('PUT', `/v1/admin/content/categories/${id}`, {
+      name: 'رسم مرفوض',
+      active: true,
+      drawing: 'falafel',
+    });
+    for (const drawing of ['sushi', 'Falafel', '', 'x'.repeat(200), 'constructor']) {
+      const refused = await owner('PUT', `/v1/admin/content/categories/${id}`, {
+        name: 'اسم آخر',
+        active: true,
+        drawing,
+      });
+      expect(refused.statusCode, drawing).toBe(400);
+      expect(refused.json().error, drawing).toBe('invalid_value');
+    }
+    const list = (await owner('GET', '/v1/admin/content/categories')).json().categories;
+    expect(list.find((entry: { id: string }) => entry.id === id)).toMatchObject({
+      name: 'رسم مرفوض',
+      drawing: 'falafel',
+    });
+    const { rows } = await sql.query(
+      "SELECT count(*)::int AS edits FROM audit.events WHERE target_id = $1 AND action = 'content.category.update'",
+      [`category:${id}`],
+    );
+    expect(rows[0].edits).toBe(1);
+  });
+
+  it('is refused to a role that does not edit the categories', async () => {
+    const owner = await admin(['OWN']);
+    const id = await add(owner, 'رسم محمي');
+    for (const role of ['OPS', 'SUP', 'FIN']) {
+      const call = await admin([role]);
+      const refused = await call('PUT', `/v1/admin/content/categories/${id}`, {
+        name: 'رسم محمي',
+        active: true,
+        drawing: 'burger',
+      });
+      expect(refused.statusCode, role).toBe(403);
+    }
+    expect(await drawingOf(id)).toBeNull();
   });
 });
 
@@ -285,5 +393,76 @@ describe('migration 0107 (owner decision 2026-11-18)', () => {
     );
     const names = Object.fromEntries(rows.map((row) => [row.id, row.name]));
     expect(names).toEqual({ [first]: 'كباب', [second]: 'كباب', [blank]: null });
+  });
+});
+
+describe('migration 0153 (slice D.18a, owner decision 2026-12-27)', () => {
+  // Its data statement, run again on prepared rows: every other category is
+  // removed first, since two active ones never share a name.
+  it('fills the drawing of the eight known names', async () => {
+    const statements = readFileSync(
+      new URL('../../../migrations/0153_content_category_drawing.sql', import.meta.url),
+      'utf8',
+    )
+      .split('--> statement-breakpoint')
+      .filter((statement) => /^\s*(--.*\n)*\s*UPDATE/.test(statement));
+    expect(statements).toHaveLength(1);
+    const drawings = {
+      شاورما: 'shawarma',
+      برغر: 'burger',
+      مشاوي: 'kebab',
+      بيتزا: 'pizza',
+      فلافل: 'falafel',
+      حلويات: 'knafeh',
+      دجاج: 'chicken',
+      عصائر: 'juice',
+    };
+    const migrator = new pg.Pool({ connectionString: database.migratorUrl });
+    try {
+      await migrator.query('UPDATE content.categories SET active = false, drawing = NULL');
+      const add = async (name: string, active = true) =>
+        (
+          await migrator.query(
+            'INSERT INTO content.categories (name, active, position) VALUES ($1, $2, 9000) RETURNING id',
+            [name, active],
+          )
+        ).rows[0].id as string;
+      const expected: Record<string, string | null> = {};
+      for (const [name, drawing] of Object.entries(drawings)) expected[await add(name)] = drawing;
+      // Another name, a name that only holds a known one, and a removed one.
+      expected[await add('مأكولات بحرية')] = null;
+      expected[await add('شاورما عربي')] = null;
+      expected[await add('شاورما', false)] = null;
+
+      await migrator.query(statements[0]!);
+
+      const { rows } = await migrator.query(
+        'SELECT id, drawing FROM content.categories WHERE id = ANY($1)',
+        [Object.keys(expected)],
+      );
+      expect(Object.fromEntries(rows.map((row) => [row.id, row.drawing]))).toEqual(expected);
+      const others = await migrator.query(
+        'SELECT count(*)::int AS drawn FROM content.categories WHERE drawing IS NOT NULL AND NOT id = ANY($1)',
+        [Object.keys(expected)],
+      );
+      expect(others.rows[0].drawn).toBe(0);
+    } finally {
+      await migrator.end();
+    }
+  });
+
+  it('keeps the shape of a drawing, not the list', async () => {
+    const set = (drawing: string) =>
+      sql.query(
+        "UPDATE content.categories SET drawing = $1 WHERE id = (SELECT id FROM content.categories WHERE name = 'مأكولات بحرية')",
+        [drawing],
+      );
+    for (const drawing of ['Fish', 'fish soup', '', 'سمك', 'f'.repeat(41)]) {
+      await expect(set(drawing), drawing).rejects.toMatchObject({
+        constraint: 'categories_drawing',
+      });
+    }
+    // A drawing a later version adds needs no migration.
+    expect((await set('fish-2')).rowCount).toBe(1);
   });
 });

@@ -22,6 +22,10 @@ Map<String, Object?> _summary(
   'active': active,
   'total': try_(14000),
   'redelivery': redelivery,
+  'lines': [
+    {'name': 'شاورما', 'quantity': 2},
+  ],
+  'orderAgain': !active && !redelivery,
 };
 
 // CU §12.3 (slice 2.28b): «طلباتي», active first, then past, in pages.
