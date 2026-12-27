@@ -10467,6 +10467,8 @@ export interface components {
                 name: string;
                 /** @description Its key in public-media, shown through /media/; null without one. */
                 imageKey: string | null;
+                /** @description The app's own drawing for it, such as shawarma, shown in place of the image; null without one. Not an enum: for a code the app does not know it shows the image. */
+                drawing: string | null;
             }[];
         };
         AdminCategoriesDto_Output: {
@@ -10477,6 +10479,8 @@ export interface components {
                 name: string;
                 /** @description Its key in public-media, shown through /media/ (architecture §5.8); null without one. */
                 imageKey: string | null;
+                /** @description The customer app's drawing for it, such as shawarma; null without one, when its image shows. Not an enum: a later server may answer a code this client does not know. */
+                drawing: string | null;
                 /** @description False once removed: off the cards and the list, kept on its restaurants. */
                 active: boolean;
             }[];
@@ -10490,6 +10494,8 @@ export interface components {
             name: string;
             /** @description Its key in public-media, shown through /media/ (architecture §5.8); null without one. */
             imageKey: string | null;
+            /** @description The customer app's drawing for it, such as shawarma; null without one, when its image shows. Not an enum: a later server may answer a code this client does not know. */
+            drawing: string | null;
             /** @description False once removed: off the cards and the list, kept on its restaurants. */
             active: boolean;
         };
@@ -10501,6 +10507,8 @@ export interface components {
             name: string;
             /** @description False removes it. */
             active: boolean;
+            /** @description shawarma, burger, kebab, pizza, falafel, knafeh, chicken or juice (400 invalid_value for another), or null for none; left out, it stays as it is. */
+            drawing?: string | null;
         };
         AdminCategoryImageDto: {
             /**
@@ -14274,6 +14282,13 @@ export interface components {
                 };
                 /** @description A free re-delivery (AP §9.9.3): no «اطلب مرة أخرى». */
                 redelivery: boolean;
+                /** @description The order's lines in their order, without the ones an edit of FOX DROP removed. */
+                lines: {
+                    name: string;
+                    quantity: number;
+                }[];
+                /** @description «اطلب مرة أخرى» is offered, by the rule of the order's own answer (GET orders/{orderId}). */
+                orderAgain: boolean;
             }[];
             /** @description The cursor of the next page of 20 past orders; null at the end. */
             next: string | null;

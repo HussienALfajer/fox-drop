@@ -483,7 +483,8 @@ class _$AdminOrderDtoOutputOrder extends AdminOrderDtoOutputOrder {
   @override
   final BuiltList<AdminOrderDtoOutputOrderEditsInner> edits;
   @override
-  final BuiltList<AdminOrderDtoOutputOrderRemovedLinesInner> removedLines;
+  final BuiltList<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>
+  removedLines;
   @override
   final AdminOrderDtoOutputOrderRejection? rejection;
   @override
@@ -927,12 +928,14 @@ class AdminOrderDtoOutputOrderBuilder
   set edits(ListBuilder<AdminOrderDtoOutputOrderEditsInner>? edits) =>
       _$this._edits = edits;
 
-  ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner>? _removedLines;
-  ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner> get removedLines =>
-      _$this._removedLines ??=
-          ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner>();
+  ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>?
+  _removedLines;
+  ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>
+  get removedLines => _$this._removedLines ??=
+      ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>();
   set removedLines(
-    ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner>? removedLines,
+    ListBuilder<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>?
+    removedLines,
   ) => _$this._removedLines = removedLines;
 
   AdminOrderDtoOutputOrderRejectionBuilder? _rejection;

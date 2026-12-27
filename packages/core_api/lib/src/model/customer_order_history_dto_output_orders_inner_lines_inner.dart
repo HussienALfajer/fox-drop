@@ -6,19 +6,19 @@
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'admin_order_dto_output_order_removed_lines_inner.g.dart';
+part 'customer_order_history_dto_output_orders_inner_lines_inner.g.dart';
 
-/// AdminOrderDtoOutputOrderRemovedLinesInner
+/// CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
 ///
 /// Properties:
 /// * [name]
 /// * [quantity]
 @BuiltValue()
-abstract class AdminOrderDtoOutputOrderRemovedLinesInner
+abstract class CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
     implements
         Built<
-          AdminOrderDtoOutputOrderRemovedLinesInner,
-          AdminOrderDtoOutputOrderRemovedLinesInnerBuilder
+          CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+          CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerBuilder
         > {
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -26,35 +26,40 @@ abstract class AdminOrderDtoOutputOrderRemovedLinesInner
   @BuiltValueField(wireName: r'quantity')
   int get quantity;
 
-  AdminOrderDtoOutputOrderRemovedLinesInner._();
+  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner._();
 
-  factory AdminOrderDtoOutputOrderRemovedLinesInner([
-    void updates(AdminOrderDtoOutputOrderRemovedLinesInnerBuilder b),
-  ]) = _$AdminOrderDtoOutputOrderRemovedLinesInner;
+  factory CustomerOrderHistoryDtoOutputOrdersInnerLinesInner([
+    void updates(CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerBuilder b),
+  ]) = _$CustomerOrderHistoryDtoOutputOrdersInnerLinesInner;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AdminOrderDtoOutputOrderRemovedLinesInnerBuilder b) =>
-      b;
+  static void _defaults(
+    CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerBuilder b,
+  ) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<AdminOrderDtoOutputOrderRemovedLinesInner> get serializer =>
-      _$AdminOrderDtoOutputOrderRemovedLinesInnerSerializer();
+  static Serializer<CustomerOrderHistoryDtoOutputOrdersInnerLinesInner>
+  get serializer =>
+      _$CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerSerializer();
 }
 
-class _$AdminOrderDtoOutputOrderRemovedLinesInnerSerializer
-    implements PrimitiveSerializer<AdminOrderDtoOutputOrderRemovedLinesInner> {
+class _$CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerSerializer
+    implements
+        PrimitiveSerializer<
+          CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+        > {
   @override
   final Iterable<Type> types = const [
-    AdminOrderDtoOutputOrderRemovedLinesInner,
-    _$AdminOrderDtoOutputOrderRemovedLinesInner,
+    CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
+    _$CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
   ];
 
   @override
-  final String wireName = r'AdminOrderDtoOutputOrderRemovedLinesInner';
+  final String wireName = r'CustomerOrderHistoryDtoOutputOrdersInnerLinesInner';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    AdminOrderDtoOutputOrderRemovedLinesInner object, {
+    CustomerOrderHistoryDtoOutputOrdersInnerLinesInner object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     yield r'name';
@@ -72,7 +77,7 @@ class _$AdminOrderDtoOutputOrderRemovedLinesInnerSerializer
   @override
   Object serialize(
     Serializers serializers,
-    AdminOrderDtoOutputOrderRemovedLinesInner object, {
+    CustomerOrderHistoryDtoOutputOrdersInnerLinesInner object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(
@@ -87,7 +92,7 @@ class _$AdminOrderDtoOutputOrderRemovedLinesInnerSerializer
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required AdminOrderDtoOutputOrderRemovedLinesInnerBuilder result,
+    required CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
@@ -118,12 +123,12 @@ class _$AdminOrderDtoOutputOrderRemovedLinesInnerSerializer
   }
 
   @override
-  AdminOrderDtoOutputOrderRemovedLinesInner deserialize(
+  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = AdminOrderDtoOutputOrderRemovedLinesInnerBuilder();
+    final result = CustomerOrderHistoryDtoOutputOrdersInnerLinesInnerBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

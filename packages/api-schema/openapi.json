@@ -32949,12 +32949,20 @@
                     "string",
                     "null"
                   ]
+                },
+                "drawing": {
+                  "description": "The app's own drawing for it, such as shawarma, shown in place of the image; null without one. Not an enum: for a code the app does not know it shows the image.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "id",
                 "name",
-                "imageKey"
+                "imageKey",
+                "drawing"
               ],
               "additionalProperties": false
             },
@@ -32989,6 +32997,13 @@
                     "null"
                   ]
                 },
+                "drawing": {
+                  "description": "The customer app's drawing for it, such as shawarma; null without one, when its image shows. Not an enum: a later server may answer a code this client does not know.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "active": {
                   "type": "boolean",
                   "description": "False once removed: off the cards and the list, kept on its restaurants."
@@ -32998,6 +33013,7 @@
                 "id",
                 "name",
                 "imageKey",
+                "drawing",
                 "active"
               ],
               "additionalProperties": false
@@ -33041,6 +33057,13 @@
               "null"
             ]
           },
+          "drawing": {
+            "description": "The customer app's drawing for it, such as shawarma; null without one, when its image shows. Not an enum: a later server may answer a code this client does not know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "active": {
             "type": "boolean",
             "description": "False once removed: off the cards and the list, kept on its restaurants."
@@ -33050,6 +33073,7 @@
           "id",
           "name",
           "imageKey",
+          "drawing",
           "active"
         ],
         "additionalProperties": false
@@ -33083,6 +33107,13 @@
           "active": {
             "type": "boolean",
             "description": "False removes it."
+          },
+          "drawing": {
+            "description": "shawarma, burger, kebab, pizza, falafel, knafeh, chicken or juice (400 invalid_value for another), or null for none; left out, it stays as it is.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -49533,6 +49564,32 @@
                 "redelivery": {
                   "type": "boolean",
                   "description": "A free re-delivery (AP §9.9.3): no «اطلب مرة أخرى»."
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "quantity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The order's lines in their order, without the ones an edit of FOX DROP removed."
+                },
+                "orderAgain": {
+                  "type": "boolean",
+                  "description": "«اطلب مرة أخرى» is offered, by the rule of the order's own answer (GET orders/{orderId})."
                 }
               },
               "required": [
@@ -49543,7 +49600,9 @@
                 "status",
                 "active",
                 "total",
-                "redelivery"
+                "redelivery",
+                "lines",
+                "orderAgain"
               ],
               "additionalProperties": false
             },

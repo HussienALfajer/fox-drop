@@ -482,7 +482,6 @@ import 'package:core_api/src/model/admin_order_dto_output_order_reassign_choices
 import 'package:core_api/src/model/admin_order_dto_output_order_reassignments_inner.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_redelivery.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_rejection.dart';
-import 'package:core_api/src/model/admin_order_dto_output_order_removed_lines_inner.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_time_change.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_timeline_inner.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_timeline_inner_actor.dart';
@@ -998,6 +997,7 @@ import 'package:core_api/src/model/customer_order_dto_output_order_delivery.dart
 import 'package:core_api/src/model/customer_order_dto_output_order_redeliveries_inner.dart';
 import 'package:core_api/src/model/customer_order_history_dto_output.dart';
 import 'package:core_api/src/model/customer_order_history_dto_output_orders_inner.dart';
+import 'package:core_api/src/model/customer_order_history_dto_output_orders_inner_lines_inner.dart';
 import 'package:core_api/src/model/customer_order_route_dto_output.dart';
 import 'package:core_api/src/model/customer_order_route_dto_output_captain.dart';
 import 'package:core_api/src/model/customer_place_order_dto.dart';
@@ -1738,7 +1738,6 @@ part 'serializers.g.dart';
   AdminOrderDtoOutputOrderReassignmentsInner,
   AdminOrderDtoOutputOrderRedelivery,
   AdminOrderDtoOutputOrderRejection,
-  AdminOrderDtoOutputOrderRemovedLinesInner,
   AdminOrderDtoOutputOrderTimeChange,
   AdminOrderDtoOutputOrderTimelineInner,
   AdminOrderDtoOutputOrderTimelineInnerActor,
@@ -2254,6 +2253,7 @@ part 'serializers.g.dart';
   CustomerOrderDtoOutputOrderRedeliveriesInner,
   CustomerOrderHistoryDtoOutput,
   CustomerOrderHistoryDtoOutputOrdersInner,
+  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner,
   CustomerOrderRouteDtoOutput,
   CustomerOrderRouteDtoOutputCaptain,
   CustomerPlaceOrderDto,
@@ -3327,6 +3327,15 @@ Serializers serializers =
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [
+              FullType(CustomerOrderHistoryDtoOutputOrdersInnerLinesInner),
+            ]),
+            () =>
+                ListBuilder<
+                  CustomerOrderHistoryDtoOutputOrdersInnerLinesInner
+                >(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [
               FullType(AdminBannersDtoOutputBannersInner),
             ]),
             () => ListBuilder<AdminBannersDtoOutputBannersInner>(),
@@ -3400,12 +3409,6 @@ Serializers serializers =
               FullType(AdminOrderDtoOutputOrderEditsInner),
             ]),
             () => ListBuilder<AdminOrderDtoOutputOrderEditsInner>(),
-          )
-          ..addBuilderFactory(
-            const FullType(BuiltList, [
-              FullType(AdminOrderDtoOutputOrderRemovedLinesInner),
-            ]),
-            () => ListBuilder<AdminOrderDtoOutputOrderRemovedLinesInner>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [

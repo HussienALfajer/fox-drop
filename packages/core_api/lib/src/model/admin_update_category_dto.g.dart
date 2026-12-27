@@ -11,13 +11,18 @@ class _$AdminUpdateCategoryDto extends AdminUpdateCategoryDto {
   final String name;
   @override
   final bool active;
+  @override
+  final String? drawing;
 
   factory _$AdminUpdateCategoryDto([
     void Function(AdminUpdateCategoryDtoBuilder)? updates,
   ]) => (AdminUpdateCategoryDtoBuilder()..update(updates))._build();
 
-  _$AdminUpdateCategoryDto._({required this.name, required this.active})
-    : super._();
+  _$AdminUpdateCategoryDto._({
+    required this.name,
+    required this.active,
+    this.drawing,
+  }) : super._();
   @override
   AdminUpdateCategoryDto rebuild(
     void Function(AdminUpdateCategoryDtoBuilder) updates,
@@ -32,7 +37,8 @@ class _$AdminUpdateCategoryDto extends AdminUpdateCategoryDto {
     if (identical(other, this)) return true;
     return other is AdminUpdateCategoryDto &&
         name == other.name &&
-        active == other.active;
+        active == other.active &&
+        drawing == other.drawing;
   }
 
   @override
@@ -40,6 +46,7 @@ class _$AdminUpdateCategoryDto extends AdminUpdateCategoryDto {
     var _$hash = 0;
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, active.hashCode);
+    _$hash = $jc(_$hash, drawing.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -48,7 +55,8 @@ class _$AdminUpdateCategoryDto extends AdminUpdateCategoryDto {
   String toString() {
     return (newBuiltValueToStringHelper(r'AdminUpdateCategoryDto')
           ..add('name', name)
-          ..add('active', active))
+          ..add('active', active)
+          ..add('drawing', drawing))
         .toString();
   }
 }
@@ -65,6 +73,10 @@ class AdminUpdateCategoryDtoBuilder
   bool? get active => _$this._active;
   set active(bool? active) => _$this._active = active;
 
+  String? _drawing;
+  String? get drawing => _$this._drawing;
+  set drawing(String? drawing) => _$this._drawing = drawing;
+
   AdminUpdateCategoryDtoBuilder() {
     AdminUpdateCategoryDto._defaults(this);
   }
@@ -74,6 +86,7 @@ class AdminUpdateCategoryDtoBuilder
     if ($v != null) {
       _name = $v.name;
       _active = $v.active;
+      _drawing = $v.drawing;
       _$v = null;
     }
     return this;
@@ -106,6 +119,7 @@ class AdminUpdateCategoryDtoBuilder
             r'AdminUpdateCategoryDto',
             'active',
           ),
+          drawing: drawing,
         );
     replace(_$result);
     return _$result;
