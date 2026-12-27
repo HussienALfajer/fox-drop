@@ -1,6 +1,6 @@
 # D.18b The drawings of the home screen, and how they move
 
-Status: In progress · Tier: T2 · Branch: `feat/home-drawings`
+Status: Done · Tier: T2 · Branch: `feat/home-drawings`
 Spec: [brand](../brand/README.md) «Every empty screen has the fox», «How the fox moves» with its exception for the running order, «The loading indicator», «The food categories»; [icons](../brand/icons.md); [design method](../process/design-method.md) §4, §5 · Definition of done: design method §5 for each part
 
 ## Goal
@@ -43,7 +43,7 @@ Checkpoints: the vectors (**the owner looks at the six beside their pictures**);
 
 ## Stopped at
 
-Everything is built (2026-12-27): the cloud's part, then on the owner's computer the six vectors, the ready stage and the workshop run in a browser. Left: the owner looks at the six drawings and at the workshop. The pull request stays a draft until then.
+Done (2026-12-27): the owner approved the six drawings and the workshop.
 
 ## Evidence
 
@@ -79,6 +79,5 @@ The workshop, on the owner's machine: the six new drawings, each stage of the or
 
 ## Notes for the next session
 
-- The owner's words on the six drawings and the workshop come first: `flutter run -d chrome` from `packages/core_ui/widgetbook`, the pages `fox/scenes`, `fox/order`, `fox/order-try`, `food/categories` and `buttons/loader`, by day and by night. Fix what they find, run `--changed`, and finish the pull request.
 - Figma's Vectorize in the browser: one picture at a time. Three at once hung for five minutes; alone each takes about ten seconds.
 - The size of the drawings in the app, compiled and compressed: 572 KB before the slice, 1,188 KB now.
