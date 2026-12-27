@@ -12,16 +12,28 @@ class SteadySliver extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => _Steady(
-    child: AnimatedSize(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : FoxMotion.swap,
+  Widget build(BuildContext context) => _Steady(child: SoftSize(child: child));
+}
+
+/// Takes the height of [child] softly, and none without one. With reduced
+/// motion at once.
+class SoftSize extends StatelessWidget {
+  const SoftSize({super.key, required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = this.child ?? const SizedBox(width: double.infinity);
+    // No AnimatedSize then: one of no duration changes in its own layout.
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedSize(
+      duration: FoxMotion.swap,
       curve: FoxMotion.out,
       alignment: Alignment.topCenter,
-      child: child ?? const SizedBox(width: double.infinity),
-    ),
-  );
+      child: child,
+    );
+  }
 }
 
 class _Steady extends SliverToBoxAdapter {
