@@ -1,6 +1,6 @@
 # D.18e The running order, the cart and «اطلب مرة أخرى» on the home
 
-Status: Planned · Tier: T1 · Branch: `feat/home-orders`
+Status: Built, waits for the computer · Tier: T1 · Branch: `feat/home-orders`
 Spec: CU §6.1, §8.1, §8.4, §10.1, §11.1, §11.2, §12.3, §4.3, Appendix B; U18; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves) «The one exception, the running order» · Definition of done: CU §19 items 16 (on the home), 25 (reorder) and 27 (an active order is never hidden)
 
 ## Goal
@@ -43,9 +43,14 @@ Checkpoints: the live orders; the card; the bar and the cart; «اطلب مرة 
 
 ## Stopped at
 
-Not started.
+Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18d's branch, and the spec, the checklist and `docs/code` say what is built. Left: what is under «Left for the computer». The pull request stays a draft until then.
 
 ## Evidence
+
+- Every test of the customer app passes (789). New: `order_card_test.dart`, `dock_test.dart` and `again_rail_test.dart` hold the plan's list; `home_full_layout_test.dart` has eight more states with long names and amounts at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48. They were written after their code, not before as the plan asks; four of the review's fixes were taken out again to see their tests fail.
+- `node scripts/verify.mjs --changed`: see the pull request. Its web step needs Chromium, which the cloud machine does not have: CI runs it.
+- `reviewer` (medium, two rounds): one blocking finding (an order placed after the app began under another screen, as a notification opens it, was missing from the home), one to fix and four minor; the second round found one more to fix, with reduced motion. All fixed, each with a test.
+- `critic` (two rounds) on 23 states drawn by the app's widgets, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
 
 ## Before deploying
 
@@ -55,8 +60,41 @@ The server of D.18a first. New staging APKs of the customer app.
 
 On a phone, with the restaurant and captain apps or the panel moving the order: place one and watch the card through every stage from the home; scroll until the bar replaces it; order again from the home with another restaurant's cart full.
 
+## Left for the computer
+
+In this order:
+
+1. **D.18b, D.18c and D.18d,** as their slice files say. The stage «طلبك جاهز» shows no fox on the card and in the bar until D.18b's last drawings come; nothing is to change in this slice's code then.
+2. **The server of D.18a** on staging, before any app built from here: the past orders of the home come from it.
+3. **Put this branch on `main`** once D.18d is merged there (`git rebase --onto origin/main <D.18d's last commit>`), then `--changed`.
+4. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: `cart`, `order`, `both`, `many`, `catOrder`, `user`. Look first at these, which the cloud's typeface could not show: the bar beside the cart, where the head and the restaurant's name need the brand's narrower letters; five-digit amounts; «أعد الطلب» on its card.
+5. **The movements** on the same emulator: the card giving way to the bar and back; the cart narrowing beside it; the rolling numbers; the road; an order that comes and one that ends while the page is scrolled, also during a fling; the order and the cart growing out of what was pressed and the phone's back in the middle of it; the banners moving.
+6. **The `critic`** on those renders.
+7. **The owner on their phone** («To check on staging»), and their word on what was not drawn and where the drawing gives way (below). Then the roadmap, `gh pr ready` and auto-merge.
+8. **New staging APKs** of the customer app.
+
 ## Notes for the next session
 
-- After D.18d, the last of the home. When it is merged and the owner has accepted the home on a phone, ask about deleting `.claude/state/home/`.
+- **Where the approved drawing gives way to the spec; show these to the owner:**
+
+  | In the drawing                                                  | Built                                                                                             |
+  | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+  | The steps fill 1, 2, 3, 4, 5 from «بانتظار التأكيد» to the door | CU §11.1: 1, 2, 2, 3 and 4 of 5; the fifth is the delivery itself, when the order leaves the home |
+  | «وقت الوصول» / «بعد التأكيد» before acceptance                  | «يصل خلال» with the range of CU §8.4, as this slice's plan says                                   |
+  | Several orders: the bar grows into a panel                      | The app's sheet with the same rows                                                                |
+  | A failure of «أعد الطلب» floats over the bar for 4 seconds      | It stands under the past orders, as this slice's plan says, and the page moves it over the cart   |
+  | Several orders beside the cart: «طلباتك الجارية» alone          | «طلباتك الجارية: 2»: CU §6.1 wants their number                                                   |
+
+- **Not drawn, decided here; show them to the owner:**
+  - at the door with nothing to pay: «لن تدفع شيئاً»; a free re-delivery says so in the restaurant's line
+  - a cart from the same restaurant is asked about too, with «هل تفرغها وتضع طلبك السابق مكانها؟»
+  - while the home asks for a place, and in a chosen category once the card is scrolled away, the order is the bar
+  - the banners go back up when the last order ends; without a restaurant section they do not move
+  - the past orders stand under the banners that open the page
+  - days are the city's: «اليوم», «أمس», «منذ 5 أيام», then the date after 30
+  - with large text the amount stands under its words
+- **More files than the plan:** `home/steady.dart` (what comes and goes without moving the page), `fox/in_sight.dart` (from the fox's file), `parts.dart`, `cart.dart`, `refresh.dart`, `router.dart` and `restaurant_card.dart`; in `core_ui` the button that is low inside a card, and a sheet now covers the tabs' bar; `FakeServer` answers one method of a path.
+
+- The last of the home. When it is merged and the owner has accepted the home on a phone, ask about deleting `.claude/state/home/`.
 - The captain and restaurant apps have no sign-in screen yet, so on staging the panel moves the order.
 - The backlog's account channel would replace following each order apart; it is not needed for one or two orders.
