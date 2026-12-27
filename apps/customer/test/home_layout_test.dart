@@ -42,6 +42,16 @@ final _states = [
   _state('the location service off', failure: PositionFailure.serviceOff),
   _state('no position', failure: PositionFailure.failed),
   _state('no answer', zone: 'none'),
+  _state(
+    'no permission, with addresses',
+    signedIn: true,
+    failure: PositionFailure.denied,
+  ),
+  _state(
+    'a permission of the settings, with addresses',
+    signedIn: true,
+    failure: PositionFailure.blocked,
+  ),
   _state('outside every zone', zone: 'outside_zones'),
   _state(
     'a vote that failed',

@@ -5,6 +5,7 @@ import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/account/addresses.dart';
 import 'package:customer/src/auth.dart';
+import 'package:customer/src/checkout/checkout.dart';
 import 'package:customer/src/location/delivery_point.dart';
 import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/position.dart';
@@ -327,6 +328,89 @@ void main() {
       expect(_kept(app)!.point.latitude, 36.5901);
       expect(_kept(app)!.addressId, homeAddressId);
     });
+  });
+
+  testWidgets('moved on another phone without an answer, it still shows', (
+    tester,
+  ) async {
+    final app = TestApp(signedIn: true)
+      ..keepPlace(
+        accuracyMetres: null,
+        zone: 'حي المحطة',
+        addressId: homeAddressId,
+        addressName: _home,
+        account: accountId,
+      )
+      ..addresses([savedAddress(homeAddressId, latitude: 36.5901)]);
+    await app.pump(tester);
+    app.server.on('/v1/customer/location', [
+      const FakeAnswer.none(),
+      zoneAnswer('served', zone: 'حي السوق'),
+    ]);
+    await tester.tap(find.byKey(const Key('place-pill')));
+    await tester.pumpAndSettle();
+    expect(_place('البيت، حي المحطة'), findsOneWidget);
+    final point = app.container.read(deliveryPointProvider.notifier);
+    // The refresh asks about the new pin.
+    unawaited(point.retry());
+    await tester.pumpAndSettle();
+    expect(
+      app.server.to('/v1/customer/location').last.uri.queryParameters,
+      containsPair('latitude', '36.5901'),
+    );
+    expect(_place('البيت، حي السوق'), findsOneWidget);
+  });
+
+  testWidgets('moved while a choice runs, it follows once that is called off', (
+    tester,
+  ) async {
+    final position = FakePositionSource()..gate = Completer<void>();
+    final app =
+        TestApp(
+            signedIn: true,
+            overrides: [positionSourceProvider.overrideWithValue(position)],
+          )
+          ..keepPlace(
+            accuracyMetres: null,
+            zone: 'حي المحطة',
+            addressId: homeAddressId,
+            addressName: _home,
+            account: accountId,
+          )
+          ..addresses([
+            savedAddress(homeAddressId, label: 'work', latitude: 36.5901),
+          ]);
+    await app.pump(tester);
+    final point = app.container.read(deliveryPointProvider.notifier);
+    unawaited(point.useCurrentLocation(keep: true));
+    final list = app.container.listen(savedAddressesProvider, (_, _) {});
+    await tester.pumpAndSettle();
+    expect(_place('البيت، حي المحطة'), findsOneWidget);
+    point.callOff();
+    await tester.pumpAndSettle();
+    expect(_place('العمل، حي المحطة'), findsOneWidget);
+    expect(_kept(app)!.point.latitude, 36.5901);
+    list.close();
+    position.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(_place('العمل، حي المحطة'), findsOneWidget);
+  });
+
+  testWidgets('an address saved at checkout is not put on a newer place', (
+    tester,
+  ) async {
+    final app = TestApp(signedIn: true)..keepPlace(zone: 'حي المحطة');
+    await app.pump(tester);
+    app.container
+        .read(deliveryPointProvider.notifier)
+        .adoptAddress(
+          homeAddressId,
+          const GeoPoint(36.5901, 37.0412),
+          name: _home,
+        );
+    await tester.pumpAndSettle();
+    expect(_place('حي المحطة'), findsOneWidget);
+    expect(_kept(app)!.addressId, isNull);
   });
 
   testWidgets('a loose position still asks to be corrected at checkout', (

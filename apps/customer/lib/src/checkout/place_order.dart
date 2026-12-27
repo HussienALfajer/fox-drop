@@ -130,7 +130,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
         ref.invalidate(savedAddressesProvider);
         ref
             .read(deliveryPointProvider.notifier)
-            .adoptAddress(addressId, name: nameOfForm(form));
+            .adoptAddress(addressId, command.point, name: nameOfForm(form));
       } on Object {
         state = const PlaceFailed(PlaceFailure.saveAddress);
         return;

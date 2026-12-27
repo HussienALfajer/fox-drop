@@ -154,6 +154,9 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   /// An address saved here that no list has named yet.
   String? _adopted;
 
+  /// Their addresses as read while a choice was on its way.
+  List<SavedAddress>? _heard;
+
   @override
   DeliveryPointState build() {
     // What is kept may be of an earlier place, with an address of theirs.
@@ -232,7 +235,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     if (now is! PointChecked) return;
     // The same answer changes nothing: a new state would read the home again.
     if (answer.coverage == now.coverage && answer.zoneName == now.zoneName) {
-      return;
+      return _keep(now);
     }
     _settle(
       PointChecked(
@@ -305,6 +308,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
       _asked = asked;
       _unconfirmed = unconfirmed;
       _held = null;
+      if (_heard case final heard?) _follow(heard);
     }
   }
 
@@ -323,11 +327,12 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     }
   }
 
-  /// «احفظ هذا العنوان» saved the point as [addressId]: the point is now
-  /// that address, so a retry never saves it twice.
-  void adoptAddress(String addressId, {AddressName? name}) {
+  /// «احفظ هذا العنوان» saved [point] as [addressId]: the point is now that
+  /// address, so a retry never saves it twice. Another one chosen meanwhile
+  /// is not.
+  void adoptAddress(String addressId, GeoPoint point, {AddressName? name}) {
     final checked = state;
-    if (checked is! PointChecked) return;
+    if (checked is! PointChecked || checked.point != point) return;
     _owner = _accountOf(ref.read(customerAuth.session).value);
     _adopted = addressId;
     _asked = _Asked(
@@ -378,7 +383,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   }
 
   /// The saved address [id] has this pin and name now: a point that came from
-  /// it moves with it.
+  /// it moves with it, and is checked there behind what shows.
   Future<void> followAddress(String id, GeoPoint pin, AddressName name) async {
     unawaited(
       _kept.changeAddress(
@@ -391,7 +396,17 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
       return;
     }
     if (pin.metresTo(shown.point) > samePinMetres) {
-      await useAddress(id, pin, name: name);
+      _asked = _Asked(point: pin, addressId: id, addressName: name);
+      state = PointChecked(
+        point: pin,
+        accuracyMetres: null,
+        coverage: shown.coverage,
+        zoneName: shown.zoneName,
+        addressId: id,
+        addressName: name,
+      );
+      _unconfirmed = true;
+      await _confirm();
     } else if (name != shown.addressName) {
       _asked?.addressName = name;
       state = shown.withAddress(id, name);
@@ -399,6 +414,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   }
 
   void _follow(List<SavedAddress> saved) {
+    _heard = _held == null ? null : saved;
     final ids = {for (final address in saved) address.id};
     if (ids.contains(_adopted)) _adopted = null;
     final account = _accountOf(ref.read(customerAuth.session).value);
@@ -453,6 +469,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
       if (_unconfirmed && failure.failure != null) unawaited(_confirm());
     } else {
       _held = null;
+      _heard = null;
       state = failure;
     }
     return failure;
@@ -482,6 +499,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
 
   void _settle(PointChecked checked) {
     _held = null;
+    _heard = null;
     if (checked.addressId == null) _owner = null;
     state = checked;
     if (checked.coverage == PointCoverage.served) {

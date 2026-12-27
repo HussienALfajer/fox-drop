@@ -199,16 +199,13 @@ class _AskViewState extends ConsumerState<AskView> {
         l10n.customerLocationDeniedLine,
         [
           _mapButton(l10n, main: true),
-          // The panel of their addresses asks for the position too.
-          if (own)
-            _addressesButton(l10n)
-          else
-            _hereButton(
-              l10n,
-              main: false,
-              glyph: FoxGlyph.refresh,
-              label: l10n.customerRetry,
-            ),
+          _hereButton(
+            l10n,
+            main: false,
+            glyph: FoxGlyph.refresh,
+            label: l10n.customerRetry,
+          ),
+          if (own) _addressesButton(l10n),
         ],
       ),
       Ask.blocked => (
@@ -216,15 +213,13 @@ class _AskViewState extends ConsumerState<AskView> {
         l10n.customerLocationDeniedLine,
         [
           _mapButton(l10n, main: true),
-          if (own)
-            _addressesButton(l10n)
-          else
-            _hereButton(
-              l10n,
-              main: false,
-              label: l10n.customerOpenAppSettings,
-              onPressed: () => _openSetting(PositionFailure.blocked),
-            ),
+          _hereButton(
+            l10n,
+            main: false,
+            label: l10n.customerOpenAppSettings,
+            onPressed: () => _openSetting(PositionFailure.blocked),
+          ),
+          if (own) _addressesButton(l10n),
         ],
       ),
       Ask.serviceOff => (

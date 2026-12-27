@@ -14,7 +14,7 @@
   - an answer that now says otherwise shows its own message
   - no answer keeps the place (§4.5)
   - signing out, a closed account, or another account on the phone forgets the address and its name; the point stays
-  - a deleted address is forgotten too, and an edited one follows its pin; done on another phone, the app learns it the next time it reads the addresses
+  - a deleted address is forgotten too, and an edited one follows its pin; done on another phone, the app learns it the next time it reads the addresses, and checks the new pin behind what shows
 - **Map:**
   - the customer moves the map under a fixed pin
   - the pin can be confirmed only at street-level zoom: zoom 16 or closer (fixed). Below that: «قرّب الخريطة لتحديد موقعك بدقة»
