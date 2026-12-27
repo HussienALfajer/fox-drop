@@ -84,10 +84,12 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => 
 // holds whole `shapes` of the drawing, by their place in it; `rest` takes all
 // that no other layer has. A shape that runs under two layers, such as the
 // cream edge around everything, is in both, each showing its side of a line
-// (`cut`); the sides lap over each other, so no gap opens when one moves. The
-// `edge` is that cream as it is drawn, for the fox who stands still (`copies`). `under` and `over` complete what the drawing hides: `over`
-// goes on top of the shape it names. `seal` stands for the drawing's shapes and
-// their order: one made again is refused, not cut in the wrong place.
+// (`cut`); the sides lap over each other, so no gap opens when one moves, except
+// the sparks of `ready`, which come apart from him, each side with its own edge.
+// The `edge` is that cream as it is drawn, for the fox who stands still
+// (`copies`). `under` and `over` complete what the drawing hides: `over` goes on
+// top of the shape it names. `seal` stands for the drawing's shapes and their
+// order: one made again is refused, not cut in the wrong place.
 const HAND = [
   [368, 263.4],
   [371.6, 267.8],
@@ -221,7 +223,7 @@ export const STAGES = {
     },
   },
   ready: {
-    seal: '12fe6ff3201b',
+    seal: '13f763dab533',
     layers: {
       edge: { copies: [0] },
       // The cream around the sparks touches his in two narrow places. Each side
@@ -231,7 +233,7 @@ export const STAGES = {
         cut: [
           [
             [0],
-            '552 165 398 165 376 190 365 200 358 207 361.8 220.4 362.6 225 365 229.5 369 232.8 374 234.3 377 234.3 376 242 381 252 382.4 257.4 383 261 385 264.5 388 267.6 393 271 400 275 552 285',
+            '552 175 398 175 376 200 365 210 360 217 363.4 231 363.4 235 365.4 239.5 369 242.8 374 244.3 377 244.3 376 252 381 262 382.4 267.4 383 271 385 274.5 388 277.6 393 281 400 285 552 295',
           ],
         ],
       },
@@ -240,7 +242,7 @@ export const STAGES = {
         cut: [
           [
             [0],
-            '0 0 398 0 398 165 376 190 365 200 356 212 362.3 220.5 365.2 226 367.6 232.5 373 236 375 250 382.6 257.6 385.5 262 387.6 267.3 393 271 400 275 552 285 552 552 0 552',
+            '0 0 398 0 398 175 376 200 365 210 356 222 362.3 230.5 365.2 236 367.6 242.5 373 246 375 260 382.6 267.6 385.5 272 387.6 277.3 393 281 400 285 552 295 552 552 0 552',
           ],
         ],
       },
