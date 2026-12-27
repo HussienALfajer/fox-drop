@@ -246,12 +246,15 @@ class _Fade extends StatelessWidget {
 
   static const _over = 26.0;
 
+  /// As far down as the bar's own fade is not whole yet.
+  static const _below = 28.0;
+
   @override
   Widget build(BuildContext context) => Positioned(
     left: 0,
     right: 0,
     top: -_over,
-    bottom: -FoxSpace.sm,
+    bottom: -_below,
     child: IgnorePointer(
       child: Opacity(
         opacity: strength,
@@ -260,7 +263,7 @@ class _Fade extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
-              stops: const [0.78, 1],
+              stops: const [0.82, 1],
               colors: [color, color.withValues(alpha: 0)],
             ),
           ),
@@ -404,7 +407,7 @@ class _OrderBar extends StatelessWidget {
               children: [
                 if (!alone)
                   Text(
-                    beside && !fits(timed) ? line : timed,
+                    fits(timed) ? timed : line,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: FoxType.caption.copyWith(color: colors.text2),

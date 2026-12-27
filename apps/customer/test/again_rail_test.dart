@@ -195,6 +195,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Over the bar and the cart, not under them.
+    expect(find.byKey(const Key('open-cart')).hitTestable(), findsNothing);
     await _press(tester, const Key('keep-cart'));
     expect(_cart(app), same(before));
     expect(app.server.to('/v1/customer/orders/${orderId(1)}'), isEmpty);
