@@ -1,6 +1,6 @@
 # D.18a What the home screen needs from the server
 
-Status: Planned · Tier: T0 (a migration) · Branch: `feat/home-server`
+Status: In progress · Tier: T0 (a migration) · Branch: `feat/home-screen-server`
 Spec: CU §8.1, §12.3; AP §9.13 «التصنيفات»; [brand](../brand/README.md#the-food-categories) «The food categories» · Definition of done: the server's part of CU §19 items 7 and 25
 
 ## Goal
@@ -41,7 +41,7 @@ Tests written first:
 
 ## Stopped at
 
-Not started.
+The server, the contract, the panel and the docs are written; the full check and the review are next.
 
 ## Evidence
 

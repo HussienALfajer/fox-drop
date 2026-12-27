@@ -18,6 +18,24 @@ export function canEditCategories(session: AdminSession | null | undefined): boo
 
 export type Category = components['schemas']['AdminCategoryDto_Output'];
 
+// «الرسم في التطبيق»: the drawings the customer app has for a category, the
+// server's list, in the order the select offers them.
+export const categoryDrawings = [
+  'shawarma',
+  'burger',
+  'kebab',
+  'pizza',
+  'falafel',
+  'knafeh',
+  'chicken',
+  'juice',
+] as const;
+export type CategoryDrawing = (typeof categoryDrawings)[number];
+
+export function isCategoryDrawing(code: string): code is CategoryDrawing {
+  return (categoryDrawings as readonly string[]).includes(code);
+}
+
 // The refusals the pages explain; anything else is a thrown error.
 export type CategoryRefusal =
   'duplicate_label' | 'invalid_order' | 'invalid_value' | 'unknown_category';
@@ -57,8 +75,10 @@ function useCategoryEdit<Input>(
   const client = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: (result) => {
-      if (result.status === 'saved') void client.invalidateQueries({ queryKey: key });
+    // Pending until the list is read again, so a page that then drops its own
+    // draft shows what was saved, never the value before it.
+    onSuccess: async (result) => {
+      if (result.status === 'saved') await client.invalidateQueries({ queryKey: key });
     },
   });
 }
@@ -72,13 +92,24 @@ export function useAddCategory() {
   });
 }
 
+// Without `drawing` the category keeps the one it has: the page sends it only
+// when it was changed.
 export function useUpdateCategory() {
   return useCategoryEdit(
     CATEGORIES_KEY,
-    async (input: { categoryId: string; name: string; active: boolean }) => {
+    async (input: {
+      categoryId: string;
+      name: string;
+      active: boolean;
+      drawing?: string | null;
+    }) => {
       const { data, error, response } = await api.PUT('/v1/admin/content/categories/{categoryId}', {
         params: { path: { categoryId: input.categoryId } },
-        body: { name: input.name.trim(), active: input.active },
+        body: {
+          name: input.name.trim(),
+          active: input.active,
+          ...(input.drawing === undefined ? {} : { drawing: input.drawing }),
+        },
       });
       return data ? { status: 'saved' } : refused(error, response.status);
     },

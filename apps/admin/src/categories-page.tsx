@@ -4,10 +4,13 @@ import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   type Category,
+  type CategoryDrawing,
   type CategoryRefusal,
   type CategoryResult,
   canEditCategories,
   categoriesQuery,
+  categoryDrawings,
+  isCategoryDrawing,
   useAddCategory,
   useReorderCategories,
   useUpdateCategory,
@@ -25,6 +28,17 @@ const refusalKeys = {
   unknown_category: 'categories.refused.unknown',
 } as const satisfies Record<CategoryRefusal, string>;
 
+const drawingKeys = {
+  shawarma: 'categories.drawings.shawarma',
+  burger: 'categories.drawings.burger',
+  kebab: 'categories.drawings.kebab',
+  pizza: 'categories.drawings.pizza',
+  falafel: 'categories.drawings.falafel',
+  knafeh: 'categories.drawings.knafeh',
+  chicken: 'categories.drawings.chicken',
+  juice: 'categories.drawings.juice',
+} as const satisfies Record<CategoryDrawing, string>;
+
 const imageRefusalKeys = {
   type: 'images.refused.type',
   size: 'images.refused.size',
@@ -41,8 +55,9 @@ function Outcome({ result, failed }: { result: CategoryResult | undefined; faile
 }
 
 // AP §9.13 «التصنيفات» (slice 2.27a): the platform's restaurant categories
-// in their order, with a name and an icon or image; OWN and DATA add,
-// rename, reorder, remove and bring back (content.categories), OPS reads.
+// in their order, with a name, an icon or image and the app's drawing (slice
+// D.18a); OWN and DATA add, rename, draw, reorder, remove and bring back
+// (content.categories), OPS reads.
 // Unstyled until the design.
 export function CategoriesPage() {
   const { t } = useTranslation();
@@ -101,11 +116,26 @@ export function CategoriesPage() {
 function CategoryRow({ category, edit }: { category: Category; edit: boolean }) {
   const { t } = useTranslation();
   const [name, setName] = useState(category.name);
+  // The drawing picked and not saved yet; undefined shows the saved one.
+  const [picked, setPicked] = useState<string | null>();
+  const drawing = picked === undefined ? category.drawing : picked;
   const update = useUpdateCategory();
   const setImage = useSetImage();
   const save = (event: FormEvent) => {
     event.preventDefault();
-    update.mutate({ categoryId: category.id, name, active: category.active });
+    update.mutate(
+      {
+        categoryId: category.id,
+        name,
+        active: category.active,
+        ...(drawing === category.drawing ? {} : { drawing }),
+      },
+      {
+        onSuccess: (result) => {
+          if (result.status === 'saved') setPicked(undefined);
+        },
+      },
+    );
   };
   const pick = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -130,6 +160,24 @@ function CategoryRow({ category, edit }: { category: Category; edit: boolean }) 
               required
               onChange={(event) => setName(event.target.value)}
             />
+          </label>
+          <label>
+            {t('categories.drawing')}
+            <select
+              value={drawing ?? ''}
+              disabled={update.isPending}
+              onChange={(event) => setPicked(event.target.value || null)}
+            >
+              <option value="">{t('categories.noDrawing')}</option>
+              {categoryDrawings.map((code) => (
+                <option key={code} value={code}>
+                  {t(drawingKeys[code])}
+                </option>
+              ))}
+              {category.drawing !== null && !isCategoryDrawing(category.drawing) && (
+                <option value={category.drawing}>{t('categories.unknownDrawing')}</option>
+              )}
+            </select>
           </label>
           <button type="submit" disabled={update.isPending}>
             {t('content.save')}
