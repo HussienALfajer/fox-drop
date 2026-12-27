@@ -3,6 +3,7 @@
 library;
 
 export 'src/button.dart';
+export 'src/chip.dart';
 export 'src/choice.dart';
 export 'src/code_field.dart';
 export 'src/country_picker.dart';
@@ -16,6 +17,8 @@ export 'src/phone_field.dart';
 export 'src/press.dart';
 export 'src/round_button.dart';
 export 'src/sheet.dart';
+export 'src/skeleton.dart';
+export 'src/strip.dart';
 export 'src/text_field.dart' show FoxPickField, FoxTextField;
 export 'src/theme.dart';
 export 'src/tick.dart';

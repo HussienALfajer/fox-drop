@@ -7,6 +7,7 @@ import 'countries.dart';
 import 'fields.dart';
 import 'food.dart';
 import 'fox.dart';
+import 'lists.dart';
 import 'navigation.dart';
 import 'notes.dart';
 
@@ -101,6 +102,14 @@ class Workshop extends StatelessWidget {
       WidgetbookComponent(
         name: 'navigation',
         useCases: [WidgetbookUseCase(name: 'bar', builder: navBarPage)],
+      ),
+      WidgetbookComponent(
+        name: 'lists',
+        useCases: [
+          WidgetbookUseCase(name: 'chips', builder: chipPage),
+          WidgetbookUseCase(name: 'strip', builder: stripPage),
+          WidgetbookUseCase(name: 'skeleton', builder: skeletonPage),
+        ],
       ),
       WidgetbookComponent(
         name: 'texts',
