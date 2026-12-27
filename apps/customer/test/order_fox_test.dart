@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:customer/src/fox/fox.dart';
+import 'package:customer/src/fox/fox_parts.dart';
 import 'package:customer/src/fox/order_fox.dart';
 import 'package:customer/src/fox/order_motion.dart';
 import 'package:flutter/rendering.dart';
@@ -22,8 +23,13 @@ const _names = {
   OrderStage.atDoor: 'at-door',
 };
 
-Widget _stage(Widget child, {bool still = false}) => MaterialApp(
+Widget _stage(
+  Widget child, {
+  bool still = false,
+  Brightness brightness = Brightness.light,
+}) => MaterialApp(
   debugShowCheckedModeBanner: false,
+  theme: ThemeData(brightness: brightness),
   builder: (context, page) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: still),
     child: page!,
@@ -195,7 +201,8 @@ void main() {
     }
   });
 
-  test('every loop ends where it began, and has a calm part', () {
+  test('every loop ends where it began, and is as long as the brand '
+      'says', () {
     for (final stage in OrderStage.values) {
       for (final move in [
         ?stage.whole,
@@ -268,7 +275,7 @@ void main() {
     await tester.pumpWidget(_stage(_fox(OrderStage.atDoor), still: true));
     await tester.pump();
     expect(_asks(tester), isFalse);
-    expect(find.byType(FoxLayer), findsNWidgets(3));
+    expect(find.byType(FoxLayer), findsNWidgets(4));
     for (final moved in tester.widgetList<Transform>(
       find.descendant(
         of: find.byType(OrderFox),
@@ -280,6 +287,80 @@ void main() {
     )) {
       expect(moved.transform.isIdentity(), isTrue);
     }
+  });
+
+  testWidgets('his wheels turn while he rides', (tester) async {
+    await tester.pumpWidget(_stage(_fox(OrderStage.riding)));
+    await _load(tester);
+    final wheels = find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is OrderWheels,
+    );
+    double turned() =>
+        (tester.widget<CustomPaint>(wheels).painter! as OrderWheels).loop.value;
+    expect(wheels, paints..line());
+    expect(turned(), 0);
+    await tester.pump(OrderStage.riding.length ~/ 4);
+    expect(turned(), closeTo(0.25, 0.01));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the lines behind him are bare, and take the light colour at '
+      'night', (tester) async {
+    for (final brightness in Brightness.values) {
+      for (final still in [false, true]) {
+        await tester.pumpWidget(
+          _stage(_fox(OrderStage.riding), still: still, brightness: brightness),
+        );
+        await tester.pump(kThemeAnimationDuration);
+        final layers = {
+          for (final layer in tester.widgetList<FoxLayer>(
+            find.byType(FoxLayer),
+          ))
+            layer.asset.split('riding-').last: layer.color,
+        };
+        final color = brightness == Brightness.dark && !still
+            ? FoxInk.edge
+            : null;
+        expect(layers, {
+          'fox.svg': null,
+          if (still) 'edge.svg': null,
+          'line-1.svg': color,
+          'line-2.svg': color,
+        });
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('at the door no gap opens beside the bell when he leans back', (
+    tester,
+  ) async {
+    const ground = Color(0xFF00FF00);
+    await tester.pumpWidget(
+      _stage(
+        RepaintBoundary(
+          key: const ValueKey('picture'),
+          child: ColoredBox(color: ground, child: _fox(OrderStage.atDoor)),
+        ),
+      ),
+    );
+    await _load(tester);
+    const side = 552;
+    for (final at in [0.1, 0.15, 0.57]) {
+      await tester.pump(OrderStage.atDoor.length * at);
+      final picture = await _picture(tester, const ValueKey('picture'));
+      for (final y in [180, 200, 220, 255]) {
+        for (var x = 270; x < 320; x++) {
+          final dot = (y * side + x) * 4;
+          expect(
+            picture.getUint8(dot),
+            greaterThan(0),
+            reason: 'the ground shows at $x, $y',
+          );
+        }
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('he stops in the background and goes on after it', (
@@ -347,6 +428,19 @@ void main() {
         ),
       ),
     );
+    Matrix4 paper() => tester
+        .widget<Transform>(
+          find
+              .ancestor(
+                of: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is FoxLayer && widget.asset.endsWith('paper.svg'),
+                ),
+                matching: find.byType(Transform),
+              )
+              .first,
+        )
+        .transform;
     await tester.pump(const Duration(milliseconds: 300));
     expect(_asks(tester), isTrue);
     for (final scroll in [list, row]) {
@@ -358,10 +452,14 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(_asks(tester), isFalse);
+      final stopped = paper();
+      expect(stopped.isIdentity(), isFalse);
+      await tester.pump(const Duration(seconds: 1));
       scroll.jumpTo(0);
       await tester.pump();
       await tester.pump();
       expect(_asks(tester), isTrue);
+      expect(paper(), stopped);
     }
     await tester.pumpWidget(const SizedBox());
     list.dispose();
@@ -417,7 +515,7 @@ void main() {
     await run(60);
     await tester.pumpWidget(_stage(_fox(OrderStage.atDoor)));
     await run(2000);
-    expect(find.byType(FoxLayer), findsNWidgets(3));
+    expect(find.byType(FoxLayer), findsNWidgets(4));
     await tester.pumpWidget(const SizedBox());
   });
 

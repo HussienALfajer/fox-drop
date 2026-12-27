@@ -17,6 +17,10 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 - **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
 - **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
 
+Left by D.18b (2026-12-27):
+
+- **The dotted path of `outside-zone` at night** (critique; owner, T2): navy on the dark ground, it is nearly lost, and it tells the story. The owner decides whether it takes the light blue that the signal of `offline` has at night (`FoxInk.nightWave`).
+
 Left by D.16c (2026-12-25):
 
 - **The sign-in's card with less motion** (found in D.17, 2026-12-26; T2): `_Card` of `sign_in_screen.dart` gives `AnimatedSize` a duration of zero, which threw «mutated in its own performLayout» in the details' card in debug builds; not seen in the sign-in yet. Take `_Rising` of `complete_profile_screen.dart`, with a test.

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:customer/src/fox/fox.dart';
 import 'package:customer/src/fox/fox_scene.dart';
 import 'package:flutter/rendering.dart';
@@ -94,9 +96,10 @@ void main() {
     }
   });
 
-  testWidgets('a scene whose drawing is still awaited shows '
-      'nothing', (tester) async {
+  testWidgets('a scene whose drawing is still awaited shows nothing, and only '
+      'such a scene does', (tester) async {
     for (final scene in FoxScene.values.where((scene) => scene.awaited)) {
+      expect(File(scene.drawing).existsSync(), isFalse, reason: scene.name);
       await tester.pumpWidget(_stage(scene));
       await _rest(tester);
       expect(tester.takeException(), isNull, reason: scene.name);
@@ -109,10 +112,9 @@ void main() {
     await _load(tester);
     await _rest(tester);
     expect(find.byKey(Fox.shutKey, skipOffstage: false), findsNothing);
-    for (var i = 0; i < 200; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    }
+    // The clock alone goes on: a blink would ask for a frame.
+    await tester.binding.delayed(const Duration(seconds: 20));
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
   testWidgets('on the home one scene leaves the stage to the next', (

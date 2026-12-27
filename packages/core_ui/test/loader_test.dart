@@ -189,6 +189,15 @@ void main() {
     await tester.pumpWidget(stage(const FoxLoader(label: 'جارٍ')));
     await tester.pump();
     expect(tester.hasRunningAnimations, isTrue);
+    // From the full mark: a finger's width of time later nothing has faded.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byType(FoxLoader),
+      paints
+        ..path()
+        ..clipRect()
+        ..path(color: FoxColors.day.action),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 

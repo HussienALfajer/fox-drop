@@ -63,7 +63,8 @@ class _FoxLoaderState extends State<FoxLoader>
   /// falls at once.
   void _run() {
     if (widget.pulled != null) {
-      _beat.stop();
+      // Let go, it goes on from the full mark.
+      _beat.value = _still ? 1 : _MarkPainter._full;
     } else {
       _beat.repeat(reverse: _still);
     }

@@ -13,7 +13,7 @@ enum OrderStage {
     'waiting',
     head: 'smile',
     length: Duration(milliseconds: 3200),
-    layers: [('fox', _nod), ('paper', _paper)],
+    layers: [(edge, null), ('fox', _nod), ('paper', _paper)],
   ),
 
   /// He tosses the food in the pan.
@@ -52,7 +52,12 @@ enum OrderStage {
     head: 'riding',
     length: Duration(milliseconds: 1120),
     whole: _ride,
-    layers: [('fox', null), ('line-1', _wind), ('line-2', _laterWind)],
+    layers: [
+      ('fox', null),
+      (edge, null),
+      ('line-1', _wind),
+      ('line-2', _laterWind),
+    ],
   ),
 
   /// He rings the bell.
@@ -60,7 +65,13 @@ enum OrderStage {
     'at-door',
     head: 'happy',
     length: Duration(milliseconds: 2800),
-    layers: [('door', null), ('fox', _press), ('ring', _ring)],
+    layers: [
+      (edge, null),
+      (fill, null),
+      ('door', null),
+      ('fox', _press),
+      ('ring', _ring),
+    ],
   );
 
   const OrderStage(
@@ -71,6 +82,13 @@ enum OrderStage {
     this.whole,
     this.awaited = false,
   });
+
+  /// The cream edge as it is drawn. It is shown only while he stands still:
+  /// what moves has an edge of its own, and what flies behind him has none.
+  static const edge = 'edge';
+
+  /// What closes a hole of that edge while he moves over it, and only then.
+  static const fill = 'fill';
 
   final String _file;
   final String head;

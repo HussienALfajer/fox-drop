@@ -67,8 +67,8 @@ Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It ho
 
 **The one exception, the running order** (owner, 2026-12-27). On the customer's order card the fox goes on doing what the stage is, for as long as the stage lasts: his paper floats while the restaurant answers, he tosses the food in the pan, he bounces with the ready bag, he rides, he rings the bell.
 
-- What he holds or stands beside moves apart from him (the pan, the food, the wheels, the door); he himself stays one drawing and only leans, bounces or nods. The parts are cut out of the approved drawing, and at rest they make that drawing again.
-- One loop is two to three seconds with a calm part in it; only the ride is quicker. It ends where it began, so no jump shows.
+- What he holds or stands beside moves apart from him (the pan, the food, the wheels, the door); he himself stays one drawing and only leans, bounces or nods. The parts are cut out of the approved drawing, and when he stands still they make that drawing again. While he moves each part has a cream edge of its own; the lines behind the scooter have none, and are ivory at night.
+- One loop is two to three seconds, with a calm part in it or slow all through; only the ride is quicker. It ends where it began, so no jump shows.
 - It stops when the card is off the screen, when another screen covers it and when the app is in the background. With reduced motion he stands still.
 
 ## The loading indicator

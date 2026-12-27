@@ -91,8 +91,8 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => 
 // holds whole `shapes` of the drawing, by their place in it; `rest` takes all
 // that no other layer has. A shape that runs under two layers, such as the
 // cream edge around everything, is in both, each showing its side of a line
-// (`cut`); the sides lap over each other by a little, so no hairline opens
-// between them. `under` and `over` complete what the drawing hides: `over`
+// (`cut`); the sides lap over each other, so no gap opens when one moves. The
+// `edge` is that cream as it is drawn, for the fox who stands still (`copies`). `under` and `over` complete what the drawing hides: `over`
 // goes on top of the shape it names. `seal` stands for the drawing's shapes and
 // their order: one made again is refused, not cut in the wrong place.
 const HAND = [
@@ -104,18 +104,62 @@ const HAND = [
   [382.4, 280.4],
 ];
 const FINGER = [
-  [314.3, 232.6],
-  [318, 232.4],
+  [312, 234],
+  [316.6, 233.4],
+  [319, 232.8],
   [321, 233.4],
   [322.9, 235.4],
   [323.6, 238.5],
   [323, 241.4],
   [321.5, 244],
   [319, 245.8],
-  [316.5, 247],
-  [312, 250.5],
-  [313, 258],
+  [316.6, 246],
+  [313.4, 247.2],
+  [310.5, 250.2],
+  [313, 257],
   [312, 268],
+];
+// The foot of the cream around his paper, and the top of the one around the hand
+// under it.
+const PAPER_FOOT = [
+  [457, 134],
+  [453.5, 147],
+  [452, 155],
+  [448, 159.5],
+  [442, 161],
+  [420, 162],
+  [395, 163.5],
+  [374, 164],
+  [367, 163],
+  [362.5, 159.5],
+  [359, 153],
+];
+const PALM = [
+  [360, 167],
+  [363, 162.5],
+  [368, 160],
+  [376, 159],
+  [386, 160.5],
+  [398, 161.5],
+  [412, 160],
+  [428, 158],
+  [440, 158],
+  [448, 160.5],
+  [453.5, 165],
+];
+// The cream around the bell goes on under his face and his arm, further than he
+// leans.
+const BELL_SIDE = [
+  [303, 284],
+  [296, 275],
+  [289, 262],
+  [284, 240],
+  [277, 215],
+  [276, 190],
+  [279, 178],
+  [285, 168],
+  [290, 161],
+  [296, 151],
 ];
 const PAN_INK = [300, 301, 314, 320, 321];
 const PAN = [315, 319, 322, ...range(325, 330)];
@@ -124,8 +168,12 @@ export const STAGES = {
   waiting: {
     seal: 'c3d4b7c95814',
     layers: {
-      fox: { rest: true, cut: [[[0], '0 0 359 0 359 156 552 156 552 552 0 552']] },
-      paper: { shapes: [325, 326], cut: [[[0], '359 0 552 0 552 158.5 359 158.5']] },
+      edge: { copies: [0] },
+      fox: {
+        rest: true,
+        cut: [[[0], `0 0 359 0 359 172 ${PALM.join(' ')} 552 172 552 552 0 552`]],
+      },
+      paper: { shapes: [325, 326], cut: [[[0], `359 0 552 0 552 134 ${PAPER_FOOT.join(' ')}`]] },
     },
   },
   cooking: {
@@ -183,25 +231,30 @@ export const STAGES = {
     seal: '51ca2ab50752',
     layers: {
       fox: { rest: true },
-      'line-1': { shapes: [291, 292] },
-      'line-2': { shapes: [293, 294] },
+      edge: { shapes: [291, 293] },
+      'line-1': { shapes: [292] },
+      'line-2': { shapes: [294] },
     },
   },
   'at-door': {
     seal: 'abf7ab3f5679',
     layers: {
+      edge: { copies: [0] },
+      // The small hole of that cream, by the bell, would blink as he leans over it.
+      fill: { under: '<path fill="#fefbf1" d="M286 208H308V231H286Z"/>' },
       door: {
         shapes: [...range(2, 36), ...DOOR_FRAME, ...range(282, 290)],
         cut: [
-          [[0], '294 0 552 0 552 552 304 552 304 214 290 208 290 170 294 163'],
+          [[0], `300 0 552 0 552 552 304 552 304 294 ${BELL_SIDE.join(' ')}`],
           [[1], '300 0 552 0 552 552 314 552 314 262 313.4 256 313.4 212 300 208'],
         ],
         // The bell goes on under his finger.
         over: {
           282:
-            '<path fill="#faf1e2" d="M316.6 232.5H326V249H316.6Z"/>' +
-            '<path fill="none" stroke="#072a64" stroke-width="2.7" d="M315.4 232.5L315.9 249"/>' +
-            '<ellipse cx="325.7" cy="234.8" rx="6.4" ry="10.6" fill="#fc702e" stroke="#073883" stroke-width="1.4"/>',
+            '<path fill="#fefbf1" d="M311 231.5H316V250H311Z"/>' +
+            '<path fill="#faf1e2" d="M316 231.5H326V250H316Z"/>' +
+            '<path fill="none" stroke="#072a64" stroke-width="2.6" d="M315.3 230L315.4 240L315.8 251"/>' +
+            '<ellipse cx="325.6" cy="234.8" rx="7" ry="10.8" fill="#fc702e" stroke="#073883" stroke-width="1.7"/>',
         },
       },
       fox: {
@@ -209,7 +262,7 @@ export const STAGES = {
         cut: [
           [
             [0],
-            `0 0 299 0 299 166 295 172 295 206 308 212 308 233 ${FINGER.join(' ')} 309 300 309 552 0 552`,
+            `0 0 299 0 299 146 294 150 291 160 291 168 295 172 295 206 308 212 308 233 ${FINGER.join(' ')} 305 285 300 300 300 552 0 552`,
           ],
           [
             [1],
@@ -304,37 +357,40 @@ export function stageLayersOf(stage, svg) {
     );
   const whole = new Set(Object.values(layers).flatMap(({ shapes = [] }) => shapes));
   return new Map(
-    Object.entries(layers).map(([name, { shapes = [], rest, cut = [], under = '', over = {} }]) => {
-      const windows = new Map(
-        cut.flatMap(([indexes, points], side) =>
-          indexes.map((index) => [index, { id: `side-${side}`, points }]),
-        ),
-      );
-      const held = new Set([
-        ...shapes,
-        ...windows.keys(),
-        ...(rest ? all.keys().filter((index) => !whole.has(index)) : []),
-      ]);
-      const lines = [
-        ...cut.map(
-          ([, points], side) =>
-            `<clipPath id="side-${side}"><path d="M${points.replaceAll(',', ' ')}Z"/></clipPath>`,
-        ),
-        ...(under ? [under] : []),
-        ...[...held]
-          .sort((a, b) => a - b)
-          .flatMap((index) => [
-            windows.has(index)
-              ? `<g clip-path="url(#${windows.get(index).id})">${all[index]}</g>`
-              : all[index],
-            ...(over[index] ? [over[index]] : []),
-          ]),
-      ];
-      return [
-        `order-${stage}-${name}.svg`,
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 552">\n${lines.join('\n')}\n</svg>\n`,
-      ];
-    }),
+    Object.entries(layers).map(
+      ([name, { shapes = [], copies = [], rest, cut = [], under = '', over = {} }]) => {
+        const windows = new Map(
+          cut.flatMap(([indexes, points], side) =>
+            indexes.map((index) => [index, { id: `side-${side}`, points }]),
+          ),
+        );
+        const held = new Set([
+          ...shapes,
+          ...copies,
+          ...windows.keys(),
+          ...(rest ? all.keys().filter((index) => !whole.has(index)) : []),
+        ]);
+        const lines = [
+          ...cut.map(
+            ([, points], side) =>
+              `<clipPath id="side-${side}"><path d="M${points.replaceAll(',', ' ')}Z"/></clipPath>`,
+          ),
+          ...(under ? [under] : []),
+          ...[...held]
+            .sort((a, b) => a - b)
+            .flatMap((index) => [
+              windows.has(index)
+                ? `<g clip-path="url(#${windows.get(index).id})">${all[index]}</g>`
+                : all[index],
+              ...(over[index] ? [over[index]] : []),
+            ]),
+        ];
+        return [
+          `order-${stage}-${name}.svg`,
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 552">\n${lines.join('\n')}\n</svg>\n`,
+        ];
+      },
+    ),
   );
 }
 

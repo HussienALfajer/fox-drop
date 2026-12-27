@@ -4,9 +4,10 @@ import 'dart:math' as math;
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fox.dart';
+import 'fox_parts.dart';
 import 'order_motion.dart';
 
 export 'order_motion.dart' show OrderStage;
@@ -269,15 +270,25 @@ class _StageState extends State<_Stage> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final stage = widget.stage;
     if (stage.awaited) return const SizedBox.expand();
+    final night =
+        !widget.atRest && Theme.of(context).brightness == Brightness.dark;
     final layers = Stack(
       clipBehavior: Clip.none,
       fit: StackFit.expand,
       children: [
         for (final (name, move) in stage.layers)
-          switch (move) {
-            null => FoxLayer(stage.layer(name)),
-            final move => _moved(move, FoxLayer(stage.layer(name))),
-          },
+          if (name != (widget.atRest ? OrderStage.fill : OrderStage.edge))
+            switch (move) {
+              null => FoxLayer(stage.layer(name)),
+              final move => _moved(
+                move,
+                FoxLayer(
+                  stage.layer(name),
+                  // Bare lines, so at night they take the edge's colour.
+                  color: night && name.startsWith('line') ? FoxInk.edge : null,
+                ),
+              ),
+            },
         if (stage == OrderStage.riding && !widget.atRest)
           RepaintBoundary(child: CustomPaint(painter: OrderWheels(_loop))),
       ],

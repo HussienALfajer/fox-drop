@@ -47,20 +47,25 @@ Everything that needs no computer is built (2026-12-27, in the cloud): the loade
 
 ## Evidence
 
-EVIDENCE
+- Tests written first: the loader's, the scenes', the order's, the foods' and the layers' failed for the missing code. Two of the later ones were tried against the fault they stand for (the old cut at the door, a home scene that blinks) and failed on it.
+- At rest, the parts of each of the four stages are the drawing in `docs/brand/` (compared as pictures, square by square).
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the five packages passed. Its web step needs Chromium, which that machine does not have; CI runs it, green on the first push (pull request 525).
+- The workshop builds for the web with the app's drawings in it. Nobody has seen it run.
+- Review: `critic`, two rounds on pictures from the real code, by day and by night: the speed lines stood in cream boxes at night, slits opened at the door and the paper was cut straight, all fixed; one point waits for the owner (`docs/backlog.md`, the dotted path of `outside-zone`). `reviewer`: nothing blocking, seven smaller findings, all fixed.
 
 Decided while building:
 
 - **The drawing was read from the branch `design/home-drawings`** (the owner's choice, 2026-12-27), which is never merged.
 - **`FoxScene` and `OrderStage` have the six names now,** marked `awaited`, so D.18c builds with them; nothing is shown in their place.
-- **One file more than the plan:** the loops are in `fox/order_motion.dart`, beside `order_fox.dart`, as the sign-in's are in `fox_motion.dart`.
+- **More files than the plan:** the loops are in `fox/order_motion.dart`, beside `order_fox.dart`, as the sign-in's are in `fox_motion.dart`; and small edits in `fox/fox_parts.dart`, `lib/fox.dart`, `fox_change_test.dart` and `icons_test.dart`.
 - **The compiler's overdraw optimizer is off** for every drawing, the sign-in's too: it lost thin shapes and opened hairlines. The files are smaller.
-- **The speed lines keep the cream edge** of the drawing; in the prototype they were bare strokes. At rest the parts must make the drawing.
+- **While he moves each part has its own rounded cream edge,** where the prototype cut the one edge along straight lines: the paper and the hand under it, the door and he. The speed lines are bare, ivory at night, as in the prototype. When he stands still (reduced motion) the drawing's own edge is shown.
+- **A list let go: the mark goes on from full,** where the prototype began again from empty, so nothing drops at once.
 - **The mix ends within a second** (950 ms; 1,070 in the prototype), as the brand's rule says. **The sparks grow in their place.**
 
 ## Before deploying
 
-Nothing. New staging APKs of the customer app: its buttons change their waiting mark.
+The server of D.18a first (migration `0153`), as before any customer app built after it. Then new staging APKs of the customer app: its buttons change their waiting mark.
 
 ## To check on staging
 
@@ -72,8 +77,8 @@ What is left, in order, on the owner's computer:
 
 1. **Vectorize the six** in Figma in the browser (the owner allowed it for this slice only; the desktop app or the mouse is asked for first), from `.claude/state/home/fox/`: `zone-voted`, `no-restaurants`, `no-results`, `no-notifications`, `no-orders` and `order-ready`. The green ground is removed; paths alone, three decimals. The five scenes are 1024 and become `docs/brand/character/scenes/fox-scene-<name>.svg`. `order-ready` becomes `order-stages/fox-order-ready.svg` in a frame of 552: trim the picture to its edges, fit it to the square standing on the bottom, then scale it by 0.95 and move it by (14, 4), which seats his shoes where the other stages' are.
 2. **The owner looks at the six** beside their pictures.
-3. **Cut them:** in `scripts/fox-layers.mjs`, take the names off `AWAITED`; add the five to `SCENES` with `blinks: false`; add `ready` to `STAGES` with two layers, `fox` (`rest`) and `sparks` (the three orange strokes, and their side of the cream edge). The approved line between the two is `368 208 398 180 552 180 552 284 388 280 386 262 366 234`, in the frame of 552, for the sparks' side. The script's error gives the `seal`. Run it, then its test.
-4. **In the app:** remove `awaited: true` from the five scenes and from `OrderStage.ready`; its two loops are written already. Add `ready` to `_names` in `order_fox_test.dart`. When nothing is awaited, the field and `AWAITED` go too.
+3. **Cut them:** in `scripts/fox-layers.mjs`, take the names off `AWAITED`; add the five to `SCENES` with `blinks: false`; add `ready` to `STAGES` with two layers, `fox` (`rest`) and `sparks` (the three orange strokes, and their side of the cream edge; bare strokes, like the speed lines, if a cut shows while they move). The approved line between the two is `368 208 398 180 552 180 552 284 388 280 386 262 366 234`, in the frame of 552, for the sparks' side. The script's error gives the `seal`. Run it, then its test.
+4. **In the app:** remove `awaited: true` from the five scenes and from `OrderStage.ready`; its two loops are written already, and a layer `edge` (`copies: [0]`) joins them in the script and in the stage, as in `waiting`. Add `ready` to `_names` in `order_fox_test.dart`. When nothing is awaited, the field and `AWAITED` go too.
 5. **The workshop,** `flutter run -d chrome` from `packages/core_ui/widgetbook`: the pages `fox/scenes`, `fox/order`, `fox/order-try`, `food/categories` and `buttons/loader`, by day and by night, then the owner. Fix what they find, run `--changed`, and finish the pull request.
 
 - Figma is allowed for this slice only, and in the browser only: ask the owner before the desktop app or their mouse.

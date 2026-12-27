@@ -71,7 +71,10 @@ describe('the running order’s layers', () => {
   it('hold every shape of the drawing: whole in one layer, or cut between two', () => {
     for (const [stage, { layers }] of Object.entries(STAGES)) {
       const all = placedShapes(drawing(stage));
-      const files = [...stageLayersOf(stage, drawing(stage))].map(([, text]) => text);
+      // A layer of copies repeats a shape for the fox who stands still.
+      const files = [...stageLayersOf(stage, drawing(stage))]
+        .filter(([name]) => !layers[name.slice(`order-${stage}-`.length, -4)].copies)
+        .map(([, text]) => text);
       const whole = new Set(Object.values(layers).flatMap(({ shapes = [] }) => shapes));
       const cut = new Set(
         Object.values(layers).flatMap((layer) => (layer.cut ?? []).flatMap(([indexes]) => indexes)),
