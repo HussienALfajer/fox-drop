@@ -1,0 +1,3 @@
+Generate an image: edit the second reference picture (the fox with the open paper map). Same fox, same clothes, same pose, same size and place in the frame, same outline style and flat colours.
+CHANGE ONLY THIS: (1) his face is now happy: open smile, ears up, bright eyes looking at the viewer; (2) the orange map pin with the small flag no longer floats away: it now stands planted in the middle of the open map he holds, and the dotted blue path, the worry marks and everything floating beside him are gone.
+Plain flat green ground #00d000, no text, no shadow, square 1024x1024. The first reference is the character sheet: keep him the same fox. Save it as zone-voted.png in the current directory.

@@ -1,0 +1,99 @@
+/* Figma's palette by role. Day values first, night values after; every rule below names a role, never a colour. */
+.fg {
+  --canvas: #fffaed; --surface: #ffffff; --neutral: #f6efe1; --orange: #ff6e31; --white: #ffffff;
+  --pick: #03428e; --on-pick: #ffffff; --ink: #03428e; --ink2: #5b6b8c;
+  --line: #e0d2b4; --hair: #eadfc9; --strong: #5b6b8c;
+  --t-a: #ffddbf; --t-b: #ffc09c; --t-c: #ffedb0; --t-d: #c9d9f6; --t-e: #f6efe1;
+  --ok-bg: #e5f4ea; --ok: #1e7b3c; --bad: #c4281c; --scrim: #0e0e0e80;
+  --m-land: #eadfc9; --m-block: #fffaed; --m-road: #5b6b8c; --m-park: #e5f4ea; --m-tree: #5cc98a; --m-route: #03428e; --m-pin: #ff6e31; --m-ink: #03428e; --m-dot: #ffffff;
+}
+.fg-n {
+  --canvas: #0e0e0e; --surface: #1c1c1c; --neutral: #262626;
+  --pick: #fffaed; --on-pick: #0e0e0e; --ink: #fffaed; --ink2: #b8b2a6;
+  --line: #363636; --hair: #363636; --strong: #b8b2a6;
+  --t-a: #3d2617; --t-b: #46200f; --t-c: #3a2e10; --t-d: #15233a; --t-e: #262626;
+  --ok-bg: #0f2a1a; --ok: #5cc98a; --bad: #ff8088; --scrim: #000000b2;
+  --m-land: #363636; --m-block: #1c1c1c; --m-road: #b8b2a6; --m-park: #0f2a1a; --m-tree: #1e7b3c; --m-route: #fffaed; --m-ink: #0e0e0e; --m-dot: #fffaed;
+}
+.fg { --bg: var(--canvas); --tx: var(--ink); --mut: var(--ink2); --soft: var(--surface); --card: var(--surface); --ln: var(--hair); --trk: var(--hair); --act: var(--orange); --on: var(--white); --qb: var(--orange); --ring: var(--pick); --capb: var(--canvas); --edge: inset 0 0 0 1px var(--line); }
+/* The moving copies sit outside the screens, so the phone itself carries the text colour */
+.fg { color: var(--tx); }
+.fg :focus-visible { outline-color: var(--pick); }
+.fg .t-a { background-color: var(--t-a); } .fg .t-b { background-color: var(--t-b); } .fg .t-c { background-color: var(--t-c); } .fg .t-d { background-color: var(--t-d); } .fg .t-e { background-color: var(--t-e); }
+.fg .rate .ic, .fg .a-chip .rate .ic { color: var(--orange); }
+.fg .toast { background: var(--pick); color: var(--on-pick); }
+.fg .ptr { background: #0e0e0e80; border-color: var(--white); box-shadow: none; }
+
+/* Buttons and fields */
+.fg .rb, .fg .heart, .fg .search { background: var(--surface); box-shadow: var(--edge); }
+.fg .search { border-radius: 25px; }
+.fg .heart[aria-pressed=true] { color: var(--orange); }
+.fg .qty[data-q="0"] { --qc: var(--white); }
+.fg .qty:not([data-q="0"]) { background: var(--surface); box-shadow: var(--edge); }
+.fg .qty .num { font-weight: 700; }
+.fg .perks > * { background: var(--surface); box-shadow: var(--edge); }
+.fg .perks > span:first-child { box-shadow: inset 0 0 0 1px var(--strong); }
+.fg .sh button { color: var(--ink); }
+.fg .cpill { background: var(--pick); }
+.fg .cats .on { color: var(--on-pick); }
+/* White on orange stays large and bold: Figma's own accepted exception */
+.fg .cartbar, .fg .b1 { font-size: 19px; font-weight: 700; }
+.fg .qty[data-q="0"] .ic { stroke-width: 2.8; }
+.fg .a-mid .ic { stroke-width: 2.4; }
+.fg .cb-n { background: var(--pick); color: var(--on-pick); font-weight: 700; }
+
+/* Home */
+.fg .a-top { margin-bottom: 20px; }
+.fg .a-logo { background: var(--orange); }
+.fg .m-hero { background-color: var(--t-a); }
+.fg .m-hero > small { font-size: 18px; font-weight: 600; line-height: 1.45; }
+.fg .a-chip { background: var(--surface); }
+.fg .a-duo { position: relative; margin-top: 20px; padding: 11px 14px; border: 0; border-radius: 20px; background: var(--surface); }
+.fg .a-duo > span + span { border-color: var(--hair); }
+.fg .a-duo small { color: var(--ink2); }
+.fg .a-duo i { background: var(--neutral); color: var(--ink); }
+.fg .shut [data-s=box] { opacity: 1; }
+.fg .nav { background: var(--surface); box-shadow: var(--edge); }
+.fg .npill { background: var(--neutral); }
+.fg .nav button.on .ic { color: var(--orange); }
+.fg .nav .a-mid { background: var(--orange); color: var(--white); }
+.fg .a-mid em { background: var(--pick); color: var(--on-pick); }
+.fg .home::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--bot) + 122px); z-index: 8; pointer-events: none; background: linear-gradient(to top, var(--bg) calc(var(--bot) + 80px), color-mix(in srgb, var(--bg) 0%, transparent)); }
+.fg .ov > .pic { z-index: 1; }
+
+/* Restaurant */
+.fg .a-tick .nm { font-weight: 600; font-size: 23px; }
+.fg .a-pill { background: var(--surface); }
+.fg .it.na b, .fg .it.na .pr { opacity: 1; }
+
+/* Order: the restaurant's colour, a white plate, orange for the step that runs now */
+.fg .order .bar .rb { background: var(--surface); box-shadow: none; }
+.fg .c-plate { background: var(--surface); }
+.fg .c-ring > svg circle { stroke: var(--strong); stroke-width: 3; }
+.fg .c-ring > svg .c-seg.on { stroke: var(--pick); }
+.fg .c-ring > svg .c-fill { stroke: var(--orange); }
+.fg .order .m-st { width: max-content; margin: 0 auto 4px; padding: 4px 13px; border-radius: 15px; background: var(--surface); font-size: 14px; overflow: hidden; }
+.fg .order .m-two, .fg .order .sum, .fg .order .cap, .fg .order .b2, .fg .order .b3 { background: var(--surface); color: var(--ink); }
+.fg .m-two > span + span { border-color: var(--hair); }
+.fg .m-two small { color: var(--ink2); }
+.fg .order .b3 { color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.fg .cap-c button { background: var(--pick); color: var(--on-pick); }
+.fg .route-bg { stroke-width: 4; stroke-dasharray: .1 9; } /* What is left of the way: dots, under the line already covered */
+.fg .map [fill="#fff"] { fill: var(--m-dot); }
+.fg .rider-p { fill: none; stroke: var(--orange); stroke-width: 3; }
+.fg .order[data-stage="6"] { --ring: var(--ok); }
+.fg .order[data-stage="6"] .c-ring > svg .c-seg.on { stroke: var(--ok); }
+.fg .order[data-stage="6"] .m-st, .fg .order[data-stage="6"] h1 { color: var(--ok); }
+.fg .order[data-stage="6"] .ghost { color: var(--tx); } /* The line that leaves is not the success line */
+
+/* By night a whole screen of a dark tint turns muddy: the ground stays black and the plate carries the colour, as the food tiles do */
+.fg-n .order, .fg-n .order .c-bg, .fg-n .m-wash { background: var(--canvas); }
+.fg-n .order .c-plate { background: var(--tone); }
+.fg-n .order[data-stage="6"] .c-plate { background: var(--ok-bg); }
+.fg-n .order .bar .rb, .fg-n .order .m-st, .fg-n .order .m-two, .fg-n .order .sum, .fg-n .order .cap, .fg-n .order .b2 { box-shadow: var(--edge); }
+
+/* The empty cart */
+.fg .m-sheet { color: var(--ink); }
+.fg .m-shade { background: var(--scrim); }
+.fg .m-sheet section { background: var(--surface); }
+@media (max-width: 380px) { .fg .a-duo { margin-top: 16px; padding: 10px; } }

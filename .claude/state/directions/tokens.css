@@ -1,0 +1,102 @@
+/* Written by tools/build-tokens.mjs from tokens.json. Change the source, not this file. */
+.fd {
+  --font: Rubik, 'Segoe UI', Tahoma, sans-serif;
+
+  /* Colours, by day */
+  --canvas: #fffaed;
+  --surface: #ffffff;
+  --sunken: #f6efe1;
+  --text: #03428e;
+  --text-2: #5b6b8c;
+  --action: #ff6e31;
+  --on-action: #ffffff;
+  --pick: #03428e;
+  --on-pick: #ffffff;
+  --line: #e0d2b4;
+  --divider: #eadfc9;
+  --outline: #5b6b8c;
+  --tint-peach: #ffddbf;
+  --tint-ember: #ffc09c;
+  --tint-butter: #ffedb0;
+  --tint-sky: #c9d9f6;
+  --ok: #1e7b3c;
+  --ok-ground: #e5f4ea;
+  --bad: #c4281c;
+  --bad-ground: #fdecea;
+  --warn: #9a5b00;
+  --warn-ground: #fff1d0;
+  --alarm: #c4281c;
+  --on-alarm: #ffffff;
+  --info: #03428e;
+  --info-ground: #c9d9f6;
+  --scrim: #0e0e0e80;
+  --float: 0 12px 28px -12px #0e0e0e4d;
+
+  /* Text: size, line and weight together */
+  --type-display: 700 36px/48px var(--font);
+  --type-title: 700 30px/42px var(--font);
+  --type-heading: 700 22px/32px var(--font);
+  --type-name: 700 19px/28px var(--font);
+  --type-strong: 700 16px/24px var(--font);
+  --type-body: 400 16px/24px var(--font);
+  --type-label: 500 14px/20px var(--font);
+  --type-caption: 400 13px/20px var(--font);
+
+  /* Spaces, corners, sizes, times */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 32px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 999px;
+  --size-touch: 48px;
+  --size-main: 60px;
+  --size-step: 64px;
+  --size-nav: 68px;
+  --size-chip: 36px;
+  --size-desk: 36px;
+  --size-tag: 24px;
+  --size-tile: 60px;
+  --size-tile-lg: 72px;
+  --size-icon: 24px;
+  --size-icon-sm: 18px;
+  --time-press: calc(110ms * var(--sp, 1));
+  --time-fade: calc(180ms * var(--sp, 1));
+  --time-swap: calc(320ms * var(--sp, 1));
+  --time-close: calc(460ms * var(--sp, 1));
+}
+.fd[data-mode='night'] {
+  --canvas: #0e0e0e;
+  --surface: #1c1c1c;
+  --sunken: #262626;
+  --text: #fffaed;
+  --text-2: #b8b2a6;
+  --action: #ff6e31;
+  --on-action: #ffffff;
+  --pick: #fffaed;
+  --on-pick: #0e0e0e;
+  --line: #363636;
+  --divider: #363636;
+  --outline: #b8b2a6;
+  --tint-peach: #3d2617;
+  --tint-ember: #46200f;
+  --tint-butter: #3a2e10;
+  --tint-sky: #15233a;
+  --ok: #5cc98a;
+  --ok-ground: #0f2a1a;
+  --bad: #ff8088;
+  --bad-ground: #3a1216;
+  --warn: #f2b441;
+  --warn-ground: #33250a;
+  --alarm: #c4281c;
+  --on-alarm: #ffffff;
+  --info: #fffaed;
+  --info-ground: #15233a;
+  --scrim: #0e0e0eb2;
+  --float: 0 12px 28px -12px #0e0e0e;
+}

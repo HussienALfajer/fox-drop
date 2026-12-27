@@ -1,0 +1,14 @@
+verify: format; each step's whole output goes to D:/fox-drop/.git/verify-runs/2026-12-26T21-59-24-747Z
+  passed         0.1 s  Instruction file sizes
+  passed    1 min 01 s  Claude Code hooks and scripts
+  passed         0.1 s  Design values
+  passed          26 s  Prettier
+
+  result          time  step
+  passed         0.1 s  Instruction file sizes
+  passed    1 min 01 s  Claude Code hooks and scripts
+  passed         0.1 s  Design values
+  passed          26 s  Prettier
+            1 min 27 s  wall time
+
+verify: format passed

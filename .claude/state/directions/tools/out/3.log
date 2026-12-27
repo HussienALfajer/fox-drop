@@ -1,0 +1,34 @@
+night home 219 colours, 55 texts read, 0 covered or outside: all from the palette, all readable
+night opening .a-hero 11 moving texts all from the palette
+day home 219 colours, 55 texts read, 0 covered or outside: all from the palette, all readable
+day opening .a-hero 11 moving texts all from the palette
+night opening .a-half 6 moving texts all from the palette
+day opening .a-half 6 moving texts all from the palette
+night opening .a-row[data-r=br] 8 moving texts all from the palette
+day opening .a-row[data-r=br] 8 moving texts all from the palette
+night rest sh 338 colours, 50 texts read, 61 covered or outside: all from the palette, all readable
+night rest ms 336 colours, 49 texts read, 61 covered or outside: all from the palette, all readable
+day rest sh 338 colours, 50 texts read, 61 covered or outside: all from the palette, all readable
+night rest br 297 colours, 45 texts read, 51 covered or outside: all from the palette, all readable
+day rest ms 336 colours, 49 texts read, 61 covered or outside: all from the palette, all readable
+night rest pz 292 colours, 44 texts read, 51 covered or outside: all from the palette, all readable
+day rest br 297 colours, 45 texts read, 51 covered or outside: all from the palette, all readable
+night rest kn 105 colours, 26 texts read, 1 covered or outside: all from the palette, all readable
+day rest pz 292 colours, 44 texts read, 51 covered or outside: all from the palette, all readable
+night cart 442 colours, 58 texts read, 95 covered or outside: 
+     contrast 2.79 under 3 <- cb-t:السلة 19/700 , U:3 19/700 , U:5 19/700 , S:₺ 19/700
+day rest kn 105 colours, 26 texts read, 1 covered or outside: all from the palette, all readable
+night order 0 109 colours, 29 texts read, 0 covered or outside: all from the palette, all readable
+day cart 442 colours, 58 texts read, 95 covered or outside: 
+     contrast 2.79 under 3 <- cb-t:السلة 19/700 , U:3 19/700 , U:5 19/700 , S:₺ 19/700
+night order 1 108 colours, 27 texts read, 0 covered or outside: all from the palette, all readable
+day order 0 103 colours, 29 texts read, 0 covered or outside: all from the palette, all readable
+night order 4 152 colours, 30 texts read, 0 covered or outside: all from the palette, all readable
+day order 1 102 colours, 27 texts read, 0 covered or outside: all from the palette, all readable
+night order 5 155 colours, 31 texts read, 0 covered or outside: all from the palette, all readable
+day order 4 145 colours, 30 texts read, 0 covered or outside: all from the palette, all readable
+night order 6 117 colours, 29 texts read, 0 covered or outside: 
+     contrast 2.79 under 3 <- SPAN:العودة إلى الرئي 19/700
+day order 5 148 colours, 31 texts read, 0 covered or outside: all from the palette, all readable
+day order 6 111 colours, 29 texts read, 0 covered or outside: 
+     contrast 2.79 under 3 <- SPAN:العودة إلى الرئي 19/700

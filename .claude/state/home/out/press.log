@@ -1,0 +1,65 @@
+ok   page fits a real phone 390
+ok   back mid-opening does not jump 831>831
+ok   closed clean {"layers":0,"ghosts":0,"hidden":0,"view":"home","user":true,"label":"البيت، حي المحطة","cart":null,"tab":0,"sign":false}
+ok   8 fast open/close {"layers":0,"ghosts":0,"hidden":0,"view":"home","user":true,"label":"البيت، حي المحطة","cart":null,"tab":0,"sign":false}
+ok   vote answered at the button 
+ok   banners go round 0,1,2,0,1
+ok   fast tabs settle 66,0
+ok   the heart answers at once 
+ok   6 taps on the heart end where they should 
+ok   back at the same place, signed in {"layers":1,"ghosts":1,"hidden":1,"view":"outside","user":true,"label":"موقعك الحالي","cart":null,"tab":0,"sign":false}
+ok   the addresses open by themselves 
+ok   home at the saved address {"layers":0,"ghosts":0,"hidden":0,"view":"home","user":true,"label":"البيت، حي المحطة","cart":null,"tab":0,"sign":false}
+ok   and by themselves 2
+ok   a refused heart goes back and says so 
+ok   a failed vote says so 
+ok   5 fast adds {"n":5,"v":425,"from":"شاورما الزاوية"}
+ok   office opens 
+ok   office closes 
+ok   terms opens 
+ok   a finger holds them 
+ok   terms closes 
+ok   category holds the row under the search {"cat":0,"q":"","y":436,"cats":130,"find":130,"rows":2,"old":0,"P":0,"ring":-4}
+ok   another one changes the list only {"cat":2,"q":"","y":436,"cats":130,"find":130,"rows":2,"old":0,"P":0,"ring":-4}
+ok   the food is back in its place 
+ok   a filter without results says so {"cat":2,"q":"free","y":436,"cats":130,"find":130,"rows":0,"old":0,"P":0,"ring":-4}
+ok   and is taken away in one press {"cat":2,"q":"","y":436,"cats":130,"find":130,"rows":2,"old":0,"P":0,"ring":-4}
+ok   location leads home 
+ok   the phone back button returns to all {"cat":null,"q":"","y":436,"cats":130,"find":130,"rows":9,"old":0,"P":0,"ring":-4}
+ok   the ring goes back under it 
+ok   all stays in sight with the last category chosen 
+ok   leaving a category clears its filters {"cat":null,"q":"","y":436,"cats":130,"find":130,"rows":9,"old":0,"P":0,"ring":-4}
+ok   the home tab clears it too {"cat":null,"q":"","y":0,"cats":566,"find":226,"rows":9,"old":0,"P":0,"ring":-4}
+ok   open now has no paused restaurant 
+ok   a message arriving moves row and list together 128 128
+ok   fast categories and filters settle {"cat":2,"q":"open","y":436,"cats":130,"find":130,"rows":2,"old":0,"P":0,"ring":-4}
+ok   nothing is left faint 
+ok   card in sight, no thin bar 
+ok   card gone, thin bar beside the cart 
+ok   back up, the card again 
+ok   status runs through on the card 
+ok   order again answers at the button 
+ok   a full cart is asked about 
+ok   then the new cart {"layers":0,"ghosts":0,"hidden":0,"view":"home","user":true,"label":"البيت، حي المحطة","cart":{"n":1,"v":85,"from":"شاورما الزاوية"},"tab":0,"sign":false}
+ok   see all opens its list 
+ok   bell opens for a customer 
+ok   bell asks a guest to sign in 
+ok   bellNone has its fox 
+ok   and its way out 
+ok   ordersNone has its fox 
+ok   and its way out 
+ok   fast states settle on one fox 
+ok   doer a-at-door goes on 2
+ok   doer a-waiting goes on 2
+ok   doer a-cooking goes on 7
+ok   doer a-ready goes on 2
+ok   doer a-riding goes on 5
+ok   less motion: he stands still 
+ok   hop: fast tabs land 66,true,0010
+ok   pop: fast tabs land 66,true,0010
+ok   ink: fast tabs land 66,true,0010
+ok   the mark stands clear above the scene 104,118,52
+ok   and the scene goes back 
+ok   the message leaves when it ends 
+frames, median ms, worst ms: [ 41, '16.7', '16.7' ]
+all passed

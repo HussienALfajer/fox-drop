@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فوكس دروب: اتجاهان بألوان الشعار</title>
+<meta name="claude:search" content="Interactive Arabic, right-to-left comparison of two directions for a food delivery app, both drawn only in the logo's orange, blue and ivory. Two live phones stand side by side and play the same order at the same time, followed by each colour's measured share of the screens and the main screens in a row.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="brand.css">
+</head>
+<body>
+<main>
+  <section class="duel">
+    <div class="side calm">
+      <div>
+        <img class="logo" id="lockup" alt="فوكس دروب">
+        <h1>الهادئ</h1>
+        <p>العاجي يملأ الشاشة من أول الطلب إلى التسليم، والبرتقالي يظهر حيث تريد أن تنظر.</p>
+        <dl class="use">
+          <div data-c="o"><dt>البرتقالي</dt><dd>العرض الأول والسلة ودائرة الطلب</dd></div>
+          <div data-c="b"><dt>الأزرق</dt><dd>الكتابة والأزرار</dd></div>
+          <div data-c="i"><dt>العاجي</dt><dd>خلفية كل الشاشات</dd></div>
+        </dl>
+      </div>
+      <div class="dev"><iframe src="phone.html#d1" title="هاتف الاتجاه الهادئ"></iframe></div>
+    </div>
+    <div class="side bold">
+      <div class="dev"><iframe src="phone.html#d2" title="هاتف الاتجاه الأجرأ قليلاً"></iframe></div>
+      <div>
+        <img class="logo" id="mark" alt="">
+        <h2>أجرأ قليلاً</h2>
+        <p>اللون يصل إلى الحواف، وشاشة الطلب زرقاء كاملة ثم برتقالية عند التسليم.</p>
+        <dl class="use">
+          <div data-c="o"><dt>البرتقالي</dt><dd>أعلى الرئيسية وشاشة التسليم</dd></div>
+          <div data-c="b"><dt>الأزرق</dt><dd>الشريط السفلي وشاشة الطلب</dd></div>
+          <div data-c="i"><dt>العاجي</dt><dd>القائمة والبطاقات</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <div class="dock" role="group" aria-label="التحكم بالهاتفين">
+    <button class="play" id="play">شغّل الاثنين</button>
+    <i class="sep"></i>
+    <div class="seg" id="scr"><button data-v="home" class="on">الرئيسية</button><button data-v="rest">المطعم</button><button data-v="order">الطلب</button></div>
+    <i class="sep"></i>
+    <div class="seg" id="speed"><button data-v="1" class="on">عادية</button><button data-v="0.35">بطيئة</button></div>
+  </div>
+
+  <section class="share">
+    <div class="in"><h2>كم يأخذ كل لون من الشاشة</h2><p>النسب مقيسة من صور ست شاشات في كل اتجاه، وعرض كل لون على قدر نسبته. رسوم الطعام والثعلب خارج الحساب.</p></div>
+    <div id="bars"></div>
+    <div class="in"><ul class="codes">
+      <li><i class="o"></i><span><b>#FF6E31</b>برتقالي الشعار</span></li>
+      <li><i class="b"></i><span><b>#03428E</b>أزرق الشعار</span></li>
+      <li><i class="i"></i><span><b>#FFFAED</b>عاجي الشعار</span></li>
+    </ul></div>
+  </section>
+
+  <section class="trip" id="trip" data-rows='[["logo-calm","الهادئ، من الجوع إلى الباب",""],["logo-bold","الأجرأ قليلاً، الرحلة نفسها","dark"]]'></section>
+
+  <section class="rules"><div class="in">
+    <h2>كيف كفت ثلاثة ألوان</h2>
+    <ul>
+      <li><h3>الكتابة الصغيرة لا تقف على البرتقالي</h3><p>الأزرق على العاجي واضح جداً، وعلى البرتقالي أضعف. لذلك العنوان الكبير وحده يُكتب عليه، والباقي على لوحة عاجية.</p></li>
+      <li><h3>الخط الأزرق بدل الرمادي</h3><p>الحقول والبطاقات يحدّها خط أزرق رفيع، مثل الخط الذي رُسم به الثعلب، بدل الظل والحد الرمادي.</p></li>
+      <li><h3>ما لا تغطيه الألوان الثلاثة</h3><p>لا يوجد بينها لون للخطأ أو التحذير. نكتفي لهما بالنص والأيقونة، أو نضيف أحمر واحداً لاحقاً.</p></li>
+    </ul>
+  </div></section>
+  <div class="in note"><p>المطاعم والأسعار والخريطة بيانات تجريبية، والرسوم مكان صور الوجبات. فتح السلة ينقلك مباشرة إلى حالة الطلب، لأن شاشة إتمام الطلب لم تُرسم بعد.</p></div>
+</main>
+<script src="duel.js"></script>
+<script src="brand.js"></script>
+</body>
+</html>

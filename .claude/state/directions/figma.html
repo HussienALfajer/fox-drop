@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فوكس دروب: ألوان فيجما، نهار وليل</title>
+<meta name="claude:search" content="Interactive Arabic, right-to-left page showing one direction for a food delivery app in the colours of the project's Figma palette. Two live phones, day and night, play the same order at the same time, followed by every colour role with its day and night value, the main screens in a row, a comparison with the two earlier directions and a recommendation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="figma-page.css">
+</head>
+<body>
+<main>
+  <section class="duel">
+    <div class="side calm">
+      <div>
+        <img class="logo" id="lockup" alt="فوكس دروب">
+        <h1>ألوان فيجما نهاراً</h1>
+        <p>نوع الطعام يعطي المطعم لونه، ويبقى معه من البطاقة إلى الطلب.</p>
+        <dl class="use">
+          <div data-c="o" style="--c:#ff6e31"><dt>البرتقالي</dt><dd>أضف، السلة، والخطوة الجارية</dd></div>
+          <div data-c="b" style="--c:#03428e"><dt>الأزرق</dt><dd>الكتابة وما تختاره وزر الاتصال</dd></div>
+          <div data-c="t" style="--c:linear-gradient(to left,#ffddbf 34%,#ffedb0 34% 67%,#c9d9f6 67%)"><dt>الألوان الفاتحة</dt><dd>أنواع المطاعم</dd></div>
+        </dl>
+      </div>
+      <div class="dev"><iframe src="phone-figma.html#d1" title="هاتف ألوان فيجما نهاراً"></iframe></div>
+    </div>
+    <div class="side bold">
+      <div class="dev"><iframe src="phone-figma.html#d2" title="هاتف ألوان فيجما ليلاً"></iframe></div>
+      <div>
+        <img class="logo" id="mark" alt="">
+        <h2>وليلاً</h2>
+        <p>الشاشات نفسها بألوان الليل الموجودة في الملف. البرتقالي وحده لا يتغير.</p>
+        <dl class="use">
+          <div data-c="o" style="--c:#ff6e31"><dt>البرتقالي</dt><dd>كما هو في النهار</dd></div>
+          <div data-c="i" style="--c:#fffaed"><dt>العاجي</dt><dd>يأخذ مكان الأزرق</dd></div>
+          <div data-c="t" style="--c:linear-gradient(to left,#3d2617 34%,#3a2e10 34% 67%,#15233a 67%)"><dt>الألوان الغامقة</dt><dd>أنواع المطاعم</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <div class="dock" role="group" aria-label="التحكم بالهاتفين">
+    <button class="play" id="play">شغّل الاثنين</button>
+    <i class="sep"></i>
+    <div class="seg" id="scr"><button data-v="home" class="on">الرئيسية</button><button data-v="rest">المطعم</button><button data-v="order">الطلب</button></div>
+    <i class="sep"></i>
+    <div class="seg" id="speed"><button data-v="1" class="on">عادية</button><button data-v="0.35">بطيئة</button></div>
+  </div>
+
+  <section class="roles"><div class="in">
+    <h2>كل لون ودوره</h2>
+    <p>القيم من ملف «Fox Drop · Tokens» كما هي. اليمين نهار واليسار ليل.</p>
+    <ul>
+      <li><i style="--d:#fffaed;--n:#0e0e0e"></i><b>الخلفية</b><span><bdi dir="ltr">#FFFAED</bdi><bdi dir="ltr">#0E0E0E</bdi></span></li>
+      <li><i style="--d:#ffffff;--n:#1c1c1c"></i><b>البطاقات</b><span><bdi dir="ltr">#FFFFFF</bdi><bdi dir="ltr">#1C1C1C</bdi></span></li>
+      <li><i style="--d:#03428e;--n:#fffaed"></i><b>الكتابة وما تختاره</b><span><bdi dir="ltr">#03428E</bdi><bdi dir="ltr">#FFFAED</bdi></span></li>
+      <li><i style="--d:#5b6b8c;--n:#b8b2a6"></i><b>النص الثانوي</b><span><bdi dir="ltr">#5B6B8C</bdi><bdi dir="ltr">#B8B2A6</bdi></span></li>
+      <li><i style="--d:#e0d2b4;--n:#363636"></i><b>الحدود</b><span><bdi dir="ltr">#E0D2B4</bdi><bdi dir="ltr">#363636</bdi></span></li>
+      <li><i style="--d:#ff6e31;--n:#ff6e31"></i><b>الأزرار الرئيسية</b><span><bdi dir="ltr">#FF6E31</bdi><bdi dir="ltr">#FF6E31</bdi></span></li>
+      <li><i style="--d:#ffddbf;--n:#3d2617"></i><b>مطاعم الشاورما</b><span><bdi dir="ltr">#FFDDBF</bdi><bdi dir="ltr">#3D2617</bdi></span></li>
+      <li><i style="--d:#ffc09c;--n:#46200f"></i><b>مطاعم المشاوي</b><span><bdi dir="ltr">#FFC09C</bdi><bdi dir="ltr">#46200F</bdi></span></li>
+      <li><i style="--d:#ffedb0;--n:#3a2e10"></i><b>مطاعم البيتزا</b><span><bdi dir="ltr">#FFEDB0</bdi><bdi dir="ltr">#3A2E10</bdi></span></li>
+      <li><i style="--d:#c9d9f6;--n:#15233a"></i><b>مطاعم البرغر</b><span><bdi dir="ltr">#C9D9F6</bdi><bdi dir="ltr">#15233A</bdi></span></li>
+      <li><i style="--d:#e5f4ea;--n:#0f2a1a"></i><b>تم التسليم</b><span><bdi dir="ltr">#E5F4EA</bdi><bdi dir="ltr">#0F2A1A</bdi></span></li>
+      <li><i style="--d:#c4281c;--n:#ff8088"></i><b>إلغاء الطلب</b><span><bdi dir="ltr">#C4281C</bdi><bdi dir="ltr">#FF8088</bdi></span></li>
+    </ul>
+    <div class="red">
+      <div><h3>الأحمر لإلغاء الطلب</h3><p>يظهر الزر قبل أن يقبل المطعم الطلب، ثم يختفي.</p></div>
+      <img src="shots/figma-day-cancel.jpg" alt="أسفل شاشة الطلب نهاراً وفيه زر إلغاء الطلب بالأحمر" loading="lazy">
+      <img src="shots/figma-night-cancel.jpg" alt="أسفل شاشة الطلب ليلاً وفيه زر إلغاء الطلب بالأحمر الفاتح" loading="lazy">
+    </div>
+  </div></section>
+
+  <section class="trip" id="trip" data-rows='[["figma-day","النهار، من الجوع إلى الباب",""],["figma-night","الليل، الرحلة نفسها","dark"]]'></section>
+
+  <section class="beside"><div class="in">
+    <h2>الثلاثة جنباً إلى جنب</h2>
+    <article>
+      <div><h3>الهادئ</h3><dl><dt>يكسب</dt><dd>أنظف الثلاثة، والعين تذهب إلى العرض أولاً.</dd><dt>يخسر</dt><dd>لا لون للنجاح ولا للإلغاء، ولم يُرسم له ليل.</dd></dl></div>
+      <img src="shots/logo-calm-home.jpg" alt="الهادئ، الرئيسية" loading="lazy"><img src="shots/logo-calm-order.jpg" alt="الهادئ، التحضير" loading="lazy"><img src="shots/logo-calm-o6.jpg" alt="الهادئ، التسليم" loading="lazy">
+    </article>
+    <article>
+      <div><h3>أجرأ قليلاً</h3><dl><dt>يكسب</dt><dd>تعرف فوكس دروب من أول نظرة.</dd><dt>يخسر</dt><dd>لون الشاشة الممتلئ قد يزاحم الطعام. ولا لون للنجاح ولا للإلغاء، ولم يُرسم له ليل.</dd></dl></div>
+      <img src="shots/logo-bold-home.jpg" alt="أجرأ قليلاً، الرئيسية" loading="lazy"><img src="shots/logo-bold-order.jpg" alt="أجرأ قليلاً، التحضير" loading="lazy"><img src="shots/logo-bold-o6.jpg" alt="أجرأ قليلاً، التسليم" loading="lazy">
+    </article>
+    <article>
+      <div><h3>ألوان فيجما</h3><dl><dt>يكسب</dt><dd>أخضر للتسليم وأحمر للإلغاء، وليل مرسوم.</dd><dt>يخسر</dt><dd>العلامة أهدأ. وأربعة ألوان فقط لأنواع الطعام، فتتشارك فيها الأنواع الباقية.</dd></dl></div>
+      <img src="shots/figma-day-home.jpg" alt="ألوان فيجما، الرئيسية" loading="lazy"><img src="shots/figma-day-order.jpg" alt="ألوان فيجما، التحضير" loading="lazy"><img src="shots/figma-day-o6.jpg" alt="ألوان فيجما، التسليم" loading="lazy">
+    </article>
+  </div></section>
+
+  <section class="rules"><div class="in">
+    <h2>أختار ألوان فيجما</h2>
+    <ul>
+      <li><h3>لأنه الأكمل</h3><p>تطبيق الطلبات يحتاج لوناً للنجاح ولوناً للإلغاء ووضعاً ليلياً. الاتجاهان الآخران ينقصهما الثلاثة.</p></li>
+      <li><h3>وأعوّض هدوء العلامة</h3><p>أيقونة التطبيق وشاشة الفتح بالبرتقالي الكامل، والثعلب في الطلب والسلة الفارغة.</p></li>
+      <li><h3>وأنتبه للأبيض على البرتقالي</h3><p>تباينه 2.79 والمطلوب للخط الكبير 3. ملف فيجما يقبله استثناءً، لذلك كتبته كبيراً وعريضاً.</p></li>
+    </ul>
+  </div></section>
+  <div class="in note"><p>ألوان المطاعم الأربعة مسماة في فيجما لأوقات الوجبات، وأنا استعملتها هنا لأنواع الطعام. ولون التحذير موجود في الملف ولا يظهر، لأن الشاشات المرسومة ليس فيها تحذير. المطاعم والأسعار والخريطة بيانات تجريبية، والرسوم مكان صور الوجبات.</p></div>
+</main>
+<script src="duel.js"></script>
+</body>
+</html>

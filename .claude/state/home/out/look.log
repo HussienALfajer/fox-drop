@@ -1,0 +1,190 @@
+== night
+first: sky 457 fox 310
+locating: sky 457 fox 310
+denied: sky 457 fox 310
+service: sky 457 fox 310
+failed: sky 433 fox 310
+server: sky 582 fox 310
+outside: sky 433 fox 310
+voteBad: sky 377 fox 273
+voted: sky 433 fox 310
+outsideUser: sky 498 fox 310
+outsideNew: sky 498 fox 310
+norest: sky 517 fox 310
+reload: sky 558 fox 310
+home: sky 150 fox 112
+  first name ends at 766, seen to 754
+user: sky 150 fox 112
+loading: sky 150 fox 112
+cat: sky 150 fox 112
+catOrder: sky 150 fox 112
+catNone: sky 150 fox 112
+fresh: sky 150 fox 112
+bellNone: sky 150 fox 112
+ordersNone: sky 150 fox 112
+cart: sky 150 fox 112
+  first name ends at 766, seen to 684
+order: sky 150 fox 112
+both: sky 150 fox 112
+  first name ends at 1102, seen to 684
+many: sky 150 fox 112
+shut: sky 150 fox 112
+stop: sky 206 fox 112
+dues: sky 214 fox 112
+  first name ends at 1024, seen to 754
+hours: sky 206 fox 112
+terms: sky 214 fox 112
+offline: sky 214 fox 112
+warns: sky 206 fox 112
+== day
+first: sky 457 fox 310
+locating: sky 457 fox 310
+denied: sky 457 fox 310
+service: sky 457 fox 310
+failed: sky 433 fox 310
+server: sky 582 fox 310
+outside: sky 433 fox 310
+voteBad: sky 377 fox 273
+voted: sky 433 fox 310
+outsideUser: sky 498 fox 310
+outsideNew: sky 498 fox 310
+norest: sky 517 fox 310
+reload: sky 558 fox 310
+home: sky 150 fox 112
+  first name ends at 766, seen to 754
+user: sky 150 fox 112
+loading: sky 150 fox 112
+cat: sky 150 fox 112
+catOrder: sky 150 fox 112
+catNone: sky 150 fox 112
+fresh: sky 150 fox 112
+bellNone: sky 150 fox 112
+ordersNone: sky 150 fox 112
+cart: sky 150 fox 112
+  first name ends at 766, seen to 684
+order: sky 150 fox 112
+both: sky 150 fox 112
+  first name ends at 1102, seen to 684
+many: sky 150 fox 112
+shut: sky 150 fox 112
+stop: sky 206 fox 112
+dues: sky 214 fox 112
+  first name ends at 1024, seen to 754
+hours: sky 206 fox 112
+terms: sky 214 fox 112
+offline: sky 214 fox 112
+warns: sky 206 fox 112
+== small
+first: sky 287 fox 230
+locating: sky 287 fox 230
+denied: sky 287 fox 230
+service: sky 263 fox 230
+failed: sky 263 fox 230
+server: sky 404 fox 230
+outside: sky 263 fox 183
+voteBad: sky 199 fox 119
+voted: sky 263 fox 183
+outsideUser: sky 324 fox 230
+outsideNew: sky 324 fox 230
+norest: sky 311 fox 230
+reload: sky 380 fox 230
+home: sky 100 fox 78
+  first name ends at 544, seen to 566
+user: sky 100 fox 78
+loading: sky 100 fox 78
+cat: sky 100 fox 78
+catOrder: sky 100 fox 78
+catNone: sky 100 fox 78
+fresh: sky 100 fox 78
+bellNone: sky 100 fox 78
+ordersNone: sky 100 fox 78
+cart: sky 100 fox 78
+  first name ends at 544, seen to 496
+order: sky 100 fox 78
+both: sky 100 fox 78
+  first name ends at 882, seen to 496
+many: sky 100 fox 78
+shut: sky 100 fox 78
+stop: sky 156 fox 78
+dues: sky 164 fox 78
+  first name ends at 786, seen to 566
+hours: sky 156 fox 78
+terms: sky 164 fox 78
+offline: sky 164 fox 78
+warns: sky 156 fox 78
+== small-big
+first: sky 270 fox 230
+locating: sky 270 fox 230
+denied: sky 193 fox 171
+service: sky 235 fox 213
+failed: sky 204 fox 182
+server: sky 356 fox 230
+outside: sky 235 fox 142
+voteBad: sky 225 fox 132
+voted: sky 217 fox 124
+outsideUser: sky 300 fox 207
+outsideNew: sky 300 fox 207
+norest: sky 281 fox 188
+reload: sky 356 fox 230
+home: sky 114 fox 78
+  first name ends at 633, seen to 566
+user: sky 114 fox 78
+loading: sky 114 fox 78
+cat: sky 114 fox 78
+catOrder: sky 114 fox 78
+catNone: sky 114 fox 78
+fresh: sky 114 fox 78
+bellNone: sky 114 fox 78
+ordersNone: sky 114 fox 78
+cart: sky 114 fox 78
+  first name ends at 633, seen to 496
+order: sky 114 fox 78
+both: sky 114 fox 78
+  first name ends at 996, seen to 496
+many: sky 114 fox 78
+shut: sky 114 fox 78
+stop: sky 182 fox 78
+dues: sky 182 fox 78
+  first name ends at 906, seen to 566
+hours: sky 170 fox 78
+terms: sky 182 fox 78
+offline: sky 182 fox 78
+warns: sky 182 fox 78
+== big
+first: sky 440 fox 310
+locating: sky 440 fox 310
+denied: sky 395 fox 310
+service: sky 405 fox 310
+failed: sky 374 fox 310
+server: sky 534 fox 310
+outside: sky 405 fox 288
+voteBad: sky 317 fox 200
+voted: sky 387 fox 270
+outsideUser: sky 474 fox 310
+outsideNew: sky 474 fox 310
+norest: sky 455 fox 310
+reload: sky 534 fox 310
+home: sky 164 fox 112
+  first name ends at 816, seen to 754
+user: sky 164 fox 112
+loading: sky 164 fox 112
+cat: sky 164 fox 112
+catOrder: sky 164 fox 112
+catNone: sky 164 fox 112
+fresh: sky 164 fox 112
+bellNone: sky 164 fox 112
+ordersNone: sky 164 fox 112
+cart: sky 164 fox 112
+  first name ends at 816, seen to 684
+order: sky 164 fox 112
+both: sky 164 fox 112
+  first name ends at 1187, seen to 684
+many: sky 164 fox 112
+shut: sky 164 fox 112
+stop: sky 232 fox 112
+dues: sky 232 fox 112
+  first name ends at 1106, seen to 754
+hours: sky 220 fox 112
+terms: sky 232 fox 112
+offline: sky 232 fox 112
+warns: sky 232 fox 112

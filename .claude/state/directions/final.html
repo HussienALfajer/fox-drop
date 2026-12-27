@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فوكس دروب: الاتجاه النهائي</title>
+<meta name="claude:search" content="Interactive Arabic, right-to-left reference page for the final visual direction of a food delivery customer app. Two live phones, day and night, then the bottom bar before and after, the three layers of the system, colour roles with a live contrast table, type, spaces, corners, lines, motion played live, the components with their recipes and rules, the screens, and what is not covered yet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="final.css">
+<link rel="stylesheet" href="final-page.css">
+</head>
+<body class="fd" data-mode="day">
+<header class="x-top">
+  <span class="x-logo"><img id="x-mark" alt=""></span>
+  <p>فوكس دروب، تطبيق الزبون</p>
+  <div class="x-seg" id="x-mode" role="group" aria-label="ألوان الصفحة"><button data-v="day" aria-pressed="true">نهار</button><button data-v="night" aria-pressed="false">ليل</button></div>
+</header>
+<div class="x-body">
+<nav class="x-nav" id="x-nav" aria-label="أقسام الصفحة"></nav>
+<main>
+  <section id="phones" data-t="الهاتفان" class="x-hero">
+    <div class="x-lead">
+      <h1>الاتجاه النهائي</h1>
+      <p>الشاشات وقواعدها في صفحة واحدة. ملف قيم واحد يلوّن الهاتفين وكل مثال تراه هنا.</p>
+      <button class="b1" id="x-play">شغّل الاثنين</button>
+      <div class="x-seg" id="x-scr" role="group" aria-label="الشاشة"><button data-v="home" aria-pressed="true">الرئيسية</button><button data-v="rest" aria-pressed="false">المطعم</button><button data-v="order" aria-pressed="false">الطلب</button></div>
+      <div class="x-seg" id="x-speed" role="group" aria-label="سرعة الحركة"><button data-v="1" aria-pressed="true">سرعة عادية</button><button data-v="0.35" aria-pressed="false">بطيئة</button></div>
+      <p class="x-dim">أو اضغط أي هاتف بنفسك.</p>
+    </div>
+    <div class="x-dev"><iframe src="phone-final.html#d1" title="الهاتف نهاراً"></iframe></div>
+    <div class="x-dev"><iframe src="phone-final.html#d2" title="الهاتف ليلاً"></iframe></div>
+  </section>
+
+  <section id="bottom" data-t="أسفل الشاشة">
+    <h2>أسفل الشاشة تغيّر</h2>
+    <p class="x-p">أربعة أقسام ثابتة، وفوقها ما يحتاجه الزبون الآن فقط.</p>
+    <div class="x-crops">
+      <figure><img data-shot="figma-*-home" alt="الشريط السابق"><figcaption>قبل<small>شريط عائم يغطي القائمة، ودائرة السلة في وسطه حتى وهي فارغة.</small></figcaption></figure>
+      <figure><img data-shot="final-*-home" alt="الشريط الجديد وحده"><figcaption>الآن<small>أربعة أقسام على حافة الشاشة. القطرة تدل على القسم المفتوح وتتمدد وهي تنتقل. جرّبها في <a href="#c-nav">المكوّنات</a>.</small></figcaption></figure>
+      <figure><img data-shot="final-*-home-cart" alt="الشريط الجديد وفوقه السلة"><figcaption>أضفت وجبة<small>السلة تظهر مع أول وجبة، وفيها العدد والمجموع.</small></figcaption></figure>
+      <figure><img data-shot="final-*-home-live" alt="الشريط الجديد وفوقه الطلب النشط"><figcaption>طلبك قيد التحضير<small>ترجع إلى الرئيسية فيبقى طلبك أمامك حتى التسليم.</small></figcaption></figure>
+      <figure><img data-shot="final-*-home-both" alt="الشريط الجديد وفوقه الطلب النشط والسلة"><figcaption>طلب نشط وسلة جديدة<small>أكثر ما يظهر معاً. الطلب فوق السلة، والقائمة ترتفع فلا يختفي آخرها.</small></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="layers" data-t="الطبقات الثلاث">
+    <h2>ثلاث طبقات</h2>
+    <p class="x-p">المكوّن لا يعرف اسم اللون، يعرف دوره. لذلك يتبدل النهار والليل ولا تُمس شاشة واحدة.</p>
+    <div class="x-layers" id="x-layers"></div>
+    <dl class="x-count" id="x-count"></dl>
+  </section>
+
+  <section id="colours" data-t="الألوان">
+    <h2>الألوان</h2>
+    <p class="x-p">لكل لون دور واحد. يمين المربع نهار ويساره ليل. اضغط اسم الدور لنسخه.</p>
+    <div class="x-roles" id="x-roles"></div>
+    <h3 class="x-h3">قواعد لا تُكسر</h3>
+    <div class="x-rules" id="x-rules"></div>
+    <h3 class="x-h3">وضوح الكتابة</h3>
+    <p class="x-p">الأرقام محسوبة الآن من ألوان الصفحة، وتتغير حين تبدّل النهار والليل. المطلوب 4.5 للنص و3 للأيقونة والحد.</p>
+    <div class="x-scroll"><table class="x-table" id="x-contrast"></table></div>
+  </section>
+
+  <section id="type" data-t="الخط">
+    <h2>الخط</h2>
+    <p class="x-p">ثمانية مقاسات بثلاثة أوزان. تراها هنا بخط Rubik، وفي التطبيق يأخذ خط العلامة مكانه.</p>
+    <div id="x-type" class="x-type"></div>
+    <ul class="x-notes"><li>لا شيء أصغر من 13.</li><li>لا تباعد بين الحروف العربية ولا خط مائل.</li><li>الأرقام 0 إلى 9، ورمز العملة بعد الرقم.</li></ul>
+  </section>
+
+  <section id="space" data-t="المسافات والأحجام">
+    <h2>المسافات والأحجام</h2>
+    <p class="x-p">ست مسافات تكفي كل الشاشات، وثمانية أحجام ثابتة.</p>
+    <div class="x-two"><div id="x-space" class="x-bars"></div><div id="x-size" class="x-bars"></div></div>
+  </section>
+
+  <section id="corners" data-t="الزوايا والخطوط">
+    <h2>الزوايا والخطوط</h2>
+    <p class="x-p">زاوية الداخل تساوي زاوية الخارج ناقص المسافة بينهما، فيبقى المنحنيان متوازيين.</p>
+    <div class="x-corners" id="x-corners"></div>
+    <div class="x-lines" id="x-lines"></div>
+  </section>
+
+  <section id="motion" data-t="الحركة">
+    <h2>الحركة</h2>
+    <p class="x-p">خمسة نوابض وأربعة أزمنة. المنحنيات مرسومة من القيم نفسها التي تحرّك الهاتفين، وكل رقم زمن بالمللي ثانية.</p>
+    <div class="x-springs" id="x-springs"></div>
+    <div class="x-two x-times"><div id="x-times" class="x-bars"></div>
+      <div><h3 class="x-h3">بطاقة تصير صفحة</h3><ol class="x-steps">
+        <li><b>0</b><span>البطاقة تبدأ تكبر، والصورة والاسم يسافران معها.</span></li>
+        <li><b>130</b><span>الشاشة القديمة اختفت كلها.</span></li>
+        <li><b>150</b><span>تفاصيل المطعم تبدأ بالوصول، بين كل جزء وما بعده 34.</span></li>
+        <li><b>560</b><span>البطاقة صارت الصفحة كلها.</span></li>
+        <li><b>840</b><span>آخر وجبة في مكانها. الرجوع أسرع: 510.</span></li>
+      </ol></div></div>
+    <ul class="x-notes"><li>الزر يستجيب لحظة اللمس، لا بعد رفع الإصبع.</li><li>النص يحل محل النص بلا قفزة، والأرقام تدور.</li><li>من يطفئ الحركة في هاتفه يرى الشاشات تتبدل فوراً.</li></ul>
+  </section>
+
+  <section id="parts" data-t="المكوّنات">
+    <h2>المكوّنات</h2>
+    <p class="x-p">ترسمها الشيفرة نفسها التي ترسم الهاتفين، وبحجمها الحقيقي. اضغطها. الجدول يذكر القيم التي بُني منها كل مكوّن.</p>
+    <div id="x-parts"></div>
+  </section>
+
+  <section id="screens" data-t="الشاشات">
+    <h2>الشاشات</h2>
+    <p class="x-p">الرحلة من الجوع إلى الباب.</p>
+    <ul class="x-reel" id="x-reel"></ul>
+  </section>
+
+  <section id="limits" data-t="ما لا يغطيه">
+    <h2>ما لا يغطيه بعد</h2>
+    <ul class="x-limits">
+      <li><h3>ثلاث شاشات فقط</h3><p>الرئيسية والمطعم والطلب. لم تُرسم شاشات البحث وطلباتي وحسابي والسلة، ولا قائمة الطلبات النشطة حين تكون أكثر من واحد.</p></li>
+      <li><h3>تطبيق الزبون وحده</h3><p>يجب أن تُجرَّب القواعد على شاشة كابتن وشاشة مطعم وشاشة لوحة قبل اعتمادها للجميع.</p></li>
+      <li><h3>نموذج في المتصفح</h3><p>لم يُجرَّب على هاتف ضعيف، ولا مع تكبير الخط من إعدادات الهاتف.</p></li>
+      <li><h3>محتوى مؤقت</h3><p>المطاعم والأسعار والخريطة للتجربة، والرسوم مكان صور الوجبات.</p></li>
+      <li><h3>أربعة ألوان للمطاعم</h3><p>النوع الخامس وما بعده يشارك أقرب لون إليه.</p></li>
+    </ul>
+    <h3 class="x-h3">الملفات</h3>
+    <dl class="x-files">
+      <div><dt>tokens.json</dt><dd>المصدر الوحيد للقيم. لا يُعدَّل غيره.</dd></div>
+      <div><dt>build-tokens.mjs</dt><dd>يكتب ملفي القيم، ويرفض أي نص أقل وضوحاً من المطلوب.</dd></div>
+      <div><dt>final.css, final.js</dt><dd>المكوّنات. كل لون فيها دور من المصدر، والرسوم وحدها تحمل ألوانها.</dd></div>
+      <div><dt>final.mjs</dt><dd>يقارن كل ما على الشاشات بالقيم، ويصوّرها ويجرّب الرحلة كاملة.</dd></div>
+    </dl>
+  </section>
+</main>
+</div>
+<div id="phone" hidden></div>
+<script src="tokens.js"></script>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="dirs.js"></script>
+<script src="mix.js"></script>
+<script src="final.js"></script>
+<script src="final-page.js"></script>
+</body>
+</html>

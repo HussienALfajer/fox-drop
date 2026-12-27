@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فوكس دروب: تجربة القيم على ثلاث شاشات</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="trial-page.css">
+</head>
+<body class="fd" data-mode="day" data-set="fix">
+<header class="t-top">
+  <p>تجربة القيم المعتمدة</p>
+  <div class="t-seg" role="group" aria-label="القيم"><button data-k="set" data-v="as" aria-pressed="false">قبل التعديل</button><button data-k="set" data-v="fix" aria-pressed="true">المعتمد</button></div>
+  <div class="t-seg" role="group" aria-label="الوضع"><button data-k="mode" data-v="day" aria-pressed="true">نهار</button><button data-k="mode" data-v="night" aria-pressed="false">ليل</button></div>
+</header>
+<main>
+  <section id="lead">
+    <h1>القيم على ثلاث شاشات عمل</h1>
+    <p class="t-p">الشاشات حيّة، فاضغطها. بدّل من الأعلى بين القيم قبل التعديل والقيم المعتمدة، فتتغير الشاشات كلها في مكانها. الأشكال هنا للتجربة، ولا تُعتمد معها.</p>
+    <p class="t-p">رقم الوضوح يقيس الفرق بين النص وأرضيته. المطلوب 4.5 على الأقل، و3 للنص الكبير العريض ولحدود الأزرار.</p>
+  </section>
+
+  <section id="captain" class="t-side">
+    <div class="t-view phone" data-app="captain" data-w="390" data-h="844" data-view="s1"><iframe title="شاشة الطلب الحالي للكابتن"></iframe></div>
+    <div>
+      <h2>الكابتن: الطلب الجاري</h2>
+      <p class="t-p">يد واحدة، وشمس، وطريق.</p>
+      <div class="t-seg wrap" role="group" aria-label="خطوة الطلب"><button data-go="far">نحو المطعم</button><button data-go="s1" aria-pressed="true">قرب المطعم</button><button data-go="s2">فحص الأصناف</button><button data-go="pay">الدفع</button><button data-go="wait">انتظار المطعم</button><button data-go="s3">نحو الزبون</button><button data-go="s3n">قرب الزبون</button><button data-go="s4">القبض</button></div>
+      <ol class="t-list">
+        <li><h3>الزر الرئيسي أضعف نص في الشاشة</h3><p>وضوح الأبيض على البرتقالي <b>2.79</b>، والمواصفة تطلب للكابتن ألواناً واضحة تحت الشمس. واستثناؤك كان لنص قصير، و«دفعت للمطعم واستلمت الطلب» ليس قصيراً. <button class="t-see" data-go="pay">أرني</button></p><p class="to">الزر بلون الاختيار: أزرق نهاراً (<b>9.66</b>)، وعاجي ليلاً (<b>18.52</b>).</p></li>
+        <li><h3>ارتفاع الزر 60، والمطلوب 64</h3><p>المواصفة تحدد 64 على الأقل لزر كل خطوة، ولا حجم كهذا في القيم.</p><p class="to">حجم جديد: 64.</p></li>
+        <li><h3>«طوارئ» زر باهت</h3><p>المواصفة تطلب زراً أحمر. في القيم نص أحمر وأرضية وردية، وليس فيها أحمر ممتلئ.</p><p class="to">الأحمر الموجود نفسه يصير أرضية، ونصه أبيض، نهاراً وليلاً (<b>5.73</b>).</p></li>
+        <li><h3>حدود الأزرار الأخرى خفيفة</h3><p>وضوح الحد حول «مشكلة» و«اتصال» <b>1.49</b>، والمطلوب 3. يكفي هذا الزبون، أما الكابتن فمواصفته تطلب الوضوح تحت الشمس.</p><p class="to">الحد الظاهر الموجود في القيم (<b>5.35</b>).</p></li>
+        <li><h3>مربع التأشير صار دائرة</h3><p>قاعدة «كل ما يُضغط دائري» تجعله دائرة، والدائرة تعني اختر واحداً فقط. والكابتن يؤشر على الأصناف كلها. <button class="t-see" data-go="s2">أرني</button></p><p class="to">الأزرار والحقول والشارات تبقى دائرية. مربع التأشير حوافه 8، والبطاقة وخانة التنقل تحتفظان بزواياهما ولو كانتا تُضغطان.</p></li>
+        <li><h3>النص 13 صغير لما يُعمل به</h3><p>«بدون مخلل» من أصغر نصوص الشاشة، والكابتن مسؤول عنه بعد التأشير، والمطعم يطبخ بحسبه. <button class="t-see" data-go="s2">أرني</button></p><p class="to">لا نص أصغر من 16 في شاشة الكابتن، ولا في أصناف الطلب الجديد عند المطعم.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="restaurant">
+    <h2>المطعم: الطلبات الواردة</h2>
+    <p class="t-p">جهاز لوحي على الطاولة، وهاتف في المطعم الصغير.</p>
+    <ol class="t-list row">
+      <li><h3>خمسة أزرار برتقالية معاً</h3><p>البرتقالي للفعل الرئيسي، ولكل بطاقة هنا فعلها، فتتساوى كلها في العين.</p><p class="to">البرتقالي لما يحدث وحده إن لم يردّ المطعم: القبول وتأكيد الاستلام. «الطلب جاهز» بإطار، فيبقى <b>3</b>. والأبيض على البرتقالي باقٍ هنا، لأن النص قصير والشاشة في الداخل.</p></li>
+      <li><h3>البطاقة المتأخرة خافتة</h3><p>المواصفة تطلب أن تحمرّ البطاقة. الأرضية الوردية قريبة من البيضاء نهاراً (<b>1.14</b>)، فالفرق بينها وبين جارتها خفيف.</p><p class="to">شريط أحمر ممتلئ خلف الوقت، وهو أحمر زر «طوارئ» نفسه.</p></li>
+    </ol>
+    <div class="t-seg wrap" role="group" aria-label="شاشة المطعم"><button data-go="board" aria-pressed="true">الطلبات</button><button data-go="new">وصل طلب جديد</button></div>
+    <div class="t-pair">
+      <div class="t-roll"><div class="t-view" data-app="restaurant" data-w="1280" data-h="800" data-view="board"><iframe title="طلبات المطعم على جهاز لوحي"></iframe></div></div>
+      <div class="t-view" data-app="restaurant" data-w="390" data-h="844" data-view="board"><iframe title="طلبات المطعم على هاتف"></iframe></div>
+    </div>
+  </section>
+
+  <section id="panel">
+    <h2>لوحة الإدارة: غرفة العمليات</h2>
+    <p class="t-p">مكتب، وفأرة، ووردية كاملة أمام الشاشة.</p>
+    <ol class="t-list row">
+      <li><h3>المقاسات للإصبع لا للفأرة</h3><p>على حاسوب محمول 1366×768 يظهر <b>9</b> طلبات من 13، و<b>12</b> قسماً من 16. على الشاشة الكبيرة هنا الفرق صغير.</p><p class="to">حجمان جديدان: 36 للزر و24 للشارة، مع زاوية 16 وحشوة 12 ونص 14 الموجودة. فيظهر <b>12</b> طلباً و<b>16</b> قسماً.</p></li>
+      <li><h3>لون الحالة وحده لا يكفي</h3><p>من لا يميّز الأحمر من الأخضر يرى لون التنبيه ولون الخطأ نهاراً لوناً واحداً تقريباً، واللوحة قائمة على هذا الفرق.</p><p class="to">لكل حالة شكل مع لونها، والوقت المتأخر على أحمر ممتلئ.</p></li>
+      <li><h3>البرتقالي لا يصغر</h3><p>استثناء الأبيض على البرتقالي يشترط نصاً لا يقل عن 19. فإذا صغّرنا أزرار اللوحة إلى 36 صار نصها 16، وسقط الاستثناء.</p><p class="to">الفعل الرئيسي في اللوحة بلون الاختيار، كالكابتن.</p></li>
+      <li><h3>لا استعمال مسجّل للون «معلومة»</h3><p>المواصفات تطلب شريطاً أزرق للإعلان وتنبيهاً بدرجة «معلومة». الأزرق الفاتح موجود، لكن المسجّل له «برغر ودجاج».</p><p class="to">نسجّل له استعمالاً ثانياً. لا يتغير شيء على الشاشة.</p></li>
+    </ol>
+    <div class="t-seg wrap" role="group" aria-label="شاشة اللوحة"><button data-go="open" aria-pressed="true">طلب مفتوح</button><button data-go="board">اللوحة وحدها</button></div>
+    <div class="t-roll"><div class="t-view" data-app="panel" data-w="1440" data-h="900" data-view="open"><iframe title="غرفة العمليات"></iframe></div></div>
+  </section>
+
+  <section id="sum">
+    <h2>القرار</h2>
+    <p class="t-p">اعتمدت التعديلات الاثني عشر كلها في 2026-12-24، وهي الآن في ملف القيم.</p>
+    <p class="t-big">أكبرها: البرتقالي يختفي من تطبيق الكابتن ومن لوحة الإدارة، ويبقى للزبون والمطعم.</p>
+    <div class="t-two">
+      <div><h3>قواعد تتغير</h3>
+        <ul class="t-ok"><li>الفعل الرئيسي للكابتن واللوحة بلون الاختيار.</li><li>البرتقالي في المطعم لما يحدث وحده إن لم يردّ.</li><li>الدائري للأزرار والحقول والشارات، لا لكل ما يُضغط.</li><li>لكل حالة شكل مع لونها.</li><li>الحد الظاهر لأزرار الكابتن الثانوية.</li><li>16 أصغر نص عند الكابتن، وفي أصناف الطلب الجديد.</li><li>بطاقة اللوحة: زاوية 16 وحشوة 12.</li></ul></div>
+      <div><h3>قيم تُضاف</h3>
+        <table class="t-table"><tr><td>أحمر ممتلئ ونصه</td><td><i style="background:#c4281c"></i><i style="background:#ffffff"></i></td></tr><tr><td>معلومة: النص والأرضية</td><td><i style="background:var(--text)"></i><i style="background:var(--tint-sky)"></i></td></tr><tr><td>زر خطوة الكابتن</td><td>64</td></tr><tr><td>زر اللوحة</td><td>36</td></tr><tr><td>شارة اللوحة</td><td>24</td></tr><tr><td>حواف مربع التأشير وشريط التأخر</td><td>8</td></tr></table>
+        <p class="t-p">الألوان الأربعة موجودة أصلاً. وشاشات الزبون التي رأيتها لا يتغير فيها شيء.</p></div>
+      <div><h3>نجح كما هو</h3>
+        <ul class="t-ok"><li>ألوان الأرضيات والنصوص، نهاراً وليلاً. كل نص غير الأبيض على البرتقالي فوق 4.5.</li><li>المسافات الست، ومقاسات الخط الثمانية.</li><li>الزوايا 16 و24 و32.</li><li>الحركة: كفى منها الضغط وتغيّر اللون.</li></ul>
+        <h3 class="t-gap">لا يُحكم عليه من هنا</h3>
+        <ul class="t-ok"><li>القراءة تحت الشمس وعلى هاتف رخيص.</li><li>العد التنازلي والأبيض على البرتقالي من آخر المطبخ.</li><li>تفاصيل الطلب كاملة في اللوحة: رسمت أهمها، دون الخريطة.</li></ul></div>
+    </div>
+  </section>
+</main>
+<script src="trial-page.js"></script>
+</body>
+</html>

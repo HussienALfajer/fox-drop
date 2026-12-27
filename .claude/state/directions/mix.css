@@ -1,0 +1,131 @@
+/* ---------- The mix: shared by both strengths ---------- */
+.mx { --tx: #0b2350; --mut: #55617a; --font: Rubik, sans-serif; font-family: var(--font); --m-ink: #03428e; --m-pin: #ff6e31; --m-route: #03428e; }
+.mx .a-logo { width: 46px; height: 46px; border-radius: 15px; background: #03428e; }
+.mx .a-logo img { height: 31px; }
+.mx .a-word { flex: 1; }
+.mx .a-tick strong, .mx .a-hero strong, .mx .m-two strong { font-variant-numeric: tabular-nums; }
+.mx .a-chip .rate .ic { color: #0b2350; }
+.mx .sh button { color: #03428e; min-width: 48px; min-height: 48px; text-align: end; }
+.mx .a-row + .a-row { border-color: var(--ln); }
+.mx .a-dl { border-color: var(--ln); }
+.mx .a-mid em { background: #03428e; color: #fff; }
+
+/* Home: the dish leaves its card at the top */
+.mx .m-hero > small { width: max-content; }
+.mx .m-hero .pic { width: 168px; height: 168px; top: -14px; inset-inline-end: 0; }
+.mx .a-half .nm { width: max-content; }
+
+/* Order: the plate */
+.mx .order { background: var(--tone); text-align: center; }
+.mx .order .scroll { top: 0; padding: var(--top) 20px 40px; }
+.mx .order .bar .rb { background: #ffffff8c; }
+.m-wash { position: absolute; inset: 0; background: var(--end); clip-path: circle(0); }
+.mx .order .m-two, .mx .order .sum, .mx .order .b2, .mx .order .b3, .mx .c-plate { transition: background-color calc(.3s * var(--sp)) linear; }
+.mx .c-ring { width: 272px; height: 272px; margin: 14px auto 12px; transition: width calc(.7s * var(--sp)) var(--out), height calc(.7s * var(--sp)) var(--out); }
+.mx .c-plate { inset: 10%; background: #ffffff94; }
+.mx .c-ring .sc { inset: 18%; }
+.mx .c-ring .sc .fox { width: 118%; height: 118%; margin: -9%; }
+/* What is left is a thin line, what is done is a thick one: 3:1 at least on every tone */
+.mx .c-ring > svg circle { stroke: color-mix(in srgb, var(--ring) 65%, transparent); stroke-width: 4; }
+.mx .c-ring > svg .c-seg.on, .mx .c-ring > svg .c-fill { stroke-width: 14; }
+.mx .c-ring > svg .c-seg { stroke-linecap: round; stroke-dasharray: .78 4.22; transition: stroke calc(.4s * var(--sp)), stroke-width calc(.4s * var(--sp)) var(--out); }
+.mx .c-ring > svg .c-seg.on, .mx .c-ring > svg .c-fill { stroke: var(--ring); }
+.mx .c-ring > svg .c-fill { stroke-linecap: round; stroke-dasharray: .06 4.94; }
+/* On the way: the plate gives its room to the map */
+.mx .order[data-stage="4"] .c-ring, .mx .order[data-stage="5"] .c-ring { width: 184px; height: 184px; }
+.mx .order .m-st { font-size: 15px; font-weight: 500; line-height: 1.4; }
+.mx .m-two > span + span strong { font-weight: 500; }
+.mx .order[data-stage="6"] .m-two > span + span strong { font-weight: 700; }
+/* At the door the scooter stands where the pin was */
+.mx .order .m-pin { transition: opacity calc(.25s * var(--sp)); }
+.mx .order[data-stage="5"] .m-pin { opacity: 0; }
+/* A part that leaves is gone before its height closes */
+.mx .rv:not(.on) { transition: grid-template-rows calc(.45s * var(--sp)) var(--out) calc(.1s * var(--sp)), opacity calc(.12s * var(--sp)) linear, visibility 0s calc(.55s * var(--sp)); }
+/* The menu fades out under the cart bar instead of showing in pieces */
+.mx .rest:has(> .cartbar:not([hidden]))::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--bot) + 84px); z-index: 8; pointer-events: none; background: linear-gradient(to top, var(--bg) calc(var(--bot) + 30px), color-mix(in srgb, var(--bg) 0%, transparent)); }
+.mx .m-hero .p-spark { display: none; }
+.mx .order h1 { font-size: 30px; font-weight: 700; line-height: 1.3; }
+.mx .order .c-sub { font-size: 16px; min-height: 26px; }
+.mx .m-two { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; padding: 13px 0; border-radius: 24px; background: var(--card); color: #0b2350; text-align: start; }
+.mx .m-two > span { padding: 0 18px; }
+.mx .m-two > span + span { border-inline-start: 1px solid #0b235024; }
+.mx .m-two small { font-size: 14px; line-height: 1.4; }
+.mx .m-two strong { font-size: 23px; line-height: 1.35; font-weight: 700; white-space: nowrap; }
+.mx .order .steps { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.mx .order .cap, .mx .order .sum { text-align: start; }
+.mx .order .cap, .mx .order .sum, .mx .order .b2, .mx .order .b3 { color: #0b2350; }
+.mx .order .b3 { color: #a3190f; }
+.mx .mapb { height: 168px; border-radius: 24px; }
+
+/* On full orange, white glass turns pink: these grounds are cream instead */
+.mx-b .order, .mx-a .order[data-stage="6"] { --card: #fff4e8; }
+.mx-b .order .c-plate, .mx-a .order[data-stage="6"] .c-plate { background: #ffe6cf; }
+.mx-b .order[data-stage="6"] { --card: #edf3fc; }
+.mx-b .order[data-stage="6"] .c-plate { background: #dbe7f9; }
+
+/* The empty cart */
+.m-sheet { position: absolute; inset: 0; z-index: 70; color: #0b2350; }
+.m-shade { position: absolute; inset: 0; background: #0b235080; }
+.m-sheet section { position: absolute; inset: auto 0 0; padding: 20px 24px 28px; border-radius: 36px 36px 0 0; background: var(--bg); text-align: center; }
+.m-sheet .fox { width: 196px; height: 196px; }
+.m-sheet h2 { font-size: 25px; font-weight: 700; }
+.m-sheet p { color: var(--mut); }
+.m-sheet .b1 { margin-top: 18px; }
+
+/* ---------- Calm: one orange card, blue to press ---------- */
+.mx-a { --bg: #fffcf6; --soft: #f5eee1; --act: #03428e; --on: #fff; --card: #ffffffc9; --ln: #efe6d6; --trk: #e8dfce; --qb: #f5eee1; --ring: #03428e; --m-land: #f4ecdd; --m-block: #fffcf6; --m-park: #dcebc8; --m-tree: #a9cf90; }
+.mx-a .t-a { background-color: #ffd7b0; } .mx-a .t-b { background-color: #ffc7b5; } .mx-a .t-c { background-color: #ffe6a3; } .mx-a .t-d { background-color: #cde0fb; } .mx-a .t-e { background-color: #f9d6e0; }
+.mx-a .m-hero { background-color: #ff6e31; }
+.mx-a .a-top { margin-bottom: 20px; }
+.mx-a .a-chip, .mx-a .a-duo i { background: #ffffffb8; }
+.mx-a .npill { background: #dfeafb; }
+.mx-a .a-mid { background: #03428e; color: #fff; }
+.mx-a .a-mid em { background: #ff6e31; color: #0b2350; }
+.mx-a .qty:not([data-q="0"]) { background: #cde0fb; }
+
+/* ---------- Bold: orange to the edges, orange to press ---------- */
+.mx-b { --bg: #fff; --soft: #f7f1ec; --act: #ff6e31; --on: #0b2350; --card: #ffffffdb; --ln: #f0e8e1; --trk: #eadfd6; --qb: #ffe3d5; --ring: #0b2350; --m-land: #f6eee8; --m-block: #fff; --m-park: #dcebc8; --m-tree: #a9cf90; }
+.mx-b .t-a { background-color: #ffbd8a; } .mx-b .t-b { background-color: #ffa68f; } .mx-b .t-c { background-color: #ffd768; } .mx-b .t-d { background-color: #a9ccff; } .mx-b .t-e { background-color: #ffbdd0; }
+.mx-b .a-top { position: relative; z-index: 2; margin-bottom: 0; }
+.mx-b .a-top .rb { background: #ffffff9e; }
+.mx-b .a-top .a-word small { color: inherit; }
+.mx-b .m-hero { margin: calc((var(--top) + 48px) * -1) -20px 0; padding: calc(var(--top) + 68px) 20px 20px; border-radius: 0 0 40px 40px; background-color: #ff6e31; }
+.mx-b .m-hero > small { font-size: 16px; }
+.mx-b .m-hero strong { font-size: 45px; line-height: 1.12; font-weight: 800; margin: 2px 0 12px; }
+.mx-b .m-hero .pic { width: 222px; height: 222px; top: calc(var(--top) + 38px); inset-inline-end: -14px; }
+.mx-b .a-chip, .mx-b .a-duo i { background: #ffffffb8; }
+.mx-b .a-duo { margin-top: 24px; }
+.mx-b .a-halves { margin-top: 16px; }
+.mx-b .npill { background: #ffe3d5; }
+.mx-b .a-mid { background: #ff6e31; color: #0b2350; }
+.mx-b .cb-n { background: #ffffff70; }
+.mx-b .qty:not([data-q="0"]) { background: #ffe3d5; }
+/* The restaurant's colour reaches the edges, as the orange does on home; the tab is ink, so orange stays for the next step */
+.mx-b .rest > .bar.over { top: 0; inset-inline: 0; padding: var(--top) 20px 6px; }
+.mx-b .rest > .bar.over .rb, .mx-b .rest > .bar.over .heart { background: #ffffff9e; }
+.mx-b .rest .scroll { top: 0; padding-top: calc(var(--top) + 44px); }
+.mx-b .rest .a-tb { inset: calc((var(--top) + 44px) * -1) -20px 12px; border-radius: 0; }
+.mx-b .rest .a-scal { inset-inline: -20px; }
+.mx-b .rest .a-tick .pic { width: 184px; height: 184px; }
+.mx-b .rest .a-tick strong { font-size: 40px; font-weight: 800; }
+.mx-b .rest .cats { top: calc(var(--top) + 52px); }
+.mx-b .rest .cats .on { color: #fff; }
+.mx-b .rest .cpill { background: #0b2350; }
+.mx-b .order[data-stage="6"] { --ring: #ff6e31; }
+.mx-b .order[data-stage="6"] .bar, .mx-b .order[data-stage="6"] .m-st, .mx-b .order[data-stage="6"] h1, .mx-b .order[data-stage="6"] .c-sub { color: #fff; }
+.mx-b .order[data-stage="6"] .bar .rb { background: #ffffff2e; }
+.mx-b .order .m-st, .mx-b .order h1, .mx-b .order .c-sub, .mx-b .order .bar { transition: color calc(.2s * var(--sp)) linear calc(.1s * var(--sp)); }
+
+@media (max-width: 380px) {
+  .mx .m-hero .pic { width: 150px; height: 150px; }
+  .mx-b .m-hero { padding: calc(var(--top) + 62px) 20px 16px; border-radius: 0 0 34px 34px; }
+  .mx-b .m-hero strong { font-size: 32px; margin: 0 0 8px; }
+  .mx-b .m-hero strong br { display: none; }
+  .mx-b .m-hero .pic { width: 158px; height: 158px; top: calc(var(--top) + 40px); inset-inline-end: -8px; }
+  .mx-b .a-duo { margin-top: 18px; }
+  .mx .c-ring { width: 224px; height: 224px; }
+  .mx .order[data-stage="4"] .c-ring, .mx .order[data-stage="5"] .c-ring { width: 160px; height: 160px; }
+  .mx .mapb { height: 150px; }
+  .mx .m-two > span { padding: 0 14px; }
+  .mx .m-two strong { font-size: 20px; }
+}

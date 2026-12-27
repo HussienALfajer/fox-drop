@@ -1,0 +1,127 @@
+/* Only the logo's three colours. Rules that make three enough:
+   small text is blue on ivory or ivory on blue; on orange only large bold blue; an edge is a blue line, like the fox's own. */
+.lg { --o: #ff6e31; --b: #03428e; --i: #fffaed; --edge: inset 0 0 0 1.5px var(--b);
+  --tx: var(--b); --mut: var(--b); --bg: var(--i); --soft: var(--i); --act: var(--b); --on: var(--i); --card: var(--i); --ln: var(--b); --trk: var(--i); --qb: var(--i); --ring: var(--b); --capb: var(--i);
+  --m-land: var(--b); --m-block: var(--i); --m-road: var(--i); --m-park: var(--i); --m-tree: var(--b); --m-route: var(--o); --m-pin: var(--o); --m-ink: var(--b); }
+.lg :focus-visible { outline-color: var(--b); }
+.lg .t-a { background-color: var(--o); color: var(--b); }
+.lg .t-b, .lg .t-d { background-color: var(--b); color: var(--i); }
+.lg .t-c, .lg .t-e { background-color: var(--i); color: var(--b); box-shadow: var(--edge); }
+.lg .p-spark { fill: var(--i); }
+.lg .rate .ic { color: var(--o); }
+.lg .t-c .p-spark, .lg .a-row .p-spark { display: none; }
+
+/* Buttons and fields on ivory */
+.lg .rb, .lg .heart, .lg .search, .lg .qty { background: var(--i); box-shadow: var(--edge); }
+.lg .heart[aria-pressed=true] { color: var(--b); }
+.lg .heart[aria-pressed=true] svg { fill: var(--o); }
+.lg .search { border-radius: 25px; }
+.lg .qty:not([data-q="0"]) { background: var(--i); }
+.lg .qty .num { font-weight: 700; }
+.lg .perks { gap: 4px 20px; }
+.lg .perks > * { padding: 0; background: none; }
+.lg .sh button { color: var(--b); }
+.lg .toast { background: var(--b); color: var(--i); }
+.lg .ptr { background: #03428e40; border-color: var(--i); box-shadow: 0 0 0 1.5px var(--b); }
+
+/* Home */
+.lg .a-logo { background: var(--b); }
+.lg .m-hero { background-color: var(--o); }
+.lg .m-hero > small { font-size: 20px; font-weight: 700; line-height: 1.4; }
+.lg .a-chip { background: var(--i); font-weight: 600; }
+.lg .a-chip .rate .ic { color: var(--o); }
+.lg .a-duo { position: relative; margin-top: 20px; padding: 11px 14px; border: 0; border-radius: 20px; background: var(--i); }
+.lg .a-duo > span + span { border-color: var(--b); }
+.lg .a-duo i { background: var(--b); color: var(--i); }
+.lg .a-row { padding: 9px 0; }
+.lg .a-row + .a-row { border: 0; }
+.lg .shut [data-s=box] { opacity: 1; box-shadow: none; border: 1.5px dashed var(--b); }
+.lg .nav { box-shadow: var(--edge); background: var(--i); }
+.lg .npill { background: var(--b); }
+.lg .nav button.on { color: var(--i); }
+.lg .nav button { transition: color calc(.2s * var(--sp)); }
+.lg .a-mid { background: var(--o); color: var(--b); }
+.lg .a-mid em { background: var(--b); color: var(--i); }
+
+/* Restaurant */
+.lg .a-tick .nm { font-weight: 700; font-size: 24px; }
+.lg .a-tick:has(> .t-b, > .t-d) { color: var(--i); }
+.lg .a-pill { background: var(--i); color: var(--b); }
+.lg .a-dl { border-color: var(--b); }
+.lg .a-tb.t-c, .lg .a-tb.t-e { inset: 0; border-radius: 28px; }
+.lg .a-scal.t-c, .lg .a-scal.t-e { display: none; }
+.lg .it.na b, .lg .it.na .pr { opacity: 1; }
+.lg .cb-n { background: var(--o); color: var(--b); font-size: 20px; font-weight: 700; }
+.lg .cats .on { color: var(--i); }
+
+/* Order */
+.lg .order .bar > b { font-size: 19px; font-weight: 700; }
+.lg .order .bar .rb { background: var(--i); }
+.lg .c-ring > svg circle { stroke: var(--rest, var(--b)); }
+.lg .order .m-st { width: max-content; margin: 0 auto 4px; padding: 4px 13px; border-radius: 15px; background: var(--b); color: var(--i); font-size: 14px; overflow: hidden; }
+.lg .order .m-two, .lg .order .sum, .lg .order .cap, .lg .order .b2, .lg .order .b3 { background: var(--i); color: var(--b); box-shadow: var(--edge); }
+.lg .m-two > span + span { border-color: var(--b); }
+.lg .cap-f { box-shadow: var(--edge); }
+.lg .mapb { box-shadow: 0 0 0 1.5px var(--b); }
+.lg .map [fill="#fff"] { fill: var(--i); }
+.lg .rider-p { fill: none; stroke: var(--o); stroke-width: 3; }
+.lg .order[data-stage="6"] .c-sub { font-size: 20px; font-weight: 700; }
+
+/* The empty cart */
+.lg .m-sheet { color: var(--b); }
+.lg .m-shade { background: var(--b); }
+
+/* A card on blue or orange needs no line: its own edge is the line */
+.lg-b .order .m-two, .lg-b .order .sum, .lg-b .order .cap, .lg-b .order .b2, .lg-b .order .b3 { box-shadow: none; }
+/* The list fades out under the floating bar */
+.lg .home::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--bot) + 122px); z-index: 8; pointer-events: none; background: linear-gradient(to top, var(--i) calc(var(--bot) + 80px), #fffaed00); }
+/* While a card opens, the name travels behind the food, not across it */
+.lg .ov > .pic { z-index: 1; }
+
+/* ---------- Calm ---------- */
+.lg-a .a-top { margin-bottom: 20px; }
+.lg-a .c-plate { background: var(--o); }
+.lg-a .a-ip { background: none; box-shadow: none; padding: 2px; }
+
+/* ---------- A little bolder: the orange reaches the top edge, the order is blue ---------- */
+.lg-b .a-top { position: relative; z-index: 2; margin-bottom: 0; }
+.lg-b .a-top .rb { box-shadow: none; }
+.lg-b .a-top .a-word { flex: 0 1 auto; margin-inline-end: auto; padding: 3px 16px; min-height: 48px; border-radius: 24px; background: var(--i); }
+.lg-b .m-hero { margin: calc((var(--top) + 48px) * -1) -20px 0; padding: calc(var(--top) + 66px) 20px 20px; border-radius: 0 0 40px 40px; }
+.lg-b .m-hero strong { font-size: 44px; line-height: 1.12; font-weight: 800; margin: 2px 0 12px; }
+.lg-b .m-hero .pic { width: 214px; height: 214px; top: calc(var(--top) + 46px); inset-inline-end: -12px; }
+.lg-b .a-halves { margin-top: 16px; }
+.lg-b .nav { background: var(--b); box-shadow: 0 0 0 3px var(--i); color: var(--i); }
+.lg-b .npill { background: var(--i); }
+.lg-b .nav button.on { color: var(--b); }
+.lg-b .nav .a-mid { color: var(--b); }
+.lg-b .a-mid em { background: var(--i); color: var(--b); }
+
+.lg-b .rest > .bar.over { top: 0; inset-inline: 0; padding: var(--top) 20px 6px; }
+.lg-b .rest > .bar.over .rb, .lg-b .rest > .bar.over .heart { background: var(--i); box-shadow: none; }
+.lg-b .rest.scrolled > .bar.over .rb, .lg-b .rest.scrolled > .bar.over .heart { box-shadow: var(--edge) !important; }
+.lg-b .rest .scroll { top: 0; padding-top: calc(var(--top) + 44px); }
+.lg-b .rest .a-tb { inset: calc((var(--top) + 44px) * -1) -20px 12px; border-radius: 0; }
+.lg-b .rest .a-tb.t-c, .lg-b .rest .a-tb.t-e { bottom: 0; box-shadow: inset 0 -1.5px 0 var(--b); }
+.lg-b .rest .a-scal { inset-inline: -20px; }
+.lg-b .rest.scrolled .a-tick { visibility: hidden; }
+.lg-b .rest .a-tick .pic { width: 184px; height: 184px; }
+.lg-b .rest .a-tick strong { font-size: 40px; font-weight: 800; }
+.lg-b .rest .cats { top: calc(var(--top) + 52px); }
+
+.lg-b .order { color: var(--i); --ring: var(--o); --rest: var(--i); }
+.lg-b .order .bar .rb { color: var(--b); box-shadow: none; }
+.lg-b .order .c-plate { background: var(--i); }
+.lg-b .order .m-st { background: var(--i); color: var(--b); }
+.lg-b .order .mapb { box-shadow: 0 0 0 1.5px var(--i); }
+.lg-b .order[data-stage="6"] { --ring: var(--b); --rest: var(--b); }
+.lg-b .order[data-stage="6"] .bar, .lg-b .order[data-stage="6"] h1, .lg-b .order[data-stage="6"] .c-sub { color: var(--b); }
+.lg-b .order h1, .lg-b .order .c-sub, .lg-b .order .bar { transition: color calc(.2s * var(--sp)) linear calc(.1s * var(--sp)); }
+
+@media (max-width: 380px) {
+  .lg-b .m-hero { padding: calc(var(--top) + 60px) 20px 16px; border-radius: 0 0 34px 34px; }
+  .lg-b .m-hero strong { font-size: 32px; margin: 0 0 8px; }
+  .lg-b .m-hero strong br { display: none; }
+  .lg-b .m-hero .pic { width: 150px; height: 150px; top: calc(var(--top) + 48px); inset-inline-end: -6px; }
+  .lg .a-duo { margin-top: 16px; padding: 10px; }
+}

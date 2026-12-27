@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اتجاهات فوكس دروب الخمسة</title>
+<meta name="claude:search" content="Interactive Arabic, right-to-left prototype with five visual directions for a food delivery app. A person switches direction, opens a restaurant, adds dishes to the cart and follows the order to the door, with shared-element transitions, spring buttons and animated drawings. Also called a design direction board or motion prototype.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="dirs.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="head"><h1>خمسة اتجاهات لتطبيق فوكس دروب</h1><div class="tabs" id="tabs" role="group" aria-label="الاتجاهات"><span class="npill"></span></div></header>
+  <div class="stage">
+    <section class="about" aria-live="polite">
+      <h2 id="name"></h2><p id="idea"></p>
+      <h3>جرّب بيدك</h3><p id="move"></p>
+      <h3>نقطة ضعفه</h3><p id="weak"></p>
+      <div class="sw" id="sw" aria-hidden="true"></div>
+    </section>
+    <div class="frame"><div class="phone" id="phone"></div></div>
+    <aside class="ctl">
+      <button class="play" id="play">شغّل العرض</button>
+      <div><h3>الشاشة</h3><div class="seg" id="scr"></div></div>
+      <div><h3>السرعة</h3><div class="seg" id="slow"><button data-s="1" class="on">عادية</button><button data-s="0.35">بطيئة</button><button data-s="0.12">بطيئة جداً</button></div></div>
+      <div class="seg"><button id="next" hidden>المرحلة التالية</button><button id="hold" hidden>أوقف التقدّم</button></div>
+      <div id="rm" hidden><p class="note">جهازك مضبوط على تقليل الحركة، فالانتقالات متوقفة.</p><button class="play" id="rmgo">شغّل الحركة هنا</button></div>
+      <p class="note">المطاعم والأسعار والخريطة بيانات تجريبية. فتح السلة ينقلك مباشرة إلى حالة الطلب، لأن شاشة إتمام الطلب خارج هذا النموذج.</p>
+    </aside>
+  </div>
+  <section class="cmp"><h2>الخمسة جنباً إلى جنب</h2><p>اضغط أي شاشة لتفتحها في الهاتف.</p><div class="grid" id="grid"></div></section>
+</main>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="dirs.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
