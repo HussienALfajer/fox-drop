@@ -1,6 +1,6 @@
 # D.18a What the home screen needs from the server
 
-Status: In progress · Tier: T0 (a migration) · Branch: `feat/home-screen-server`
+Status: Done · Tier: T0 (a migration) · Branch: `feat/home-screen-server`
 Spec: CU §8.1, §12.3; AP §9.13 «التصنيفات»; [brand](../brand/README.md#the-food-categories) «The food categories» · Definition of done: the server's part of CU §19 items 7 and 25
 
 ## Goal
@@ -41,11 +41,11 @@ Tests written first:
 
 ## Stopped at
 
-Built and reviewed; the panel's browser test runs in the draft pull request's CI, since the session's machine has no browser.
+Complete: pull request #524.
 
 ## Evidence
 
-- Red phase: 12 of the 17 server tests of the two files failed for the missing field, migration and lines before the code. The panel's spec was written with the page and first ran in CI.
+- Red phase: 12 of the 17 server tests of the two files failed for the missing field, migration and lines before the code. The panel's spec was written with the page and first ran, and passed, in CI.
 - `node scripts/verify.mjs --changed` in the cloud: the contract, format, Dart analysis and Dart tests passed; the server 2908 of 2909 and the Flutter tests all but one of `core_auth`. The two that failed (`captain-offboarding.test.ts` past its 5 s, `session_test.dart` on a timing) are not of this slice, ran while two reviews shared the machine, and passed when run again alone. The web step needs Chromium, which that machine does not have: `verify.mjs lint` and the web apps' builds and unit tests passed on their own.
 - `scripts/local-run.mjs`: `cycle` passed whole (the ledger's 18 checks too). Over HTTP: a drawing chosen, an unknown one refused with `invalid_value`, a body without it keeps it, the customer's list answers it, and the delivered order comes back in «طلباتي» with its lines and `orderAgain`.
 - Review: `reviewer` (high): one minor finding, a rejected and a failed order had no test, fixed. `security-reviewer` (xhigh): no findings.
