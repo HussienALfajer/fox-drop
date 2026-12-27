@@ -28,6 +28,55 @@ Map<String, Object?> _state(String state, {String? opensAt, String? until}) => {
   'message': null,
 };
 
+/// A category as a card names it.
+const shawarma = {
+  'id': '00000000-0000-4000-8000-0000000000c1',
+  'name': 'شاورما',
+};
+const grills = {'id': '00000000-0000-4000-8000-0000000000c2', 'name': 'مشاوي'};
+const juices = {'id': '00000000-0000-4000-8000-0000000000c3', 'name': 'عصائر'};
+
+/// A category as the panel's list answers it.
+Map<String, Object?> listed(
+  Map<String, String> category, {
+  String? imageKey,
+  String? drawing,
+}) => {...category, 'imageKey': imageKey, 'drawing': drawing};
+
+/// A section of the home's answer.
+Map<String, Object?> section(
+  String kind, {
+  String? title,
+  List<String> ids = const [],
+}) => {'kind': kind, 'title': title, 'restaurantIds': ids};
+
+/// The home's answer.
+FakeAnswer homeAnswer(
+  List<Map<String, Object?>> restaurants, {
+  List<Map<String, Object?>> sections = const [],
+  List<Map<String, Object?>> banners = const [],
+}) => FakeAnswer(200, {
+  'restaurants': restaurants,
+  'sections': sections,
+  'banners': banners,
+});
+
+/// Pulls the home down and lets it go, as a customer who wants it read again.
+Future<void> pullHome(WidgetTester tester) async {
+  await tester.drag(find.byKey(const Key('home-page')), const Offset(0, 300));
+  await tester.pump();
+}
+
+/// The names in the order they stand on the screen, of those [names] that do.
+List<String> inOrder(WidgetTester tester, Iterable<String> names) {
+  final places = [
+    for (final name in names)
+      if (find.text(name).evaluate().isNotEmpty)
+        (name, tester.getTopLeft(find.text(name).first).dy),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [for (final (name, _) in places) name];
+}
+
 Map<String, Object?> card(
   String id,
   String name, {
@@ -35,21 +84,23 @@ Map<String, Object?> card(
   String? opensAt,
   bool testMode = false,
   bool favourite = false,
+  bool free = false,
+  List<Map<String, Object?>> categories = const [shawarma],
+  String? coverKey,
+  num? rating,
 }) => {
   'id': id,
   'nameAr': name,
   'nameEn': null,
   'category': 'شاورما',
-  'categories': [
-    {'id': '00000000-0000-4000-8000-0000000000c1', 'name': 'شاورما'},
-  ],
+  'categories': categories,
   'logoKey': null,
-  'coverKey': null,
-  'rating': null,
-  'ratingCount': null,
+  'coverKey': coverKey,
+  'rating': rating,
+  'ratingCount': rating == null ? null : 20,
   'testMode': testMode,
   'estimate': {'fromMin': 30, 'toMin': 40},
-  'deliveryFee': {'fee': try_(1000), 'free': false},
+  'deliveryFee': {'fee': free ? null : try_(1000), 'free': free},
   'state': _state(state, opensAt: opensAt),
   'favourite': favourite,
 };

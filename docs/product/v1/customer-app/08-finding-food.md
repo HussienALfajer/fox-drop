@@ -4,6 +4,7 @@
 
 ## 8.1 Home
 
+- **At the top**, held while the list scrolls: the search, which opens «البحث», and a bell with the number of notifications since the last look (U29). A guest has no bell.
 - **Sections** come from the panel in its order (AP §9.11.3):
   - «البانرات» (banners)
   - «التصنيفات» (categories)
@@ -12,9 +13,12 @@
   - «جديد على FOX DROP» (new on FOX DROP)
   - «العروض» (offers): restaurants with active visible codes
   - custom sections
+- **A section** has its title, a line that says what it holds (none under a custom one), and its restaurants as cards. «عرض الكل» opens all of them when they are more than two (U30). A section without a restaurant is not shown.
+- **«كل المطاعم»** (U28) comes after the sections: every restaurant once, as rows, with their number and the quick filters «مفتوح الآن», «توصيل مجاني» and «عروض». The filters work together and never change the order. «عروض» is there only while «العروض» has a restaurant. When nothing is left: «لا يوجد مطعم بهذه التصفية الآن», with «إزالة التصفية».
+- **The categories filter in place** (U27): «الكل» stays in sight at the start of the row. A press leaves that category's restaurants, with their number and the same quick filters, and the row holds under the search. «الكل», the same category again, the phone's back, or «الرئيسية» brings the sections back, with no filter left. A category without a restaurant says «لا يوجد مطعم «{التصنيف}» يوصل إليك الآن».
 - **Restaurants:** only those that deliver to the selected location appear (§8.2).
-- **Banners:** a tap opens the banner's target: a restaurant, a category, a list of restaurants, or a code (AP §9.11.2). A code target opens «أكوادي» with that code shown.
-- Pull to refresh.
+- **Banners:** a tap opens the banner's target: a restaurant, a category, which it chooses on the home, a list of restaurants, or a code (AP §9.11.2). They turn by themselves, and wait while they are touched. A picture that does not load leaves the banner's title. A code target opens «أكوادي» with that code shown.
+- Pull to refresh. When the server answers with an error, «تعذّر تحميل المطاعم» with its way out takes the list's place; without an answer the kept list stays, with its message (§4.5).
 
 ## 8.2 Restaurant cards and lists
 
@@ -33,7 +37,7 @@
   1. open restaurants, in the section's own order
   2. then busy and paused restaurants
   3. then closed ones, faded, at the end (U6)
-- **Category page:** every restaurant of that category, in the same order.
+- **A category** (§8.1) and «عرض الكل» keep the same order.
 
 ## 8.3 Search
 

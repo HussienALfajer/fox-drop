@@ -1,6 +1,6 @@
 # D.18d The home screen's restaurants
 
-Status: Planned · Tier: T1 · Branch: `feat/home-restaurants`
+Status: Done · Tier: T1 · Branch: `feat/home-restaurants`
 Spec: CU §6.2, §8.1, §8.2, §8.4, §9.6, §4.5, §4.7, §5.5, §13 «الإشعارات», Appendix B; AP §9.11.2, §9.11.3; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 7, 25 (favourites), 26 and 27 (their messages on the home)
 
 ## Goal
@@ -35,7 +35,7 @@ The approved drawing is `.claude/state/home/` (owner, 2026-12-27), on the owner'
 7. **`RestaurantTile` stays** for the search, the favourites and a banner's list until their screens are drawn.
 8. **Spec, in the same pull request:** CU §2 a decision for each change; §6.2 (one at a time), §8.1 (filtering in place, the sections' lines, «عرض الكل», «كل المطاعم» and its filters, the bell), §8.2 (the category's page), §9.6, §13, Appendix B; CU-7, CU-26 and CU-27 in the checklist; the backlog's line; `docs/code`.
 
-**Where the approved drawing gives way to the spec or to the facts.** Show these to the owner on the screen:
+**Where the approved drawing gives way to the spec or to the facts.** The owner approved them (2026-12-28):
 
 | In the drawing                          | Built                                                                                           |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -66,9 +66,19 @@ Checkpoints: header and scenery; messages; banners; loading and failure; categor
 
 ## Stopped at
 
-Not started.
+Built, on top of `main` (merge `705e60af`), seen on the emulator, its faults fixed, 2026-12-28. The owner approved the pictures of the emulator, what was not drawn and the table «Where the approved drawing gives way» (2026-12-28). Left: what is under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
 
 ## Evidence
+
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
+- Tests first for the parts of `core_ui`; the screen's own were partly written with their code, not before as the plan asks. New: `home_notices_test.dart` (every pair of messages, the stronger first, then the weaker when it ends), `category_row_test.dart`, `all_restaurants_test.dart`, `opening_test.dart`, `home_refresh_test.dart` and `home_full_layout_test.dart` (13 states with long names at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48).
+- `reviewer` (medium, two rounds): one blocking finding (another place's restaurants stayed under the new place's name), nine to fix, seven minor; then one blocking and one minor in the first one's fix. All fixed, each with a test.
+- `critic` (two rounds) on the home drawn by the app's widgets in 20 states, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed; none in the second round. The pictures used another typeface: the next line is the real app.
+- **The emulator** (2026-12-28, Android 16, debug build, the local server with its answers set for each state): 20 states by day, by night and at 360×640 with 130% text, and eight movements recorded. Three faults, each fixed with a test: the categories' row pushed the page down when its read answered; the scenery and the place's pill stayed away after a short category was left; a card stayed blank for a moment after its restaurant's page went back into it. The night and most of the short phone's pictures are from the build before these fixes, which change no still picture.
+- `critic` on those renders beside the approved drawing: one blocking finding, a card 2 px too low for its text at 130% (Android's text grows on a curve, which the tests' linear scale hid), fixed with Android's own table in `home_full_layout_test.dart`; «إزالة التصفية» touched the bar on the short phone, fixed. Not changed: at 360×640 with 130% the first restaurant's name needs a scroll; the closed row and the words of a server's failure are as approved, and wait for the owner in the backlog.
+- `reviewer` (medium), third round on the merge, fourth and fifth on the fixes: no blocking finding; three stale documents, fixed.
+- `node scripts/verify.mjs --changed` on the final tree, on the computer, its web step too: passed (2026-12-28).
+- Not seen: a real phone, a release build's smoothness, a guest's home, «9+» on the bell, the fox of the morning, noon and evening, and TalkBack.
 
 ## Before deploying
 
@@ -78,8 +88,30 @@ The server of D.18a first. New staging APKs of the customer app.
 
 On a phone: the home by day and by night; choose a category and go back; each filter; a heart in airplane mode; open a restaurant and return; pull to refresh; start and end an emergency stop from the panel.
 
+## Left for the computer
+
+In this order:
+
+1. **The server of D.18a** on staging, before any app built from here.
+2. **New staging APKs** of the customer app.
+
 ## Notes for the next session
 
+- **Not drawn, decided here; the owner approved them (2026-12-28):**
+  - «انضمت إلينا هذا الشهر» and «مطاعم عليها كود خصم الآن» under their sections; a custom section has no line
+  - «عرض الكل» shows from the third restaurant
+  - the fox changes at 5, 11, 16 and 19
+  - the review stop and the two other blocks are in the same strip, with the call and WhatsApp under the text; the sad fox of the sign-in stands over them
+  - the hours name the day only when the opening is a day away or more
+  - the bell says «9+» over nine
+  - a banner's picture is whole, 322×134, and 240×100 on a short phone
+  - a restaurant without a picture shows its first category's food on that category's colour, else the fox mark
+  - «عرض الكل», the bell and a banner grow into their page as a restaurant does
+  - an error of the server over a list already read shows the question «تعذّر تحميل المطاعم» in its place, as D.18c decided; this slice kept the list under a note before the merge. No answer at all keeps the list, with its message
+  - an action that would squeeze the message's text goes under it
+- **The logo that travels into the restaurant's page** in the drawing waits for that page's design.
+- **More files than the plan** (its 43): the home's movements are in `home/stage.dart`, `pull.dart`, `glide.dart` and `spring.dart`; a section and its page in `browsing/home_section.dart`; `rail.dart`, `trade.dart` and `refresh.dart` beside them; `account_banners.dart` became `office_sheet.dart`.
+- `scripts/raw-values.mjs` takes single files now, for the designed ones of `browsing/`.
 - After D.18a (the category's drawing) and D.18c (the tabs and the place).
 - With an order running, the banners move under the first section: that comes with the order's card, in D.18e.
 - Out of scope: the design of the search, the favourites, a banner's list, the restaurant's screen and the notifications' list.

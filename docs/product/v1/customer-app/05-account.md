@@ -93,6 +93,7 @@ One screen, «أكمل بياناتك», as the owner approved it on 2026-12-26:
 | «محظور» until dues are paid             | Banner: «عليك {المبلغ} لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.» A sheet shows the office location on a map and its hours (AP §9.12.1) | Yes    | No                             |
 | «مغلق» (closed)                         | Signed out on every device. Signing in again with the same number creates a new account, linked to the closed one (AP §8.8)                    | —      | —                              |
 
+- On the home, one of these shows at a time (§6.2): the block before the dues, and the dues before the review stop. The dues are said short there, «حسابك محظور لأن عليك {المبلغ} لـ FOX DROP», with «التفاصيل», which opens the sheet with the whole text.
 - The customer-facing reason comes from the block reason list (AP Appendix B), mapped in Appendix C.
 - Trust itself, «موثوق», is not shown to the customer. Only its effect on the limit is shown.
 

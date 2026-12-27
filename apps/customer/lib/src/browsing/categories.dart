@@ -47,3 +47,43 @@ final categoriesProvider = StreamProvider.autoDispose<List<Category>>((
     yield answer.body.categories.toList();
   }
 });
+
+/// The category that filters the home in place (CU §8.1), or null for «الكل».
+/// It belongs to the open home, so a new start begins with every restaurant.
+class ChosenCategory extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// Chooses [id]; the chosen one again, or null, goes back to «الكل», with no
+  /// quick filter left.
+  void choose(String? id) {
+    state = id == state ? null : id;
+    if (state == null) ref.read(homeFiltersProvider.notifier).clear();
+  }
+
+  /// Chooses [id], which stays when it is chosen already.
+  void show(String id) => state = id;
+}
+
+final chosenCategoryProvider = NotifierProvider<ChosenCategory, String?>(
+  ChosenCategory.new,
+);
+
+/// The quick filters of the home's list (CU §8.1).
+enum HomeFilter { open, free, offers }
+
+/// The quick filters that are on; they work together.
+class HomeFilters extends Notifier<Set<HomeFilter>> {
+  @override
+  Set<HomeFilter> build() => const {};
+
+  void toggle(HomeFilter filter) => state = state.contains(filter)
+      ? state.difference({filter})
+      : {...state, filter};
+
+  void clear() => state = const {};
+}
+
+final homeFiltersProvider = NotifierProvider<HomeFilters, Set<HomeFilter>>(
+  HomeFilters.new,
+);

@@ -44,7 +44,7 @@
 - **Lists first, extras after:** restaurant lists render from cache or a light call first, and estimates and fees fill in after (research §11 item 12). Skeletons show while loading.
 - **Caching:** home sections, restaurant pages and menus are cached and refreshed in the background. A changed menu replaces the cached one on the next open.
 - **Images:** served in sizes that fit the screen, compressed, and cached. A report photo is compressed before upload.
-- **Lost connection:** a bar shows «لا يوجد اتصال بالإنترنت». Browsing works from the cache. Placing an order needs a connection.
+- **Lost connection:** a bar shows «لا يوجد اتصال بالإنترنت»; on the home, «لا يوجد اتصال. هذا آخر ما حُفظ في هاتفك.» with «إعادة المحاولة» (§6.2). Browsing works from the cache. Placing an order needs a connection.
 - **Timers** shown to the customer use server time, as in RA §4.7.
 
 ## 4.6 Formatting
@@ -63,7 +63,7 @@ Distances show as «850 م» below 1 km and «2.4 كم» above. The app SHOULD s
 
 - **Maintenance:** when `app.customer.maintenance` is on, a blocking screen shows the message and, when OWN set one and it is still ahead, the expected return time. An active order's status screen stays readable.
 - **Terms:** a new version of the customer terms (AP §9.13) is shown on the next open. Browsing continues, but ordering waits until the customer accepts it.
-- **Platform hours:** outside `platform.hours` (24/7 by default, AP D9), browsing continues. The order button is disabled with «FOX DROP يستقبل الطلبات من الساعة {الساعة}». The app reads the hours of the selected point's city from `GET /v1/customer/platform` (with the point) as well as from checkout's quote.
+- **Platform hours:** outside `platform.hours` (24/7 by default, AP D9), browsing continues. The order button is disabled with «FOX DROP يستقبل الطلبات من الساعة {الساعة}». The home says so too: «نستقبل الطلبات من الساعة {الساعة}», with the day when the opening is a day away or more, or «لا نستقبل الطلبات الآن» when no opening is known (§6.2). The app reads the hours of the selected point's city from `GET /v1/customer/platform` (with the point) as well as from checkout's quote.
 - **Emergency stop (AP §9.1.6):**
   - Browsing continues. The order button is disabled, and a banner shows the browsing message. A customer who opens checkout during the stop counts once per stop as an attempt (AP §9.1.6).
   - Customers with an active order get a push and a banner on the order screen with the delay notice.

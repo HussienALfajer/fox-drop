@@ -30,6 +30,17 @@ final favouritesProvider = FutureProvider.autoDispose<List<RestaurantCard>>((
   return cards;
 });
 
+/// What a press on a heart came to.
+enum HeartPress {
+  taken,
+
+  /// The heart is as it was.
+  failed,
+
+  /// The last press was still on its way.
+  ignored,
+}
+
 /// A heart this device changed, and when.
 typedef Heart = ({bool favourite, DateTime at});
 
@@ -77,9 +88,12 @@ class Hearts extends Notifier<Map<String, Heart>> {
 
   /// Sets or removes the favourite on the server at once (no confirmation,
   /// owner decision 2026-11-18); a tap while the last one is on its way is
-  /// ignored, and a failed call puts the heart back and answers false.
-  Future<bool> toggle(String restaurantId, {required bool favourite}) async {
-    if (!_sending.add(restaurantId)) return true;
+  /// ignored, and a failed call puts the heart back.
+  Future<HeartPress> toggle(
+    String restaurantId, {
+    required bool favourite,
+  }) async {
+    if (!_sending.add(restaurantId)) return HeartPress.ignored;
     final before = state[restaurantId];
     final next = !favourite;
     state = {...state, restaurantId: (favourite: next, at: DateTime.now())};
@@ -96,12 +110,12 @@ class Hearts extends Notifier<Map<String, Heart>> {
           if (entry.key != restaurantId) entry.key: entry.value,
         restaurantId: ?before,
       };
-      return false;
+      return HeartPress.failed;
     } finally {
       _sending.remove(restaurantId);
     }
     ref.invalidate(favouritesProvider);
-    return true;
+    return HeartPress.taken;
   }
 }
 

@@ -8,8 +8,20 @@ import 'fixtures.dart';
 
 Finder _heart(String id) => find.byKey(Key('heart-$id'));
 
-bool _full(WidgetTester tester, String id) =>
-    (tester.widget<IconButton>(_heart(id)).icon as Icon).icon == Icons.favorite;
+/// On the home a drawn heart, elsewhere an icon button until the design.
+bool _full(WidgetTester tester, String id) => switch (tester.widget(
+  _heart(id),
+)) {
+  IconButton(:final Icon icon) => icon.icon == Icons.favorite,
+  _ =>
+    find
+        .descendant(
+          of: _heart(id),
+          matching: find.bySemanticsLabel(RegExp('^إزالة من المفضلة')),
+        )
+        .evaluate()
+        .isNotEmpty,
+};
 
 // CU §9.6, U18 (slice 2.28b): the heart on cards and pages, a guest signing
 // in first, and «المفضلة» in «حسابي».
@@ -81,7 +93,11 @@ void main() {
     await tester.tap(_heart(shamId));
     await tester.pumpAndSettle();
     expect(_full(tester, shamId), isFalse);
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('تعذّر حفظ المفضلة. حاول مرة أخرى.'), findsOneWidget);
+    // It leaves by itself.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر حفظ المفضلة. حاول مرة أخرى.'), findsNothing);
     await app.done(tester);
   });
 
@@ -179,10 +195,13 @@ void main() {
     );
     final gate = Completer<void>();
     app.server.gate = gate;
+    tester.takeAnnouncements();
     await tester.tap(_heart(shamId));
     await tester.pump();
     await tester.tap(_heart(shamId));
     await tester.pump();
+    // Nothing was removed, so nothing says that it was.
+    expect(tester.takeAnnouncements(), isEmpty);
     gate.complete();
     app.server.gate = null;
     await tester.pumpAndSettle();

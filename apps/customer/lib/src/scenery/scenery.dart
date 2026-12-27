@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../fox/fox.dart';
+import '../fox/fox_scene.dart';
 
 /// The system's bars over the sky and the card: their icons go against the
 /// theme's own light.
@@ -23,7 +27,7 @@ SystemUiOverlayStyle sceneryBars(ThemeData theme, {Color? under}) {
 }
 
 /// How much room the drawing may take: beside the keyboard, with it closed, at
-/// the end, when he stands alone, or on the home.
+/// the end, when he stands alone, or over a question of the home.
 enum SceneryRoom {
   keyboard(fox: 250, sun: 236, smallFox: 190, smallSun: 170),
   open(fox: 300, sun: 290, smallFox: 240, smallSun: 210),
@@ -140,32 +144,82 @@ class SignInScenery extends StatelessWidget {
   }
 }
 
-/// The sky and the town over the home's content, without him.
+/// The sky and the town over the home's content, with him at their end
+/// («الرئيسية», CU §8.1): the fox of the hour, or of what the home has to say.
 class HomeSky extends StatelessWidget {
-  const HomeSky({super.key});
+  const HomeSky({super.key, required this.scene, required this.small});
+
+  final FoxScene scene;
+
+  /// A short phone: a smaller fox.
+  final bool small;
+
+  static const _fox = 112.0;
+  static const _smallFox = 78.0;
+  static const _side = 14.0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
+    final size = small ? _smallFox : _fox;
     return ColoredBox(
       color: colors.tintSky,
-      child: RepaintBoundary(
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _Land(
-            colors: colors,
-            night: theme.brightness == Brightness.dark,
-            bare: true,
-            top: 0,
-            sun: 0,
-            lift: 0,
-          ),
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final left = Directionality.of(context) == TextDirection.rtl
+              ? _side
+              : box.maxWidth - _side - size;
+          return Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: _Land(
+                    colors: colors,
+                    night: theme.brightness == Brightness.dark,
+                    bare: true,
+                    top: 0,
+                    sun: size * 0.94,
+                    sunAt: left + size / 2,
+                    lift: size * 0.1 - _Land._townSinks,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: left,
+                // The page covers the edge of the ground he stands on.
+                bottom: -_Land._townSinks,
+                width: size,
+                height: size,
+                child: Fox(scene: scene),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+/// The fox of the hour, by the city's clock whatever the phone's is.
+FoxScene foxOfTheHour(DateTime now) =>
+    switch (now.toUtc().add(cityUtcOffset).hour) {
+      >= 5 && < 11 => FoxScene.morning,
+      >= 11 && < 16 => FoxScene.noon,
+      >= 16 && < 19 => FoxScene.evening,
+      _ => FoxScene.night,
+    };
+
+/// How long until the city's hour changes.
+Duration untilNextHour(DateTime now) =>
+    const Duration(hours: 1) -
+    Duration(
+      minutes: now.minute,
+      seconds: now.second,
+      milliseconds: now.millisecond,
+    );
 
 /// All that stands still: a sun behind him by day or a moon by night, clouds
 /// or stars, and a small flat-roofed town in one colour at three strengths.
@@ -177,6 +231,7 @@ class _Land extends CustomPainter {
     required this.top,
     required this.sun,
     required this.lift,
+    this.sunAt,
   });
 
   final FoxColors colors;
@@ -185,6 +240,9 @@ class _Land extends CustomPainter {
   final double top;
   final double sun;
   final double lift;
+
+  /// Where the sun's middle is from the left; the middle of the sky when null.
+  final double? sunAt;
 
   /// The town is drawn 150 high, and repeats after this width.
   static const _townWidth = 780.0;
@@ -264,7 +322,7 @@ class _Land extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (!bare) night ? _paintStars(canvas, size) : _paintClouds(canvas, size);
     canvas.drawCircle(
-      Offset(size.width / 2, size.height - lift - sun / 2),
+      Offset(sunAt ?? size.width / 2, size.height - lift - sun / 2),
       sun / 2,
       Paint()
         ..color = night
@@ -370,5 +428,6 @@ class _Land extends CustomPainter {
       old.bare != bare ||
       old.top != top ||
       old.sun != sun ||
-      old.lift != lift;
+      old.lift != lift ||
+      old.sunAt != sunAt;
 }

@@ -18,6 +18,7 @@ import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
 import 'package:customer/src/profile/birthday_sheet.dart';
 import 'package:customer/src/sign_in/default_country.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,19 @@ const accountId = '00000000-0000-4000-8000-000000000001';
 final transparentPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
 );
+
+/// A picture that does not come.
+class FailingImage extends ImageProvider<FailingImage> {
+  @override
+  Future<FailingImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    FailingImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Future.error('no picture'));
+}
 
 /// The customer app on a [FakeServer], with memory stores: no server or
 /// device needed.
@@ -135,6 +149,10 @@ class TestApp {
   /// The image URLs the screens asked for (CU §4.5), answered from memory.
   final mediaUrls = <String>[];
 
+  /// What each of them answers; a test may give a picture that fails.
+  ImageProvider Function(String url) image = (url) =>
+      MemoryImage(transparentPng);
+
   /// The `tel:` and WhatsApp links the app opened.
   final launched = <Uri>[];
 
@@ -157,12 +175,15 @@ class TestApp {
     String? updateMessage,
     bool maintenance = false,
     String? maintenanceMessage,
+    ({bool open, String? opensAt})? hours,
   }) => server.on('/v1/customer/platform', [
     FakeAnswer(200, {
       'updateNeed': updateNeed,
       'updateMessage': ?updateMessage,
       'maintenance': maintenance,
       'maintenanceMessage': ?maintenanceMessage,
+      if (hours != null)
+        'hours': {'open': hours.open, 'opensAt': hours.opensAt},
     }),
   ]);
 
@@ -321,6 +342,7 @@ class TestApp {
     WidgetTester tester, {
     Size size = _tallPhone,
     bool settle = true,
+    TextScaler? textScaler,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -342,7 +364,7 @@ class TestApp {
         mediaBaseProvider.overrideWithValue('https://api.test/media'),
         mediaLoaderProvider.overrideWithValue((url) {
           mediaUrls.add(url);
-          return MemoryImage(transparentPng);
+          return image(url);
         }),
         doorRingerProvider.overrideWithValue(doorRinger),
         pinMapProvider.overrideWithValue(pinMap.build),
@@ -358,7 +380,17 @@ class TestApp {
       ],
     );
     await tester.pumpWidget(
-      TestScope(container: container, child: const CustomerApp()),
+      TestScope(
+        container: container,
+        child: textScaler == null
+            ? const CustomerApp()
+            : MediaQuery(
+                data: MediaQueryData.fromView(
+                  tester.view,
+                ).copyWith(textScaler: textScaler),
+                child: const CustomerApp(),
+              ),
+      ),
     );
     if (settle) await tester.pumpAndSettle();
   }

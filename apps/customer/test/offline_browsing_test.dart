@@ -115,7 +115,7 @@ void main() {
     await tester.pump();
     // The kept read at once, no spinner, not marked offline.
     expect(find.text('مطعم الشام'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const Key('home-loading')), findsNothing);
     expect(find.byKey(const Key('offline')), findsNothing);
 
     gate.complete();
@@ -137,7 +137,10 @@ void main() {
     ]);
     app.container.invalidate(homeProvider);
     await tester.pumpAndSettle();
-    expect(find.text('لا يوجد اتصال بالإنترنت'), findsOneWidget);
+    expect(
+      find.text('لا يوجد اتصال. هذا آخر ما حُفظ في هاتفك.'),
+      findsOneWidget,
+    );
     expect(find.text('مطعم الشام'), findsOneWidget);
 
     await openSham(tester);
@@ -155,22 +158,16 @@ void main() {
       FakeAnswer(200, _home('مطعم الشام الجديد')),
     ]);
     final gate = app.server.gate = Completer<void>();
-    var refreshed = false;
-    unawaited(
-      tester
-          .state<RefreshIndicatorState>(find.byType(RefreshIndicator))
-          .show()
-          .then((_) => refreshed = true),
-    );
-    await tester.pump();
+    await pullHome(tester);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('مطعم الشام'), findsOneWidget);
-    expect(refreshed, isFalse);
+    // The mark goes on, and the scene waits lower.
+    expect(find.bySemanticsLabel('جارٍ تحميل المطاعم'), findsOneWidget);
 
     gate.complete();
     app.server.gate = null;
     await tester.pumpAndSettle();
-    expect(refreshed, isTrue);
+    expect(find.bySemanticsLabel('جارٍ تحميل المطاعم'), findsNothing);
     expect(find.text('مطعم الشام الجديد'), findsOneWidget);
   });
 
@@ -206,7 +203,10 @@ void main() {
       browseHomeKey: _kept(_home('مطعم الشام')),
       browsePageKey(shamId): _kept(shamPage()),
     });
-    expect(find.text('لا يوجد اتصال بالإنترنت'), findsOneWidget);
+    expect(
+      find.text('لا يوجد اتصال. هذا آخر ما حُفظ في هاتفك.'),
+      findsOneWidget,
+    );
     expect(find.text('مطعم الشام'), findsOneWidget);
     await openSham(tester);
     expect(find.byKey(const Key('offline')), findsOneWidget);
@@ -226,9 +226,7 @@ void main() {
       FakeAnswer(200, _home('مطعم الشام الجديد')),
     ]);
     // Pull to refresh.
-    unawaited(
-      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
-    );
+    await pullHome(tester);
     await tester.pumpAndSettle();
     expect(app.server.to('/v1/customer/location'), hasLength(2));
     expect(find.text('مطعم الشام الجديد'), findsOneWidget);

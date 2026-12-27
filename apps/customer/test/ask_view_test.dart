@@ -322,9 +322,7 @@ void main() {
     expect(find.text('مطعم الشام'), findsOneWidget);
 
     app.server.on('/v1/customer/restaurants', [const FakeAnswer(500)]);
-    unawaited(
-      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
-    );
+    await pullHome(tester);
     await tester.pumpAndSettle();
     expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
 

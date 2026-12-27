@@ -8,6 +8,7 @@ import '../auth.dart';
 import '../location/delivery_point.dart';
 import '../location/position.dart';
 import 'browse_cache.dart';
+import 'categories.dart';
 import 'favourites.dart';
 
 export 'browse_cache.dart' show Browsed;
@@ -47,6 +48,8 @@ class HomeView {
     this.banners = const [],
     this.offline = false,
     this.pending = false,
+    this.accountId,
+    this.point,
   });
 
   final List<RestaurantCard> restaurants;
@@ -60,6 +63,10 @@ class HomeView {
   /// The kept read, shown while the live read runs.
   final bool pending;
 
+  /// Whose read it is, and for which place.
+  final String? accountId;
+  final GeoPoint? point;
+
   static const empty = HomeView(restaurants: [], sections: []);
 
   /// A section's cards in the section's order.
@@ -70,6 +77,39 @@ class HomeView {
   List<RestaurantCard> cardsOfBanner(HomeBanner banner) =>
       _cards(banner.restaurantIds);
 
+  /// The first section of [kind] under [title]: the built-in ones have none.
+  HomeSection? sectionOf(String kind, String? title) => sections
+      .where((section) => section.kind.name == kind && section.title == title)
+      .firstOrNull;
+
+  /// The restaurants of «العروض», when the panel shows it.
+  Set<String> get offers => {
+    for (final section in sections)
+      if (section.kind == HomeSectionKind.offers) ...section.restaurantIds,
+  };
+
+  /// Those of [filters] that are shown: «عروض» goes with its section.
+  Set<HomeFilter> shown(Set<HomeFilter> filters) =>
+      offers.isEmpty ? filters.difference(const {HomeFilter.offers}) : filters;
+
+  /// The restaurants of [category] (every one when null) that pass the shown
+  /// ones of [filters], in the server's order (CU §8.2): a filter never
+  /// reorders.
+  List<RestaurantCard> list(String? category, Set<HomeFilter> filters) => [
+    for (final card in restaurants)
+      if ((category == null ||
+              card.categories.any((each) => each?.id == category)) &&
+          shown(filters).every(
+            (filter) => switch (filter) {
+              // Busy and paused restaurants take no orders (CU §9.2).
+              HomeFilter.open => RestaurantState.ofCard(card.state).takesOrders,
+              HomeFilter.free => card.deliveryFee?.free ?? false,
+              HomeFilter.offers => offers.contains(card.id),
+            },
+          ))
+        card,
+  ];
+
   HomeBanner? bannerById(String id) =>
       banners.where((banner) => banner.id == id).firstOrNull;
 
@@ -79,12 +119,12 @@ class HomeView {
   }
 }
 
-/// Where a banner's tap goes (CU §8.1): the restaurant's page, the
-/// category's page, the banner's own list under its title, or «أكوادي» on
-/// its code.
-String bannerPath(HomeBanner banner) => switch (banner.target) {
+/// Where a banner's tap goes (CU §8.1): the restaurant's page, the banner's own
+/// list under its title, or «أكوادي» on its code; null for a category, which
+/// filters the home in place.
+String? bannerPath(HomeBanner banner) => switch (banner.target) {
   HomeBannerTarget.restaurant => '/restaurants/${banner.restaurantIds.first}',
-  HomeBannerTarget.category => '/categories/${banner.categoryId}',
+  HomeBannerTarget.category => null,
   HomeBannerTarget.code => Uri(
     path: '/codes',
     queryParameters: {'code': banner.code},
@@ -103,7 +143,11 @@ final homeProvider = StreamProvider.autoDispose<HomeView>((ref) async* {
   final place = await browsingPlace(ref);
   if (!ref.mounted) return;
   if (place == null) {
-    yield HomeView.empty;
+    yield HomeView(
+      restaurants: const [],
+      sections: const [],
+      accountId: account,
+    );
     return;
   }
   final point = place.point;
@@ -137,30 +181,35 @@ final homeProvider = StreamProvider.autoDispose<HomeView>((ref) async* {
       banners: data.banners?.toList() ?? const [],
       offline: answer.offline,
       pending: answer.pending,
+      accountId: account,
+      point: point,
     );
   }
 });
 
-/// A category's page (CU §8.2, slice 2.27a): that category's restaurants
-/// that deliver to the point, in the list's order: open, then busy and
-/// paused, then closed.
-final categoryRestaurantsProvider = FutureProvider.autoDispose
-    .family<List<RestaurantCard>, String>((ref, categoryId) async {
-      final point = browsingPoint(ref);
-      if (point == null) return const [];
-      final since = DateTime.now();
-      final response = await ref
-          .watch(coreApiProvider)
-          .getCustomerApi()
-          .customerBrowsingList(
-            latitude: '${point.latitude}',
-            longitude: '${point.longitude}',
-            categoryId: categoryId,
-          );
-      final cards = response.data!.restaurants.toList();
-      heartsRead(ref, cards.map((card) => card.id), since);
-      return cards;
-    });
+/// [homeProvider] for the place and the account that show now. A provider that
+/// reads again keeps its last value, also when the new read fails; after a
+/// change of the place that is another place's restaurants, with its fees, so
+/// it counts as none.
+final homeHereProvider = Provider.autoDispose<AsyncValue<HomeView>>((ref) {
+  final home = ref.watch(homeProvider);
+  final view = home.value;
+  if (view == null) return home;
+  final account = browsingAccount(ref);
+  final point = ref.watch(deliveryPointProvider.select(servedPoint));
+  // Without a checked place, the kept home at its own point (CU §4.5).
+  if (view.accountId == account && (point == null || view.point == point)) {
+    return home;
+  }
+  return switch (home) {
+    // The last place's failure is not this one's either.
+    AsyncError(:final error, :final stackTrace) => AsyncError(
+      error,
+      stackTrace,
+    ),
+    _ => const AsyncLoading(),
+  };
+});
 
 /// A card's or a page's categories (AP §9.13), as one line.
 String? categoriesText(AppLocalizations l10n, Iterable<String> names) =>

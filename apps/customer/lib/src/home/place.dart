@@ -99,7 +99,7 @@ HomeShows _shows(Ref ref, HomeShows? last) {
     // CU §4.5: the last kept home at its point, offline (owner decision
     // 2026-11-21).
     case PointUnavailable(failure: null):
-      return switch (ref.watch(homeProvider)) {
+      return switch (ref.watch(homeHereProvider)) {
         AsyncValue(value: HomeView(offline: true)) => const HomeOpens(),
         AsyncLoading(hasValue: false) => const HomeWaits(),
         _ => HomeAsks(Ask.noAnswer, busy: busy == null ? null : AskWay.reload),
@@ -113,12 +113,10 @@ HomeShows _shows(Ref ref, HomeShows? last) {
       }, busy: busy);
     case PointChecked(coverage: PointCoverage.served):
       // An answer with an error is one also over the list read before it.
-      final home = ref.watch(homeProvider);
+      final home = ref.watch(homeHereProvider);
+      final reads = ref.watch(homeProvider.select((home) => home.isLoading));
       if (home.hasError) {
-        return HomeAsks(
-          Ask.noHome,
-          busy: home.isLoading ? AskWay.reload : null,
-        );
+        return HomeAsks(Ask.noHome, busy: reads ? AskWay.reload : null);
       }
       // Asked for again, the kept list comes first: it would show for a moment
       // and go when the server fails again.

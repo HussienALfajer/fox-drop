@@ -8,43 +8,8 @@ import '../media_image.dart';
 import 'browsing.dart';
 import 'heart_button.dart';
 
-/// A category's restaurants that deliver to the point (CU §8.2, slice
-/// 2.27a). Pull to refresh (CU §8.1).
-class RestaurantList extends ConsumerWidget {
-  const RestaurantList({super.key, required this.categoryId});
-
-  final String categoryId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final provider = categoryRestaurantsProvider(categoryId);
-    final restaurants = ref.watch(provider);
-    return RefreshIndicator(
-      onRefresh: () => ref.refresh(provider.future),
-      child: switch (restaurants) {
-        AsyncData(:final value) when value.isEmpty => ListView(
-          children: [ListTile(title: Text(l10n.customerNoRestaurantsHere))],
-        ),
-        AsyncData(:final value) => ListView(
-          children: [for (final card in value) RestaurantTile(card: card)],
-        ),
-        AsyncError() => ListView(
-          children: [
-            ListTile(title: Text(l10n.statusError)),
-            TextButton(
-              onPressed: () => ref.invalidate(provider),
-              child: Text(l10n.customerTryAgain),
-            ),
-          ],
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
-    );
-  }
-}
-
-/// A restaurant card (CU §8.2): logo, name, categories, rating, estimate,
+/// A restaurant (CU §8.2) in the search, the favourites and a banner's list,
+/// unstyled until their screens are designed: logo, name, categories, rating, estimate,
 /// fee, the state's badge when it is not open, and the heart (CU §9.6).
 class RestaurantTile extends ConsumerWidget {
   const RestaurantTile({super.key, required this.card});

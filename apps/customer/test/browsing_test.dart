@@ -1,12 +1,14 @@
 import 'package:core_auth/testing.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:customer/src/browsing/browsing.dart';
+import 'package:customer/src/browsing/home_section.dart';
 import 'package:customer/src/media.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
+import 'support.dart';
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -88,66 +90,38 @@ void main() {
     });
     expect(find.text('مطعم الشام'), findsOneWidget);
     expect(
-      find.text('شاورما · جديد · 30–40 د · رسوم التوصيل 10 ₺'),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        'شاورما · جديد · 30–40 د · رسوم التوصيل 10 ₺ · مغلق — يفتح الأحد 9:00 ص',
+      find.bySemanticsLabel(
+        'مطعم الشام، شاورما، جديد، \u206630–40\u2069 د، توصيل \u206610 ₺\u2069',
       ),
       findsOneWidget,
     );
+    // Closed last, faded, with when it opens (CU §8.2).
+    expect(
+      find.bySemanticsLabel(
+        'مطعم النور، شاورما، جديد، \u206630–40\u2069 د، '
+        'توصيل \u206610 ₺\u2069، مغلق — يفتح الأحد 9:00 ص',
+      ),
+      findsOneWidget,
+    );
+    expect(inOrder(tester, ['مطعم النور', 'مطعم الشام']), [
+      'مطعم الشام',
+      'مطعم النور',
+    ]);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('restaurant-$nourId')),
+        matching: find.byType(ColorFiltered),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('restaurant-$shamId')),
+        matching: find.byType(ColorFiltered),
+      ),
+      findsNothing,
+    );
   });
-
-  testWidgets(
-    'the home shows the categories, and one opens its page (CU §8.1–8.2)',
-    (tester) async {
-      const grills = '00000000-0000-4000-8000-0000000000c2';
-      final app = await browsingApp(
-        tester,
-        before: (app) => app.server.on('/v1/customer/categories', [
-          const FakeAnswer(200, {
-            'categories': [
-              {
-                'id': '00000000-0000-4000-8000-0000000000c1',
-                'name': 'شاورما',
-                'imageKey': null,
-              },
-              {'id': grills, 'name': 'مشاوي', 'imageKey': null},
-            ],
-          }),
-        ]),
-      );
-      expect(find.byKey(const Key('category-$grills')), findsOneWidget);
-
-      app.server.on('/v1/customer/restaurants', [
-        FakeAnswer(200, {
-          'restaurants': [
-            {
-              ...card('00000000-0000-4000-8000-0000000000b8', 'مشاوي الحارة'),
-              'categories': [
-                {'id': grills, 'name': 'مشاوي'},
-                {
-                  'id': '00000000-0000-4000-8000-0000000000c1',
-                  'name': 'شاورما',
-                },
-              ],
-            },
-          ],
-        }),
-      ]);
-      await tester.tap(find.byKey(const Key('category-$grills')));
-      await tester.pumpAndSettle();
-
-      final asked = app.server.to('/v1/customer/restaurants').last;
-      expect(asked.uri.queryParameters['categoryId'], grills);
-      expect(find.widgetWithText(AppBar, 'مشاوي'), findsOneWidget);
-      expect(
-        find.text('مشاوي، شاورما · جديد · 30–40 د · رسوم التوصيل 10 ₺'),
-        findsOneWidget,
-      );
-    },
-  );
 
   testWidgets('the home shows the sections in the panel\'s order (CU §8.1)', (
     tester,
@@ -207,6 +181,8 @@ void main() {
       find.descendant(of: custom, matching: find.text('مطعم النور')),
       findsOneWidget,
     );
+    // The admin's title stands alone; a built-in one has its line.
+    expect(find.text('أقرب المطاعم إلى مكان التوصيل'), findsOneWidget);
     expect(
       find.descendant(of: nearest, matching: find.text('الأقرب إليك')),
       findsOneWidget,
@@ -222,16 +198,77 @@ void main() {
     expect(top(custom) < top(find.byKey(const Key('categories'))), isTrue);
     expect(top(find.byKey(const Key('categories'))) < top(nearest), isTrue);
 
-    // Pull to refresh reads the home again.
+    // A pull reads the home again.
     final before = app.server.to('/v1/customer/restaurants').length;
-    final refreshed = tester
-        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
-        .onRefresh();
-    await tester.pumpAndSettle();
-    await refreshed;
+    await pullHome(tester);
     await tester.pumpAndSettle();
     expect(app.server.to('/v1/customer/restaurants').length, before + 1);
   });
+
+  // CU §19 item 7: closed last and faded, in a section too.
+  testWidgets(
+    'a section keeps the server\'s order, and «عرض الكل» opens all of '
+    'it when there is more',
+    (tester) async {
+      const thirdId = '00000000-0000-4000-8000-0000000000b3';
+      final app = await browsingApp(
+        tester,
+        before: (app) => app.server.on('/v1/customer/restaurants', [
+          homeAnswer(
+            [
+              card(shamId, 'مطعم الشام', free: true, rating: 4.75),
+              card(thirdId, 'مطعم الورد', state: 'busy'),
+              card(
+                nourId,
+                'مطعم النور',
+                state: 'closed',
+                opensAt: DateTime.utc(2026, 11, 8, 6).toIso8601String(),
+              ),
+            ],
+            sections: [
+              section('nearest', ids: [shamId, thirdId, nourId]),
+              section('offers', ids: [shamId, thirdId]),
+            ],
+          ),
+        ]),
+      );
+      Finder card_(String id) => find.byKey(Key('card-$id'));
+      double start(String id) => tester.getTopRight(card_(id).first).dx;
+      expect(start(shamId) > start(thirdId), isTrue);
+      expect(start(thirdId) > start(nourId), isTrue);
+      Finder inside(String id, Finder what) =>
+          find.descendant(of: card_(id).first, matching: what);
+      // Open: the estimate on the photo and the fee. Not open: its state alone.
+      expect(inside(shamId, find.text('4.8')), findsOneWidget);
+      expect(inside(shamId, find.text('توصيل مجاني')), findsOneWidget);
+      expect(inside(shamId, find.text('\u206630–40\u2069 د')), findsOneWidget);
+      expect(inside(thirdId, find.text('مشغول')), findsOneWidget);
+      expect(inside(thirdId, find.byType(ColorFiltered)), findsNothing);
+      expect(
+        inside(nourId, find.text('مغلق — يفتح الأحد 9:00 ص')),
+        findsOneWidget,
+      );
+      expect(inside(nourId, find.byType(ColorFiltered)), findsNWidgets(2));
+      expect(inside(nourId, find.text('\u206630–40\u2069 د')), findsNothing);
+
+      // Two restaurants are all there already.
+      expect(find.text('عرض الكل'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('عرض الكل: الأقرب إليك'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SectionScreen), findsOneWidget);
+      expect(find.text('الأقرب إليك'), findsOneWidget);
+      expect(inOrder(tester, ['مطعم النور', 'مطعم الورد', 'مطعم الشام']), [
+        'مطعم الشام',
+        'مطعم الورد',
+        'مطعم النور',
+      ]);
+      await tester.tap(find.byKey(const Key('page-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SectionScreen), findsNothing);
+      expect(find.text('كل المطاعم'), findsOneWidget);
+      await app.done(tester);
+    },
+  );
 
   testWidgets('marks a restaurant in test mode «تجريبي» (CU §8.2)', (
     tester,
@@ -251,10 +288,7 @@ void main() {
         }),
       ]),
     );
-    expect(
-      find.text('تجريبي · شاورما · جديد · 30–40 د · رسوم التوصيل 10 ₺'),
-      findsOneWidget,
-    );
+    expect(find.text('تجريبي، شاورما'), findsOneWidget);
   });
 
   testWidgets('a restaurant page shows its menu and availability', (
@@ -344,5 +378,32 @@ void main() {
     await openSham(tester);
     expect(find.text('نتوقف قليلاً ونعود'), findsOneWidget);
     await app.done(tester);
+  });
+
+  testWidgets('a row of cards is higher only for a state\'s badge', (
+    tester,
+  ) async {
+    Future<double> height(String state) async {
+      final app = TestApp()..keepPlace();
+      app.server.on('/v1/customer/restaurants', [
+        homeAnswer(
+          [
+            card(shamId, 'مطعم الشام'),
+            card(nourId, 'مطعم النور', state: state),
+          ],
+          sections: [
+            section('nearest', ids: [shamId, nourId]),
+          ],
+        ),
+      ]);
+      await app.pump(tester, size: const Size(390, 844));
+      final sham = tester.getSize(find.byKey(const Key('card-$shamId')));
+      expect(tester.getSize(find.byKey(const Key('card-$nourId'))), sham);
+      await app.done(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      return sham.height;
+    }
+
+    expect(await height('busy'), greaterThan(await height('open') + 5));
   });
 }

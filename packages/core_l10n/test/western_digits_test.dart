@@ -37,8 +37,8 @@ void main() {
     expect(date, contains('2026'));
   });
 
-  // The int placeholders of the sign-in strings and the address limit.
-  test('the sign-in counts use Western digits', () {
+  // The int placeholders of the sign-in, the address limit and the home.
+  test('the counts use Western digits', () {
     final l10n = lookupAppLocalizations(const Locale('ar'));
     for (final text in [
       l10n.signInResendIn(45),
@@ -48,10 +48,26 @@ void main() {
       l10n.signInResendWait(30),
       l10n.signInWrongCode(3),
       l10n.customerAddressLimit(10),
+      l10n.customerRestaurantsCount(5),
+      l10n.customerRestaurantsCount(24),
+      l10n.customerRestaurantsCount(100),
+      l10n.customerNotificationsNew(7),
+      l10n.customerNotificationsNew(30),
     ]) {
       expect(text, isNot(matches(_easternDigits)));
       expect(text, matches(RegExp(r'\d')));
     }
+  });
+
+  // CU §8.1: a number beside a title follows the Arabic plural.
+  test('the count of restaurants uses the Arabic plural', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(l10n.customerRestaurantsCount(0), 'لا نتائج');
+    expect(l10n.customerRestaurantsCount(1), 'مطعم واحد يوصل إليك');
+    expect(l10n.customerRestaurantsCount(2), 'مطعمان يوصلان إليك');
+    expect(l10n.customerRestaurantsCount(10), '10 مطاعم توصل إليك');
+    expect(l10n.customerRestaurantsCount(11), '11 مطعماً يوصل إليك');
+    expect(l10n.customerRestaurantsCount(100), '100 مطعم يوصل إليك');
   });
 
   // The screen reader's countdown says the seconds in words for 1 and 2,

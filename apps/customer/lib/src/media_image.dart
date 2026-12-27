@@ -17,7 +17,7 @@ final mediaLoaderProvider = Provider<ImageProvider Function(String url)>(
 
 /// An image of public-media at [width] × [height] logical pixels, asked at
 /// the preset width that fills them on this screen (CU §4.5). While it loads,
-/// or if it fails, the space stays empty. Unstyled until the design.
+/// or if it fails with nothing [missing] to show, the space stays empty.
 class MediaImage extends ConsumerWidget {
   const MediaImage({
     super.key,
@@ -25,6 +25,7 @@ class MediaImage extends ConsumerWidget {
     required this.width,
     required this.height,
     required this.label,
+    this.missing,
   });
 
   final String imageKey;
@@ -33,6 +34,9 @@ class MediaImage extends ConsumerWidget {
 
   /// What the image shows, for screen readers.
   final String label;
+
+  /// What stands in its place when it does not come; nothing when null.
+  final Widget? missing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,7 +49,7 @@ class MediaImage extends ConsumerWidget {
       fit: BoxFit.cover,
       semanticLabel: label,
       errorBuilder: (context, error, stack) =>
-          SizedBox(width: width, height: height),
+          SizedBox(width: width, height: height, child: missing),
     );
   }
 }

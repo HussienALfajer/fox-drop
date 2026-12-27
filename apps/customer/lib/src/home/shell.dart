@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../browsing/categories.dart';
 import '../orders/my_orders.dart';
 import 'place.dart';
 
@@ -44,7 +45,7 @@ final homeTopProvider = NotifierProvider<HomeTop, int>(HomeTop.new);
 
 /// The tabs and the bar that floats over them. Each tab keeps its place; what
 /// opens over them covers the bar. The phone's back leads from another tab to
-/// «الرئيسية», then out of the app.
+/// «الرئيسية», from a chosen category to «الكل», then out of the app.
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.tabs});
 
@@ -69,10 +70,16 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     });
   }
 
+  /// Every restaurant again.
+  void _all() => ref.read(chosenCategoryProvider.notifier).choose(null);
+
   void _open(HomeTab tab) {
     final tabs = widget.tabs;
     if (tab.index == tabs.currentIndex) {
-      if (tab == HomeTab.home) ref.read(homeTopProvider.notifier).go();
+      if (tab == HomeTab.home) {
+        _all();
+        ref.read(homeTopProvider.notifier).go();
+      }
       return;
     }
     // The search's keyboard does not stay over another tab.
@@ -88,10 +95,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final home = tabs.currentIndex == HomeTab.home.index;
     // A question's card is the bar's ground; everything else scrolls under it.
     final asks = home && ref.watch(homeShowsProvider) is! HomeOpens;
+    final filtered = !asks && ref.watch(chosenCategoryProvider) != null;
     return PopScope(
-      canPop: home,
+      canPop: home && !filtered,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _open(HomeTab.home);
+        if (popped) return;
+        home ? _all() : _open(HomeTab.home);
       },
       child: Scaffold(
         extendBody: true,

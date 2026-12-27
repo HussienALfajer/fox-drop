@@ -12,9 +12,21 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// A folder joins when its first screen is designed.
+// A folder joins when its first screen is designed; a file joins alone while
+// the other screens of its folder are not.
 const DESIGNED = [
   'packages/core_ui/lib',
+  ...[
+    'all_restaurants',
+    'banner_strip',
+    'category_row',
+    'heart_button',
+    'home_section',
+    'home_sections',
+    'rail',
+    'restaurant_card',
+    'trade',
+  ].map((file) => `apps/customer/lib/src/browsing/${file}.dart`),
   'apps/customer/lib/src/food',
   'apps/customer/lib/src/home',
   'apps/customer/lib/src/profile',
@@ -87,10 +99,12 @@ export function rawValues(dart) {
 
 /** The Dart files the check covers, generated ones left out. */
 export function designedFiles() {
-  return DESIGNED.filter((dir) => existsSync(dir)).flatMap((dir) =>
-    readdirSync(dir, { recursive: true })
-      .map((name) => path.posix.join(dir, name.replaceAll('\\', '/')))
-      .filter((file) => file.endsWith('.dart') && !file.includes('/generated/')),
+  return DESIGNED.filter((each) => existsSync(each)).flatMap((each) =>
+    each.endsWith('.dart')
+      ? [each]
+      : readdirSync(each, { recursive: true })
+          .map((name) => path.posix.join(each, name.replaceAll('\\', '/')))
+          .filter((file) => file.endsWith('.dart') && !file.includes('/generated/')),
   );
 }
 

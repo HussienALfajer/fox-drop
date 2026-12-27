@@ -15,13 +15,14 @@ import 'account/my_account_screen.dart';
 import 'auth.dart';
 import 'blocked_screen.dart';
 import 'browsing/banner_list_screen.dart';
-import 'browsing/category_screen.dart';
+import 'browsing/home_section.dart';
 import 'browsing/price_report_screen.dart';
 import 'browsing/restaurant_screen.dart';
 import 'cart/cart_screen.dart';
 import 'checkout/checkout_screen.dart';
 import 'codes/my_codes_screen.dart';
 import 'content.dart';
+import 'home/opening.dart';
 import 'home/shell.dart';
 import 'home_screen.dart';
 import 'location/pin.dart';
@@ -183,8 +184,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'restaurants/:id',
                     parentNavigatorKey: root,
-                    builder: (context, state) => RestaurantScreen(
-                      restaurantId: state.pathParameters['id']!,
+                    // It grows out of the card that opened it.
+                    pageBuilder: (context, state) => openedPage(
+                      state,
+                      RestaurantScreen(
+                        restaurantId: state.pathParameters['id']!,
+                      ),
                     ),
                   ),
                   // CU §12.4 «أكوادي»: the account's, so a guest signs in
@@ -321,13 +326,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       // A banner's list of restaurants (AP §9.11.2, slice 2.27c).
       GoRoute(
         path: '/banners/:id',
-        builder: (context, state) =>
-            BannerListScreen(bannerId: state.pathParameters['id']!),
+        pageBuilder: (context, state) => openedPage(
+          state,
+          BannerListScreen(bannerId: state.pathParameters['id']!),
+        ),
       ),
+      // «عرض الكل» of a home section (CU §8.1).
       GoRoute(
-        path: '/categories/:id',
-        builder: (context, state) =>
-            CategoryScreen(categoryId: state.pathParameters['id']!),
+        path: '/sections/:kind',
+        pageBuilder: (context, state) => openedPage(
+          state,
+          SectionScreen(
+            kind: state.pathParameters['kind']!,
+            title: state.uri.queryParameters['title'],
+          ),
+        ),
       ),
       GoRoute(
         path: '/blocked',
@@ -353,7 +366,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         redirect: toSignIn,
-        builder: (context, state) => const NotificationsScreen(),
+        pageBuilder: (context, state) =>
+            openedPage(state, const NotificationsScreen()),
       ),
       GoRoute(
         path: '/checkout',

@@ -693,6 +693,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerOffline => 'لا يوجد اتصال بالإنترنت';
 
   @override
+  String get customerOfflineKept => 'لا يوجد اتصال. هذا آخر ما حُفظ في هاتفك.';
+
+  @override
   String get customerHomeNearest => 'الأقرب إليك';
 
   @override
@@ -706,6 +709,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerHomeAll => 'كل المطاعم';
+
+  @override
+  String get customerHomeNearestLine => 'أقرب المطاعم إلى مكان التوصيل';
+
+  @override
+  String get customerHomeMostOrderedLine => 'الأكثر طلباً هذا الشهر';
+
+  @override
+  String get customerHomeNewLine => 'انضمت إلينا هذا الشهر';
+
+  @override
+  String get customerHomeOffersLine => 'مطاعم عليها كود خصم الآن';
+
+  @override
+  String get customerSeeAll => 'عرض الكل';
+
+  @override
+  String customerSeeAllOf(String section) {
+    return 'عرض الكل: $section';
+  }
+
+  @override
+  String get customerBack => 'رجوع';
+
+  @override
+  String customerRestaurantsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مطعم يوصل إليك',
+      many: '$count مطعماً يوصل إليك',
+      few: '$count مطاعم توصل إليك',
+      two: 'مطعمان يوصلان إليك',
+      one: 'مطعم واحد يوصل إليك',
+      zero: 'لا نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerFilters => 'تصفية';
+
+  @override
+  String get customerFilterOpen => 'مفتوح الآن';
+
+  @override
+  String get customerFilterOffers => 'عروض';
+
+  @override
+  String get customerNoFiltered => 'لا يوجد مطعم بهذه التصفية الآن';
+
+  @override
+  String get customerNoFilteredLine => 'أزل التصفية لترى كل ما يوصل إليك.';
+
+  @override
+  String get customerClearFilters => 'إزالة التصفية';
+
+  @override
+  String customerNoCategory(String category) {
+    return 'لا يوجد مطعم «$category» يوصل إليك الآن';
+  }
+
+  @override
+  String get customerNoCategoryLine => 'جرّب تصنيفاً آخر.';
+
+  @override
+  String get customerShowAllRestaurants => 'عرض كل المطاعم';
+
+  @override
+  String get customerCategories => 'التصنيفات';
+
+  @override
+  String get customerCategoryAll => 'الكل';
+
+  @override
+  String get customerRefreshed => 'حُدّثت القائمة';
 
   @override
   String get customerCategory => 'التصنيف';
@@ -729,6 +808,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String customerDeliveryFeeValue(String amount) {
     return 'رسوم التوصيل $amount';
+  }
+
+  @override
+  String customerDeliveryFeeShort(String amount) {
+    return 'توصيل $amount';
+  }
+
+  @override
+  String get customerDeliveryWord => 'توصيل';
+
+  @override
+  String customerRatingSpoken(String rating) {
+    return 'التقييم $rating';
   }
 
   @override
@@ -914,6 +1006,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerPlatformClosedNow => 'FOX DROP لا يستقبل الطلبات الآن';
+
+  @override
+  String customerHoursFrom(String time) {
+    return 'نستقبل الطلبات من الساعة $time';
+  }
+
+  @override
+  String customerHoursFromDay(String day, String time) {
+    return 'نستقبل الطلبات من $day الساعة $time';
+  }
+
+  @override
+  String get customerHoursClosed => 'لا نستقبل الطلبات الآن';
 
   @override
   String customerBelowMinimum(String amount) {
@@ -2468,7 +2573,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerNotificationsTitle => 'الإشعارات';
 
   @override
-  String get customerNotificationsEmpty => 'لا توجد إشعارات';
+  String get customerNotificationsEmpty => 'لا إشعارات بعد';
+
+  @override
+  String get customerNotificationsEmptyLine =>
+      'سنخبرك هنا عن طلباتك والعروض القريبة منك.';
+
+  @override
+  String customerNotificationsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الإشعارات، $count إشعار جديد',
+      many: 'الإشعارات، $count إشعاراً جديداً',
+      few: 'الإشعارات، $count إشعارات جديدة',
+      two: 'الإشعارات، إشعاران جديدان',
+      one: 'الإشعارات، إشعار جديد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get platformUpdateRequiredTitle => 'يلزم تحديث التطبيق';
@@ -2520,6 +2643,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerTermsShow => 'عرض الشروط';
+
+  @override
+  String get customerTermsOpen => 'عرض';
 
   @override
   String get captainTermsPendingBanner =>
@@ -2915,6 +3041,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String customerDuesBlocked(String amount) {
+    return 'حسابك محظور لأن عليك $amount لـ FOX DROP';
+  }
+
+  @override
+  String get customerDuesDetails => 'التفاصيل';
+
+  @override
   String get customerPaidNothing => 'لم تدفع شيئاً لهذا الطلب';
 
   @override
@@ -2978,9 +3112,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String customerBlockedIndefinite(String reason) {
     return 'حسابك محظور: $reason. تواصل مع الدعم.';
   }
-
-  @override
-  String get customerOfficeShow => 'موقع المكتب وساعاته';
 
   @override
   String get customerOfficeTitle => 'المكتب';
@@ -4645,6 +4776,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerRemoveFavourite => 'إزالة من المفضلة';
+
+  @override
+  String customerAddFavouriteOf(String restaurant) {
+    return 'أضف إلى المفضلة: $restaurant';
+  }
+
+  @override
+  String customerRemoveFavouriteOf(String restaurant) {
+    return 'إزالة من المفضلة: $restaurant';
+  }
+
+  @override
+  String get customerFavouriteAdded => 'أُضيف إلى المفضلة';
+
+  @override
+  String get customerFavouriteRemoved => 'أُزيل من المفضلة';
+
+  @override
+  String get customerFavouriteFailed => 'تعذّر حفظ المفضلة. حاول مرة أخرى.';
 
   @override
   String get customerMyOrdersTitle => 'طلباتي';

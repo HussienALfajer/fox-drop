@@ -9,12 +9,12 @@
   - «البحث» (search)
   - «طلباتي» (my orders)
   - «حسابي» (my account)
-- **Moving between the tabs:** each tab keeps its place. What opens over a tab covers the bar. The phone's back closes what is open, then returns to «الرئيسية», then leaves the app. Pressing «الرئيسية» again goes to its top.
+- **Moving between the tabs:** each tab keeps its place. What opens over a tab covers the bar. The phone's back closes what is open, then returns to «الرئيسية», then from a chosen category to «الكل» (§8.1), then leaves the app. Pressing «الرئيسية» again goes to its top and to «الكل».
 - **Floating cart button:** shows while the cart is not empty, with the item count and the items value.
 - **Active-order bar:** pinned above the bottom bar on home and search while an order is active: «طلبك من {المطعم}: {الحالة}». With several active orders, it shows their count and opens a list.
 - **Screens:**
   - First location, coming soon
-  - Home, category, restaurant list, search
+  - Home, a section's restaurants, a banner's restaurants, search
   - Restaurant page, item sheet
   - Cart, checkout, address picker, address form
   - Order status, order detail, rating, report a problem
@@ -30,3 +30,5 @@
 5. Terms waiting for acceptance
 6. Outside the zones (§7.2)
 7. No internet
+
+The home shows one of 2 to 5 and 7 at a time, the strongest that holds, in a strip across its top; the next one shows when it ends (U26). 1 covers the app, and 6 takes the home's place.
