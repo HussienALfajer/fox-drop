@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:core_api/core_api.dart';
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/categories.dart';
