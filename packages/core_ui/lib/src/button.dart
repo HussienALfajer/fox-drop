@@ -30,6 +30,8 @@ class FoxButton extends StatelessWidget {
     this.glyph,
     this.busyLabel,
     this.wide = true,
+    this.low = false,
+    this.spoken,
   });
 
   final String label;
@@ -42,6 +44,13 @@ class FoxButton extends StatelessWidget {
 
   /// Whether it fills the width it is given.
   final bool wide;
+
+  /// A main action inside a card, as high as the buttons around it.
+  final bool low;
+
+  /// What a screen reader says in place of [label], where many buttons have the
+  /// same one.
+  final String? spoken;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +87,7 @@ class FoxButton extends StatelessWidget {
       ],
     );
     return FoxPress(
-      label: busyLabel ?? label,
+      label: busyLabel ?? spoken ?? label,
       onPressed: busy ? null : onPressed,
       child: DefaultTextStyle(
         style: style,
@@ -86,12 +95,16 @@ class FoxButton extends StatelessWidget {
           width: wide ? double.infinity : null,
           constraints: BoxConstraints(
             minWidth: FoxSize.touch,
-            minHeight: kind == FoxButtonKind.main
+            minHeight: kind == FoxButtonKind.main && !low
                 ? FoxSize.main
                 : FoxSize.touch,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: kind == FoxButtonKind.quiet ? FoxSpace.sm : FoxSpace.xl,
+            horizontal: switch (kind) {
+              FoxButtonKind.quiet => FoxSpace.sm,
+              _ when low => FoxSpace.lg,
+              _ => FoxSpace.xl,
+            },
             vertical: FoxSpace.sm,
           ),
           decoration: BoxDecoration(
