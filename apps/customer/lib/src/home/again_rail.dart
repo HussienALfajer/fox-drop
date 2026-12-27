@@ -85,26 +85,78 @@ class AgainRail extends ConsumerWidget {
             ],
           ),
         ),
-        AnimatedSize(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : FoxMotion.swap,
-          curve: FoxMotion.out,
-          alignment: Alignment.topCenter,
-          child: note == null
-              ? const SizedBox(width: double.infinity)
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    FoxSpace.lg,
-                    FoxSpace.sm,
-                    FoxSpace.lg,
-                    0,
+        _InView(
+          shows: note,
+          child: AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : FoxMotion.swap,
+            curve: FoxMotion.out,
+            alignment: Alignment.topCenter,
+            child: note == null
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      FoxSpace.lg,
+                      FoxSpace.sm,
+                      FoxSpace.lg,
+                      0,
+                    ),
+                    child: _Note(note: note, text: _noteText(l10n, note)),
                   ),
-                  child: _Note(note: note, text: _noteText(l10n, note)),
-                ),
+          ),
         ),
       ],
     );
+  }
+}
+
+/// Brings [child] over the bar and the cart when it has something new to say:
+/// what a press did must not come out under them.
+class _InView extends StatefulWidget {
+  const _InView({required this.shows, required this.child});
+
+  /// Null for nothing.
+  final Object? shows;
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  Object? _shown;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.shows != _shown) {
+      _shown = widget.shows;
+      if (_shown != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _bring());
+      }
+    }
+    return widget.child;
+  }
+
+  void _bring() {
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    final page = Scrollable.maybeOf(context);
+    final view = page?.context.findRenderObject();
+    if (box is! RenderBox || view is! RenderBox) return;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : FoxMotion.swap;
+    // Its size once it is all there.
+    final height = box.getMaxIntrinsicHeight(box.size.width);
+    final top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+    final free = view.size.height - MediaQuery.paddingOf(context).bottom;
+    final hidden = top + height + FoxSpace.xl - free;
+    if (hidden <= 0) return;
+    final position = page!.position;
+    final to = position.pixels + hidden;
+    if (duration == Duration.zero) return position.jumpTo(to);
+    unawaited(position.animateTo(to, duration: duration, curve: FoxMotion.out));
   }
 }
 
@@ -112,6 +164,7 @@ String _noteText(AppLocalizations l10n, AgainNote note) => switch (note) {
   AgainSkipped(:final items) => l10n.customerNotAdded(
     items.join(l10n.listSeparator),
   ),
+  AgainNothing() => l10n.customerOrderAgainNothing,
   AgainGone() => l10n.customerRestaurantUnavailable,
   AgainFailed() => l10n.customerOrderAgainFailed,
 };
@@ -335,7 +388,7 @@ class _Again extends ConsumerWidget {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return await showFoxSheet<bool>(
           context,
-          title: l10n.customerCart,
+          title: l10n.customerCartHolds(cart.lines.length, cart.restaurantName),
           closeLabel: l10n.signInClose,
           fill: false,
           builder: (context) => Column(
@@ -343,10 +396,9 @@ class _Again extends ConsumerWidget {
             spacing: FoxSpace.md,
             children: [
               Text(
-                l10n.customerCartOtherRestaurant(
-                  cart.restaurantName,
-                  order.restaurant.nameAr,
-                ),
+                cart.restaurantId == order.restaurant.id
+                    ? l10n.customerCartReplaceSame
+                    : l10n.customerCartStartNew(order.restaurant.nameAr),
                 style: FoxType.body.copyWith(color: colors.text),
               ),
               FoxButton(

@@ -175,9 +175,17 @@ void main() {
         ),
       ),
     );
+    await fillCart(app, lines: [cartLine(note: 'قديمة')]);
+    await settle(tester);
     await _press(tester, _again);
-    expect(_cart(app), isNull);
-    expect(find.text('لم نضف: فلافل لأنها غير متوفرة'), findsOneWidget);
+    // From the same restaurant the question does not name it twice.
+    expect(find.text('هل تفرغها وتضع طلبك السابق مكانها؟'), findsOneWidget);
+    await _press(tester, const Key('replace-cart'));
+    expect(_cart(app)!.lines.single.note, 'قديمة');
+    expect(
+      find.text('كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.'),
+      findsOneWidget,
+    );
     expect(find.byKey(_inCart), findsNothing);
     await app.done(tester);
   });
@@ -190,11 +198,10 @@ void main() {
     final before = _cart(app);
     await _press(tester, _again);
     expect(
-      find.text(
-        'سلتك فيها أصناف من مطعم النور. هل تفرغها وتبدأ سلة جديدة من مطعم الشام؟',
-      ),
+      find.text('هل تفرغها وتبدأ سلة جديدة من مطعم الشام؟'),
       findsOneWidget,
     );
+    expect(find.text('سلتك فيها صنف واحد من مطعم النور'), findsOneWidget);
     // Over the bar and the cart, not under them.
     expect(find.byKey(const Key('open-cart')).hitTestable(), findsNothing);
     await _press(tester, const Key('keep-cart'));
@@ -261,6 +268,52 @@ void main() {
     await app.done(tester);
   });
 
+  testWidgets('«في السلة» and what was said go when the cart is another one', (
+    tester,
+  ) async {
+    final app = await _open(tester, falafel: true);
+    await _press(tester, _again);
+    const skipped = 'لم نضف: فلافل لأنها غير متوفرة';
+    final carts = app.container.read(cartProvider.notifier);
+    // More beside it: it is still there.
+    await carts.add(shamId, 'مطعم الشام', cartLine(note: 'أخرى'));
+    await settle(tester);
+    expect(find.byKey(_inCart), findsOneWidget);
+    expect(find.text(skipped), findsNothing);
+    await carts.remove(0);
+    await settle(tester);
+    expect(_cart(app)!.lines.single.note, 'أخرى');
+    expect(find.byKey(_inCart), findsNothing);
+    expect(find.byKey(_again), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('what a press did comes out over the cart and the bar', (
+    tester,
+  ) async {
+    final app = await homeApp(
+      tester,
+      orders: [orderJson()],
+      past: [pastOrder(1)],
+      before: (app) => app.server.on('/v1/customer/orders/${orderId(1)}', [
+        const FakeAnswer.none(),
+      ]),
+    );
+    await fillCart(app);
+    await settle(tester);
+    // The cards are in sight, and the place under them is behind the cart.
+    await _press(tester, _again);
+    await _press(tester, const Key('replace-cart'));
+    final note = tester.getRect(
+      find.text('تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.'),
+    );
+    expect(
+      note.bottom,
+      lessThan(tester.getRect(find.byKey(const Key('open-cart'))).top),
+    );
+    await app.done(tester);
+  });
+
   testWidgets('a second press while it waits sends nothing', (tester) async {
     final app = await _open(tester);
     app.server.gate = Completer<void>();
@@ -268,7 +321,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     // «في السلة» is never said before it is true.
     expect(find.text('في السلة'), findsNothing);
-    expect(find.text('نجهّزها…').evaluate().length, lessThanOrEqualTo(1));
+    expect(
+      tester.widget<FoxButton>(find.byKey(_again)).busyLabel,
+      'جارٍ إضافة طلبك إلى السلة',
+    );
     await tester.tap(find.byKey(_again), warnIfMissed: false);
     await tester.tap(find.byKey(_again), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));

@@ -35,6 +35,35 @@ double textHeight(
 double textWidth(BuildContext context, String text, TextStyle style) =>
     _laid(context, text, style, double.infinity, 1).width.ceilToDouble();
 
+/// [style] in the largest size, of a few under its own, in which [text] is whole
+/// in [lines] lines of [width].
+TextStyle fitted(
+  BuildContext context,
+  String text,
+  TextStyle style, {
+  required double width,
+  required int lines,
+}) {
+  const least = 0.7;
+  final widest = text
+      .split(' ')
+      .reduce(
+        (a, b) =>
+            textWidth(context, a, style) > textWidth(context, b, style) ? a : b,
+      );
+  TextStyle at(double part) => style.copyWith(fontSize: style.fontSize! * part);
+  for (var part = 1.0; part > least; part -= 0.05) {
+    final tried = at(part);
+    // As high without a limit: nothing is left out. No word is cut in two.
+    if (textWidth(context, widest, tried) <= width &&
+        textHeight(context, text, tried, width: width, lines: lines + 1) <=
+            textHeight(context, text, tried, width: width, lines: lines)) {
+      return tried;
+    }
+  }
+  return at(least);
+}
+
 Size _laid(
   BuildContext context,
   String text,

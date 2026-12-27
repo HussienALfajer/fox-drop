@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:core_auth/testing.dart';
 import 'package:core_realtime/core_realtime.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:customer/src/auth.dart';
 import 'package:customer/src/fox/order_fox.dart';
 import 'package:customer/src/home/order_card.dart';
 import 'package:customer/src/orders/order_live.dart';
@@ -303,6 +307,52 @@ void main() {
     app.container.read(routerProvider).pop();
     await settle(tester);
     expect(find.byKey(_card), findsNothing);
+    expect(_listeners(app), 0);
+    await app.done(tester);
+  });
+
+  testWidgets('one placed after the app began under another screen is there', (
+    tester,
+  ) async {
+    // As a tapped notification opens it.
+    final app = await homeApp(
+      tester,
+      before: (app) => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => app.container.read(routerProvider).go('/restaurants/$shamId'),
+      ),
+    );
+    expect(find.byKey(const Key('home-page')).hitTestable(), findsNothing);
+    runs(app, [orderJson()]);
+    app.container.read(routerProvider).go('/orders/$runningId');
+    await settle(tester);
+    app.container.read(routerProvider).pop();
+    await settle(tester);
+    expect(find.byKey(_card), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('what its own screen learned holds on the way back', (
+    tester,
+  ) async {
+    final app = await homeApp(tester, orders: [orderJson()]);
+    await tester.tap(find.byKey(_card));
+    await settle(tester);
+    answers(app, orderJson(status: 'delivered', version: 2));
+    _event(app, version: 2);
+    await settle(tester);
+    app.server.on('/v1/customer/orders/active', [const FakeAnswer.none()]);
+    app.container.read(routerProvider).pop();
+    await settle(tester);
+    expect(find.byKey(_card), findsNothing);
+    await app.done(tester);
+  });
+
+  testWidgets('signing out takes the orders away', (tester) async {
+    final app = await homeApp(tester, orders: [orderJson()]);
+    unawaited(app.container.read(customerAuth.session.notifier).signOut());
+    await settle(tester);
+    expect(find.byKey(_card), findsNothing);
+    expect(app.container.read(runningOrdersProvider), isEmpty);
     expect(_listeners(app), 0);
     await app.done(tester);
   });

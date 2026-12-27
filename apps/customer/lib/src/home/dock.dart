@@ -319,6 +319,7 @@ class _OrderBar extends StatelessWidget {
           context,
           mark: _Count(orders.length),
           title: l10n.customerRunningOrders,
+          bare: l10n.customerRunningOrdersSpoken(orders.length),
           line: orders
               .map((order) => order.restaurant.nameAr)
               .toSet()
@@ -364,6 +365,7 @@ class _OrderBar extends StatelessWidget {
     required Widget mark,
     required String title,
     required String line,
+    String? bare,
     String? time,
   }) {
     final colors = Theme.of(context).extension<FoxColors>()!;
@@ -382,10 +384,22 @@ class _OrderBar extends StatelessWidget {
         textWidth(context, title, _title) <= room;
     // With little room, first without the time, then the state alone.
     final alone = beside && !fits(line);
-    final ink = _title.copyWith(color: colors.text);
+    final words = alone ? bare ?? title : title;
+    // Alone they are all there is to read: smaller sooner than cut.
+    final ink =
+        (alone
+                ? fitted(
+                    context,
+                    words,
+                    _title,
+                    width: room + _side + _head + FoxSpace.sm - FoxSpace.lg,
+                    lines: 2,
+                  )
+                : _title)
+            .copyWith(color: colors.text);
     return Container(
       padding: EdgeInsetsDirectional.only(
-        start: alone ? FoxSpace.xl : _side,
+        start: alone ? FoxSpace.lg : _side,
         end: _end,
         top: _pad,
         bottom: _pad,
@@ -412,7 +426,7 @@ class _OrderBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: FoxType.caption.copyWith(color: colors.text2),
                   ),
-                ChangingText(title, lines: alone ? 2 : 1, style: ink),
+                ChangingText(words, lines: alone ? 2 : 1, style: ink),
               ],
             ),
           ),
@@ -469,7 +483,9 @@ class _OrderList extends ConsumerWidget {
     final orders = ref.watch(runningOrdersProvider);
     // The last one ended while they were looked at.
     ref.listen(runningOrdersProvider, (_, now) {
-      if (now.isEmpty) Navigator.of(context).pop();
+      // Closing already, it would take the screen under it.
+      final open = ModalRoute.of(context)?.isCurrent ?? false;
+      if (now.isEmpty && open) Navigator.of(context).pop();
     });
     return Column(
       children: [

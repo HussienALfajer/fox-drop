@@ -323,7 +323,9 @@ Future<TestApp> _open(
   await app.pump(tester, size: size, settle: false, textScaler: textScaler);
   if (comes) {
     await settle(tester);
-    expect(find.byKey(const Key('home-search')), findsOneWidget);
+    // The answer is there: every section and the list count its restaurants.
+    expect(find.byKey(const Key('home-loading')), findsNothing);
+    expect(find.byKey(const Key('banners'), skipOffstage: false), findsOne);
   }
   return app;
 }
