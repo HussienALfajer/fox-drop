@@ -1,6 +1,6 @@
 # D.18b The drawings of the home screen, and how they move
 
-Status: Planned · Tier: T2 · Branch: `feat/home-drawings`
+Status: In progress · Tier: T2 · Branch: `feat/home-drawings`
 Spec: [brand](../brand/README.md) «Every empty screen has the fox», «How the fox moves» with its exception for the running order, «The loading indicator», «The food categories»; [icons](../brand/icons.md); [design method](../process/design-method.md) §4, §5 · Definition of done: design method §5 for each part
 
 ## Goal
@@ -43,7 +43,7 @@ Checkpoints: the vectors (**the owner looks at the six beside their pictures**);
 
 ## Stopped at
 
-Not started.
+The loader, the icons and the home's scenes are built (D.18c can use them). Next: the running order, the foods, the workshop. The six new drawings wait for Figma's Vectorize on the owner's computer.
 
 ## Evidence
 

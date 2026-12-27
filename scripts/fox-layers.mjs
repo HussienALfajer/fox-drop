@@ -1,4 +1,4 @@
-// Cuts the fox's sign-in scenes into the layers the customer app moves
+// Cuts the fox's drawings into the layers the customer app moves
 // (docs/brand/README.md, «How the fox moves»): the drawing without the parts
 // that act, each acting part, and the eyes-shut patch. Only things he holds
 // are cut out, never the fox. docs/brand/character/ stays the only source.
@@ -56,7 +56,29 @@ export const SCENES = {
       'M538.609 116.516',
     ],
   },
+  // The home's: he only comes and leaves, and never blinks.
+  locate: { blinks: false },
+  'location-off': { blinks: false },
+  'outside-zone': { blinks: false },
+  'emergency-stop': { blinks: false },
+  asleep: { blinks: false },
+  morning: { blinks: false },
+  noon: { blinks: false },
+  evening: { blinks: false },
+  night: { blinks: false },
+  'sign-in': { blinks: false },
 };
+
+// Approved pictures that wait for Figma's Vectorize (D.18b, step 1). When one
+// is in docs/brand/character/, its name moves from here to the lists above, and
+// `awaited` goes from its scene in the app.
+export const AWAITED = [
+  'scenes/fox-scene-zone-voted',
+  'scenes/fox-scene-no-restaurants',
+  'scenes/fox-scene-no-results',
+  'scenes/fox-scene-no-notifications',
+  'scenes/fox-scene-no-orders',
+];
 
 const HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">\n';
 
@@ -65,7 +87,7 @@ export const shapes = (svg) => svg.match(/<path [^>]*\/>/g);
 
 /** The layers of a scene, given its drawing: file name -> text. */
 export function layersOf(scene, svg) {
-  const { parts = {}, drawn = [], starts = [] } = SCENES[scene];
+  const { parts = {}, drawn = [], starts = [], blinks = true } = SCENES[scene];
   // Anything else in the file would be lost without a word.
   if (
     !/^<svg [^>]*viewBox="0 0 1024 1024"[^>]*><\/svg>$/.test(
@@ -87,10 +109,17 @@ export function layersOf(scene, svg) {
       `${scene}-${part}.svg`,
       file(indexes.map((index) => all[index])),
     ]),
-    [
-      `${scene}-eyes-shut.svg`,
-      readFileSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`, 'utf8').replace(/\r\n/g, '\n'),
-    ],
+    ...(blinks
+      ? [
+          [
+            `${scene}-eyes-shut.svg`,
+            readFileSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`, 'utf8').replace(
+              /\r\n/g,
+              '\n',
+            ),
+          ],
+        ]
+      : []),
   ]);
 }
 

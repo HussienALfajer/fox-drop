@@ -85,13 +85,56 @@ Object _picture(WidgetTester tester) {
 
 void main() {
   testWidgets('each scene shows its own drawing', (tester) async {
-    for (final scene in FoxScene.values) {
+    for (final scene in FoxScene.values.where((scene) => !scene.awaited)) {
       await tester.pumpWidget(_stage(scene));
       await _load(tester);
       await _rest(tester);
       expect(tester.takeException(), isNull, reason: scene.name);
       expect(find.byKey(ValueKey(scene)), findsOneWidget, reason: scene.name);
     }
+  });
+
+  testWidgets('a scene whose drawing is still awaited shows '
+      'nothing', (tester) async {
+    for (final scene in FoxScene.values.where((scene) => scene.awaited)) {
+      await tester.pumpWidget(_stage(scene));
+      await _rest(tester);
+      expect(tester.takeException(), isNull, reason: scene.name);
+      expect(find.byType(VectorGraphic), findsNothing, reason: scene.name);
+    }
+  });
+
+  testWidgets('a scene without shut eyes never tries to blink', (tester) async {
+    await tester.pumpWidget(_stage(FoxScene.locate));
+    await _load(tester);
+    await _rest(tester);
+    expect(find.byKey(Fox.shutKey, skipOffstage: false), findsNothing);
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    }
+  });
+
+  testWidgets('on the home one scene leaves the stage to the next', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stage(FoxScene.locate));
+    await _load(tester);
+    await _rest(tester);
+    await tester.pumpWidget(_stage(FoxScene.outsideZone));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byKey(const ValueKey(('leaving', FoxScene.locate))),
+      findsOneWidget,
+    );
+    expect(_body(tester).getTranslation().y, greaterThan(0));
+    await _load(tester);
+    expect(await _rest(tester), lessThan(const Duration(seconds: 2)));
+    expect(
+      find.byKey(const ValueKey(('leaving', FoxScene.locate))),
+      findsNothing,
+    );
+    expect(_body(tester).isIdentity(), isTrue);
   });
 
   testWidgets('each thing that happens moves him once, under two seconds', (

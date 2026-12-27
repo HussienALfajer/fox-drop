@@ -78,8 +78,8 @@ void main() {
   ) async {
     for (final scene in FoxScene.values) {
       for (final file in [
-        scene.drawing,
-        scene.eyesShut,
+        if (!scene.awaited) scene.drawing,
+        if (scene.blinks) scene.eyesShut,
         for (final part in scene.parts) scene.layer(part),
       ]) {
         final info = await tester.runAsync(
@@ -283,8 +283,8 @@ void main() {
     await tester.runAsync(() async {
       for (final scene in FoxScene.values) {
         for (final file in [
-          scene.drawing,
-          scene.eyesShut,
+          if (!scene.awaited) scene.drawing,
+          if (scene.blinks) scene.eyesShut,
           for (final part in scene.parts) scene.layer(part),
         ]) {
           files[file] = await rootBundle.load(file);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { layersOf, OUTPUT, SCENES, shapes, SOURCE } from './fox-layers.mjs';
+import { AWAITED, layersOf, OUTPUT, SCENES, shapes, SOURCE } from './fox-layers.mjs';
 
 const source = (scene) => readFileSync(`${SOURCE}/fox-scene-${scene}.svg`, 'utf8');
 
@@ -37,10 +37,18 @@ describe('the fox’s layers', () => {
     }
   });
 
-  it('blink in every scene', () => {
-    for (const scene of Object.keys(SCENES)) {
-      assert.ok(existsSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`), scene);
-      assert.ok(layersOf(scene, source(scene)).has(`${scene}-eyes-shut.svg`), scene);
+  it('blink in every scene that has its eyes drawn shut, and in no other', () => {
+    for (const [scene, { blinks = true }] of Object.entries(SCENES)) {
+      assert.equal(existsSync(`${SOURCE}/fox-scene-${scene}-eyes-shut.svg`), blinks, scene);
+      assert.equal(layersOf(scene, source(scene)).has(`${scene}-eyes-shut.svg`), blinks, scene);
     }
+  });
+
+  it('wait only for drawings that are not there yet', () => {
+    for (const name of AWAITED)
+      assert.ok(
+        !existsSync(`docs/brand/character/${name}.svg`),
+        `${name} has come: cut it, and take it off AWAITED`,
+      );
   });
 });
