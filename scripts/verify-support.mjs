@@ -372,12 +372,13 @@ export const ROOT_FILES = [':(glob)*', ':(exclude,glob)*.md', 'scripts'];
 
 /**
  * What the Dart part reads (`workspace`: its packages, { dir }), for the pass
- * record: the packages and the root's files. verify-support.test.mjs fails
+ * record: the packages, the drawings and the root's files. verify-support.test.mjs fails
  * when a Dart file names a path outside its package that these do not cover.
  */
 export function dartInputs(workspace) {
   return {
-    paths: [...workspace.map((each) => each.dir), ...ROOT_FILES],
+    // The drawings: the customer app compares the parts of the fox with them.
+    paths: [...workspace.map((each) => each.dir), 'docs/brand/character', ...ROOT_FILES],
     ignored: [],
     // The Flutter version goes into the key too (verify.mjs).
     flutter: true,

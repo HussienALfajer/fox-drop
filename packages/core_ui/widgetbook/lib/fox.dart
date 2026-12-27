@@ -10,13 +10,13 @@ class _CustomerAssets extends CachingAssetBundle {
       rootBundle.load('packages/customer/$key');
 }
 
-final _assets = _CustomerAssets();
+final AssetBundle customerAssets = _CustomerAssets();
 
 /// Every scene at rest, with some digits typed.
 Widget foxScenesPage(BuildContext context) {
   final colors = Theme.of(context).extension<FoxColors>()!;
   return DefaultAssetBundle(
-    bundle: _assets,
+    bundle: customerAssets,
     child: Scaffold(
       backgroundColor: colors.tintSky,
       body: GridView.extent(
@@ -46,6 +46,7 @@ Widget foxScenesPage(BuildContext context) {
                 ),
                 Text(
                   scene.name,
+                  textAlign: TextAlign.center,
                   style: FoxType.caption.copyWith(color: colors.text),
                 ),
               ],
@@ -54,6 +55,96 @@ Widget foxScenesPage(BuildContext context) {
       ),
     ),
   );
+}
+
+/// The running order, each stage at work, with its head for the thin bar.
+Widget orderFoxPage(BuildContext context) {
+  final colors = Theme.of(context).extension<FoxColors>()!;
+  return DefaultAssetBundle(
+    bundle: customerAssets,
+    child: Scaffold(
+      backgroundColor: colors.tintPeach,
+      body: GridView.extent(
+        maxCrossAxisExtent: 260,
+        padding: const EdgeInsets.all(FoxSpace.lg),
+        childAspectRatio: 0.8,
+        children: [
+          for (final stage in OrderStage.values)
+            Column(
+              children: [
+                Expanded(child: OrderFox(stage)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: FoxSpace.sm,
+                  children: [
+                    SizedBox.square(
+                      dimension: FoxSize.chip,
+                      child: OrderHead(stage),
+                    ),
+                    Text(
+                      stage.name,
+                      style: FoxType.caption.copyWith(color: colors.text),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The running order as the home shows it: small, and passing from a stage to
+/// the next.
+Widget orderTryPage(BuildContext context) => const _OrderTry();
+
+class _OrderTry extends StatefulWidget {
+  const _OrderTry();
+
+  @override
+  State<_OrderTry> createState() => _OrderTryState();
+}
+
+class _OrderTryState extends State<_OrderTry> {
+  OrderStage _stage = OrderStage.waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return DefaultAssetBundle(
+      bundle: customerAssets,
+      child: Scaffold(
+        backgroundColor: colors.canvas,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: FoxSpace.lg,
+            children: [
+              ClipRect(
+                child: ColoredBox(
+                  color: colors.tintPeach,
+                  child: SizedBox(
+                    width: 358,
+                    height: 136,
+                    child: OrderFox(_stage),
+                  ),
+                ),
+              ),
+              FoxButton(
+                label: 'المرحلة التالية',
+                wide: false,
+                onPressed: () => setState(() {
+                  const stages = OrderStage.values;
+                  _stage = stages[(_stage.index + 1) % stages.length];
+                }),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The fox as he lives on a screen: change his scene, type, and repeat a
@@ -89,7 +180,7 @@ class _TryState extends State<_Try> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return DefaultAssetBundle(
-      bundle: _assets,
+      bundle: customerAssets,
       child: Scaffold(
         backgroundColor: colors.tintSky,
         body: Column(

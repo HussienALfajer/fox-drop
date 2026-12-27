@@ -91,13 +91,42 @@ enum FoxScene {
     FoxMove.shake,
     held: 600,
     stands: {_Stand.board},
-  );
+  ),
+
+  /// The home: asking where to deliver, the phone's place not to be had, a
+  /// place outside every zone, and the vote for it.
+  locate('locate', FoxMove.none, held: 0, blinks: false),
+  locationOff('location-off', FoxMove.none, held: 0, blinks: false),
+  outsideZone('outside-zone', FoxMove.none, held: 0, blinks: false),
+  zoneVoted('zone-voted', FoxMove.none, held: 0, blinks: false),
+
+  /// No restaurant delivers to the place.
+  noRestaurants('no-restaurants', FoxMove.none, held: 0, blinks: false),
+
+  /// Orders are stopped for an emergency, and outside the platform's hours.
+  emergencyStop('emergency-stop', FoxMove.none, held: 0, blinks: false),
+  asleep('asleep', FoxMove.none, held: 0, blinks: false),
+
+  /// The hour of the city.
+  morning('morning', FoxMove.none, held: 0, blinks: false),
+  noon('noon', FoxMove.none, held: 0, blinks: false),
+  evening('evening', FoxMove.none, held: 0, blinks: false),
+  night('night', FoxMove.none, held: 0, blinks: false),
+
+  /// A guest where an account is needed.
+  signIn('sign-in', FoxMove.none, held: 0, blinks: false),
+
+  /// Nothing here: after filtering, among the notifications, among the orders.
+  noResults('no-results', FoxMove.none, held: 0, blinks: false),
+  noNotifications('no-notifications', FoxMove.none, held: 0, blinks: false),
+  noOrders('no-orders', FoxMove.none, held: 0, blinks: false);
 
   const FoxScene(
     this._file,
     this.arrival, {
     required this.held,
     this.parts = const [],
+    this.blinks = true,
     Set<_Stand> stands = const {},
   }) : _stands = stands;
 
@@ -109,6 +138,9 @@ enum FoxScene {
   /// How long the things he holds move as he arrives, in milliseconds.
   final double held;
   final List<FoxPart> parts;
+
+  /// Whether it has a drawing of the eyes shut (docs/brand/README.md).
+  final bool blinks;
   final Set<_Stand> _stands;
 
   String get drawing => 'assets/fox/$_file.svg';

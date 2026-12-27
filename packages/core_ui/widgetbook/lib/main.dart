@@ -5,6 +5,7 @@ import 'package:widgetbook/widgetbook.dart';
 import 'buttons.dart';
 import 'countries.dart';
 import 'fields.dart';
+import 'food.dart';
 import 'fox.dart';
 import 'notes.dart';
 
@@ -63,6 +64,7 @@ class Workshop extends StatelessWidget {
           WidgetbookUseCase(name: 'second', builder: secondButtonPage),
           WidgetbookUseCase(name: 'quiet', builder: quietButtonPage),
           WidgetbookUseCase(name: 'round', builder: roundButtonPage),
+          WidgetbookUseCase(name: 'loader', builder: loaderPage),
         ],
       ),
       WidgetbookComponent(
@@ -86,7 +88,13 @@ class Workshop extends StatelessWidget {
         useCases: [
           WidgetbookUseCase(name: 'scenes', builder: foxScenesPage),
           WidgetbookUseCase(name: 'try', builder: foxTryPage),
+          WidgetbookUseCase(name: 'order', builder: orderFoxPage),
+          WidgetbookUseCase(name: 'order-try', builder: orderTryPage),
         ],
+      ),
+      WidgetbookComponent(
+        name: 'food',
+        useCases: [WidgetbookUseCase(name: 'categories', builder: foodPage)],
       ),
       WidgetbookComponent(
         name: 'texts',

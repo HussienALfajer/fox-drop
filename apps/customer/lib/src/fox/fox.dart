@@ -9,7 +9,7 @@ import 'fox_motion.dart';
 import 'fox_parts.dart';
 import 'fox_scene.dart';
 
-/// The fox of the sign-in (docs/brand/README.md, «How the fox moves»). He fills
+/// The fox of a screen (docs/brand/README.md, «How the fox moves»). He fills
 /// the square he is given and moves outside it when he enters and leaves, from
 /// below: the screen covers or clips what is under his ground.
 class Fox extends StatefulWidget {
@@ -340,7 +340,7 @@ class _Drawing extends StatelessWidget {
     clipBehavior: Clip.none,
     fit: StackFit.expand,
     children: [
-      _Layer(scene.drawing, key: drawingKey),
+      FoxLayer(scene.drawing, key: drawingKey),
       for (final part in scene.parts)
         AnimatedBuilder(
           animation: held ?? kAlwaysCompleteAnimation,
@@ -356,7 +356,7 @@ class _Drawing extends StatelessWidget {
               ),
             );
           },
-          child: _Layer(
+          child: FoxLayer(
             scene.layer(part),
             color: switch (part) {
               FoxPart.far || FoxPart.near || FoxPart.still
@@ -391,8 +391,10 @@ class _Drawing extends StatelessWidget {
   );
 }
 
-class _Layer extends StatelessWidget {
-  const _Layer(this.asset, {super.key, this.color});
+/// One layer of a drawing, which fills the place of the whole and is painted
+/// once.
+class FoxLayer extends StatelessWidget {
+  const FoxLayer(this.asset, {super.key, this.color});
 
   final String asset;
 
@@ -414,8 +416,8 @@ class _Layer extends StatelessWidget {
   );
 }
 
-/// Shuts his eyes now and then, by a timer: between two blinks nothing asks for
-/// a frame. It stops while his screen or the app is hidden.
+/// Shuts his eyes now and then, in a scene drawn with them shut too, by a
+/// timer: between two blinks nothing asks for a frame. It stops while his screen or the app is hidden.
 class _Blinking extends StatefulWidget {
   const _Blinking({
     required this.scene,
@@ -478,7 +480,10 @@ class _BlinkingState extends State<_Blinking> {
   void _start() {
     _timer?.cancel();
     _shut = false;
-    if (widget.still || _hidden || !TickerMode.valuesOf(context).enabled) {
+    if (!widget.scene.blinks ||
+        widget.still ||
+        _hidden ||
+        !TickerMode.valuesOf(context).enabled) {
       return;
     }
     // A tired fox blinks slowly.
@@ -510,12 +515,13 @@ class _BlinkingState extends State<_Blinking> {
     children: [
       widget.child,
       // Kept while his eyes are open, so the first blink finds it read.
-      Visibility(
-        key: Fox.shutKey,
-        visible: _shut,
-        maintainState: true,
-        child: _Layer(widget.scene.eyesShut, key: ValueKey(widget.scene)),
-      ),
+      if (widget.scene.blinks)
+        Visibility(
+          key: Fox.shutKey,
+          visible: _shut,
+          maintainState: true,
+          child: FoxLayer(widget.scene.eyesShut, key: ValueKey(widget.scene)),
+        ),
     ],
   );
 }

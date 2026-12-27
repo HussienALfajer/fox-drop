@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 // A folder joins when its first screen is designed.
 const DESIGNED = [
   'packages/core_ui/lib',
+  'apps/customer/lib/src/food',
   'apps/customer/lib/src/profile',
   'apps/customer/lib/src/scenery',
   'apps/customer/lib/src/sign_in',

@@ -94,6 +94,38 @@ void main() {
     }
   });
 
+  testWidgets('a scene without shut eyes never tries to blink', (tester) async {
+    await tester.pumpWidget(_stage(FoxScene.locate));
+    await _load(tester);
+    await _rest(tester);
+    expect(find.byKey(Fox.shutKey, skipOffstage: false), findsNothing);
+    // The clock alone goes on: a blink would ask for a frame.
+    await tester.binding.delayed(const Duration(seconds: 20));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('on the home one scene leaves the stage to the next', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stage(FoxScene.locate));
+    await _load(tester);
+    await _rest(tester);
+    await tester.pumpWidget(_stage(FoxScene.outsideZone));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byKey(const ValueKey(('leaving', FoxScene.locate))),
+      findsOneWidget,
+    );
+    expect(_body(tester).getTranslation().y, greaterThan(0));
+    await _load(tester);
+    expect(await _rest(tester), lessThan(const Duration(seconds: 2)));
+    expect(
+      find.byKey(const ValueKey(('leaving', FoxScene.locate))),
+      findsNothing,
+    );
+    expect(_body(tester).isIdentity(), isTrue);
+  });
+
   testWidgets('each thing that happens moves him once, under two seconds', (
     tester,
   ) async {

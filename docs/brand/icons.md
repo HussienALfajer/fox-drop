@@ -5,17 +5,19 @@ The icons of the apps, brought back by the owner on 2026-12-25: a line icon in t
 ## How an icon looks
 
 - **Source:** Solar, the Linear style, by 480 Design, under CC BY 4.0. The licence asks for its name: «حول التطبيق» shows it before the app is released ([backlog](../backlog.md)). An icon is never mixed in from another set. `refresh` is drawn here, on the same grid.
-- **Grid:** a square of 24 units. Round ends, round corners, no fill.
+- **Grid:** a square of 24 units. Round ends, round corners, no fill but the star's.
 - **Line:** 1.5 on the screen at every size (the owner's decision): the shape is scaled, the line is not.
 - **Sizes:** `FoxSize.icon` (24) alone, `FoxSize.iconSm` (18) beside a text.
 - **Never mirrored** in right to left: an arrow names its side, and the screen picks it.
 
 ## The ember
 
-- **On things only:** search, heart, clock, pin, bag, phone, alert, trash, edit, scooter, calendar. A mark (check, close, plus, minus, the chevrons, the arrow, refresh) is too small a shape for two colours.
+- **On things only:** search, heart, clock, pin, bag, phone, alert, trash, edit, scooter, calendar, home, orders, user, bell, locate. A mark (check, close, plus, minus, the chevrons, the arrow, refresh) is too small a shape for two colours.
 - **One, at the upper right of the shape** when it can be, over an outline and never over the inner detail.
-- **Cut or joined.** A long outline is cut: the ember is about 10 units long, with a gap of about 3.1 units between the lines' middles on each side. A short one keeps its shape, and the ember is one whole part of it: the lid of the trash, the end of the pencil, the scooter's wheel.
+- **Cut or joined.** A long outline is cut: the ember is about 10 units long, with a gap of about 3.1 units between the lines' middles on each side. A short one keeps its shape, and the ember is one whole part of it: the lid of the trash, the end of the pencil, the scooter's wheel, the head of the user, the clapper of the bell.
 - **It is `action`, by day and by night, and nothing else:** it never takes the colour of a state. It is a decoration, 2.79:1 on white; the rest of the icon says what it is.
+
+**The star of a rating** is the one filled shape, all of it in the ember's colour, at 18 too (owner, 2026-12-27).
 
 **One colour, the gaps closed,** in these places:
 

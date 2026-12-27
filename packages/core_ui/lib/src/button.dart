@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'generated/tokens.dart';
 import 'icons.dart';
+import 'loader.dart';
 import 'press.dart';
 
 enum FoxButtonKind {
@@ -16,7 +17,7 @@ enum FoxButtonKind {
 }
 
 /// A button with a text. A null [onPressed] shows it disabled; a [busyLabel]
-/// shows three dots in place of the text and takes no tap.
+/// shows the mark that fills in place of the text and takes no tap.
 class FoxButton extends StatelessWidget {
   const FoxButton({
     super.key,
@@ -95,13 +96,16 @@ class FoxButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            // The text keeps its place under the dots, so the size stays.
+            // The text keeps its place under the mark, so the size stays.
             child: busy
                 ? Stack(
                     alignment: Alignment.center,
                     children: [
                       Visibility.maintain(visible: false, child: text),
-                      _Dots(ink),
+                      FoxLoader(
+                        label: busyLabel!,
+                        color: kind == FoxButtonKind.main ? ink : colors.action,
+                      ),
                     ],
                   )
                 : text,
@@ -110,69 +114,4 @@ class FoxButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Three dots that rise one after the other while something is on its way.
-class _Dots extends StatefulWidget {
-  const _Dots(this.color);
-
-  final Color color;
-
-  @override
-  State<_Dots> createState() => _DotsState();
-}
-
-class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
-  static const _count = 3;
-  late final _beat = AnimationController(
-    vsync: this,
-    duration: FoxMotion.close * 2,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _beat.reset();
-    } else if (!_beat.isAnimating) {
-      _beat.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _beat.dispose();
-    super.dispose();
-  }
-
-  /// Up and down once in a beat, each dot a sixth of it after the last.
-  double _lift(int dot) {
-    final at = (_beat.value - dot / 6) % 1;
-    return Curves.easeInOut.transform(1 - (2 * at - 1).abs());
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _beat,
-    builder: (context, _) => Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: FoxSpace.sm,
-      children: [
-        for (var dot = 0; dot < _count; dot++)
-          Transform.translate(
-            offset: _beat.isAnimating
-                ? Offset(0, FoxSpace.xs * (1 - 2 * _lift(dot)))
-                : Offset.zero,
-            child: Container(
-              width: FoxSpace.sm,
-              height: FoxSpace.sm,
-              decoration: BoxDecoration(
-                color: widget.color,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }

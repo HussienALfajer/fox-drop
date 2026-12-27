@@ -16,6 +16,9 @@ abstract final class FoxInk {
   static const cream = Color(0xFFFEEFD8);
   static const warm = Color(0xFFFE6B20);
 
+  /// The edge around the drawings of the running order.
+  static const edge = Color(0xFFFEFBF1);
+
   /// On his board: a name, the question in its place, and the badge.
   static const name = Color(0xFF03428E);
   static const question = Color(0xFF5B6B8C);
@@ -66,16 +69,7 @@ class FoxTypedPainter extends CustomPainter {
         _message(canvas);
       case FoxScene.numberVerified:
         _stars(canvas);
-      case FoxScene.numberNotOnWhatsapp ||
-          FoxScene.offline ||
-          FoxScene.codeAttemptsSpent ||
-          FoxScene.codeNotSent ||
-          FoxScene.appNotVerified ||
-          FoxScene.codeNotArrived ||
-          FoxScene.codeWrong ||
-          FoxScene.codeExpired ||
-          FoxScene.detailsAsk ||
-          FoxScene.detailsMissing:
+      default:
         break;
     }
     canvas.restore();

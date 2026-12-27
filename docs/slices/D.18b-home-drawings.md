@@ -1,6 +1,6 @@
 # D.18b The drawings of the home screen, and how they move
 
-Status: Planned · Tier: T2 · Branch: `feat/home-drawings`
+Status: Done · Tier: T2 · Branch: `feat/home-drawings`
 Spec: [brand](../brand/README.md) «Every empty screen has the fox», «How the fox moves» with its exception for the running order, «The loading indicator», «The food categories»; [icons](../brand/icons.md); [design method](../process/design-method.md) §4, §5 · Definition of done: design method §5 for each part
 
 ## Goal
@@ -43,13 +43,35 @@ Checkpoints: the vectors (**the owner looks at the six beside their pictures**);
 
 ## Stopped at
 
-Not started.
+Done (2026-12-27): the owner approved the six drawings and the workshop.
 
 ## Evidence
 
+- Tests written first: the loader's, the scenes', the order's, the foods' and the layers' failed for the missing code. Two of the later ones were tried against the fault they stand for (the old cut at the door, a home scene that blinks) and failed on it.
+- At rest, the parts of each of the five stages are the drawing in `docs/brand/` (compared as pictures, square by square).
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the five packages passed. Its web step needs Chromium, which that machine does not have; CI runs it, green on the first push (pull request 525).
+- The workshop was built for the web and run in the browser: `fox/scenes` and `fox/order` by day and by night, `fox/order-try` through three changes, `food/categories` by day, `buttons/loader` by night. No error in the console.
+- The six vectors against their pictures: the mean difference is 1.4 to 1.9 of 255, and at most 0.02 % of the points are far apart. What still differs is small: soft darker folds in the orange cloth and the light rims of the gloves.
+- Review of the owner's-computer part: `critic`, five findings, all fixed (the inside of the bell, the folds of the map, the shadow of four tails, the shine of the dish cover and the fur of an ear, and the ready fox standing 10 units high); `reviewer`, nothing blocking, five findings in two rounds, all fixed.
+- Review: `critic`, two rounds on pictures from the real code, by day and by night: the speed lines stood in cream boxes at night, slits opened at the door and the paper was cut straight, all fixed; one point waits for the owner (`docs/backlog.md`, the dotted path of `outside-zone`). `reviewer`: nothing blocking, seven smaller findings, all fixed.
+
+Decided while building:
+
+- **The drawing was read from the branch `design/home-drawings`** (the owner's choice, 2026-12-27), which is never merged.
+- **`FoxScene` and `OrderStage` had the six names from the cloud session on,** marked `awaited`, so D.18c could build with them. The mark went when the vectors came.
+- **More files than the plan:** the loops are in `fox/order_motion.dart`, beside `order_fox.dart`, as the sign-in's are in `fox_motion.dart`; and small edits in `fox/fox_parts.dart`, `lib/fox.dart`, `fox_change_test.dart` and `icons_test.dart`.
+- **The compiler's overdraw optimizer is off** for every drawing, the sign-in's too: it lost thin shapes and opened hairlines. The files are smaller.
+- **While he moves each part has its own rounded cream edge,** where the prototype cut the one edge along straight lines: the paper and the hand under it, the door and he. The speed lines are bare, ivory at night, as in the prototype. When he stands still (reduced motion) the drawing's own edge is shown.
+- **A list let go: the mark goes on from full,** where the prototype began again from empty, so nothing drops at once.
+- **The mix ends within a second** (950 ms; 1,070 in the prototype), as the brand's rule says. The sparks grow in their place.
+- **`ready` is cut in another place than the approved line:** that line ran straight through the cream, which showed as he bounced. The cream around the sparks touches his in two narrow places, and only those are cut, each side rounded. The sparks lie under him, so they never cover his glove as they draw in.
+- **Shades put back by hand:** Vectorize merges tones that are close. The flat shades it lost (the ears, the tails, the folds of the map, the dish cover) were traced from the approved pictures, one path each, right over the shape they shade.
+- **`ready` is moved by (14, 14), not (14, 4):** with 4 his shoes stood 10 units over those of `waiting`, `cooking` and `riding`, and he hopped when the stage changed.
+- **One speck of `ready` left out:** a shape of 4 % strength that nobody sees.
+
 ## Before deploying
 
-Nothing. New staging APKs of the customer app: its buttons change their waiting mark.
+The server of D.18a first (migration `0153`), as before any customer app built after it. Then new staging APKs of the customer app: its buttons change their waiting mark.
 
 ## To check on staging
 
@@ -57,6 +79,5 @@ The workshop, on the owner's machine: the six new drawings, each stage of the or
 
 ## Notes for the next session
 
-- Figma is allowed for this slice only, and in the browser only: ask the owner before the desktop app or their mouse. The other steps do not wait for the vectors.
-- The size of the app: report the assets' weight before and after in the pull request. The app is used on weak phones and slow connections.
-- D.18a and this slice share no file and can run together.
+- Figma's Vectorize in the browser: one picture at a time. Three at once hung for five minutes; alone each takes about ten seconds.
+- The size of the drawings in the app, compiled and compressed: 572 KB before the slice, 1,188 KB now.
