@@ -21,8 +21,12 @@ FakeAnswer _answer(String name, {int more = 0}) => homeAnswer([
     card('00000000-0000-4000-8000-0000000000$i', 'مطعم $i'),
 ]);
 
-Future<TestApp> _open(WidgetTester tester, {int more = 0}) async {
-  final app = TestApp()..keepPlace();
+Future<TestApp> _open(
+  WidgetTester tester, {
+  int more = 0,
+  bool signedIn = false,
+}) async {
+  final app = TestApp(signedIn: signedIn)..keepPlace();
   app.server.on(_home, [_answer('مطعم الشام', more: more)]);
   await app.pump(tester, size: _phone);
   tester.takeAnnouncements();
@@ -67,6 +71,49 @@ void main() {
       expect(find.text('مطعم المكان الجديد'), findsOneWidget);
       await app.done(tester);
     });
+
+    testWidgets('a failure at the old place is not the new one\'s', (
+      tester,
+    ) async {
+      final app = await _open(tester);
+      app.server.on(_home, [const FakeAnswer(500)]);
+      await pullHome(tester);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      app.server.on(_home, [_answer('مطعم المكان الجديد')]);
+      final check = app.server.gate = Completer<void>();
+      int checks() => app.server.to('/v1/customer/location').length;
+      final before = checks();
+      unawaited(_another(app));
+      for (var i = 0; i < 20 && checks() == before; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      final gate = app.server.gate = Completer<void>();
+      check.complete();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('ask-reload')), findsNothing);
+      expect(find.byKey(const Key('home-loading')), findsOneWidget);
+      gate.complete();
+      app.server.gate = null;
+      await tester.pumpAndSettle();
+      expect(find.text('مطعم المكان الجديد'), findsOneWidget);
+      await app.done(tester);
+    });
+
+    for (final signedIn in [false, true]) {
+      testWidgets('whose check has no answer asks again, '
+          '${signedIn ? 'signed in' : 'as a guest'}', (tester) async {
+        final app = await _open(tester, signedIn: signedIn);
+        // Nothing kept fits it.
+        app.device.values.removeWhere((key, _) => key.startsWith('browse_'));
+        app.server.on('/v1/customer/location', [const FakeAnswer.none()]);
+        unawaited(_another(app));
+        await tester.pumpAndSettle();
+        expect(find.text('تعذّر الاتصال بالخادم'), findsOneWidget);
+        await app.done(tester);
+      });
+    }
 
     for (final (name, failure) in [
       ('an error', const FakeAnswer(500)),

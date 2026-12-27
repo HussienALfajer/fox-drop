@@ -143,7 +143,11 @@ final homeProvider = StreamProvider.autoDispose<HomeView>((ref) async* {
   final place = await browsingPlace(ref);
   if (!ref.mounted) return;
   if (place == null) {
-    yield HomeView.empty;
+    yield HomeView(
+      restaurants: const [],
+      sections: const [],
+      accountId: account,
+    );
     return;
   }
   final point = place.point;
@@ -198,7 +202,8 @@ final homeHereProvider = Provider.autoDispose<AsyncValue<HomeView>>((ref) {
     return home;
   }
   return switch (home) {
-    AsyncValue(:final error?, :final stackTrace?) => AsyncError(
+    // The last place's failure is not this one's either.
+    AsyncError(:final error, :final stackTrace) => AsyncError(
       error,
       stackTrace,
     ),
