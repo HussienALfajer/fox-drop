@@ -396,6 +396,8 @@
   "@customerSeeAll": { "description": "Opens the whole of a home section (CU §8.1)." },
   "customerSeeAllOf": "عرض الكل: {section}",
   "@customerSeeAllOf": { "description": "What a screen reader says for «عرض الكل».", "placeholders": { "section": { "type": "String" } } },
+  "customerBack": "رجوع",
+  "@customerBack": { "description": "What a screen reader says for the arrow that leaves a page." },
   "customerRestaurantsCount": "{count, plural, =0{لا نتائج} =1{مطعم واحد يوصل إليك} =2{مطعمان يوصلان إليك} few{{count} مطاعم توصل إليك} many{{count} مطعماً يوصل إليك} other{{count} مطعم يوصل إليك}}",
   "@customerRestaurantsCount": { "description": "How many restaurants a list of the home has, beside its title (CU §8.1).", "placeholders": { "count": { "type": "int" } } },
   "customerFilters": "تصفية",

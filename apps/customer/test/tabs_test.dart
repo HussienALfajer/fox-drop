@@ -92,7 +92,11 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester);
-    double first() => tester.getTopLeft(find.text('مطعم 0')).dy;
+    // The rows gone past the top are not built: the page itself says where it is.
+    double first() => -tester
+        .widget<CustomScrollView>(find.byKey(const Key('home-page')))
+        .controller!
+        .offset;
     final top = first();
     await tester.drag(find.text('مطعم 3'), const Offset(0, -600));
     await tester.pumpAndSettle();

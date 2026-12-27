@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fox/fox.dart';
@@ -10,6 +11,10 @@ import '../fox/fox_scene.dart';
 /// Below this height a phone is short, as over the bar and the sign-in.
 bool shortPhone(BuildContext context) =>
     MediaQuery.sizeOf(context).height < 700;
+
+/// [text] read from the left in the middle of Arabic: a range of numbers, or an
+/// amount with its sign.
+String fromLeft(String text) => '\u2066$text\u2069';
 
 /// The name at the top of a tab, on the page's own ground: the bar below is the
 /// way out, so it has no arrow.
@@ -20,6 +25,49 @@ AppBar tabTitle(BuildContext context, String title) {
     backgroundColor: colors.canvas,
     title: Text(title),
   );
+}
+
+/// The top of a page that was opened from the home: the way back and its name,
+/// on the page's own ground.
+class PageTop extends StatelessWidget {
+  const PageTop({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return ColoredBox(
+      color: colors.canvas,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FoxSpace.lg,
+          vertical: FoxSpace.sm,
+        ),
+        child: Row(
+          spacing: FoxSpace.sm,
+          children: [
+            FoxRoundButton(
+              key: const Key('page-back'),
+              glyph: FoxGlyph.chevronRight,
+              label: AppLocalizations.of(context).customerBack,
+              onPressed: () =>
+                  context.canPop() ? context.pop() : context.go('/'),
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: FoxType.heading.copyWith(color: colors.text),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A title that needs two lines breaks near its middle: no word is left alone
@@ -84,9 +132,12 @@ class EvenTitle extends StatelessWidget {
 
 /// What went wrong, on its own ground.
 class BadNote extends StatelessWidget {
-  const BadNote(this.text, {super.key});
+  const BadNote(this.text, {super.key, this.floats = false});
 
   final String text;
+
+  /// Whether it is over the page, and not a part of it.
+  final bool floats;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +150,7 @@ class BadNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.badGround,
         borderRadius: BorderRadius.circular(FoxRadius.md),
+        boxShadow: floats ? [colors.float] : null,
       ),
       child: FoxNote(text, tone: FoxNoteTone.bad),
     );
@@ -211,20 +263,86 @@ class EmptyView extends StatelessWidget {
   }
 }
 
-/// Him in front of the sun, on a card of sky.
-class _Picture extends StatelessWidget {
-  const _Picture(this.scene);
+/// Nothing in a part of a page, as [EmptyView] says it of a whole one.
+class EmptyPart extends StatelessWidget {
+  const EmptyPart({
+    super.key,
+    required this.scene,
+    required this.title,
+    this.line,
+    this.action,
+    this.onAction,
+  });
 
   final FoxScene scene;
+  final String title;
+  final String? line;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        FoxSpace.lg,
+        FoxSpace.sm,
+        FoxSpace.lg,
+        0,
+      ),
+      child: Column(
+        children: [
+          _Picture(scene, part: true),
+          const SizedBox(height: FoxSpace.lg),
+          Semantics(
+            header: true,
+            child: EvenTitle(
+              title,
+              centred: true,
+              style: FoxType.name.copyWith(color: colors.text),
+            ),
+          ),
+          if (line case final line?)
+            Text(
+              line,
+              textAlign: TextAlign.center,
+              style: FoxType.body.copyWith(color: colors.text2),
+            ),
+          if (action case final action?) ...[
+            const SizedBox(height: FoxSpace.lg),
+            FoxButton(
+              kind: FoxButtonKind.outline,
+              wide: false,
+              label: action,
+              onPressed: onAction,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Him in front of the sun, on a card of sky.
+class _Picture extends StatelessWidget {
+  const _Picture(this.scene, {this.part = false});
+
+  final FoxScene scene;
+
+  /// Lower, among other things.
+  final bool part;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
     final night = theme.brightness == Brightness.dark;
-    final (height, fox, sun) = shortPhone(context)
-        ? (196.0, 184.0, 210.0)
-        : (256.0, 240.0, 270.0);
+    final (height, fox, sun) = switch ((part, shortPhone(context))) {
+      (false, true) => (196.0, 184.0, 210.0),
+      (false, false) => (256.0, 240.0, 270.0),
+      (true, true) => (116.0, 112.0, 130.0),
+      (true, false) => (178.0, 168.0, 190.0),
+    };
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,

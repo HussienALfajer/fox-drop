@@ -1,145 +1,424 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../location/delivery_point.dart';
-import 'browsing.dart';
+import '../fox/fox_scene.dart';
+import '../home/glide.dart';
+import '../home/header.dart';
+import '../home/parts.dart';
+import '../home/pull.dart';
+import '../home/shell.dart';
+import '../home/stage.dart';
+import 'all_restaurants.dart';
 import 'banner_strip.dart';
+import 'browsing.dart';
 import 'categories.dart';
-import 'category_screen.dart';
-import 'restaurant_list.dart';
+import 'category_row.dart';
+import 'home_section.dart';
+import 'refresh.dart';
+import 'trade.dart';
 
-/// The home (CU §8.1, AP §9.11.3; slice 2.27b): the sections the panel
-/// shows, in its order, then every restaurant that delivers to the point.
-/// A section's restaurants come open first and closed last (the server's
-/// order); «البانرات» is the strip of banners (slice 2.27c). Pull to refresh
-/// reads the sections, the banners and the categories again.
+/// The home's page over its scenery (CU §8.1, AP §9.11.3): the search and the
+/// bell, the sections the panel shows, in its order, then every restaurant
+/// that delivers to the place. A section's restaurants come open first and
+/// closed last (the server's order).
 ///
-/// CU §4.5: shown from the last kept read without a connection, under
-/// «لا يوجد اتصال بالإنترنت»; pull to refresh and the app's return to the
-/// foreground then ask again: the zone check after it failed, else home.
+/// A chosen category takes the place of what is under the categories' row,
+/// which then holds under the search. CU §4.5: shown from the last kept read
+/// without a connection; a pull and the app's return to the foreground then
+/// ask again (`refresh.dart`).
 class HomeSections extends ConsumerStatefulWidget {
-  const HomeSections({super.key});
+  const HomeSections({super.key, required this.stage, required this.sky});
+
+  final HomeStage stage;
+
+  /// The height of the scenery over the page, with no message over it.
+  final double sky;
 
   @override
   ConsumerState<HomeSections> createState() => _HomeSectionsState();
 }
 
-class _HomeSectionsState extends ConsumerState<HomeSections> {
+class _HomeSectionsState extends ConsumerState<HomeSections>
+    with SingleTickerProviderStateMixin {
+  late final _glide = Glide(widget.stage.scroll, this);
+
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
-      if (ref.read(homeProvider).value?.offline ?? false) _refresh();
+      if (ref.read(homeProvider).value?.offline ?? false) {
+        unawaited(ref.read(homeRefreshProvider.notifier).run());
+      }
     },
   );
+
+  /// Its place changes between the page and the top; its movements go on.
+  final _row = GlobalKey();
+
+  /// How much of the page is over the categories' row.
+  double _rowAt = 0;
 
   @override
   void initState() {
     super.initState();
     _lifecycle;
+    _glide;
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _glide.dispose();
     super.dispose();
   }
 
-  Future<void> _refresh() {
-    final again = ref.read(deliveryPointProvider.notifier).retry();
-    if (ref.read(deliveryPointProvider) case PointLocating()) return again;
-    // The kept place shows and is asked about again behind the list.
-    unawaited(again);
-    ref.invalidate(categoriesProvider);
-    ref.invalidate(homeProvider);
-    // The indicator stays until the live read ends, not the kept one.
-    final done = Completer<void>();
-    final listening = ref.listenManual(homeProvider, (_, next) {
-      final ended =
-          next.hasError ||
-          (!next.isLoading && next.hasValue && !next.requireValue.pending);
-      if (ended && !done.isCompleted) done.complete();
-    }, fireImmediately: true);
-    return done.future.whenComplete(listening.close);
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  /// What holds at the top: the phone's bar with the message, and the search.
+  double get _top =>
+      MediaQuery.paddingOf(context).top +
+      widget.stage.lowered +
+      HomeHeader.heightOf(context);
+
+  /// The scroll at which the categories' row meets the search.
+  double get _rowHolds {
+    final position = widget.stage.scroll.position;
+    return (_rowAt - _top).clamp(0.0, position.maxScrollExtent);
+  }
+
+  void _toTop() {
+    final scroll = widget.stage.scroll;
+    if (!scroll.hasClients) return;
+    _goTo(0);
+  }
+
+  void _goTo(double offset) => _still ? _glide.jump(offset) : _glide.to(offset);
+
+  /// A category was chosen while the row is in sight: the row goes to its place.
+  void _chosen(String? before, String? now) {
+    final home = ref.read(homeProvider).value;
+    if (home == null) return;
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        now == null
+            ? l10n.customerHomeAll
+            : [
+                categoryName(ref, home, now) ?? l10n.customerCategory,
+                l10n.customerRestaurantsCount(
+                  home.list(now, ref.read(homeFiltersProvider)).length,
+                ),
+              ].join(l10n.listSeparator),
+        TextDirection.rtl,
+      ),
+    );
+    if (now == null) return;
+    // Once the page is long enough to hold it there.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final scroll = widget.stage.scroll;
+      if (!mounted || !scroll.hasClients) return;
+      if (scroll.offset < _rowHolds) _goTo(_rowHolds);
+    });
+  }
+
+  /// What was under the row has gone: what comes begins at the row, wherever
+  /// the page was scrolled to.
+  void _traded() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final scroll = widget.stage.scroll;
+      if (!mounted || !scroll.hasClients) return;
+      if (scroll.offset > _rowHolds) _glide.jump(_rowHolds);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final stage = widget.stage;
+    final top = MediaQuery.paddingOf(context).top;
     final home = ref.watch(homeProvider);
-    final offline = home.value?.offline ?? false;
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: switch (home) {
-        // No restaurant at the point: a code banner still opens (the
-        // server keeps it), so the strip stays above the message.
-        AsyncData(:final value) when value.restaurants.isEmpty => ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            if (offline) _offlineBar(l10n),
-            if (value.banners.isNotEmpty &&
-                value.sections.any((s) => s.kind == HomeSectionKind.banners))
-              BannerStrip(banners: value.banners),
-            ListTile(title: Text(l10n.customerNoRestaurantsHere)),
-          ],
+    ref.listen(homeTopProvider, (_, _) => _toTop());
+    ref.listen<String?>(chosenCategoryProvider, _chosen);
+    ref.listen(homeRefreshProvider, (was, reads) {
+      if (was != true || reads) return;
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          l10n.customerRefreshed,
+          TextDirection.rtl,
         ),
-        AsyncData(:final value) => ListView(
-          // A short home still pulls to refresh.
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            if (offline) _offlineBar(l10n),
-            for (final section in value.sections)
-              ?_section(l10n, value, section),
-            Column(
-              key: const Key('home-all'),
-              children: [
-                ListTile(title: Text(l10n.customerHomeAll)),
-                for (final card in value.restaurants)
-                  RestaurantTile(card: card),
-              ],
-            ),
-          ],
+      );
+    });
+    final page = CustomScrollView(
+      key: const Key('home-page'),
+      controller: stage.scroll,
+      physics: PullPhysics(
+        pull: stage.pull,
+        parent: const AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        // The search holds under the phone's own bar and the message.
+        PinnedHeaderSliver(
+          child: ListenableBuilder(
+            listenable: stage,
+            builder: (context, _) => SizedBox(height: top + stage.lowered),
+          ),
         ),
-        AsyncError() => ListView(
-          children: [
-            ListTile(title: Text(l10n.statusError)),
-            TextButton(
-              onPressed: () => ref.invalidate(homeProvider),
-              child: Text(l10n.customerTryAgain),
-            ),
-          ],
+        // The scenery shows through.
+        SliverToBoxAdapter(child: SizedBox(height: widget.sky - top)),
+        PinnedHeaderSliver(
+          child: ListenableBuilder(
+            listenable: stage,
+            builder: (context, _) =>
+                stage.scrolled > widget.sky - top - FoxSpace.sm
+                ? const HomeHeader(held: true)
+                : const HomeHeader(held: false),
+          ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+        ...switch (home.value) {
+          null => const [HomeSkeleton()],
+          final value when value.restaurants.isEmpty => _none(l10n, value),
+          final value => _some(l10n, value),
+        },
+      ],
+    );
+    return ListenableBuilder(
+      listenable: stage.pull,
+      builder: (context, child) =>
+          Transform.translate(offset: Offset(0, stage.pull.down), child: child),
+      child: NotificationListener<ScrollEndNotification>(
+        onNotification: (end) {
+          if (end.depth == 0) stage.pull.release();
+          return false;
+        },
+        child: Listener(onPointerDown: (_) => _glide.stop(), child: page),
+      ),
     );
   }
 
-  Widget _offlineBar(AppLocalizations l10n) =>
-      ListTile(key: const Key('offline'), title: Text(l10n.customerOffline));
+  /// No restaurant at the place: a code's banner still opens (the server keeps
+  /// it), so the banners stay over the words.
+  List<Widget> _none(AppLocalizations l10n, HomeView home) => [
+    if (home.banners.isNotEmpty &&
+        home.sections.any((each) => each.kind == HomeSectionKind.banners))
+      _banners(home),
+    SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: SectionHead.over(context),
+          bottom: _bottom,
+        ),
+        child: EmptyPart(
+          scene: FoxScene.noRestaurants,
+          title: l10n.customerNoRestaurantsHere,
+          line: l10n.customerNoRestaurantsTryPlace,
+        ),
+      ),
+    ),
+  ];
+
+  Widget _banners(HomeView home) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.only(top: FoxSpace.xs),
+      child: BannerStrip(banners: home.banners),
+    ),
+  );
+
+  List<Widget> _some(AppLocalizations l10n, HomeView home) {
+    final chosen = ref.watch(chosenCategoryProvider);
+    final categories = ref.watch(categoriesProvider);
+    final row = switch (categories.value) {
+      final value? when value.isNotEmpty => CategoryRow(
+        key: _row,
+        categories: value,
+      ),
+      _ => null,
+    };
+    final at = home.sections.indexWhere(
+      (each) => each.kind == HomeSectionKind.categories,
+    );
+    // Without the row in the panel's order, a banner's category stands over all
+    // the restaurants.
+    final split = at < 0 ? home.sections.length : at;
+    return [
+      for (final section in home.sections.take(split))
+        ?_section(l10n, home, section),
+      if (at >= 0 && row == null && categories.hasError)
+        SliverToBoxAdapter(
+          child: Center(
+            child: FoxButton(
+              kind: FoxButtonKind.quiet,
+              wide: false,
+              label: l10n.customerTryAgain,
+              onPressed: () => ref.invalidate(categoriesProvider),
+            ),
+          ),
+        ),
+      if (row != null && (at >= 0 || chosen != null))
+        SliverToBoxAdapter(child: SizedBox(height: CategoryRow.topOf(context))),
+      SliverLayoutBuilder(
+        builder: (context, constraints) {
+          _rowAt = constraints.precedingScrollExtent;
+          return const SliverToBoxAdapter();
+        },
+      ),
+      if (row != null)
+        if (chosen != null)
+          PinnedHeaderSliver(child: row)
+        else if (at >= 0)
+          SliverToBoxAdapter(child: row),
+      SliverTrade(
+        value: chosen,
+        onTrade: _traded,
+        builder: (context, category) => SliverMainAxisGroup(
+          slivers: [
+            if (category == null)
+              for (final section in home.sections.skip(split))
+                ?_section(l10n, home, section),
+            AllRestaurants(
+              key: const Key('home-all'),
+              home: home,
+              category: category,
+            ),
+          ],
+        ),
+      ),
+      // A short list still leaves the row at the top.
+      SliverLayoutBuilder(
+        builder: (context, constraints) => SliverToBoxAdapter(
+          child: SizedBox(
+            height: chosen == null
+                ? _bottom
+                : math.max(
+                    _bottom,
+                    _rowAt -
+                        _top +
+                        constraints.viewportMainAxisExtent -
+                        constraints.precedingScrollExtent,
+                  ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  double get _bottom => MediaQuery.paddingOf(context).bottom + FoxSpace.xl;
 
   Widget? _section(AppLocalizations l10n, HomeView home, HomeSection section) {
-    final kind = section.kind;
-    if (kind == HomeSectionKind.banners) {
-      return home.banners.isEmpty ? null : BannerStrip(banners: home.banners);
+    if (section.kind == HomeSectionKind.banners) {
+      return home.banners.isEmpty ? null : _banners(home);
     }
-    if (kind == HomeSectionKind.categories) return const CategoryRow();
-    final title = switch (kind) {
-      HomeSectionKind.nearest => l10n.customerHomeNearest,
-      HomeSectionKind.mostOrdered => l10n.customerHomeMostOrdered,
-      HomeSectionKind.new_ => l10n.customerHomeNew,
-      HomeSectionKind.offers => l10n.customerHomeOffers,
-      // A custom section, under the title the admin wrote.
-      _ => section.title,
-    };
+    if (section.kind == HomeSectionKind.categories) return null;
+    final words = sectionWords(l10n, section);
     final cards = home.cardsOf(section);
-    if (title == null || cards.isEmpty) return null;
-    return Column(
-      key: Key('home-section-${home.sections.indexOf(section)}'),
-      children: [
-        ListTile(title: Text(title)),
-        for (final card in cards) RestaurantTile(card: card),
-      ],
+    // CU §19 item 7: a section without a restaurant is not there.
+    if (words == null || cards.isEmpty) return null;
+    return SliverToBoxAdapter(
+      child: HomeSectionView(
+        key: Key('home-section-${home.sections.indexOf(section)}'),
+        section: section,
+        title: words.$1,
+        line: words.$2,
+        cards: cards,
+      ),
+    );
+  }
+}
+
+/// The places of the banner, the categories and the first cards while the home
+/// is read for the first time.
+class HomeSkeleton extends StatelessWidget {
+  const HomeSkeleton({super.key});
+
+  static const _banner = 134.0;
+  static const _shortBanner = 100.0;
+  static const _loader = 38.0;
+  static const _titleWidth = 130.0;
+  static const _titleHeight = 26.0;
+  static const _cardWidth = 248.0;
+  static const _cardHeight = 124.0;
+  static const _nameWidth = 150.0;
+  static const _nameHeight = 18.0;
+  static const _lineWidth = 110.0;
+  static const _lineHeight = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = shortPhone(context) ? _shortBanner : _banner;
+    Widget rail(List<Widget> parts) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Row(spacing: FoxSpace.md, children: parts),
+    );
+    return SliverToBoxAdapter(
+      key: const Key('home-loading'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          FoxSpace.lg,
+          FoxSpace.sm,
+          FoxSpace.lg,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                FoxSkeleton(
+                  child: FoxBone(height: height, radius: FoxRadius.lg),
+                ),
+                FoxLoader(
+                  label: AppLocalizations.of(
+                    context,
+                  ).customerRestaurantsLoading,
+                  width: _loader,
+                ),
+              ],
+            ),
+            const SizedBox(height: FoxSpace.xl),
+            FoxSkeleton(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  rail([
+                    for (var i = 0; i < 5; i++)
+                      const FoxBone(
+                        width: FoxSize.tileLg,
+                        height: FoxSize.tileLg,
+                        radius: FoxRadius.lg,
+                      ),
+                  ]),
+                  SizedBox(height: SectionHead.over(context) + FoxSpace.xl),
+                  FoxBone(width: _titleWidth, height: _titleHeight),
+                  const SizedBox(height: FoxSpace.lg),
+                  rail([
+                    for (var i = 0; i < 2; i++)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: FoxSpace.sm,
+                        children: [
+                          FoxBone(
+                            width: _cardWidth,
+                            height: _cardHeight,
+                            radius: FoxRadius.lg,
+                          ),
+                          FoxBone(width: _nameWidth, height: _nameHeight),
+                          FoxBone(width: _lineWidth, height: _lineHeight),
+                        ],
+                      ),
+                  ]),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

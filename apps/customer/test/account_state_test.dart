@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 import 'fixtures.dart';
 
-// CU §5.5, AP §8.8, §9.8 (slice 2.25a): the account's banners on home and
+// CU §5.5, AP §8.8, §9.8 (slice 2.25a): the account's messages on home and
 // the office's sheet.
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -23,7 +23,7 @@ void main() {
     );
   });
 
-  testWidgets('a blocked customer sees the banner with call and WhatsApp', (
+  testWidgets('a blocked customer sees the message with call and WhatsApp', (
     tester,
   ) async {
     final app = await browsingApp(
@@ -57,7 +57,7 @@ void main() {
     await app.done(tester);
   });
 
-  testWidgets('the dues banner opens the office with its hours and the map', (
+  testWidgets('the dues message opens the office with its hours and the map', (
     tester,
   ) async {
     final app = await browsingApp(
@@ -78,14 +78,15 @@ void main() {
         },
       ),
     );
+    expect(find.text('حسابك محظور لأن عليك 250 ₺ لـ FOX DROP'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('account-office')));
+    await tester.pumpAndSettle();
     expect(
       find.text(
         'عليك 250 ₺ لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.',
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const Key('account-office')));
-    await tester.pumpAndSettle();
     expect(find.text('المكتب مفتوح حتى 5:00 م'), findsOneWidget);
     expect(find.text('السبت: من 9:00 ص إلى 5:00 م'), findsOneWidget);
     expect(find.text('الأحد: مغلق'), findsOneWidget);

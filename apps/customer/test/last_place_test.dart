@@ -129,9 +129,7 @@ void main() {
     app.server.on('/v1/customer/location', [
       zoneAnswer('served', zone: 'حي السوق'),
     ]);
-    unawaited(
-      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
-    );
+    await pullHome(tester);
     await tester.pumpAndSettle();
     expect(_place('حي السوق'), findsOneWidget);
     expect(_kept(app)!.zoneName, 'حي السوق');

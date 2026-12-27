@@ -21,6 +21,9 @@ class FoodArt extends StatefulWidget {
   /// What stands here when there is no drawing: it takes one small hop.
   final Widget? picture;
 
+  /// Whether this version of the app has a drawing of [code].
+  static bool has(String? code) => _foods.containsKey(code);
+
   @override
   State<FoodArt> createState() => _FoodArtState();
 }

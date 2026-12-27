@@ -1,0 +1,173 @@
+import 'package:core_auth/testing.dart';
+import 'package:customer/src/browsing/browsing.dart';
+import 'package:customer/src/browsing/restaurant_screen.dart';
+import 'package:customer/src/router.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fixtures.dart';
+import 'support.dart';
+
+const _phone = Size(390, 844);
+final _row = find.byKey(const Key('restaurant-$shamId'));
+final _screen = find.byType(RestaurantScreen);
+
+Future<TestApp> _home(WidgetTester tester, {bool still = false}) async {
+  if (still) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+  }
+  final app = TestApp()..keepPlace();
+  app.server
+    ..on('/v1/customer/restaurants', [
+      homeAnswer([card(shamId, 'مطعم الشام'), card(nourId, 'مطعم النور')]),
+    ])
+    ..on('/v1/customer/restaurants/$shamId', [FakeAnswer(200, shamPage())]);
+  await app.pump(tester, size: _phone);
+  return app;
+}
+
+/// How much of the screen the page's frame takes now.
+Rect _frame(WidgetTester tester) {
+  final clip = tester.widget<ClipRRect>(
+    find.ancestor(of: _screen, matching: find.byType(ClipRRect)).first,
+  );
+  return clip.clipper!.getClip(_phone).outerRect;
+}
+
+int _pages(TestApp app) => app.container
+    .read(routerProvider)
+    .routerDelegate
+    .currentConfiguration
+    .matches
+    .length;
+
+// D.18d, from the drawing of 2026-12-27: a restaurant's page grows out of what
+// was pressed and goes back into it.
+void main() {
+  testWidgets('it begins at the row, grows, and is the whole screen', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    final row = tester.getRect(_row);
+    await tester.tap(_row);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(_screen, findsOneWidget);
+    final first = _frame(tester);
+    expect(first.top, moreOrLessEquals(row.top, epsilon: 3));
+    expect(first.height, moreOrLessEquals(row.height, epsilon: 6));
+
+    var before = first;
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+      final now = _frame(tester);
+      expect(now.height, greaterThan(before.height));
+      expect(now.top, lessThan(before.top));
+      before = now;
+    }
+    await tester.pumpAndSettle();
+    expect(_frame(tester), Offset.zero & _phone);
+    expect(tester.getRect(_screen), Offset.zero & _phone);
+
+    app.container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(_screen, findsNothing);
+    expect(tester.getRect(_row), row);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    expect(_screen, findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('a second press while it opens does nothing', (tester) async {
+    final app = await _home(tester);
+    final before = _pages(app);
+    final at = tester.getCenter(_row);
+    await tester.tapAt(at);
+    await tester.tapAt(at);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tapAt(at);
+    await tester.pumpAndSettle();
+    expect(_pages(app), before + 1);
+    await app.done(tester);
+  });
+
+  testWidgets('the phone\'s back in the middle turns it round', (tester) async {
+    final app = await _home(tester);
+    final row = tester.getRect(_row);
+    await tester.tap(_row);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final middle = _frame(tester).height;
+    expect(middle, allOf(greaterThan(row.height), lessThan(_phone.height)));
+    app.container.read(routerProvider).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    // From where it was, not from the whole screen.
+    expect(_frame(tester).height, lessThanOrEqualTo(middle));
+    await tester.pumpAndSettle();
+    expect(_screen, findsNothing);
+    expect(tester.getRect(_row), row);
+    await app.done(tester);
+  });
+
+  testWidgets('it goes back though the card is gone, or out of sight', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    app.server.on('/v1/customer/restaurants', [
+      homeAnswer([card(nourId, 'مطعم النور')]),
+    ]);
+    app.container.invalidate(homeProvider);
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_screen, findsNothing);
+    expect(_row, findsNothing);
+    expect(find.text('مطعم النور'), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('a jump to another place leaves the row whole', (tester) async {
+    final app = await _home(tester);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).go('/search');
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).go('/');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_row.hitTestable(), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('with reduced motion it only fades', (tester) async {
+    final app = await _home(tester, still: true);
+    await tester.tap(_row);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.getRect(_screen), Offset.zero & _phone);
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(_row.hitTestable(), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('opened by its address, it is there at once', (tester) async {
+    final app = await _home(tester);
+    app.container.read(routerProvider).go('/restaurants/$shamId');
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getRect(_screen), Offset.zero & _phone);
+    expect(GoRouter.of(tester.element(_screen)).canPop(), isTrue);
+    await app.done(tester);
+  });
+}

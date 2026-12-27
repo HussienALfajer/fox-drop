@@ -1,0 +1,310 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'spring.dart';
+
+/// Something whose page grows out of it when it is pressed, and goes back into
+/// it: a restaurant's card, its row, the bell (the drawing of 2026-12-27).
+///
+/// [builder] gets what opens a path of the router; its page is built by
+/// [openedPage].
+class OpenFrom extends StatefulWidget {
+  const OpenFrom({super.key, required this.radius, required this.builder});
+
+  /// The corners of what is pressed.
+  final double radius;
+  final Widget Function(
+    BuildContext context,
+    Future<void> Function(String path) open,
+  )
+  builder;
+
+  @override
+  State<OpenFrom> createState() => OpenFromState();
+}
+
+class OpenFromState extends State<OpenFrom> {
+  bool _open = false;
+
+  Future<void> open(String path) async {
+    // A second press while it opens does nothing.
+    if (_open) return;
+    setState(() => _open = true);
+    await context.push<void>(path, extra: this);
+    // A route that shows no movement, or none at all, never says it is back.
+    if (mounted && !_travels) setState(() => _open = false);
+  }
+
+  /// Whether its page is on its way, or stands over it.
+  bool _travels = false;
+
+  void _left() => _travels = true;
+
+  void _back() {
+    _travels = false;
+    void show() {
+      if (mounted) setState(() => _open = false);
+    }
+
+    // The router may take a page away while it builds.
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) => show());
+    } else {
+      show();
+    }
+  }
+
+  /// Where it is on the screen now, or null when it is not on it: gone, or
+  /// scrolled out of sight.
+  Rect? _place(BuildContext over) {
+    if (!mounted) return null;
+    final box = context.findRenderObject() as RenderBox?;
+    final root = over.findRenderObject() as RenderBox?;
+    if (box == null || root == null || !box.attached || !box.hasSize) {
+      return null;
+    }
+    final place = box.localToGlobal(Offset.zero, ancestor: root) & box.size;
+    return place.overlaps(Offset.zero & root.size) ? place : null;
+  }
+
+  Widget _copy() => InheritedTheme.captureAll(
+    context,
+    MediaQuery(
+      data: MediaQuery.of(context),
+      child: widget.builder(context, (_) async {}),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: !_open,
+    child: widget.builder(context, open),
+  );
+}
+
+/// The page of a route that may have been opened by an [OpenFrom]; without one
+/// it only appears, as the app's other pages do.
+Page<void> openedPage(GoRouterState state, Widget child) =>
+    switch (state.extra) {
+      final OpenFromState from => _OpenedPage(
+        key: state.pageKey,
+        name: state.name ?? state.path,
+        from: from,
+        child: child,
+      ),
+      _ => NoTransitionPage(
+        key: state.pageKey,
+        name: state.name ?? state.path,
+        child: child,
+      ),
+    };
+
+class _OpenedPage extends Page<void> {
+  const _OpenedPage({
+    super.key,
+    super.name,
+    required this.from,
+    required this.child,
+  });
+
+  final OpenFromState from;
+  final Widget child;
+
+  @override
+  Route<void> createRoute(BuildContext context) => _OpenedRoute(this, context);
+}
+
+class _OpenedRoute extends PageRoute<void> {
+  _OpenedRoute(_OpenedPage page, BuildContext context)
+    : _still = MediaQuery.disableAnimationsOf(context),
+      super(settings: page) {
+    final from = page.from;
+    if (!from.mounted) return;
+    _from = from._place(context);
+    if (_from != null) _pressed = from._copy();
+    from._left();
+  }
+
+  final bool _still;
+
+  /// Where it goes back to. It is asked for again as the page leaves: what was
+  /// pressed may have moved, or be gone.
+  Rect? _from;
+  Widget? _pressed;
+
+  _OpenedPage get _page => settings as _OpenedPage;
+
+  @override
+  Color? get barrierColor => null;
+  @override
+  String? get barrierLabel => null;
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => _still ? FoxMotion.fade : FoxMotion.close;
+
+  @override
+  Simulation? createSimulation({required bool forward}) => _still
+      ? null
+      : SpringSimulation(
+          FoxMotion.sheet,
+          controller!.value,
+          forward ? 1 : 0,
+          0,
+          snapToEnd: true,
+        );
+
+  @override
+  bool didPop(void result) {
+    final navigator = this.navigator;
+    if (navigator != null) {
+      _from = _page.from._place(navigator.context);
+      changedInternalState();
+    }
+    return super.didPop(result);
+  }
+
+  @override
+  void dispose() {
+    _page.from._back();
+    super.dispose();
+  }
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => _page.child;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final from = _from;
+    if (_still || from == null) {
+      return FadeTransition(opacity: animation, child: child);
+    }
+    return _Growing(
+      animation: animation,
+      from: from,
+      radius: _page.from.mounted ? _page.from.widget.radius : 0,
+      pressed: _pressed,
+      child: child,
+    );
+  }
+}
+
+/// The page on its way out of what was pressed: its frame goes from there to
+/// the whole screen, and its content shows inside.
+class _Growing extends StatelessWidget {
+  const _Growing({
+    required this.animation,
+    required this.from,
+    required this.radius,
+    required this.pressed,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final Rect from;
+  final double radius;
+  final Widget? pressed;
+  final Widget child;
+
+  /// How small the page may be drawn while its frame is narrow.
+  static const _least = 0.6;
+
+  @override
+  Widget build(BuildContext context) {
+    final canvas = Theme.of(context).extension<FoxColors>()!.canvas;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final screen = Offset.zero & box.biggest;
+        return AnimatedBuilder(
+          animation: animation,
+          child: child,
+          builder: (context, child) {
+            final p = animation.value.clamp(0.0, 1.0);
+            final frame = Rect.lerp(from, screen, p)!;
+            final scale = math.max(_least, frame.width / screen.width);
+            final left = frame.center.dx - screen.width * scale / 2;
+            final corner = math.min(radius, from.shortestSide / 2);
+            // One tree for the whole way, so the page keeps its state.
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: p < 0.75,
+                    child: ClipRRect(
+                      clipper: _Frame(
+                        frame,
+                        p == 1 ? 0 : lerpDouble(corner, FoxRadius.xl, p)!,
+                      ),
+                      clipBehavior: p == 1 ? Clip.none : Clip.antiAlias,
+                      child: ColoredBox(
+                        color: canvas.withValues(alpha: share(p, 0, 0.4)),
+                        child: Transform(
+                          transform: Matrix4.translationValues(
+                            left,
+                            frame.top,
+                            0,
+                          )..scaleByDouble(scale, scale, 1, 1),
+                          child: Opacity(
+                            opacity: share(p, 0.08, 0.42),
+                            child: child,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (pressed != null && p < 0.25)
+                  Positioned.fromRect(
+                    rect: from.shift(frame.topLeft - from.topLeft),
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: Transform.scale(
+                          scale: frame.width / from.width,
+                          alignment: Alignment.topLeft,
+                          child: Opacity(
+                            opacity: 1 - share(p, 0, 0.25),
+                            child: pressed,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Frame extends CustomClipper<RRect> {
+  const _Frame(this.frame, this.radius);
+
+  final Rect frame;
+  final double radius;
+
+  @override
+  RRect getClip(Size size) =>
+      RRect.fromRectAndRadius(frame, Radius.circular(radius));
+
+  @override
+  bool shouldReclip(_Frame old) => old.frame != frame || old.radius != radius;
+}

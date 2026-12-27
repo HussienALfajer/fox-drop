@@ -1,6 +1,7 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
@@ -10,9 +11,9 @@ import '../location/delivery_point.dart';
 typedef AccountState = CustomerAccountStateDtoOutput;
 typedef Office = CustomerAccountStateDtoOutputOffice;
 
-/// CU §5.5 (slice 2.25a): the account's state for home's banners, read at
+/// CU §5.5 (slice 2.25a): the account's state for home's message, read at
 /// the checked delivery point (the dues and the office are its city's) when
-/// it changes and when the banners return to the foreground. Null for a
+/// it changes and when the app returns to the foreground. Null for a
 /// guest or without a checked point. The quote refuses ordering meanwhile,
 /// whatever this read says. No banner says that it failed, so it is read
 /// again.
@@ -25,6 +26,8 @@ final accountStateProvider = FutureProvider.autoDispose<AccountState?>(
       deliveryPointProvider.select((p) => p is PointChecked ? p.point : null),
     );
     if (!signedIn || point == null) return null;
+    final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(lifecycle.dispose);
     final answer = await ref
         .watch(coreApiProvider)
         .getCustomerApi()
@@ -36,7 +39,7 @@ final accountStateProvider = FutureProvider.autoDispose<AccountState?>(
   }),
 );
 
-/// The texts of the block banner (CU §5.5): for a duration, or until
+/// The texts of the block's message (CU §5.5): for a duration, or until
 /// further notice.
 String blockText(AppLocalizations l10n, DateTime? until, String reason) =>
     until == null

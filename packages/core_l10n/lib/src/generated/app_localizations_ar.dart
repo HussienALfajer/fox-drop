@@ -724,6 +724,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get customerBack => 'رجوع';
+
+  @override
   String customerRestaurantsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

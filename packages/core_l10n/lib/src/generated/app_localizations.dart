@@ -1282,6 +1282,12 @@ abstract class AppLocalizations {
   /// **'عرض الكل: {section}'**
   String customerSeeAllOf(String section);
 
+  /// What a screen reader says for the arrow that leaves a page.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get customerBack;
+
   /// How many restaurants a list of the home has, beside its title (CU §8.1).
   ///
   /// In ar, this message translates to:

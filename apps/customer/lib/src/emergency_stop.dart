@@ -74,8 +74,18 @@ final orderEmergencyStopProvider = Provider.autoDispose
       return check;
     });
 
-/// The browsing banner (CU §4.7, §6.2 item 2): the stop's browsing message
-/// while it is on; nothing otherwise.
+/// The stop's browsing message while it is on (CU §4.7, §6.2), else null.
+final stopMessageProvider = Provider.autoDispose<String?>((ref) {
+  final check = ref.watch(emergencyStopProvider);
+  if (check == null) return null;
+  void changed() => ref.invalidateSelf();
+  check.addListener(changed);
+  ref.onDispose(() => check.removeListener(changed));
+  return check.stop.active ? check.stop.browseMessage : null;
+});
+
+/// The stop's browsing message on a restaurant's page and in the cart; the home
+/// says it in its own place (`home/notices.dart`).
 class EmergencyStopNotice extends ConsumerWidget {
   const EmergencyStopNotice({super.key});
 
