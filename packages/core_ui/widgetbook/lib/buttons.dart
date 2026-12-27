@@ -68,6 +68,35 @@ Widget secondButtonPage(BuildContext context) => StatesPage([
   ),
 ]);
 
+Widget outlineButtonPage(BuildContext context) => StatesPage([
+  (
+    'عادي',
+    FoxButton(
+      kind: FoxButtonKind.outline,
+      glyph: FoxGlyph.pin,
+      label: 'اختر على الخريطة',
+      onPressed: () {},
+    ),
+  ),
+  (
+    'معطّل',
+    const FoxButton(
+      kind: FoxButtonKind.outline,
+      label: 'اختر على الخريطة',
+      onPressed: null,
+    ),
+  ),
+  (
+    'مشغول',
+    FoxButton(
+      kind: FoxButtonKind.outline,
+      label: 'صوّت لمنطقتك',
+      busyLabel: 'جارٍ إرسال صوتك',
+      onPressed: () {},
+    ),
+  ),
+]);
+
 Widget quietButtonPage(BuildContext context) => StatesPage([
   (
     'عادي',

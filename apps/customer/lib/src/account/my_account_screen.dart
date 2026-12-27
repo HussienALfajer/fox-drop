@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../api.dart';
 import '../auth.dart';
 import '../device.dart';
+import '../home/parts.dart';
+import '../home/place.dart';
+import '../home/tab_guest.dart';
 
 /// The captain app's store page, which «انضم ككابتن» opens (CU §13).
 final captainStorePage = Uri.https('play.google.com', '/store/apps/details', {
@@ -43,18 +46,29 @@ final signOutEverywhereProvider =
 /// «حسابي» (CU §13): the details, «طلباتي» and «المفضلة» (CU §12.3, §9.6,
 /// slice 2.28b), «أكوادي», «الإشعارات», the help, joining us, the terms,
 /// the version, signing out and «حذف الحساب» (CU §5.6, slice 2.25c).
-/// «عناويني» (CU §7.3, slice 2.29a). Unstyled until the design.
+/// «عناويني» (CU §7.3, slice 2.29a). A tab: a guest is invited to sign in, with
+/// the help and the terms under it. The rest is unstyled until the design.
 class MyAccountScreen extends ConsumerWidget {
   const MyAccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    if (!ref.watch(signedInProvider)) {
+      return TabGuest(
+        path: '/account',
+        title: l10n.customerGuestAccount,
+        lines: [
+          (l10n.customerAccountHelp, '/faq'),
+          (l10n.customerTermsAndPrivacy, '/terms'),
+        ],
+      );
+    }
     final contact = ref.watch(customerAuth.contact).value;
     final launch = ref.read(customerAuth.launch);
     final signingOut = ref.watch(signOutEverywhereProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.customerMyAccountTitle)),
+      appBar: tabTitle(context, l10n.customerMyAccountTitle),
       body: ListView(
         children: [
           ListTile(
@@ -69,9 +83,9 @@ class MyAccountScreen extends ConsumerWidget {
             onTap: () => context.push('/account/addresses'),
           ),
           ListTile(
-            key: const Key('open-my-orders'),
+            key: const Key('account-my-orders'),
             title: Text(l10n.customerMyOrdersTitle),
-            onTap: () => context.push('/orders'),
+            onTap: () => context.go('/orders'),
           ),
           ListTile(
             key: const Key('open-favourites'),

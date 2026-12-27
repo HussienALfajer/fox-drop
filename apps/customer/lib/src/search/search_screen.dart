@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,11 +9,15 @@ import 'package:go_router/go_router.dart';
 import '../browsing/browsing.dart';
 import '../browsing/restaurant_list.dart';
 import '../device.dart';
+import '../fox/fox_scene.dart';
+import '../home/parts.dart';
+import '../home/place.dart';
 import 'search.dart';
 
 /// «البحث» (CU §8.3): one box that searches once typing stops, the recent
 /// searches while it is empty, and the restaurants and items in two tabs.
-/// Unstyled until the design (the design stop in the root CLAUDE.md).
+/// A tab: without a place it asks for one. The rest is unstyled until the
+/// design (the design stop in the root CLAUDE.md).
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -58,8 +63,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final query = _query;
+    // Search looks among what delivers to the place, so the place is first.
+    if (ref.watch(homeShowsProvider) case HomeAsks(
+      :final ask,
+    ) when ask != Ask.noHome) {
+      return Scaffold(
+        appBar: tabTitle(context, l10n.customerSearchTitle),
+        body: EmptyView(
+          scene: FoxScene.locate,
+          title: l10n.customerWhereToDeliver,
+          line: l10n.customerSearchNoPlaceLine,
+          action: l10n.customerSetPlace,
+          glyph: FoxGlyph.pin,
+          onAction: () => context.go('/'),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: TextField(
           key: const Key('search-box'),
           controller: _box,

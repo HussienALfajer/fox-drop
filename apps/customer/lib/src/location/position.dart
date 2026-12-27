@@ -12,8 +12,9 @@ class PositionFix {
   final double accuracyMetres;
 }
 
-/// Why no position came.
-enum PositionFailure { serviceOff, denied, failed }
+/// Why no position came. [blocked] is a refusal the phone no longer asks
+/// about: only its settings change it.
+enum PositionFailure { serviceOff, denied, blocked, failed }
 
 /// A position or why there is none.
 typedef PositionResult = ({PositionFix? fix, PositionFailure? failure});
@@ -25,6 +26,10 @@ abstract interface class PositionSource {
   /// missing permission is `denied` without a prompt (the far-pin check,
   /// CU §7.5).
   Future<PositionResult> current({required Duration timeLimit, bool ask});
+
+  /// Opens the phone's own setting for [failure]: the location service, or
+  /// this app's permissions. False when the phone cannot.
+  Future<bool> openSettings(PositionFailure failure);
 }
 
 class GeolocatorPositionSource implements PositionSource {
@@ -43,8 +48,10 @@ class GeolocatorPositionSource implements PositionSource {
       if (permission == LocationPermission.denied && ask) {
         permission = await Geolocator.requestPermission();
       }
+      if (permission == LocationPermission.deniedForever) {
+        return (fix: null, failure: PositionFailure.blocked);
+      }
       if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever ||
           permission == LocationPermission.unableToDetermine) {
         return (fix: null, failure: PositionFailure.denied);
       }
@@ -63,6 +70,17 @@ class GeolocatorPositionSource implements PositionSource {
       );
     } on Object {
       return (fix: null, failure: PositionFailure.failed);
+    }
+  }
+
+  @override
+  Future<bool> openSettings(PositionFailure failure) async {
+    try {
+      return failure == PositionFailure.serviceOff
+          ? await Geolocator.openLocationSettings()
+          : await Geolocator.openAppSettings();
+    } on Object {
+      return false;
     }
   }
 }

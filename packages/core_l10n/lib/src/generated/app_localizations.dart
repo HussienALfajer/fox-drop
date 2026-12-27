@@ -967,19 +967,19 @@ abstract class AppLocalizations {
   /// After a vote (CU §7.2).
   ///
   /// In ar, this message translates to:
-  /// **'شكراً، سنخبرك عندما نصل إلى منطقتك'**
+  /// **'شكراً، وصلنا صوتك'**
   String get customerVoteThanks;
 
   /// The phone's location service is off; the spec gives no wording.
   ///
   /// In ar, this message translates to:
-  /// **'خدمة الموقع متوقفة في هاتفك. شغّلها ثم حاول مجدداً.'**
+  /// **'خدمة الموقع متوقفة'**
   String get customerLocationServiceOff;
 
   /// The location permission was refused; the spec gives no wording.
   ///
   /// In ar, this message translates to:
-  /// **'اسمح للتطبيق بالوصول إلى موقعك لنعرف أين نوصل طلبك.'**
+  /// **'لم تسمح للتطبيق بمعرفة موقعك'**
   String get customerLocationDenied;
 
   /// No position came in time; the spec gives no wording.
@@ -987,6 +987,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحديد موقعك الآن. حاول مجدداً.'**
   String get customerLocationFailed;
+
+  /// Under «أين نوصل طلبك؟» at the first opening (CU §7.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لنعرض لك المطاعم التي توصل إليك.'**
+  String get customerWhereToDeliverLine;
+
+  /// Under the refused permission.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مشكلة، اختر مكان التوصيل على الخريطة.'**
+  String get customerLocationDeniedLine;
+
+  /// Under the location service that is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّلها بالزر أدناه، أو اختر مكان التوصيل على الخريطة.'**
+  String get customerLocationServiceOffLine;
+
+  /// Opens the phone's location setting.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل خدمة الموقع'**
+  String get customerLocationServiceOn;
+
+  /// The phone gave no position (CU §7.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك الآن'**
+  String get customerLocationFailedTitle;
+
+  /// Under a position that did not come.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد تكون الإشارة ضعيفة داخل المبنى. اقترب من نافذة وحاول مرة أخرى، أو اختر على الخريطة.'**
+  String get customerLocationFailedLine;
+
+  /// No answer to the zone check, and nothing kept to show.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم'**
+  String get customerServerFailed;
+
+  /// Under «تعذّر الاتصال بالخادم».
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get customerServerFailedLine;
+
+  /// In the place's panel: the choice was not checked, and the place stays (CU §7.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get customerPlaceServerFailed;
+
+  /// The home's restaurants did not come; the place is kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المطاعم'**
+  String get customerRestaurantsFailed;
+
+  /// Under «تعذّر تحميل المطاعم».
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوانك محفوظ. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get customerRestaurantsFailedLine;
+
+  /// Under «قريباً في منطقتك» (CU §7.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نوصل إلى هذا المكان بعد. صوتك يساعدنا أن نعرف أين نصل أولاً.'**
+  String get customerOutsideLine;
+
+  /// The start of customerOutsideLine, where a short phone with large text has no room for all of it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نوصل إلى هذا المكان بعد.'**
+  String get customerOutsideShort;
+
+  /// The vote was not answered; it can be sent again.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل صوتك. تأكد من اتصالك وحاول مرة أخرى.'**
+  String get customerVoteFailed;
+
+  /// Under «لا توجد مطاعم توصل إلى موقعك حالياً», without saved addresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب مكاناً آخر قريباً منك.'**
+  String get customerNoRestaurantsTryPlace;
+
+  /// The same, for a customer with saved addresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب عنواناً آخر من عناوينك.'**
+  String get customerNoRestaurantsTryAddress;
+
+  /// Opens the saved addresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من عناوينك'**
+  String get customerPickAddress;
+
+  /// Beside «تسجيل الدخول» at the first opening.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب؟'**
+  String get customerHaveAccount;
+
+  /// Beside «تسجيل الدخول» when the place cannot be used.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك عنوان محفوظ في حسابك؟'**
+  String get customerHaveSavedAddress;
+
+  /// Over the place's name on the home.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى'**
+  String get customerDeliverTo;
+
+  /// The place's name when it is the phone's position outside every zone.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعك الحالي'**
+  String get customerHere;
+
+  /// The place's name when it is a pin outside every zone.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة المختارة'**
+  String get customerChosenPoint;
+
+  /// Between an address's label and its neighbourhood, or the lines of its details.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get customerPlaceJoin;
+
+  /// Asks a guest to sign in, where the place is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتختار من عناوينك'**
+  String get customerSignInReasonPlace;
+
+  /// The saved addresses did not come, in the place's panel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل عناوينك'**
+  String get customerAddressesFailed;
+
+  /// Where the location permission is allowed again, once the phone no longer asks for it.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات التطبيق'**
+  String get customerOpenAppSettings;
+
+  /// A screen reader hears it while the position is awaited.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد موقعك'**
+  String get customerPlaceLocating;
+
+  /// A screen reader hears it while a chosen place is checked.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق من المكان'**
+  String get customerPlaceChecking;
+
+  /// A screen reader hears it while the vote is on its way.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ إرسال صوتك'**
+  String get customerVoteSending;
+
+  /// A screen reader hears it while the restaurants are read again.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل المطاعم'**
+  String get customerRestaurantsLoading;
+
+  /// A screen reader hears it while the saved addresses are read.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل عناوينك'**
+  String get customerAddressesLoading;
+
+  /// The first tab (CU §6.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get customerTabHome;
+
+  /// Under «لم تطلب شيئاً بعد».
+  ///
+  /// In ar, this message translates to:
+  /// **'ستجد طلباتك هنا، وتعيد ما أعجبك بضغطة.'**
+  String get customerNoOrdersLine;
+
+  /// Leads from an empty tab to the home.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح المطاعم'**
+  String get customerBrowseRestaurants;
+
+  /// «البحث» before a place is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد مكان التوصيل أولاً، لنبحث في المطاعم التي توصل إليك.'**
+  String get customerSearchNoPlaceLine;
+
+  /// Leads from «البحث» to the choice of the place.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المكان'**
+  String get customerSetPlace;
+
+  /// The place on the home, for a screen reader.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى {place}. تغيير المكان'**
+  String customerChangePlace(String place);
 
   /// Repeats what failed.
   ///
@@ -7403,7 +7625,7 @@ abstract class AppLocalizations {
   /// «طلباتي» with no order (CU §12.3); the spec gives no wording.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد طلبات بعد'**
+  /// **'لم تطلب شيئاً بعد'**
   String get customerNoOrders;
 
   /// «طلباتي»'s active orders, listed first (CU §12.3); the spec gives no wording.

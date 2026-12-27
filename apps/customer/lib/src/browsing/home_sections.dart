@@ -47,9 +47,10 @@ class _HomeSectionsState extends ConsumerState<HomeSections> {
   }
 
   Future<void> _refresh() {
-    if (ref.read(deliveryPointProvider) case PointUnavailable(failure: null)) {
-      return ref.read(deliveryPointProvider.notifier).retry();
-    }
+    final again = ref.read(deliveryPointProvider.notifier).retry();
+    if (ref.read(deliveryPointProvider) case PointLocating()) return again;
+    // The kept place shows and is asked about again behind the list.
+    unawaited(again);
     ref.invalidate(categoriesProvider);
     ref.invalidate(homeProvider);
     // The indicator stays until the live read ends, not the kept one.

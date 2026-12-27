@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../account/addresses.dart';
 import '../auth.dart';
 import '../content.dart';
 import '../cart/cart.dart';
@@ -85,13 +86,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (point is PointChecked && point.addressId == address.id) return;
     ref
         .read(deliveryPointProvider.notifier)
-        .useAddress(
-          address.id,
-          GeoPoint(
-            address.location.latitude.toDouble(),
-            address.location.longitude.toDouble(),
-          ),
-        );
+        .useAddress(address.id, pinOf(address), name: nameOf(address));
   }
 
   void _useCurrentLocation() {

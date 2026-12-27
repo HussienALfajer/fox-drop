@@ -18,6 +18,16 @@ GeoPoint pinOf(SavedAddress address) => GeoPoint(
   address.location.longitude.toDouble(),
 );
 
+/// What [address] is called, for the place that it is.
+AddressName nameOf(SavedAddress address) =>
+    (label: address.label.name, custom: address.customLabel);
+
+/// What the address that [form] saves will be called.
+AddressName nameOfForm(CheckoutForm form) => (
+  label: form.label.name,
+  custom: form.label == AddressLabel.other ? form.customLabel.trim() : null,
+);
+
 /// The fields of [address] as the form edits them (CU §7.3, U5): its own
 /// contact number as typed, empty for the account's.
 CheckoutForm formOf(SavedAddress address) => CheckoutForm(
@@ -163,12 +173,12 @@ class AddressBook {
         customerAddressFieldsDto: _fieldsDto(pin, form),
       ),
     );
-    if (_pointAddress == id) {
-      final point = _ref.read(deliveryPointProvider.notifier);
-      if (outcome == AddressOutcome.done) await point.useAddress(id, pin);
-      // Deleted on another phone: the point stays, unsaved.
-      if (outcome == AddressOutcome.gone) point.forgetAddress();
+    final point = _ref.read(deliveryPointProvider.notifier);
+    if (outcome == AddressOutcome.done) {
+      await point.followAddress(id, pin, nameOfForm(form));
     }
+    // Deleted on another phone: the point stays, unsaved.
+    if (outcome == AddressOutcome.gone) point.forgetAddress(id);
     return outcome;
   }
 
@@ -180,17 +190,11 @@ class AddressBook {
       () => _api.customerProfileDeleteAddress(addressId: id),
     );
     // Gone already (deleted on another phone) ends the same way.
-    if ((outcome == AddressOutcome.done || outcome == AddressOutcome.gone) &&
-        _pointAddress == id) {
-      _ref.read(deliveryPointProvider.notifier).forgetAddress();
+    if (outcome == AddressOutcome.done || outcome == AddressOutcome.gone) {
+      _ref.read(deliveryPointProvider.notifier).forgetAddress(id);
     }
     return outcome;
   }
-
-  String? get _pointAddress => switch (_ref.read(deliveryPointProvider)) {
-    PointChecked(:final addressId) => addressId,
-    _ => null,
-  };
 
   Future<AddressOutcome> _run(Future<Object?> Function() call) async {
     try {

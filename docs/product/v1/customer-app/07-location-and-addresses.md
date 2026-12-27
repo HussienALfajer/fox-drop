@@ -4,7 +4,17 @@
 
 ## 7.1 First location and the zone check
 
-- **First open:** «أين نوصل طلبك؟», with «استخدم موقعي الحالي» and «اختر على الخريطة».
+- **First open:** «أين نوصل طلبك؟», with «استخدم موقعي الحالي» and «اختر على الخريطة», and a sign-in for a guest who has saved addresses.
+- **When the phone gives no position,** each reason has its own message and button, and «اختر على الخريطة» is always there:
+  - no permission: «لم تسمح للتطبيق بمعرفة موقعك»; when the phone will not ask again, «فتح إعدادات التطبيق»
+  - the location service is off: «خدمة الموقع متوقفة», with «تشغيل خدمة الموقع»
+  - no position: «تعذّر تحديد موقعك الآن»
+  - The app tries again once, by itself, when the customer returns from the phone's settings.
+- **The last place** (U24): only a served place is kept, on the device, with its accuracy and the saved address it came from. The next opening shows the home there at once, and the zone check runs again behind it:
+  - an answer that now says otherwise shows its own message
+  - no answer keeps the place (§4.5)
+  - signing out, a closed account, or another account on the phone forgets the address and its name; the point stays
+  - a deleted address is forgotten too, and an edited one follows its pin; done on another phone, the app learns it the next time it reads the addresses, and checks the new pin behind what shows
 - **Map:**
   - the customer moves the map under a fixed pin
   - the pin can be confirmed only at street-level zoom: zoom 16 or closer (fixed). Below that: «قرّب الخريطة لتحديد موقعك بدقة»
@@ -12,14 +22,15 @@
   - Inside a zone with restaurants that cover it: the home screen.
   - Inside a zone, but no restaurant covers the point: «لا توجد مطاعم توصل إلى موقعك حالياً»
   - Outside every zone: §7.2.
-- **The home header** shows the current location's label, or the neighbourhood name for an unsaved point. Tapping it opens the address picker.
+- **The home header** shows «التوصيل إلى» with the saved address's label and its neighbourhood, or the neighbourhood alone for an unsaved point. Outside every zone it says «موقعك الحالي», or «النقطة المختارة» for a point chosen on the map.
+- **Changing the place:** tapping the header opens «أين نوصل طلبك؟» over the home: the current location, the map, then the saved addresses, those outside every zone closed (§7.3). A guest is offered the sign-in there. A choice that fails says why in the panel, and the place before it stays.
 
 ## 7.2 Outside the zones
 
 - The screen shows «قريباً في منطقتك» with «صوّت لمنطقتك» (AP §9.12.2).
 - A vote records the point and appears in the panel's vote map and the lost-demand report (AP §9.17).
-- A device can vote once per point (fixed). The app then shows «شكراً، سنخبرك عندما نصل إلى منطقتك».
-- The customer can choose another point at any time.
+- A device can vote once per point (fixed). The app then shows «شكراً، وصلنا صوتك» (U25). A vote that did not arrive says «لم يصل صوتك. تأكد من اتصالك وحاول مرة أخرى.» and can be sent again.
+- The customer can choose another point at any time. One with saved addresses is offered them first, then the vote.
 
 ## 7.3 Saved addresses (U5, Q5, Q6)
 

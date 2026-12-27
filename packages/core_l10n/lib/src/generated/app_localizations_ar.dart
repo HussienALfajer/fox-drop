@@ -553,18 +553,138 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerVote => 'صوّت لمنطقتك';
 
   @override
-  String get customerVoteThanks => 'شكراً، سنخبرك عندما نصل إلى منطقتك';
+  String get customerVoteThanks => 'شكراً، وصلنا صوتك';
 
   @override
-  String get customerLocationServiceOff =>
-      'خدمة الموقع متوقفة في هاتفك. شغّلها ثم حاول مجدداً.';
+  String get customerLocationServiceOff => 'خدمة الموقع متوقفة';
 
   @override
-  String get customerLocationDenied =>
-      'اسمح للتطبيق بالوصول إلى موقعك لنعرف أين نوصل طلبك.';
+  String get customerLocationDenied => 'لم تسمح للتطبيق بمعرفة موقعك';
 
   @override
   String get customerLocationFailed => 'تعذّر تحديد موقعك الآن. حاول مجدداً.';
+
+  @override
+  String get customerWhereToDeliverLine => 'لنعرض لك المطاعم التي توصل إليك.';
+
+  @override
+  String get customerLocationDeniedLine =>
+      'لا مشكلة، اختر مكان التوصيل على الخريطة.';
+
+  @override
+  String get customerLocationServiceOffLine =>
+      'شغّلها بالزر أدناه، أو اختر مكان التوصيل على الخريطة.';
+
+  @override
+  String get customerLocationServiceOn => 'تشغيل خدمة الموقع';
+
+  @override
+  String get customerLocationFailedTitle => 'تعذّر تحديد موقعك الآن';
+
+  @override
+  String get customerLocationFailedLine =>
+      'قد تكون الإشارة ضعيفة داخل المبنى. اقترب من نافذة وحاول مرة أخرى، أو اختر على الخريطة.';
+
+  @override
+  String get customerServerFailed => 'تعذّر الاتصال بالخادم';
+
+  @override
+  String get customerServerFailedLine =>
+      'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get customerPlaceServerFailed =>
+      'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get customerRestaurantsFailed => 'تعذّر تحميل المطاعم';
+
+  @override
+  String get customerRestaurantsFailedLine =>
+      'عنوانك محفوظ. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get customerOutsideLine =>
+      'لا نوصل إلى هذا المكان بعد. صوتك يساعدنا أن نعرف أين نصل أولاً.';
+
+  @override
+  String get customerOutsideShort => 'لا نوصل إلى هذا المكان بعد.';
+
+  @override
+  String get customerVoteFailed =>
+      'لم يصل صوتك. تأكد من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get customerNoRestaurantsTryPlace => 'جرّب مكاناً آخر قريباً منك.';
+
+  @override
+  String get customerNoRestaurantsTryAddress => 'جرّب عنواناً آخر من عناوينك.';
+
+  @override
+  String get customerPickAddress => 'اختر من عناوينك';
+
+  @override
+  String get customerHaveAccount => 'لديك حساب؟';
+
+  @override
+  String get customerHaveSavedAddress => 'لديك عنوان محفوظ في حسابك؟';
+
+  @override
+  String get customerDeliverTo => 'التوصيل إلى';
+
+  @override
+  String get customerHere => 'موقعك الحالي';
+
+  @override
+  String get customerChosenPoint => 'النقطة المختارة';
+
+  @override
+  String get customerPlaceJoin => '، ';
+
+  @override
+  String get customerSignInReasonPlace => 'سجّل الدخول لتختار من عناوينك';
+
+  @override
+  String get customerAddressesFailed => 'تعذّر تحميل عناوينك';
+
+  @override
+  String get customerOpenAppSettings => 'فتح إعدادات التطبيق';
+
+  @override
+  String get customerPlaceLocating => 'جارٍ تحديد موقعك';
+
+  @override
+  String get customerPlaceChecking => 'جارٍ التحقق من المكان';
+
+  @override
+  String get customerVoteSending => 'جارٍ إرسال صوتك';
+
+  @override
+  String get customerRestaurantsLoading => 'جارٍ تحميل المطاعم';
+
+  @override
+  String get customerAddressesLoading => 'جارٍ تحميل عناوينك';
+
+  @override
+  String get customerTabHome => 'الرئيسية';
+
+  @override
+  String get customerNoOrdersLine => 'ستجد طلباتك هنا، وتعيد ما أعجبك بضغطة.';
+
+  @override
+  String get customerBrowseRestaurants => 'تصفّح المطاعم';
+
+  @override
+  String get customerSearchNoPlaceLine =>
+      'حدّد مكان التوصيل أولاً، لنبحث في المطاعم التي توصل إليك.';
+
+  @override
+  String get customerSetPlace => 'تحديد المكان';
+
+  @override
+  String customerChangePlace(String place) {
+    return 'التوصيل إلى $place. تغيير المكان';
+  }
 
   @override
   String get customerTryAgain => 'حاول مجدداً';
@@ -4530,7 +4650,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerMyOrdersTitle => 'طلباتي';
 
   @override
-  String get customerNoOrders => 'لا توجد طلبات بعد';
+  String get customerNoOrders => 'لم تطلب شيئاً بعد';
 
   @override
   String get customerActiveOrdersTitle => 'الطلبات الجارية';

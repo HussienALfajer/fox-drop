@@ -29,6 +29,12 @@ TestApp _app(FakePositionSource position, {String state = 'served'}) {
   return app;
 }
 
+/// The place's name on the home.
+Finder _place(String name) => find.descendant(
+  of: find.byKey(const Key('place-pill')),
+  matching: find.text(name),
+);
+
 void main() {
   test('distances between two points', () {
     const north = GeoPoint(36.5952, 37.0463);
@@ -51,7 +57,7 @@ void main() {
       'longitude': '${azaz.longitude}',
     });
     expect(position.calls.single.ask, isTrue);
-    expect(find.widgetWithText(TextButton, 'الحي الشمالي'), findsOneWidget);
+    expect(_place('الحي الشمالي'), findsOneWidget);
   });
 
   testWidgets('no restaurant covers the point', (tester) async {
@@ -83,7 +89,7 @@ void main() {
       'longitude': azaz.longitude,
     });
     expect(vote['deviceId'], app.secure.values['device.id']);
-    expect(find.text('شكراً، سنخبرك عندما نصل إلى منطقتك'), findsOneWidget);
+    expect(find.text('شكراً، وصلنا صوتك'), findsOneWidget);
   });
 
   testWidgets('says why there is no position', (tester) async {
@@ -95,16 +101,13 @@ void main() {
     await app.pump(tester);
     await tester.tap(find.text('استخدم موقعي الحالي'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('اسمح للتطبيق بالوصول إلى موقعك لنعرف أين نوصل طلبك.'),
-      findsOneWidget,
-    );
+    expect(find.text('لم تسمح للتطبيق بمعرفة موقعك'), findsOneWidget);
     expect(app.server.to('/v1/customer/location'), isEmpty);
 
     position.result = (fix: const PositionFix(azaz, 12), failure: null);
-    await tester.tap(find.text('حاول مجدداً'));
+    await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextButton, 'الحي الشمالي'), findsOneWidget);
+    expect(_place('الحي الشمالي'), findsOneWidget);
   });
 
   group('the pin on the map (CU §7.1)', () {
@@ -141,7 +144,7 @@ void main() {
         'longitude': '${street.longitude}',
       });
       expect(position.calls, isEmpty);
-      expect(find.widgetWithText(TextButton, 'الحي الشمالي'), findsOneWidget);
+      expect(_place('الحي الشمالي'), findsOneWidget);
     });
 
     testWidgets('going back keeps the question', (tester) async {
@@ -172,7 +175,7 @@ void main() {
       await tester.tap(find.byKey(const Key('confirm-pin')));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(TextButton, 'الحي الشمالي'), findsOneWidget);
+      expect(_place('الحي الشمالي'), findsOneWidget);
     });
 
     test('the pin screen opens where its path says, else on the city', () {

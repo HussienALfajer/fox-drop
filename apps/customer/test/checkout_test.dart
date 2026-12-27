@@ -476,6 +476,32 @@ void main() {
     await app.done(tester);
   });
 
+  // A place kept from the last opening shows before its zone check answers.
+  testWidgets('a place no longer served is refused by the quote', (
+    tester,
+  ) async {
+    await _checkout(
+      tester,
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'outside_zones', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    expect(find.text('هذا المطعم لا يوصل إلى هذا العنوان'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('confirm-order')))
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('below the minimum order the order waits', (tester) async {
     await _checkout(
       tester,
@@ -691,20 +717,22 @@ void main() {
           fix: const PositionFix(azaz, 250),
           failure: null,
         )),
-        before: (app) => app.server.on('/v1/customer/addresses', [
-          const FakeAnswer.none(),
-          FakeAnswer(200, {
-            'addresses': [_nearAddress],
-          }),
-        ]),
+        before: (app) =>
+            app.server.on('/v1/customer/addresses', [const FakeAnswer.none()]),
       );
       final street = find.byKey(const Key('address-street'));
       expect(street, findsOneWidget);
+      final before = app.server.to('/v1/customer/addresses').length;
+      app.server.on('/v1/customer/addresses', [
+        FakeAnswer(200, {
+          'addresses': [_nearAddress],
+        }),
+      ]);
       await act(tester);
-      expect(app.server.to('/v1/customer/addresses'), hasLength(1));
+      expect(app.server.to('/v1/customer/addresses'), hasLength(before));
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(app.server.to('/v1/customer/addresses'), hasLength(2));
+      expect(app.server.to('/v1/customer/addresses'), hasLength(before + 1));
       expect(street, preselected ? findsNothing : findsOneWidget);
       await app.done(tester);
     });

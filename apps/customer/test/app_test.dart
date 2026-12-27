@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
+/// The help, which a guest opens from «حسابي».
+Future<void> _openHelp(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('open-account')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('المساعدة'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('a guest starts at «أين نوصل طلبك؟», in Arabic, right to left', (
     tester,
@@ -11,7 +19,6 @@ void main() {
     final app = TestApp();
     await app.pump(tester);
 
-    expect(find.text('تطبيق الزبون'), findsOneWidget);
     final ask = find.text('أين نوصل طلبك؟');
     expect(ask, findsOneWidget);
     expect(Directionality.of(tester.element(ask)), TextDirection.rtl);
@@ -24,8 +31,7 @@ void main() {
   testWidgets('opens the customer FAQ from Content (CU §13)', (tester) async {
     final app = TestApp();
     await app.pump(tester);
-    await tester.tap(find.text('الأسئلة الشائعة'));
-    await tester.pumpAndSettle();
+    await _openHelp(tester);
     await tester.tap(find.text('كيف أدفع ثمن طلبي؟'));
     await tester.pumpAndSettle();
     expect(find.text('نقداً للكابتن عند الباب.'), findsOneWidget);
@@ -34,8 +40,7 @@ void main() {
   testWidgets('Material’s own labels are Arabic (AP §4.7)', (tester) async {
     final app = TestApp();
     await app.pump(tester);
-    await tester.tap(find.text('الأسئلة الشائعة'));
-    await tester.pumpAndSettle();
+    await _openHelp(tester);
     expect(find.byTooltip('رجوع'), findsOneWidget);
   });
 

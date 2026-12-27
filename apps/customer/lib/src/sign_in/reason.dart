@@ -10,6 +10,7 @@ String signInReason(AppLocalizations l10n, String from, {String? restaurant}) {
   if (restaurant != null) return l10n.customerSignInReasonFavourite(restaurant);
   final uri = Uri.parse(from);
   return switch (uri.pathSegments) {
+    [] => l10n.customerSignInReasonPlace,
     ['checkout'] => l10n.customerSignInReasonCheckout,
     ['orders'] => l10n.customerGuestOrders,
     ['account', 'addresses', ...] => l10n.customerSignInReasonAddresses,

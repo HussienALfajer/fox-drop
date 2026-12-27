@@ -14,11 +14,16 @@ typedef Category = CustomerCategoriesDtoOutputCategoriesInner;
 final categoriesProvider = StreamProvider.autoDispose<List<Category>>((
   ref,
 ) async* {
+  // Disposed before its first turn.
+  if (!ref.mounted) return;
   final api = ref.watch(coreApiProvider).getCustomerApi();
   // After a failed zone check only the kept read is shown, as home's.
   final offline = ref.watch(
     deliveryPointProvider.select(
-      (point) => point is PointUnavailable && point.failure == null,
+      (state) => switch (shownPlace(state)) {
+        PointUnavailable(failure: null) => true,
+        _ => false,
+      },
     ),
   );
   final answers = browse<CustomerCategoriesDtoOutput>(

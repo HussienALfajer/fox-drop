@@ -96,6 +96,41 @@ class _FoxLoaderState extends State<FoxLoader>
   }
 }
 
+/// The fox mark beside a name of ours, standing still. It is never read out.
+class FoxMark extends StatelessWidget {
+  const FoxMark({super.key, this.width = FoxSize.icon});
+
+  /// Never under 24, as the mark always is.
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<FoxColors>()!;
+    return CustomPaint(
+      size: Size(width, width * _height / _width),
+      painter: _StillMarkPainter(
+        // Ivory on a dark ground, as the logo is there.
+        theme.brightness == Brightness.dark ? colors.pick : colors.action,
+      ),
+    );
+  }
+}
+
+class _StillMarkPainter extends CustomPainter {
+  const _StillMarkPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..scale(size.width / _width)
+    ..drawPath(_shape, Paint()..color = color);
+
+  @override
+  bool shouldRepaint(_StillMarkPainter old) => old.color != color;
+}
+
 class _MarkPainter extends CustomPainter {
   _MarkPainter({
     required this.beat,

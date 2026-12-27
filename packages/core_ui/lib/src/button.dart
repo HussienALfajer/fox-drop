@@ -12,6 +12,9 @@ enum FoxButtonKind {
   /// An action beside it, such as sending the code again.
   second,
 
+  /// A way out beside the main action, on a surface: an outline alone.
+  outline,
+
   /// An underlined text, such as editing the number.
   quiet,
 }
@@ -46,6 +49,7 @@ class FoxButton extends StatelessWidget {
     final colors = theme.extension<FoxColors>()!;
     final busy = busyLabel != null;
     final off = onPressed == null && !busy;
+    final edged = kind == FoxButtonKind.outline && !off;
     final (ground, ink) = switch (kind) {
       FoxButtonKind.quiet => (null, off ? colors.text2 : colors.text),
       _ when off => (colors.sunken, colors.text2),
@@ -54,6 +58,7 @@ class FoxButton extends StatelessWidget {
         theme.colorScheme.onPrimary,
       ),
       FoxButtonKind.second => (colors.pick, colors.onPick),
+      FoxButtonKind.outline => (colors.surface, colors.text),
     };
     final style = (kind == FoxButtonKind.main ? FoxType.name : FoxType.label)
         .copyWith(
@@ -92,6 +97,9 @@ class FoxButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: ground,
             borderRadius: BorderRadius.circular(FoxRadius.full),
+            border: edged
+                ? Border.all(color: colors.line, width: FoxStroke.thin)
+                : null,
           ),
           child: Center(
             widthFactor: 1,

@@ -109,7 +109,7 @@ void main() {
     final app = await open(tester, [
       const FakeAnswer(200, {'orders': <Object>[], 'next': null}),
     ]);
-    expect(find.text('لا توجد طلبات بعد'), findsOneWidget);
+    expect(find.text('لم تطلب شيئاً بعد'), findsOneWidget);
     await app.done(tester);
   });
 }

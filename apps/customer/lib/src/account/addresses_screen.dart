@@ -4,14 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../checkout/checkout.dart';
+import '../location/last_place.dart';
 import 'addresses.dart';
 
 /// A saved address's name: «البيت», «العمل» or its own (CU §7.3).
 String addressLabelText(AppLocalizations l10n, SavedAddress address) =>
-    switch (address.label.name) {
+    addressNameText(l10n, nameOf(address));
+
+String addressNameText(AppLocalizations l10n, AddressName name) =>
+    switch (name.label) {
       'home' => l10n.customerLabelHome,
       'work' => l10n.customerLabelWork,
-      _ => address.customLabel ?? l10n.customerLabelOther,
+      _ => name.custom ?? l10n.customerLabelOther,
     };
 
 /// The sentence of an [AddressOutcome] that is not `done`.
