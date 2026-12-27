@@ -115,6 +115,28 @@ void main() {
     expect(find.byType(FoxLoader), findsOneWidget);
   });
 
+  testWidgets('an action that would squeeze the text goes under it', (
+    tester,
+  ) async {
+    Future<bool> under(String label) async {
+      await tester.pumpWidget(
+        stage(
+          FoxStrip(
+            tone: FoxStripTone.calm,
+            glyph: FoxGlyph.alert,
+            text: 'لا يوجد اتصال.',
+            actions: [FoxStripAction(label: label, onPressed: () {})],
+          ),
+        ),
+      );
+      return tester.getRect(find.bySemanticsLabel(label)).top >=
+          tester.getRect(find.text('لا يوجد اتصال.')).bottom;
+    }
+
+    expect(await under('التفاصيل'), isFalse);
+    expect(await under('إعادة المحاولة'), isTrue);
+  });
+
   testWidgets('long text at 130% and two actions fit a narrow phone', (
     tester,
   ) async {

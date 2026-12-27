@@ -42,8 +42,25 @@ class FoxStrip extends StatelessWidget {
   final FoxGlyph glyph;
   final String text;
 
-  /// One stands beside the text, more stand under it.
+  /// One stands beside the text; more, or one that would leave the text a
+  /// narrow column, stand under it.
   final List<FoxStripAction> actions;
+
+  /// The most of the width that an action beside the text takes.
+  static const _besideText = 0.4;
+
+  bool _goesUnder(BuildContext context, double width) {
+    if (actions.length != 1) return actions.length > 1;
+    final words = TextPainter(
+      text: TextSpan(text: actions.single.label, style: _Action.style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final taken = words.width;
+    words.dispose();
+    return taken > width * _besideText;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +71,6 @@ class FoxStrip extends StatelessWidget {
       FoxStripTone.info => (colors.infoGround, colors.info),
       FoxStripTone.calm => (colors.sunken, colors.text),
     };
-    final under = actions.length > 1;
     return ColoredBox(
       color: ground,
       child: Padding(
@@ -63,50 +79,55 @@ class FoxStrip extends StatelessWidget {
           left: FoxSpace.lg,
           right: FoxSpace.lg,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: FoxSize.touch),
-              child: Row(
-                spacing: FoxSpace.sm,
-                children: [
-                  FoxIcon(glyph, size: FoxSize.iconSm, color: ink),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: FoxSpace.xs,
-                      ),
-                      child: Semantics(
-                        container: true,
-                        liveRegion: true,
-                        child: Text(
-                          text,
-                          style: FoxType.label.copyWith(color: ink),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final under = _goesUnder(context, box.maxWidth);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: FoxSize.touch),
+                  child: Row(
+                    spacing: FoxSpace.sm,
+                    children: [
+                      FoxIcon(glyph, size: FoxSize.iconSm, color: ink),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: FoxSpace.xs,
+                          ),
+                          child: Semantics(
+                            container: true,
+                            liveRegion: true,
+                            child: Text(
+                              text,
+                              style: FoxType.label.copyWith(color: ink),
+                            ),
+                          ),
                         ),
                       ),
+                      if (!under)
+                        for (final action in actions) _Action(action, ink),
+                    ],
+                  ),
+                ),
+                if (under)
+                  Padding(
+                    // Under the text, not under its icon.
+                    padding: const EdgeInsetsDirectional.only(
+                      start: FoxSize.iconSm + FoxSpace.sm,
+                    ),
+                    child: Wrap(
+                      spacing: FoxSpace.xl,
+                      children: [
+                        for (final action in actions) _Action(action, ink),
+                      ],
                     ),
                   ),
-                  if (!under)
-                    for (final action in actions) _Action(action, ink),
-                ],
-              ),
-            ),
-            if (under)
-              Padding(
-                // Under the text, not under its icon.
-                padding: const EdgeInsetsDirectional.only(
-                  start: FoxSize.iconSm + FoxSpace.sm,
-                ),
-                child: Wrap(
-                  spacing: FoxSpace.xl,
-                  children: [
-                    for (final action in actions) _Action(action, ink),
-                  ],
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -118,6 +139,8 @@ class _Action extends StatelessWidget {
 
   final FoxStripAction action;
   final Color color;
+
+  static final style = FoxType.label.copyWith(fontWeight: FoxType.bold);
 
   @override
   Widget build(BuildContext context) {
@@ -141,9 +164,8 @@ class _Action extends StatelessWidget {
               child: Text(
                 action.label,
                 textAlign: TextAlign.center,
-                style: FoxType.label.copyWith(
+                style: style.copyWith(
                   color: color,
-                  fontWeight: FoxType.bold,
                   decoration: TextDecoration.underline,
                   decorationColor: color,
                 ),
