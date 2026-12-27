@@ -1210,6 +1210,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد اتصال بالإنترنت'**
   String get customerOffline;
 
+  /// The home's message while it shows the kept read (CU §4.5, §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال. هذا آخر ما حُفظ في هاتفك.'**
+  String get customerOfflineKept;
+
   /// The home section of the 10 nearest restaurants (CU §8.1).
   ///
   /// In ar, this message translates to:
@@ -1239,6 +1245,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل المطاعم'**
   String get customerHomeAll;
+
+  /// The line under «الأقرب إليك» (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب المطاعم إلى مكان التوصيل'**
+  String get customerHomeNearestLine;
+
+  /// The line under «الأكثر طلباً»: the server counts 30 days (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلباً هذا الشهر'**
+  String get customerHomeMostOrderedLine;
+
+  /// The line under «جديد على FOX DROP»: the server counts 30 days (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'انضمت إلينا هذا الشهر'**
+  String get customerHomeNewLine;
+
+  /// The line under «العروض» (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'مطاعم عليها كود خصم الآن'**
+  String get customerHomeOffersLine;
+
+  /// Opens the whole of a home section (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get customerSeeAll;
+
+  /// What a screen reader says for «عرض الكل».
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل: {section}'**
+  String customerSeeAllOf(String section);
+
+  /// How many restaurants a list of the home has, beside its title (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا نتائج} =1{مطعم واحد يوصل إليك} =2{مطعمان يوصلان إليك} few{{count} مطاعم توصل إليك} many{{count} مطعماً يوصل إليك} other{{count} مطعم يوصل إليك}}'**
+  String customerRestaurantsCount(int count);
+
+  /// The group of quick filters, for a screen reader (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية'**
+  String get customerFilters;
+
+  /// The filter of the restaurants that take orders now (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح الآن'**
+  String get customerFilterOpen;
+
+  /// The filter of the restaurants of «العروض» (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض'**
+  String get customerFilterOffers;
+
+  /// No restaurant is left after the quick filters (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مطعم بهذه التصفية الآن'**
+  String get customerNoFiltered;
+
+  /// Under customerNoFiltered.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل التصفية لترى كل ما يوصل إليك.'**
+  String get customerNoFilteredLine;
+
+  /// Takes the quick filters off (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التصفية'**
+  String get customerClearFilters;
+
+  /// No restaurant of the chosen category delivers to the place (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مطعم «{category}» يوصل إليك الآن'**
+  String customerNoCategory(String category);
+
+  /// Under customerNoCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تصنيفاً آخر.'**
+  String get customerNoCategoryLine;
+
+  /// Leaves the chosen category (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل المطاعم'**
+  String get customerShowAllRestaurants;
+
+  /// The row of categories, for a screen reader (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get customerCategories;
+
+  /// The first of the categories: every restaurant (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get customerCategoryAll;
+
+  /// Said by a screen reader when a pull ends (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدّثت القائمة'**
+  String get customerRefreshed;
 
   /// A category page's title while its name is not read yet (CU §8.2).
   ///
@@ -1275,6 +1395,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رسوم التوصيل {amount}'**
   String customerDeliveryFeeValue(String amount);
+
+  /// The delivery fee on a restaurant's card and row (CU §8.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل {amount}'**
+  String customerDeliveryFeeShort(String amount);
+
+  /// Before «مجاني» on a restaurant's card, where the second word has its own colour (CU §8.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get customerDeliveryWord;
+
+  /// What a screen reader says for the star and the number.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم {rating}'**
+  String customerRatingSpoken(String rating);
 
   /// The restaurant's minimum order (CU §9.1); the spec gives no wording.
   ///
@@ -1563,6 +1701,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'FOX DROP لا يستقبل الطلبات الآن'**
   String get customerPlatformClosedNow;
+
+  /// The home's message outside the platform's hours (CU §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'نستقبل الطلبات من الساعة {time}'**
+  String customerHoursFrom(String time);
+
+  /// The same when it opens on another day than today or tomorrow (CU §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'نستقبل الطلبات من {day} الساعة {time}'**
+  String customerHoursFromDay(String day, String time);
+
+  /// The same without a known opening (CU §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نستقبل الطلبات الآن'**
+  String get customerHoursClosed;
 
   /// Below the minimum order (CU Appendix C).
   ///
@@ -4051,8 +4207,20 @@ abstract class AppLocalizations {
   /// «الإشعارات» with no push in the last 30 days (CU §13). The spec gives no wording.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد إشعارات'**
+  /// **'لا إشعارات بعد'**
   String get customerNotificationsEmpty;
+
+  /// Under customerNotificationsEmpty (CU §13).
+  ///
+  /// In ar, this message translates to:
+  /// **'سنخبرك هنا عن طلباتك والعروض القريبة منك.'**
+  String get customerNotificationsEmptyLine;
+
+  /// What a screen reader says for the home's bell with its count (CU §8.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{الإشعارات، إشعار جديد} =2{الإشعارات، إشعاران جديدان} few{الإشعارات، {count} إشعارات جديدة} many{الإشعارات، {count} إشعاراً جديداً} other{الإشعارات، {count} إشعار جديد}}'**
+  String customerNotificationsNew(int count);
 
   /// The blocking update screen below app.<app>.min_version (CU §4.2, RA §4.2, CA §4.2). The spec gives no wording.
   ///
@@ -4149,6 +4317,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض الشروط'**
   String get customerTermsShow;
+
+  /// Opens the new terms from the home's message (CU §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get customerTermsOpen;
 
   /// The captain's home while a version is pending: going online waits for it (K7, CA §4.8). The spec gives no wording.
   ///
@@ -4773,6 +4947,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عليك {amount} لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.'**
   String customerDuesUnpaid(String amount);
+
+  /// The home's message for the city's cash block (CU §5.5, §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك محظور لأن عليك {amount} لـ FOX DROP'**
+  String customerDuesBlocked(String amount);
+
+  /// Opens the office's sheet from customerDuesBlocked (CU §5.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get customerDuesDetails;
 
   /// A free or damaged order delivered with nothing to pay (CU §11.9, slice 2.11a).
   ///
@@ -7603,6 +7789,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إزالة من المفضلة'**
   String get customerRemoveFavourite;
+
+  /// What a screen reader says for an empty heart (CU §9.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى المفضلة: {restaurant}'**
+  String customerAddFavouriteOf(String restaurant);
+
+  /// What a screen reader says for a full heart (CU §9.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة: {restaurant}'**
+  String customerRemoveFavouriteOf(String restaurant);
+
+  /// Said by a screen reader when a heart fills (CU §9.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف إلى المفضلة'**
+  String get customerFavouriteAdded;
+
+  /// Said by a screen reader when a heart empties (CU §9.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل من المفضلة'**
+  String get customerFavouriteRemoved;
+
+  /// The server did not take the heart, which went back (CU §9.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ المفضلة. حاول مرة أخرى.'**
+  String get customerFavouriteFailed;
 
   /// «طلباتي», the order list (CU §12.3, Appendix B).
   ///
