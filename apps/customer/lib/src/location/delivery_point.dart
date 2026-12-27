@@ -4,8 +4,10 @@ import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../account/addresses.dart';
 import '../api.dart';
 import '../auth.dart';
+import '../checkout/checkout.dart' show SavedAddress, savedAddressesProvider;
 import 'last_place.dart';
 import 'position.dart';
 
@@ -142,19 +144,29 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   /// serves it.
   bool _unconfirmed = false;
 
-  /// [_asked] and [_unconfirmed] of what shows, while a choice that keeps it
-  /// is on its way: they return when that choice fails.
+  /// [_asked] and [_unconfirmed] of what shows, while a choice is on its way:
+  /// they return when a choice that keeps it fails or is called off.
   (_Asked?, bool)? _held;
 
   /// Whose account the point's saved address belongs to.
   String? _owner;
 
+  /// An address saved here that no list has named yet.
+  String? _adopted;
+
   @override
   DeliveryPointState build() {
-    ref.listen(customerAuth.session, (_, next) {
-      if (next.hasValue && _owner != null && _accountOf(next.value) != _owner) {
+    // What is kept may be of an earlier place, with an address of theirs.
+    ref.listen(customerAuth.session, (before, next) {
+      final was = _owner ?? _accountOf(before?.value);
+      if (next.hasValue && was != null && _accountOf(next.value) != was) {
         forgetAddress();
       }
+    });
+    // Whoever reads the addresses, the point follows its own: it may have been
+    // edited or deleted on another phone.
+    ref.listen(savedAddressesProvider, weak: true, (_, next) {
+      if (next case AsyncData(isLoading: false, :final value)) _follow(value);
     });
     unawaited(_restore());
     return const PointRestoring();
@@ -238,7 +250,8 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   /// what shows stays until there is a point, and a failure is only answered
   /// to the caller. Null when a newer choice took over.
   Future<DeliveryPointState?> useCurrentLocation({bool keep = false}) async {
-    final request = _ask(_Asked(), keep: keep);
+    final asked = _Asked();
+    final request = _ask(asked, keep: keep);
     final result = await ref
         .read(positionSourceProvider)
         .current(timeLimit: locateTimeLimit);
@@ -247,6 +260,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     if (fix == null) return _fail(PointUnavailable(result.failure), keep: keep);
     return _check(
       request,
+      asked,
       fix.point,
       accuracyMetres: fix.accuracyMetres,
       keep: keep,
@@ -256,11 +270,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   /// A point the customer set on the map (CU §7.1, §7.4): exact, so no
   /// accuracy to ask about.
   Future<DeliveryPointState?> usePin(GeoPoint point, {bool keep = false}) =>
-      _check(
-        _ask(_Asked(point: point), keep: keep),
-        point,
-        keep: keep,
-      );
+      _use(_Asked(point: point), point, keep: keep);
 
   /// A saved address's pin (CU §10.3 item 1: changing the address at
   /// checkout changes the point used for browsing).
@@ -269,14 +279,34 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     GeoPoint point, {
     AddressName? name,
     bool keep = false,
-  }) => _check(
-    _ask(
-      _Asked(point: point, addressId: addressId, addressName: name),
-      keep: keep,
-    ),
+  }) => _use(
+    _Asked(point: point, addressId: addressId, addressName: name),
     point,
     keep: keep,
   );
+
+  Future<DeliveryPointState?> _use(
+    _Asked asked,
+    GeoPoint point, {
+    bool keep = false,
+  }) => _check(_ask(asked, keep: keep), asked, point, keep: keep);
+
+  /// The customer left before a choice that kept what shows had its answer: it
+  /// changes nothing any more.
+  void callOff() {
+    if (_held == null || state is PointLocating) return;
+    ++_request;
+    _giveBack();
+    if (_unconfirmed) unawaited(_confirm());
+  }
+
+  void _giveBack() {
+    if (_held case (final asked, final unconfirmed)) {
+      _asked = asked;
+      _unconfirmed = unconfirmed;
+      _held = null;
+    }
+  }
 
   /// The zone check failed (no connection, CU §4.5): pull to refresh and
   /// the app's return to the foreground ask the last request again, and ask
@@ -288,7 +318,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     if (state case PointUnavailable(failure: null)) {
       await switch (asked.point) {
         null => useCurrentLocation(),
-        final point => _check(_ask(asked, keep: false), point),
+        final point => _use(asked, point),
       };
     }
   }
@@ -299,6 +329,7 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     final checked = state;
     if (checked is! PointChecked) return;
     _owner = _accountOf(ref.read(customerAuth.session).value);
+    _adopted = addressId;
     _asked = _Asked(
       point: checked.point,
       addressId: addressId,
@@ -315,32 +346,94 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
     _keep(state as PointChecked);
   }
 
-  /// The saved address the point came from was deleted (CU §7.3), or its
-  /// account left the phone: the point stays, as an unsaved address.
-  void forgetAddress() {
-    _asked
-      ?..addressId = null
-      ..addressName = null;
-    _owner = null;
-    unawaited(_kept.forgetAddress());
-    if (state case final PointChecked checked when checked.addressId != null) {
-      state = checked.withAddress(null, null);
+  /// The saved address [id] was deleted (CU §7.3), or, without one, its
+  /// account left the phone: a point that came from it stays, as an unsaved
+  /// address.
+  void forgetAddress([String? id]) {
+    bool gone(String? of) => of != null && (id == null || of == id);
+    for (final asked in [?_asked, ?_held?.$1]) {
+      if (gone(asked.addressId)) {
+        asked
+          ..addressId = null
+          ..addressName = null;
+      }
+    }
+    if (id == null) _owner = null;
+    unawaited(
+      _kept.changeAddress(
+        (kept) => gone(kept.addressId) ? kept.withoutAddress : kept,
+      ),
+    );
+    switch (state) {
+      case final PointChecked checked when gone(checked.addressId):
+        state = checked.withAddress(null, null);
+      case PointLocating(before: final PointChecked before, :final byPhone)
+          when gone(before.addressId):
+        state = PointLocating(
+          before: before.withAddress(null, null),
+          byPhone: byPhone,
+        );
+      default:
+    }
+  }
+
+  /// The saved address [id] has this pin and name now: a point that came from
+  /// it moves with it.
+  Future<void> followAddress(String id, GeoPoint pin, AddressName name) async {
+    unawaited(
+      _kept.changeAddress(
+        (kept) => kept.addressId == id ? kept.following(pin, name) : kept,
+      ),
+    );
+    final shown = state;
+    // A choice on its way is newer than the address's change.
+    if (shown is! PointChecked || shown.addressId != id || _held != null) {
+      return;
+    }
+    if (pin.metresTo(shown.point) > samePinMetres) {
+      await useAddress(id, pin, name: name);
+    } else if (name != shown.addressName) {
+      _asked?.addressName = name;
+      state = shown.withAddress(id, name);
+    }
+  }
+
+  void _follow(List<SavedAddress> saved) {
+    final ids = {for (final address in saved) address.id};
+    if (ids.contains(_adopted)) _adopted = null;
+    final account = _accountOf(ref.read(customerAuth.session).value);
+    unawaited(
+      _kept.changeAddress(
+        (kept) =>
+            kept.accountId != account ||
+                ids.contains(kept.addressId) ||
+                kept.addressId == _adopted
+            ? kept
+            : kept.withoutAddress,
+      ),
+    );
+    if (state case PointChecked(
+      :final addressId?,
+    ) when !ids.contains(addressId) && addressId != _adopted) {
+      forgetAddress(addressId);
+    }
+    for (final address in saved) {
+      unawaited(followAddress(address.id, pinOf(address), nameOf(address)));
     }
   }
 
   /// Takes the number of a new request.
   int _ask(_Asked asked, {required bool keep}) {
-    if (keep) {
-      _held ??= (_asked, _unconfirmed);
-    } else {
-      _held = null;
-    }
+    _held ??= (_asked, _unconfirmed);
     _asked = asked;
     _unconfirmed = false;
     if (asked.addressId != null) {
       _owner = _accountOf(ref.read(customerAuth.session).value);
     }
-    if (!keep) {
+    if (keep) {
+      // It takes the place of a choice that was not to keep what shows.
+      if (state case PointLocating(:final before)) state = before;
+    } else {
       state = PointLocating(
         before: switch (state) {
           PointLocating(:final before) => before,
@@ -354,18 +447,20 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
   }
 
   DeliveryPointState _fail(PointUnavailable failure, {required bool keep}) {
-    if (!keep) {
-      state = failure;
-    } else if (_held case (final asked, final unconfirmed)) {
-      _asked = asked;
-      _unconfirmed = unconfirmed;
+    if (keep) {
+      _giveBack();
+      // The server did not fail: what shows is asked about again.
+      if (_unconfirmed && failure.failure != null) unawaited(_confirm());
+    } else {
       _held = null;
+      state = failure;
     }
     return failure;
   }
 
   Future<DeliveryPointState?> _check(
     int request,
+    _Asked asked,
     GeoPoint point, {
     double? accuracyMetres,
     bool keep = false,
@@ -378,8 +473,8 @@ class DeliveryPointController extends Notifier<DeliveryPointState> {
       accuracyMetres: accuracyMetres,
       coverage: answer.coverage,
       zoneName: answer.zoneName,
-      addressId: _asked?.addressId,
-      addressName: _asked?.addressName,
+      addressId: asked.addressId,
+      addressName: asked.addressName,
     );
     _settle(checked);
     return checked;

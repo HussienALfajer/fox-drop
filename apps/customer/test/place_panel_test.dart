@@ -6,6 +6,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/home/place_panel.dart';
 import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/position.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -192,6 +193,84 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.server.to(_location), hasLength(checks));
     expect(_place('العمل، حي السوق'), findsOneWidget);
+  });
+
+  testWidgets('a place that arrives once the panel is closed changes nothing', (
+    tester,
+  ) async {
+    final (app, position) = await _open(tester);
+    app.server.on(_location, [zoneAnswer('outside_zones')]);
+    position.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('place-here')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.bySemanticsLabel('إغلاق').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 30));
+    // The panel is on its way out: the home under it stays.
+    position.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+    expect(placeOnTop(app.container.read(routerProvider)), '/');
+    expect(_place('حي المحطة'), findsOneWidget);
+    expect(find.text('قريباً في منطقتك'), findsNothing);
+  });
+
+  testWidgets('closed while the tick shows, it closes once', (tester) async {
+    final (app, _) = await _open(tester);
+    await tester.tap(find.byKey(const Key('place-address-$homeAddressId')));
+    for (var frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(_tick('place-address-$homeAddressId'), findsOneWidget);
+    await tester.tapAt(const Offset(400, 590));
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+    expect(placeOnTop(app.container.read(routerProvider)), '/');
+    expect(_place('البيت، حي المحطة'), findsOneWidget);
+  });
+
+  testWidgets('a place that arrives under another page closes the panel only', (
+    tester,
+  ) async {
+    final (app, position) = await _open(tester);
+    app.server.on(_location, [zoneAnswer('served', zone: 'حي السوق')]);
+    position.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('place-here')));
+    await tester.pump(const Duration(milliseconds: 100));
+    unawaited(app.container.read(routerProvider).push<void>('/cart'));
+    await tester.pumpAndSettle();
+    position.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(placeOnTop(app.container.read(routerProvider)), '/cart');
+    app.container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+    expect(_place('حي السوق'), findsOneWidget);
+  });
+
+  testWidgets('the sign-in calls off the choice before it', (tester) async {
+    final (app, position) = await _open(
+      tester,
+      signedIn: false,
+      before: (app) => app.signInAnswers(),
+    );
+    final checks = app.server.to(_location).length;
+    position.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('place-here')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await _press(tester, 'place-sign-in');
+    position.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(
+      placeOnTop(app.container.read(routerProvider)),
+      startsWith('/sign-in'),
+    );
+    expect(app.server.to(_location), hasLength(checks));
+    await app.signIn(tester);
+    await app.leaveSignIn(tester);
+    expect(_panel, findsOneWidget);
+    expect(find.text('عناويني'), findsOneWidget);
+    await app.done(tester);
   });
 
   testWidgets('a new place outside every zone shows its own view', (

@@ -67,8 +67,14 @@ class PlacePanelOriginState extends State<PlacePanelOrigin> {
       still: MediaQuery.disableAnimationsOf(context),
       label: AppLocalizations.of(context).signInClose,
     );
+    final point = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(deliveryPointProvider.notifier);
     setState(() => _open = true);
     unawaited(navigator.push(route));
+    // A choice still on its way does not change the place behind them.
+    unawaited(route.popped.then((_) => point.callOff()));
     // What was pressed is in the panel's place until it is back.
     unawaited(
       route.completed.then((_) {
@@ -129,7 +135,18 @@ class _PanelRoute extends PopupRoute<void> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => PlacePanel(onDone: () => Navigator.of(context).pop());
+  ) => PlacePanel(onDone: _close);
+
+  /// Closes this panel alone, and once: a place may arrive while it is on its
+  /// way out, or while a page is over it.
+  void _close() {
+    if (!isActive) return;
+    if (isCurrent) {
+      navigator!.pop();
+    } else {
+      navigator!.removeRoute(this);
+    }
+  }
 
   @override
   Widget buildTransitions(
@@ -324,6 +341,9 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
   bool _arrived = false;
   PointUnavailable? _failed;
 
+  /// Each choice's number: an answer to one that was called off is dropped.
+  int _choice = 0;
+
   DeliveryPointController get _point =>
       ref.read(deliveryPointProvider.notifier);
 
@@ -353,8 +373,9 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       _pressed = line;
       _failed = null;
     });
+    final choice = ++_choice;
     final answer = await ask();
-    if (!mounted) return;
+    if (!mounted || choice != _choice) return;
     if (answer is PointUnavailable) {
       setState(() {
         _pressed = null;
@@ -395,6 +416,17 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       ),
     ),
   );
+
+  /// They would rather choose from their addresses, which they meet here when
+  /// they are back.
+  void _signIn() {
+    if (!_arrived) {
+      _choice++;
+      _point.callOff();
+      setState(() => _pressed = null);
+    }
+    unawaited(context.push<void>(signInFrom('/')));
+  }
 
   /// What is awaited on a line, for a screen reader; null at rest.
   String? _busy(AppLocalizations l10n, Object line) =>
@@ -486,8 +518,7 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
                   padding: const EdgeInsets.only(top: FoxSpace.sm),
                   child: SignInLine(
                     text: l10n.customerSignInReasonPlace,
-                    onSignIn: () =>
-                        unawaited(context.push<void>(signInFrom('/'))),
+                    onSignIn: _signIn,
                   ),
                 ),
             ],

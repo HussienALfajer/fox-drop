@@ -22,12 +22,20 @@ import 'place_panel.dart';
 /// «أين نوصل طلبك؟» and every answer that needs something from the customer
 /// (CU §7.1, §7.2): the fox, what it is, one main button and one beside it.
 class AskView extends ConsumerStatefulWidget {
-  const AskView({super.key, required this.asks, required this.top});
+  const AskView({
+    super.key,
+    required this.asks,
+    required this.top,
+    required this.pill,
+  });
 
   final HomeAsks asks;
 
   /// The height taken at the top, where the place stands over the scenery.
   final double top;
+
+  /// The place's name, which opens the panel where no button here does.
+  final GlobalKey<PlacePanelOriginState> pill;
 
   @override
   ConsumerState<AskView> createState() => _AskViewState();
@@ -99,7 +107,9 @@ class _AskViewState extends ConsumerState<AskView> {
     _stopWaiting();
     // Its button is there once this frame is built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _addresses[widget.asks.ask]!.currentState?.open();
+      if (!mounted) return;
+      (_addresses[widget.asks.ask]!.currentState ?? widget.pill.currentState)
+          ?.open();
     });
     setState(() {});
   }
@@ -167,7 +177,9 @@ class _AskViewState extends ConsumerState<AskView> {
         busyLabel: widget.asks.vote == PointVote.sending
             ? l10n.customerVoteSending
             : null,
-        onPressed: () => unawaited(_point.vote()),
+        onPressed: widget.asks.busy == null
+            ? () => unawaited(_point.vote())
+            : null,
       ),
     if (widget.asks.vote == PointVote.failed) BadNote(l10n.customerVoteFailed),
   ];
@@ -187,12 +199,16 @@ class _AskViewState extends ConsumerState<AskView> {
         l10n.customerLocationDeniedLine,
         [
           _mapButton(l10n, main: true),
-          _hereButton(
-            l10n,
-            main: false,
-            glyph: FoxGlyph.refresh,
-            label: l10n.customerRetry,
-          ),
+          // The panel of their addresses asks for the position too.
+          if (own)
+            _addressesButton(l10n)
+          else
+            _hereButton(
+              l10n,
+              main: false,
+              glyph: FoxGlyph.refresh,
+              label: l10n.customerRetry,
+            ),
         ],
       ),
       Ask.blocked => (
@@ -200,12 +216,15 @@ class _AskViewState extends ConsumerState<AskView> {
         l10n.customerLocationDeniedLine,
         [
           _mapButton(l10n, main: true),
-          _hereButton(
-            l10n,
-            main: false,
-            label: l10n.customerOpenAppSettings,
-            onPressed: () => _openSetting(PositionFailure.blocked),
-          ),
+          if (own)
+            _addressesButton(l10n)
+          else
+            _hereButton(
+              l10n,
+              main: false,
+              label: l10n.customerOpenAppSettings,
+              onPressed: () => _openSetting(PositionFailure.blocked),
+            ),
         ],
       ),
       Ask.serviceOff => (

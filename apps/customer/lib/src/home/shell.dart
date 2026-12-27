@@ -45,27 +45,44 @@ final homeTopProvider = NotifierProvider<HomeTop, int>(HomeTop.new);
 /// The tabs and the bar that floats over them. Each tab keeps its place; what
 /// opens over them covers the bar. The phone's back leads from another tab to
 /// «الرئيسية», then out of the app.
-class HomeShell extends ConsumerWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.tabs});
 
   final StatefulNavigationShell tabs;
 
-  void _open(WidgetRef ref, HomeTab tab) {
+  @override
+  ConsumerState<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<HomeShell> {
+  @override
+  void didUpdateWidget(HomeShell old) {
+    super.didUpdateWidget(old);
+    final now = widget.tabs.currentIndex;
+    if (now == old.tabs.currentIndex || now != HomeTab.orders.index) return;
+    // «طلباتي» stays as it was read; what changed since is read behind it,
+    // whoever opened it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.exists(myOrdersProvider)) {
+        ref.read(myOrdersProvider.notifier).readAgain();
+      }
+    });
+  }
+
+  void _open(HomeTab tab) {
+    final tabs = widget.tabs;
     if (tab.index == tabs.currentIndex) {
       if (tab == HomeTab.home) ref.read(homeTopProvider.notifier).go();
       return;
     }
     // The search's keyboard does not stay over another tab.
     FocusManager.instance.primaryFocus?.unfocus();
-    // The list stays as it was read; what changed since is read behind it.
-    if (tab == HomeTab.orders && ref.exists(myOrdersProvider)) {
-      ref.read(myOrdersProvider.notifier).readAgain();
-    }
     tabs.goBranch(tab.index, initialLocation: true);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final tabs = widget.tabs;
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     final home = tabs.currentIndex == HomeTab.home.index;
@@ -74,7 +91,7 @@ class HomeShell extends ConsumerWidget {
     return PopScope(
       canPop: home,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _open(ref, HomeTab.home);
+        if (!popped) _open(HomeTab.home);
       },
       child: Scaffold(
         extendBody: true,
@@ -87,7 +104,7 @@ class HomeShell extends ConsumerWidget {
           chosen: tabs.currentIndex,
           ground: asks ? null : colors.canvas,
           keyOf: (place) => HomeTab.values[place].key,
-          onChosen: (place) => _open(ref, HomeTab.values[place]),
+          onChosen: (place) => _open(HomeTab.values[place]),
         ),
       ),
     );

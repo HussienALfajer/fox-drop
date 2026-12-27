@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
@@ -14,6 +15,7 @@ import 'emergency_stop.dart';
 import 'home/ask_view.dart';
 import 'home/parts.dart';
 import 'home/place.dart';
+import 'home/place_panel.dart' show PlacePanelOriginState;
 import 'home/place_pill.dart';
 import 'home/shell.dart';
 import 'location/delivery_point.dart';
@@ -33,6 +35,8 @@ class HomeScreen extends ConsumerWidget {
   static const _sky = 96.0;
   static const _shortSky = 70.0;
 
+  static final _pill = GlobalKey<PlacePanelOriginState>();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shows = ref.watch(homeShowsProvider);
@@ -49,10 +53,7 @@ class HomeScreen extends ConsumerWidget {
     final named =
         place is PointChecked && !(shows is HomeAsks && !shows.ask.hasPlace);
     final top = media.padding.top + FoxSpace.xs;
-    // The name's two lines grow with the phone's text.
-    final pill =
-        PlacePill.minHeight +
-        (media.textScaler.scale(1) > 1.1 ? FoxSpace.lg : 0);
+    final pill = PlacePill.heightOf(context);
     // The tabs' bar, which stands over the page.
     final under = media.padding.bottom;
     final bars = active.isNotEmpty || cart != null;
@@ -66,13 +67,13 @@ class HomeScreen extends ConsumerWidget {
       final HomeAsks asks => AskView(
         asks: asks,
         top: named ? top + pill : media.padding.top,
+        pill: _pill,
       ),
       HomeOpens() => _Open(
-        sky:
-            media.padding.top +
-            (shortPhone(context) ? _shortSky : _sky) +
-            pill -
-            PlacePill.minHeight,
+        sky: math.max(
+          media.padding.top + (shortPhone(context) ? _shortSky : _sky),
+          top + pill + FoxSpace.sm,
+        ),
       ),
     };
     if (bars) {
@@ -120,7 +121,7 @@ class HomeScreen extends ConsumerWidget {
               PositionedDirectional(
                 top: top,
                 start: FoxSpace.lg,
-                child: PlacePill(place: place),
+                child: PlacePill(place: place, origin: _pill),
               ),
           ],
         ),

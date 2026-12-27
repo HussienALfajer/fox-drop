@@ -249,6 +249,17 @@ void main() {
     await _press(tester, 'open-home');
     await _press(tester, 'open-my-orders');
     expect(find.textContaining('10402'), findsOneWidget);
+    // «حسابي» leads to the same tab.
+    app.server.on('/v1/customer/orders', [
+      FakeAnswer(200, {
+        'orders': [_summary(3), _summary(2), _summary(1)],
+        'next': null,
+      }),
+    ]);
+    await _press(tester, 'open-account');
+    await _press(tester, 'account-my-orders');
+    expect(_at(app), '/orders');
+    expect(find.textContaining('10403'), findsOneWidget);
     await app.done(tester);
   });
 

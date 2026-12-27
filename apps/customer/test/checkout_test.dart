@@ -476,6 +476,32 @@ void main() {
     await app.done(tester);
   });
 
+  // A place kept from the last opening shows before its zone check answers.
+  testWidgets('a place no longer served is refused by the quote', (
+    tester,
+  ) async {
+    await _checkout(
+      tester,
+      quotes: [
+        FakeAnswer(
+          200,
+          _quote(
+            problems: [
+              {'code': 'outside_zones', 'line': null, 'opensAt': null},
+            ],
+          ),
+        ),
+      ],
+    );
+    expect(find.text('هذا المطعم لا يوصل إلى هذا العنوان'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('confirm-order')))
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('below the minimum order the order waits', (tester) async {
     await _checkout(
       tester,

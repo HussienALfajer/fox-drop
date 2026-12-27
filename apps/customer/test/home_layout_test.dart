@@ -160,6 +160,36 @@ void main() {
     }
   }
 
+  for (final (size, textScale) in const [
+    (Size(390, 844), 1.0),
+    (Size(390, 844), 1.3),
+    (Size(360, 640), 1.0),
+    (Size(360, 640), 1.3),
+  ]) {
+    testWidgets('a long name covers nothing under it, ${size.height.round()} '
+        'at ${(textScale * 100).round()}%', (tester) async {
+      final platform = tester.platformDispatcher
+        ..textScaleFactorTestValue = textScale;
+      addTearDown(platform.clearAllTestValues);
+      final app = TestApp(signedIn: true)
+        ..keepPlace(
+          accuracyMetres: null,
+          addressId: homeAddressId,
+          addressName: (label: 'other', custom: 'بيت خالتي أم محمد الجديد'),
+          account: accountId,
+        )
+        ..addresses(const []);
+      await app.pump(tester, size: size);
+      expect(
+        tester.getRect(find.byKey(const Key('place-pill'))).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const Key('home-search'))).top,
+        ),
+      );
+      await app.done(tester);
+    });
+  }
+
   for (final brightness in Brightness.values) {
     testWidgets('with reduced motion nothing moves by ${brightness.name}', (
       tester,

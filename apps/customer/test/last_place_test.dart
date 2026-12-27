@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:customer/src/account/addresses.dart';
 import 'package:customer/src/auth.dart';
 import 'package:customer/src/location/delivery_point.dart';
 import 'package:customer/src/location/last_place.dart';
@@ -162,6 +163,8 @@ void main() {
   });
 
   group('the address it came from', () {
+    const pin = GeoPoint(36.5866, 37.0463);
+
     Future<TestApp> open(
       WidgetTester tester, {
       bool signedIn = true,
@@ -169,6 +172,7 @@ void main() {
     }) async {
       final app = TestApp(signedIn: signedIn)
         ..keepPlace(
+          point: pin,
           zone: 'حي المحطة',
           accuracyMetres: null,
           addressId: homeAddressId,
@@ -185,7 +189,7 @@ void main() {
       expect(value, isNot(contains(homeAddressId)));
       expect(value, isNot(contains('home')));
       expect(value, isNot(contains(accountId)));
-      expect(_kept(app)!.point, azaz);
+      expect(_kept(app)!.point, pin);
     }
 
     testWidgets('names the place', (tester) async {
@@ -215,6 +219,113 @@ void main() {
       await tester.pumpAndSettle();
       expect(_place('حي المحطة'), findsOneWidget);
       expectForgotten(app);
+    });
+
+    DeliveryPointController point(TestApp app) =>
+        app.container.read(deliveryPointProvider.notifier);
+
+    /// Another place shows, outside every zone: the one kept is the address.
+    Future<void> leave(WidgetTester tester, TestApp app) async {
+      app.server.on('/v1/customer/location', [zoneAnswer('outside_zones')]);
+      unawaited(point(app).usePin(const GeoPoint(36.7, 37.2)));
+      await tester.pumpAndSettle();
+      expect(find.text('قريباً في منطقتك'), findsOneWidget);
+      expect(_kept(app)!.addressId, homeAddressId);
+    }
+
+    testWidgets('goes at sign-out while another place shows', (tester) async {
+      final app = await open(tester);
+      await leave(tester, app);
+      unawaited(
+        app.container
+            .read(customerAuth.session.notifier)
+            .end(SessionEndReason.signedOut),
+      );
+      await tester.pumpAndSettle();
+      expectForgotten(app);
+    });
+
+    testWidgets('goes at sign-out while another place is looked for', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      final gate = app.server.gate = Completer<void>();
+      unawaited(point(app).usePin(const GeoPoint(36.7, 37.2)));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_place('البيت، حي المحطة'), findsOneWidget);
+      unawaited(
+        app.container
+            .read(customerAuth.session.notifier)
+            .end(SessionEndReason.signedOut),
+      );
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.textContaining('البيت'), findsNothing);
+      gate.complete();
+      app.server.gate = null;
+      await tester.pumpAndSettle();
+      await app.done(tester);
+    });
+
+    testWidgets('deleted while another place shows', (tester) async {
+      final app = await open(tester);
+      await leave(tester, app);
+      app.server.on('/v1/customer/addresses/$homeAddressId', [
+        const FakeAnswer(200, {'status': 'deleted'}),
+      ]);
+      app.addresses(threeAddresses.skip(1).toList());
+      unawaited(app.container.read(addressBookProvider).delete(homeAddressId));
+      await tester.pumpAndSettle();
+      expectForgotten(app);
+    });
+
+    testWidgets('edited while another place shows: the kept one follows', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      await leave(tester, app);
+      unawaited(
+        point(app).followAddress(
+          homeAddressId,
+          const GeoPoint(36.5901, 37.0412),
+          (label: 'work', custom: null),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('قريباً في منطقتك'), findsOneWidget);
+      expect(_kept(app)!.point, const GeoPoint(36.5901, 37.0412));
+      expect(_kept(app)!.addressName!.label, 'work');
+      expect(_kept(app)!.zoneName, isNull);
+    });
+
+    testWidgets('deleted on another phone, it goes when the list is read', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      expect(_place('البيت، حي المحطة'), findsOneWidget);
+      app.addresses(threeAddresses.skip(1).toList());
+      await tester.tap(find.byKey(const Key('place-pill')));
+      await tester.pumpAndSettle();
+      expect(_place('حي المحطة'), findsOneWidget);
+      expectForgotten(app);
+    });
+
+    testWidgets('moved and renamed on another phone, the place follows', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      app.server.on('/v1/customer/location', [
+        zoneAnswer('served', zone: 'حي السوق'),
+      ]);
+      app.addresses([
+        savedAddress(homeAddressId, label: 'work', latitude: 36.5901),
+      ]);
+      await tester.tap(find.byKey(const Key('place-pill')));
+      await tester.pumpAndSettle();
+      expect(_place('العمل، حي السوق'), findsOneWidget);
+      expect(_kept(app)!.point.latitude, 36.5901);
+      expect(_kept(app)!.addressId, homeAddressId);
     });
   });
 

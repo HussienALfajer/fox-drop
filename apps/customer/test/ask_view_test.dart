@@ -350,6 +350,75 @@ void main() {
     await app.done(tester);
   });
 
+  // Every question that offers the sign-in leads to the addresses after it.
+  for (final (name, failure, zone, restaurants) in const [
+    ('no permission', PositionFailure.denied, 'served', 200),
+    ('a permission of the settings', PositionFailure.blocked, 'served', 200),
+    ('the service off', PositionFailure.serviceOff, 'served', 200),
+    ('no position', PositionFailure.failed, 'served', 200),
+    ('outside every zone', null, 'outside_zones', 200),
+    ('no restaurants', null, 'no_restaurants', 200),
+    ('restaurants that did not come', null, 'served', 500),
+  ]) {
+    testWidgets('$name: a guest who signs in meets their addresses', (
+      tester,
+    ) async {
+      final (app, _) = await _open(
+        tester,
+        failure: failure,
+        zone: [zoneAnswer(zone)],
+        before: (app) => app
+          ..signInAnswers()
+          ..addresses(threeAddresses)
+          ..server.on('/v1/customer/restaurants', [
+            FakeAnswer(restaurants, const {'restaurants': <Object>[]}),
+          ]),
+      );
+      await _press(tester, 'ask-here');
+      await _press(tester, 'place-sign-in');
+      await app.signIn(tester);
+      await app.leaveSignIn(tester);
+      expect(find.text('عناويني'), findsOneWidget);
+      await tester.tapAt(const Offset(400, 590));
+      await tester.pumpAndSettle();
+      // They reach them again from the question itself.
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key == const Key('ask-addresses') ||
+                  w.key == const Key('place-pill'),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('عناويني'), findsOneWidget);
+      await app.done(tester);
+    });
+  }
+
+  testWidgets('while another place is checked the vote waits', (tester) async {
+    final (app, position) = await _open(
+      tester,
+      zone: [zoneAnswer('outside_zones')],
+    );
+    await _press(tester, 'ask-here');
+    expect(_button(tester, 'ask-vote').onPressed, isNotNull);
+    await _press(tester, 'ask-map');
+    app.pinMap.move(const MapCamera(_street, 17));
+    await tester.pump();
+    final gate = app.server.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('confirm-pin')));
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(_button(tester, 'ask-vote').onPressed, isNull);
+    gate.complete();
+    app.server.gate = null;
+    await tester.pumpAndSettle();
+    expect(position.calls, hasLength(1));
+  });
+
   testWidgets('signed in without an address: the question stays', (
     tester,
   ) async {

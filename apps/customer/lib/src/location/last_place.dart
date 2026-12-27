@@ -8,6 +8,9 @@ import 'position.dart';
 
 const lastPlaceKey = 'last_place';
 
+/// The server rounds a pin it keeps: within this it is the same pin.
+const samePinMetres = 1.0;
+
 /// What a saved address is called (CU §7.3): the API's `home`, `work` or
 /// `other`, the last with its own name.
 typedef AddressName = ({String label, String? custom});
@@ -33,6 +36,21 @@ class LastPlace {
   final String? addressId;
   final AddressName? addressName;
   final String? accountId;
+
+  /// Its address has another pin or name. A pin that moved is in a zone the
+  /// next check names.
+  LastPlace following(GeoPoint pin, AddressName name) {
+    final moved = pin.metresTo(point) > samePinMetres;
+    if (!moved && name == addressName) return this;
+    return LastPlace(
+      point: moved ? pin : point,
+      accuracyMetres: moved ? null : accuracyMetres,
+      zoneName: moved ? null : zoneName,
+      addressId: addressId,
+      addressName: name,
+      accountId: accountId,
+    );
+  }
 
   LastPlace get withoutAddress => LastPlace(
     point: point,
@@ -103,12 +121,18 @@ class LastPlaceStore {
     if ((await read())?.point == point) await _store.delete(lastPlaceKey);
   });
 
-  /// Its address is deleted, or its account is no longer the one here.
-  Future<void> forgetAddress() => _next(() async {
-    final kept = await read();
-    if (kept?.addressId == null) return;
-    await _store.write(lastPlaceKey, kept!.withoutAddress.encode());
-  });
+  /// Its account is no longer the one here.
+  Future<void> forgetAddress() => changeAddress((kept) => kept.withoutAddress);
+
+  /// What became of the address it came from; nothing without one.
+  Future<void> changeAddress(LastPlace Function(LastPlace kept) change) =>
+      _next(() async {
+        final kept = await read();
+        if (kept?.addressId == null) return;
+        final next = change(kept!);
+        if (identical(next, kept)) return;
+        await _store.write(lastPlaceKey, next.encode());
+      });
 
   Future<void> _next(Future<void> Function() write) =>
       _writes = _writes.then((_) => write()).catchError((Object _) {});
