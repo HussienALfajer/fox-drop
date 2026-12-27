@@ -223,13 +223,13 @@ export const STAGES = {
     },
   },
   ready: {
-    seal: '13f763dab533',
+    seal: 'cdfcd0a2fe5c',
     layers: {
       edge: { copies: [0] },
       // The cream around the sparks touches his in two narrow places. Each side
       // is rounded there, the way the rest of its edge is.
       sparks: {
-        shapes: [165, 166, 167],
+        shapes: [167, 168, 169],
         cut: [
           [
             [0],

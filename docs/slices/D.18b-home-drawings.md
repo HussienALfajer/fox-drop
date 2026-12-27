@@ -52,7 +52,7 @@ Everything is built (2026-12-27): the cloud's part, then on the owner's computer
 - `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the five packages passed. Its web step needs Chromium, which that machine does not have; CI runs it, green on the first push (pull request 525).
 - The workshop was built for the web and run in the browser: `fox/scenes` and `fox/order` by day and by night, `fox/order-try` through three changes, `food/categories` by day, `buttons/loader` by night. No error in the console.
 - The six vectors against their pictures: the mean difference is 1.4 to 1.9 of 255, and at most 0.02 % of the points are far apart.
-- Review of the owner's-computer part: `critic`, five findings, all fixed (the inside of the bell, the folds of the map, the shadow of four tails, the shine of the dish cover and the fur of an ear, and the ready fox standing 10 units high); `reviewer`, nothing blocking, four findings, all fixed.
+- Review of the owner's-computer part: `critic`, five findings, all fixed (the inside of the bell, the folds of the map, the shadow of four tails, the shine of the dish cover and the fur of an ear, and the ready fox standing 10 units high); `reviewer`, nothing blocking, five findings in two rounds, all fixed.
 - Review: `critic`, two rounds on pictures from the real code, by day and by night: the speed lines stood in cream boxes at night, slits opened at the door and the paper was cut straight, all fixed; one point waits for the owner (`docs/backlog.md`, the dotted path of `outside-zone`). `reviewer`: nothing blocking, seven smaller findings, all fixed.
 
 Decided while building:
@@ -65,7 +65,7 @@ Decided while building:
 - **A list let go: the mark goes on from full,** where the prototype began again from empty, so nothing drops at once.
 - **The mix ends within a second** (950 ms; 1,070 in the prototype), as the brand's rule says. The sparks grow in their place.
 - **`ready` is cut in another place than the approved line:** that line ran straight through the cream, which showed as he bounced. The cream around the sparks touches his in two narrow places, and only those are cut, each side rounded. The sparks lie under him, so they never cover his glove as they draw in.
-- **Shades put back by hand:** Vectorize merges tones that are close. The flat shades it lost in four scenes were traced from the approved pictures, one path each, right over the shape they shade.
+- **Shades put back by hand:** Vectorize merges tones that are close. The flat shades it lost in four scenes, and the tufts in the ears of `ready`, were traced from the approved pictures, one path each, right over the shape they shade.
 - **`ready` is moved by (14, 14), not (14, 4):** with 4 his shoes stood 10 units over those of `waiting`, `cooking` and `riding`, and he hopped when the stage changed.
 - **One speck of `ready` left out:** a shape of 4 % strength that nobody sees.
 
