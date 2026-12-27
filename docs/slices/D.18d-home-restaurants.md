@@ -1,6 +1,6 @@
 # D.18d The home screen's restaurants
 
-Status: Built, waits for the owner's look · Tier: T1 · Branch: `feat/home-restaurants`
+Status: Done · Tier: T1 · Branch: `feat/home-restaurants`
 Spec: CU §6.2, §8.1, §8.2, §8.4, §9.6, §4.5, §4.7, §5.5, §13 «الإشعارات», Appendix B; AP §9.11.2, §9.11.3; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 7, 25 (favourites), 26 and 27 (their messages on the home)
 
 ## Goal
@@ -35,7 +35,7 @@ The approved drawing is `.claude/state/home/` (owner, 2026-12-27), on the owner'
 7. **`RestaurantTile` stays** for the search, the favourites and a banner's list until their screens are drawn.
 8. **Spec, in the same pull request:** CU §2 a decision for each change; §6.2 (one at a time), §8.1 (filtering in place, the sections' lines, «عرض الكل», «كل المطاعم» and its filters, the bell), §8.2 (the category's page), §9.6, §13, Appendix B; CU-7, CU-26 and CU-27 in the checklist; the backlog's line; `docs/code`.
 
-**Where the approved drawing gives way to the spec or to the facts.** Show these to the owner on the screen:
+**Where the approved drawing gives way to the spec or to the facts.** The owner approved them (2026-12-28):
 
 | In the drawing                          | Built                                                                                           |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Checkpoints: header and scenery; messages; banners; loading and failure; categor
 
 ## Stopped at
 
-Built, on top of `main` (merge `705e60af`), seen on the emulator, its faults fixed, 2026-12-28. Left: the owner's look and what follows it, under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
+Built, on top of `main` (merge `705e60af`), seen on the emulator, its faults fixed, 2026-12-28. The owner approved the pictures of the emulator, what was not drawn and the table «Where the approved drawing gives way» (2026-12-28). Left: what is under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
 
 ## Evidence
 
@@ -93,12 +93,11 @@ On a phone: the home by day and by night; choose a category and go back; each fi
 In this order:
 
 1. **The server of D.18a** on staging, before any app built from here.
-2. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
-3. **New staging APKs** of the customer app.
+2. **New staging APKs** of the customer app.
 
 ## Notes for the next session
 
-- **Not drawn, decided here; show them to the owner:**
+- **Not drawn, decided here; the owner approved them (2026-12-28):**
   - «انضمت إلينا هذا الشهر» and «مطاعم عليها كود خصم الآن» under their sections; a custom section has no line
   - «عرض الكل» shows from the third restaurant
   - the fox changes at 5, 11, 16 and 19
