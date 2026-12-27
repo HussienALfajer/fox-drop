@@ -14,94 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fixtures.dart';
 import 'support.dart';
 
-const _orderId = '00000000-0000-4000-8000-0000000000e1';
-
-Map<String, Object?> _order({
-  String status = 'placed',
-  int version = 1,
-  Map<String, Object?>? captain,
-  Map<String, Object?>? cancellation,
-  Map<String, Object?>? rejection,
-  Map<String, Object?>? outcome,
-  List<Map<String, Object?>>? lines,
-  String? promisedAt,
-  Map<String, Object?>? itemReport,
-  List<Map<String, Object?>> removedLines = const [],
-  Map<String, Object?>? doorPing,
-  String? recipient,
-  String? promoCode,
-  String discount = '0',
-  String total = '14000',
-  Map<String, Object?>? redeliveryOf,
-  Map<String, Object?>? delivery,
-  List<Map<String, Object?>> timeline = const [],
-  String rounding = '0',
-  String? payIn,
-  bool orderAgain = false,
-  String? lateApologyAt,
-}) => {
-  'lateApologyAt': lateApologyAt,
-  'id': _orderId,
-  'number': '10423',
-  'redeliveryOf': redeliveryOf,
-  'status': status,
-  'version': version,
-  'placedAt': '2026-11-07T12:00:00.000Z',
-  'promisedAt': promisedAt,
-  'cancellation': cancellation,
-  'rejection': rejection,
-  'outcome': outcome,
-  'delivery': delivery,
-  'itemReport': itemReport,
-  'doorPing': doorPing,
-  'restaurant': {'id': shamId, 'nameAr': 'مطعم الشام', 'nameEn': null},
-  'captain': captain,
-  'currency': 'TRY',
-  'money': {
-    'itemsValue': '13000',
-    'deliveryFee': '1000',
-    'deliveryFree': false,
-    'discount': discount,
-    'rounding': rounding,
-    'total': total,
-  },
-  'promoCode': promoCode,
-  'equivalents': <Object>[],
-  'lines':
-      lines ??
-      [
-        {
-          'position': 0,
-          'itemId': shawarmaId,
-          'name': 'شاورما دجاج',
-          'quantity': 2,
-          'note': null,
-          'options': <Object>[],
-          'unitPrice': '6500',
-          'lineTotal': '13000',
-          'added': false,
-          'quantityBefore': null,
-        },
-      ],
-  'removedLines': removedLines,
-  'timeline': timeline,
-  'orderAgain': orderAgain,
-  'edited': removedLines.isNotEmpty,
-  'payIn': payIn,
-  'note': null,
-  'estimate': {'fromMin': 30, 'toMin': 40},
-  'address': {
-    'location': {'latitude': 36.5862, 'longitude': 37.0463},
-    'neighbourhood': 'الحي الشمالي',
-    'label': null,
-    'customLabel': null,
-    'street': 'شارع القلعة، بناء 4',
-    'floor': null,
-    'landmark': 'قرب جامع النور',
-    'recipientName': recipient,
-    'directions': null,
-  },
-};
+const _orderId = runningId;
 
 const _captain = {
   'firstName': 'سامر',
@@ -142,9 +55,9 @@ void main() {
     tester,
   ) async {
     final app = await open(tester, [
-      FakeAnswer(200, {'order': _order()}),
+      FakeAnswer(200, {'order': orderJson()}),
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'accepted',
           version: 3,
           captain: _captain,
@@ -152,7 +65,7 @@ void main() {
         ),
       }),
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'ready',
           version: 5,
           captain: {..._captain, 'atRestaurant': true},
@@ -212,14 +125,14 @@ void main() {
       "order's events (CU §11.6)", (tester) async {
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'accepted',
           version: 2,
           promisedAt: '2026-11-07T12:45:00.000Z',
         ),
       }),
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'accepted',
           version: 3,
           promisedAt: '2026-11-07T12:45:00.000Z',
@@ -227,7 +140,7 @@ void main() {
         ),
       }),
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'accepted',
           version: 4,
           promisedAt: '2026-11-07T13:00:00.000Z',
@@ -276,7 +189,11 @@ void main() {
   ) async {
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(promoCode: 'FOX10', discount: '3000', total: '11000'),
+        'order': orderJson(
+          promoCode: 'FOX10',
+          discount: '3000',
+          total: '11000',
+        ),
       }),
     ]);
     expect(find.text('الخصم (FOX10)'), findsOneWidget);
@@ -287,7 +204,7 @@ void main() {
 
   testWidgets('an order without a code has no «الخصم» line', (tester) async {
     final app = await open(tester, [
-      FakeAnswer(200, {'order': _order()}),
+      FakeAnswer(200, {'order': orderJson()}),
     ]);
     expect(find.byKey(const Key('order-discount')), findsNothing);
     await app.done(tester);
@@ -300,7 +217,7 @@ void main() {
       tester,
       [
         FakeAnswer(200, {
-          'order': _order(
+          'order': orderJson(
             status: 'cancelled',
             version: 2,
             cancellation: {
@@ -352,7 +269,7 @@ void main() {
       'quantityBefore': null,
     };
 
-    final rejected = _order(
+    final rejected = orderJson(
       status: 'rejected',
       version: 2,
       rejection: {
@@ -478,7 +395,7 @@ void main() {
     testWidgets('offers no rebuild for another reason', (tester) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(
+          'order': orderJson(
             status: 'rejected',
             version: 2,
             rejection: {
@@ -512,7 +429,7 @@ void main() {
     };
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'failed',
           version: 9,
           outcome: outcome(
@@ -527,7 +444,7 @@ void main() {
     await app.done(tester);
     final free = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'delivered',
           version: 9,
           outcome: outcome('free', 'delivered', null),
@@ -542,7 +459,7 @@ void main() {
       '(CU §11.6, K9)', (tester) async {
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'arrived',
           version: 9,
           outcome: {
@@ -565,7 +482,7 @@ void main() {
   ) async {
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'cancelled',
           version: 3,
           cancellation: {
@@ -588,7 +505,7 @@ void main() {
   ) async {
     final app = await open(tester, [
       FakeAnswer(200, {
-        'order': _order(
+        'order': orderJson(
           status: 'cancelled',
           version: 3,
           cancellation: {
@@ -627,7 +544,7 @@ void main() {
     final app = await open(tester, [
       FakeAnswer(200, {
         'order': {
-          ..._order(status: 'picked_up', version: 6),
+          ...orderJson(status: 'picked_up', version: 6),
           'lateCode': {
             'code': 'L4TECODE',
             'kind': 'percentage',
@@ -694,7 +611,7 @@ void main() {
     testWidgets('no map before the pickup', (tester) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(status: 'accepted', version: 3, captain: _captain),
+          'order': orderJson(status: 'accepted', version: 3, captain: _captain),
         }),
       ]);
       expect(find.byKey(const Key('captain-map')), findsNothing);
@@ -706,7 +623,11 @@ void main() {
         'captain live', (tester) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(status: 'picked_up', version: 6, captain: _captain),
+          'order': orderJson(
+            status: 'picked_up',
+            version: 6,
+            captain: _captain,
+          ),
         }),
       ], before: (app) => app.server.on(route, [FakeAnswer(200, routeJson())]));
       expect(find.byKey(const Key('captain-map')), findsOneWidget);
@@ -776,7 +697,7 @@ void main() {
         'later', (tester) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(status: 'arrived', version: 7, captain: _captain),
+          'order': orderJson(status: 'arrived', version: 7, captain: _captain),
         }),
       ], before: (app) => app.server.on(route, [const FakeAnswer(500, {})]));
       expect(find.byKey(const Key('captain-map')), findsNothing);
@@ -847,7 +768,7 @@ void main() {
       (tester) async {
         final app = await open(tester, [
           FakeAnswer(200, {
-            'order': _order(
+            'order': orderJson(
               total: '0',
               redeliveryOf: {'orderId': _orderId, 'number': '10401'},
             ),
@@ -869,9 +790,9 @@ void main() {
         final app = await open(
           tester,
           [
-            FakeAnswer(200, {'order': _order()}),
+            FakeAnswer(200, {'order': orderJson()}),
             FakeAnswer(200, {
-              'order': _order(
+              'order': orderJson(
                 status: 'cancelled',
                 version: 2,
                 cancellation: {
@@ -887,7 +808,7 @@ void main() {
             reasons(app);
             app.server.on(cancelPath, [
               FakeAnswer(200, {
-                'order': _order(
+                'order': orderJson(
                   status: 'cancelled',
                   version: 2,
                   cancellation: {
@@ -926,7 +847,7 @@ void main() {
         final app = await open(
           tester,
           [
-            FakeAnswer(200, {'order': _order()}),
+            FakeAnswer(200, {'order': orderJson()}),
           ],
           before: (app) => app.server.on('/v1/customer/content', [
             const FakeAnswer(500, {'statusCode': 500}),
@@ -947,11 +868,11 @@ void main() {
     );
 
     testWidgets('the race with acceptance shows its message', (tester) async {
-      final accepted = _order(status: 'accepted', version: 2);
+      final accepted = orderJson(status: 'accepted', version: 2);
       final app = await open(
         tester,
         [
-          FakeAnswer(200, {'order': _order()}),
+          FakeAnswer(200, {'order': orderJson()}),
           FakeAnswer(200, {'order': accepted}),
         ],
         before: (app) {
@@ -982,7 +903,7 @@ void main() {
       'after acceptance «مساعدة» explains and warns, and opens support with the order',
       (tester) async {
         final app = await open(tester, [
-          FakeAnswer(200, {'order': _order(status: 'accepted', version: 2)}),
+          FakeAnswer(200, {'order': orderJson(status: 'accepted', version: 2)}),
         ], before: reasons);
         expect(find.byKey(const Key('order-cancel')), findsNothing);
         await tester.tap(find.byKey(const Key('order-help')));
@@ -1015,14 +936,16 @@ void main() {
     final app = TestApp(signedIn: true);
     app.server.on('/v1/customer/orders/active', [
       FakeAnswer(200, {
-        'orders': [_order(status: 'accepted', version: 2)],
+        'orders': [orderJson(status: 'accepted', version: 2)],
       }),
     ]);
     app.server.on('/v1/customer/orders/$_orderId', [
-      FakeAnswer(200, {'order': _order(status: 'accepted', version: 2)}),
+      FakeAnswer(200, {'order': orderJson(status: 'accepted', version: 2)}),
     ]);
     await app.pump(tester);
-    expect(find.text('طلبك من مطعم الشام: المطعم يحضّر طلبك'), findsOneWidget);
+    expect(find.text('طلبك من مطعم الشام'), findsOneWidget);
+    expect(find.text('المطعم يحضّر طلبك'), findsOneWidget);
+    // Without a place the home asks for one: the order is the bar.
     await tester.tap(find.byKey(const Key('active-order')));
     await tester.pumpAndSettle();
     expect(_status(tester), startsWith('المطعم يحضّر طلبك'));
@@ -1036,11 +959,11 @@ void main() {
       app.platform(maintenance: true, maintenanceMessage: 'صيانة حتى العاشرة');
       app.server.on('/v1/customer/orders/active', [
         FakeAnswer(200, {
-          'orders': [_order(status: 'accepted', version: 2)],
+          'orders': [orderJson(status: 'accepted', version: 2)],
         }),
       ]);
       app.server.on('/v1/customer/orders/$_orderId', [
-        FakeAnswer(200, {'order': _order(status: 'accepted', version: 2)}),
+        FakeAnswer(200, {'order': orderJson(status: 'accepted', version: 2)}),
       ]);
       await app.pump(tester);
       expect(find.text('التطبيق في صيانة'), findsOneWidget);
@@ -1064,7 +987,7 @@ void main() {
     final app = TestApp(signedIn: true);
     app.emergencyStop(active: true, delayNotice: 'قد يتأخر طلبك بسبب عطل');
     app.server.on('/v1/customer/orders/$_orderId', [
-      FakeAnswer(200, {'order': _order()}),
+      FakeAnswer(200, {'order': orderJson()}),
     ]);
     app.server.on('/v1/customer/orders/active', [
       const FakeAnswer(200, {'orders': <Object>[]}),
@@ -1097,7 +1020,7 @@ void main() {
     (tester) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(
+          'order': orderJson(
             status: 'accepted',
             version: 3,
             promisedAt: '2026-11-07T12:45:00.000Z',
@@ -1154,7 +1077,7 @@ void main() {
       Map<String, Object?>? doorPing,
       int version = 6,
       String? recipient,
-    }) => _order(
+    }) => orderJson(
       status: 'arrived',
       version: version,
       captain: {..._captain, 'canCall': true},
@@ -1199,7 +1122,7 @@ void main() {
     CustomerOrder order(String status, {String? answer}) => CoreApi()
         .serializers
         .deserializeWith(CustomerOrderDtoOutput.serializer, {
-          'order': _order(
+          'order': orderJson(
             status: status,
             doorPing: {
               'at': at.toIso8601String(),
@@ -1223,7 +1146,7 @@ void main() {
   testWidgets('the ring for someone else answers «سأتصل بالمستلم» and calls '
       'the captain (CU §11.7, Q5)', (tester) async {
     final pingAt = DateTime.now().toUtc().toIso8601String();
-    final ringing = _order(
+    final ringing = orderJson(
       status: 'arrived',
       version: 6,
       captain: {..._captain, 'canCall': true},
@@ -1255,7 +1178,7 @@ void main() {
     const route = '/v1/customer/orders/$_orderId/route';
     const callKey = Key('order-call-captain');
     Map<String, Object?> onTheWay({bool canCall = true, String? apology}) =>
-        _order(
+        orderJson(
           status: 'picked_up',
           version: 6,
           captain: {..._captain, 'canCall': canCall},
@@ -1323,7 +1246,7 @@ void main() {
         [
           FakeAnswer(200, {'order': onTheWay()}),
           FakeAnswer(200, {
-            'order': _order(
+            'order': orderJson(
               status: 'delivered',
               version: 9,
               captain: {..._captain, 'canCall': true},
@@ -1378,7 +1301,7 @@ void main() {
         [
           FakeAnswer(200, {'order': onTheWay(apology: soon.toIso8601String())}),
           FakeAnswer(200, {
-            'order': _order(
+            'order': orderJson(
               status: 'delivered',
               version: 9,
               lateApologyAt: soon.toIso8601String(),
@@ -1412,7 +1335,7 @@ void main() {
 
   // CU §12.3 (slice 2.28b): the detail of a past order and «اطلب مرة أخرى».
   group('the order detail (CU §12.3)', () {
-    final delivered = _order(
+    final delivered = orderJson(
       status: 'delivered',
       version: 9,
       orderAgain: true,
@@ -1561,7 +1484,7 @@ void main() {
     ) async {
       final app = await open(tester, [
         FakeAnswer(200, {
-          'order': _order(
+          'order': orderJson(
             status: 'delivered',
             version: 9,
             total: '0',

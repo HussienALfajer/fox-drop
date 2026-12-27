@@ -1,9 +1,11 @@
 import 'package:core_api/core_api.dart';
+import 'package:core_auth/core_auth.dart';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
 import '../browsing/browse_cache.dart';
+import 'order_live.dart';
 import 'order_screen.dart';
 
 typedef OrderSummary = CustomerOrderHistoryDtoOutputOrdersInner;
@@ -98,6 +100,51 @@ class MyOrders extends AsyncNotifier<MyOrdersView> {
       return false;
     }
   }
+}
+
+/// The past orders that can be ordered again, for the home (CU §12.3): of the
+/// first page of the history, which holds the last 20. Read again when a running
+/// order ends. The home shows nothing in their place while the read fails, so
+/// it is read again.
+final againOrdersProvider = FutureProvider.autoDispose<List<OrderSummary>>((
+  ref,
+) async {
+  if (browsingAccount(ref) == null) return const [];
+  ref.listen(runningOrdersProvider, (was, now) {
+    final running = {for (final order in now) order.id};
+    if (was?.any((order) => !running.contains(order.id)) ?? false) {
+      ref.invalidateSelf();
+    }
+  });
+  return ref.readAgainOnFailure(() async {
+    final page =
+        (await ref
+                .watch(coreApiProvider)
+                .getCustomerApi()
+                .customerOrdersHistory())
+            .data!;
+    return [
+      for (final order in page.orders)
+        if (!order.active && order.orderAgain) order,
+    ];
+  });
+});
+
+/// The most past orders the home shows.
+const _mostAgain = 10;
+
+/// Of [orders], the newest one of each restaurant that is among [restaurants].
+List<OrderSummary> againHere(
+  List<OrderSummary> orders,
+  Iterable<String> restaurants,
+) {
+  final here = restaurants.toSet();
+  final newest = [...orders]..sort((a, b) => b.placedAt.compareTo(a.placedAt));
+  return [
+    for (final order in newest)
+      // Each restaurant leaves the set with its first one.
+      if (here.remove(order.restaurant.id)) order,
+  ].take(_mostAgain).toList();
 }
 
 final myOrdersProvider =

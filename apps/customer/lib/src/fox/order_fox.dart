@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fox.dart';
 import 'fox_parts.dart';
+import 'in_sight.dart';
 import 'order_motion.dart';
 
 export 'order_motion.dart' show OrderStage;
@@ -36,48 +36,27 @@ class _OrderFoxState extends State<OrderFox>
   /// From one stage to the next: he leaves the way the order goes, and the next
   /// one comes after him.
   late final _change = AnimationController.unbounded(vsync: this, value: 1);
-  late final AppLifecycleListener _app;
 
   late _Doing _now = _Doing(widget.stage);
   final _leaving = <_Doing>[];
 
-  final _scrolls = <ScrollableState>[];
   bool _still = false;
-  bool _hidden = false;
-  bool _inSight = true;
-  bool _looking = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _app = AppLifecycleListener(
-      onHide: () => setState(() => _hidden = true),
-      onShow: () => setState(() => _hidden = false),
-    );
-  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _still = MediaQuery.disableAnimationsOf(context);
     if (_still) _settle();
-    _followScrolls();
-    _look();
   }
 
   @override
   void didUpdateWidget(OrderFox old) {
     super.didUpdateWidget(old);
     if (old.stage != widget.stage) _turnTo(widget.stage);
-    _look();
   }
 
   @override
   void dispose() {
-    for (final scroll in _scrolls) {
-      scroll.position.removeListener(_look);
-    }
-    _app.dispose();
     _change.dispose();
     super.dispose();
   }
@@ -115,73 +94,38 @@ class _OrderFoxState extends State<OrderFox>
     );
   }
 
-  /// He listens to every list he is in, one inside another.
-  void _followScrolls() {
-    for (final scroll in _scrolls) {
-      scroll.position.removeListener(_look);
-    }
-    _scrolls.clear();
-    for (
-      var scroll = Scrollable.maybeOf(context);
-      scroll != null;
-      scroll = Scrollable.maybeOf(scroll.context)
-    ) {
-      _scrolls.add(scroll);
-      scroll.position.addListener(_look);
-    }
-  }
-
-  /// Looks, once this frame has its layout, whether any of him is in sight.
-  void _look() {
-    if (_looking || _scrolls.isEmpty) return;
-    _looking = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _looking = false;
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is! RenderBox || !box.hasSize) return;
-      final inSight = _scrolls.every((scroll) {
-        final port = scroll.context.findRenderObject();
-        if (port is! RenderBox || !port.hasSize) return true;
-        return MatrixUtils.transformRect(
-          box.getTransformTo(port),
-          Offset.zero & box.size,
-        ).overlaps(Offset.zero & port.size);
-      });
-      if (inSight != _inSight) setState(() => _inSight = inSight);
-    });
-  }
-
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: FittedBox(
-      child: SizedBox.square(
-        dimension: OrderFox._size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          fit: StackFit.expand,
-          children: [
-            for (final one in [..._leaving, _now])
-              AnimatedBuilder(
-                key: ObjectKey(one),
-                animation: _change,
-                builder: (context, child) {
-                  final (:dx, :seen) = _place(one);
-                  return Opacity(
-                    opacity: seen,
-                    child: Transform.translate(
-                      offset: Offset(dx * OrderFox._size, 0),
-                      child: child,
-                    ),
-                  );
-                },
-                child: _Stage(
-                  one.stage,
-                  goes: !_still && !_hidden && _inSight,
-                  atRest: _still,
+  Widget build(BuildContext context) => InSight(
+    builder: (context, inSight) => ExcludeSemantics(
+      child: FittedBox(
+        child: SizedBox.square(
+          dimension: OrderFox._size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: [
+              for (final one in [..._leaving, _now])
+                AnimatedBuilder(
+                  key: ObjectKey(one),
+                  animation: _change,
+                  builder: (context, child) {
+                    final (:dx, :seen) = _place(one);
+                    return Opacity(
+                      opacity: seen,
+                      child: Transform.translate(
+                        offset: Offset(dx * OrderFox._size, 0),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: _Stage(
+                    one.stage,
+                    goes: !_still && inSight,
+                    atRest: _still,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

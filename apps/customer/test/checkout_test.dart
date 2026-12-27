@@ -287,15 +287,16 @@ void main() {
   ) async {
     final app = await _checkout(
       tester,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     await _fillAddress(tester);
     await _confirm(tester);
 
-    final request = app.server.to('/v1/customer/orders').single;
+    final request = app.server.to('POST /v1/customer/orders').single;
     expect(request.headers['Idempotency-Key'], isA<String>());
-    final body = app.bodyOf('/v1/customer/orders');
+    final body = app.bodyOf('POST /v1/customer/orders');
     expect(body['quoteVersion'], 'v1');
     expect(body['addressId'], isNull);
     expect(body['unsavedAddress'], {
@@ -321,15 +322,19 @@ void main() {
   ) async {
     final app = await _checkout(
       tester,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     await _fillAddress(tester);
     await tester.ensureVisible(find.text('اتصل بي عند الوصول'));
     await tester.tap(find.text('اتصل بي عند الوصول'));
     await tester.pump();
     await _confirm(tester);
-    expect(app.bodyOf('/v1/customer/orders')['note'], 'اتصل بي عند الوصول');
+    expect(
+      app.bodyOf('POST /v1/customer/orders')['note'],
+      'اتصل بي عند الوصول',
+    );
     await app.done(tester);
   });
 
@@ -361,7 +366,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     await app.done(tester);
   });
 
@@ -376,7 +381,7 @@ void main() {
       signedIn: false,
       before: (app) {
         app.signInAnswers();
-        app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]);
+        app.server.on('POST /v1/customer/orders', [FakeAnswer(201, _order())]);
       },
     );
     await _fillAddress(tester);
@@ -399,10 +404,10 @@ void main() {
       app.server.to('/v1/customer/quote').last.headers['Authorization'],
       'Bearer access-1',
     );
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
 
     await _confirm(tester);
-    final body = app.bodyOf('/v1/customer/orders');
+    final body = app.bodyOf('POST /v1/customer/orders');
     expect((body['unsavedAddress'] as Map)['landmark'], 'قرب جامع النور');
     expect((body['lines'] as List).single['quantity'], 2);
     await app.done(tester);
@@ -425,7 +430,7 @@ void main() {
     final at = app.container.read(routerProvider).state.uri;
     expect(at.path, '/complete-profile');
     expect(at.queryParameters['from'], '/checkout');
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     await app.done(tester);
   });
 
@@ -441,7 +446,7 @@ void main() {
     expect(find.byKey(const Key('confirm-order')), findsOneWidget);
     expect(find.text('قرب جامع النور'), findsOneWidget);
     expect(app.device.values['cart'], isNotNull);
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     await app.done(tester);
   });
 
@@ -549,7 +554,7 @@ void main() {
         FakeAnswer(200, _quote()),
         FakeAnswer(200, _quote(version: 'v2')),
       ],
-      before: (app) => app.server.on('/v1/customer/orders', [
+      before: (app) => app.server.on('POST /v1/customer/orders', [
         const FakeAnswer.none(),
         const FakeAnswer(409, {'error': 'quote_changed'}),
         FakeAnswer(201, _order()),
@@ -565,12 +570,15 @@ void main() {
     );
     await _confirm(tester);
 
-    final sends = app.server.to('/v1/customer/orders');
+    final sends = app.server.to('POST /v1/customer/orders');
     final keys = [for (final s in sends) s.headers['Idempotency-Key']];
     // A lost answer is retried with the same key; a refused command is not.
     expect(keys[0], keys[1]);
     expect(keys[2], isNot(keys[1]));
-    expect(app.bodyOf('/v1/customer/orders', index: 2)['quoteVersion'], 'v2');
+    expect(
+      app.bodyOf('POST /v1/customer/orders', index: 2)['quoteVersion'],
+      'v2',
+    );
     expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
     await app.done(tester);
   });
@@ -623,8 +631,9 @@ void main() {
     final app = await _checkout(
       tester,
       position: position,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     // The phone has moved 2 km north since the point was taken.
     position.result = (
@@ -638,12 +647,12 @@ void main() {
     expect(find.text('النقطة تبعد 2.0 كم عن موقعك الحالي.'), findsOneWidget);
     await tester.tap(find.text('تغيير العنوان'));
     await tester.pumpAndSettle();
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
 
     await _confirm(tester);
     await tester.tap(find.text('نعم، أرسل إلى هذا العنوان'));
     await tester.pumpAndSettle();
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     await app.done(tester);
   });
 
@@ -652,8 +661,9 @@ void main() {
     final app = await _checkout(
       tester,
       position: position,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     position.result = (
       fix: const PositionFix(GeoPoint(36.6042, 37.0463), 150),
@@ -663,7 +673,7 @@ void main() {
     await _confirm(tester);
 
     expect(find.text('هل أنت متأكد من العنوان؟'), findsNothing);
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     await app.done(tester);
   });
 
@@ -671,13 +681,14 @@ void main() {
     final app = await _checkout(
       tester,
       addresses: [_nearAddress],
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     expect(find.byKey(const Key('address-street')), findsNothing);
     await _confirm(tester);
 
-    final body = app.bodyOf('/v1/customer/orders');
+    final body = app.bodyOf('POST /v1/customer/orders');
     expect(body['addressId'], _addressId);
     expect(body['unsavedAddress'], isNull);
     final quote = app.bodyOf('/v1/customer/quote', index: 1);
@@ -813,7 +824,7 @@ void main() {
         app.server.on('/v1/customer/addresses', [
           const FakeAnswer(200, {'addresses': <Object>[]}),
         ]);
-        app.server.on('/v1/customer/orders', [
+        app.server.on('POST /v1/customer/orders', [
           const FakeAnswer.none(),
           FakeAnswer(201, _order()),
         ]);
@@ -855,10 +866,10 @@ void main() {
     final saved = saves.single.data as Map;
     expect(saved['label'], 'work');
     expect(saved['isDefault'], false);
-    final sends = app.server.to('/v1/customer/orders');
+    final sends = app.server.to('POST /v1/customer/orders');
     expect(sends, hasLength(2));
     for (var i = 0; i < 2; i++) {
-      final body = app.bodyOf('/v1/customer/orders', index: i);
+      final body = app.bodyOf('POST /v1/customer/orders', index: i);
       expect(body['addressId'], _addressId);
       expect(body['unsavedAddress'], isNull);
     }
@@ -874,7 +885,7 @@ void main() {
         app.server.on('/v1/customer/addresses', [
           const FakeAnswer(200, {'addresses': <Object>[]}),
         ]);
-        app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]);
+        app.server.on('POST /v1/customer/orders', [FakeAnswer(201, _order())]);
       },
     );
     app.server.on('/v1/customer/addresses', [
@@ -900,7 +911,7 @@ void main() {
     await tester.tap(find.byKey(const Key('address-save')));
     await tester.pumpAndSettle();
     await _confirm(tester);
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     await _confirm(tester);
 
     final saves = app.server
@@ -911,7 +922,7 @@ void main() {
     final key = saves[0].headers['Idempotency-Key'];
     expect(key, isA<String>());
     expect(saves[1].headers['Idempotency-Key'], key);
-    expect(app.bodyOf('/v1/customer/orders')['addressId'], _addressId);
+    expect(app.bodyOf('POST /v1/customer/orders')['addressId'], _addressId);
     expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
     await app.done(tester);
   });
@@ -1160,7 +1171,7 @@ void main() {
           ),
         ),
       ],
-      before: (app) => app.server.on('/v1/customer/orders', [
+      before: (app) => app.server.on('POST /v1/customer/orders', [
         const FakeAnswer(409, {'error': 'order_blocked'}),
       ]),
     );
@@ -1179,7 +1190,7 @@ void main() {
   ) async {
     await _checkout(
       tester,
-      before: (app) => app.server.on('/v1/customer/orders', [
+      before: (app) => app.server.on('POST /v1/customer/orders', [
         const FakeAnswer(409, {'error': 'outside_zones'}),
       ]),
     );
@@ -1192,8 +1203,9 @@ void main() {
   testWidgets('no order before the profile can be read', (tester) async {
     final app = await _checkout(
       tester,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     app.server.on('/v1/customer/profile', [
       const FakeAnswer(503, {'error': 'unavailable'}),
@@ -1202,7 +1214,7 @@ void main() {
     await _fillAddress(tester);
     await _confirm(tester);
 
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     expect(find.text('تعذّر الاتصال بالخادم'), findsOneWidget);
     await app.done(tester);
   });
@@ -1212,7 +1224,7 @@ void main() {
     tester,
     before: (app) {
       app.permission.allowed = false;
-      app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]);
+      app.server.on('POST /v1/customer/orders', [FakeAnswer(201, _order())]);
     },
   );
 
@@ -1224,12 +1236,12 @@ void main() {
     await _confirm(tester);
 
     expect(find.text('اسمح بالإشعارات لتعرف متى يصل طلبك'), findsOneWidget);
-    expect(app.server.to('/v1/customer/orders'), isEmpty);
+    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
     await tester.tap(find.text('سماح'));
     await tester.pumpAndSettle();
 
     expect(app.permission.requests, 1);
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     expect(find.text('#10423'), findsOneWidget);
     expect(find.byKey(const Key('notifications-off')), findsNothing);
     await app.done(tester);
@@ -1245,7 +1257,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(app.permission.requests, 0);
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     expect(find.byKey(const Key('notifications-off')), findsOneWidget);
     await tester.tap(find.text('الإعدادات'));
     expect(app.permission.settingsOpened, 1);
@@ -1267,21 +1279,22 @@ void main() {
 
     expect(find.text('اسمح بالإشعارات لتعرف متى يصل طلبك'), findsNothing);
     expect(app.permission.requests, 0);
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     await app.done(tester);
   });
 
   testWidgets('a phone that allows notifications is not asked', (tester) async {
     final app = await _checkout(
       tester,
-      before: (app) =>
-          app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+      before: (app) => app.server.on('POST /v1/customer/orders', [
+        FakeAnswer(201, _order()),
+      ]),
     );
     await _fillAddress(tester);
     await _confirm(tester);
 
     expect(find.text('اسمح بالإشعارات لتعرف متى يصل طلبك'), findsNothing);
-    expect(app.server.to('/v1/customer/orders'), hasLength(1));
+    expect(app.server.to('POST /v1/customer/orders'), hasLength(1));
     expect(app.device.values['notifications_asked'], '1');
     await app.done(tester);
   });
@@ -1427,8 +1440,9 @@ void main() {
             ),
           ),
         ],
-        before: (app) =>
-            app.server.on('/v1/customer/orders', [FakeAnswer(201, _order())]),
+        before: (app) => app.server.on('POST /v1/customer/orders', [
+          FakeAnswer(201, _order()),
+        ]),
       );
       expect(app.bodyOf('/v1/customer/quote')['code'], isNull);
       expect(find.text('أدخل الكود'), findsOneWidget);
@@ -1451,7 +1465,7 @@ void main() {
 
       await _fillAddress(tester);
       await _confirm(tester);
-      final body = app.bodyOf('/v1/customer/orders');
+      final body = app.bodyOf('POST /v1/customer/orders');
       expect(body['code'], 'fox10');
       expect(body['quoteVersion'], 'v2');
       await app.done(tester);
@@ -1688,7 +1702,7 @@ void main() {
             ),
           ),
         ],
-        before: (app) => app.server.on('/v1/customer/orders', [
+        before: (app) => app.server.on('POST /v1/customer/orders', [
           const FakeAnswer(409, {'error': 'order_blocked'}),
         ]),
       );

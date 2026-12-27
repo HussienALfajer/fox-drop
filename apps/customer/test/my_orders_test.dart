@@ -6,28 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fixtures.dart';
 import 'support.dart';
 
-String _id(int n) => '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
-
-Map<String, Object?> _summary(
-  int n, {
-  String status = 'delivered',
-  bool active = false,
-  bool redelivery = false,
-}) => {
-  'id': _id(n),
-  'number': '${10400 + n}',
-  'restaurant': {'id': shamId, 'nameAr': 'مطعم الشام', 'nameEn': null},
-  'placedAt': '2026-11-07T12:00:00.000Z',
-  'status': status,
-  'active': active,
-  'total': try_(14000),
-  'redelivery': redelivery,
-  'lines': [
-    {'name': 'شاورما', 'quantity': 2},
-  ],
-  'orderAgain': !active && !redelivery,
-};
-
 // CU §12.3 (slice 2.28b): «طلباتي», active first, then past, in pages.
 void main() {
   Future<TestApp> open(WidgetTester tester, List<FakeAnswer> pages) async {
@@ -49,17 +27,17 @@ void main() {
     final app = await open(tester, [
       FakeAnswer(200, {
         'orders': [
-          _summary(1, status: 'accepted', active: true),
-          _summary(2),
-          _summary(3, status: 'cancelled'),
+          pastOrder(1, status: 'accepted', active: true),
+          pastOrder(2),
+          pastOrder(3, status: 'cancelled'),
         ],
         'next': 'cursor-1',
       }),
       // The active order ended since the first page: it comes again.
       FakeAnswer(200, {
         'orders': [
-          _summary(1, status: 'delivered'),
-          _summary(4, status: 'rejected'),
+          pastOrder(1, status: 'delivered'),
+          pastOrder(4, status: 'rejected'),
         ],
         'next': null,
       }),
@@ -73,9 +51,9 @@ void main() {
         .map((key) => key.value)
         .toList();
     expect(tiles, [
-      'my-order-${_id(1)}',
-      'my-order-${_id(2)}',
-      'my-order-${_id(3)}',
+      'my-order-${orderId(1)}',
+      'my-order-${orderId(2)}',
+      'my-order-${orderId(3)}',
     ]);
     expect(
       find.textContaining('#10401 · 07/11/2026 · المطعم يحضّر طلبك'),
@@ -90,17 +68,17 @@ void main() {
       app.server.to('/v1/customer/orders').last.uri.queryParameters['cursor'],
       'cursor-1',
     );
-    expect(find.byKey(Key('my-order-${_id(4)}')), findsOneWidget);
-    expect(find.byKey(Key('my-order-${_id(1)}')), findsOneWidget);
+    expect(find.byKey(Key('my-order-${orderId(4)}')), findsOneWidget);
+    expect(find.byKey(Key('my-order-${orderId(1)}')), findsOneWidget);
     expect(find.textContaining('لم يقبل المطعم الطلب'), findsOneWidget);
     expect(find.byKey(const Key('orders-more')), findsNothing);
 
-    app.server.on('/v1/customer/orders/${_id(2)}', [const FakeAnswer(500)]);
-    await tester.tap(find.byKey(Key('my-order-${_id(2)}')));
+    app.server.on('/v1/customer/orders/${orderId(2)}', [const FakeAnswer(500)]);
+    await tester.tap(find.byKey(Key('my-order-${orderId(2)}')));
     await tester.pumpAndSettle();
     expect(
       app.container.read(routerProvider).state.uri.path,
-      '/orders/${_id(2)}',
+      '/orders/${orderId(2)}',
     );
     await app.done(tester);
   });

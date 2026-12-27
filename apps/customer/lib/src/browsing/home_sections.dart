@@ -8,14 +8,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fox/fox_scene.dart';
+import '../home/again_rail.dart';
+import '../home/dock.dart';
 import '../home/glide.dart';
 import '../home/header.dart';
+import '../home/order_card.dart';
 import '../home/parts.dart';
+import '../home/place.dart';
 import '../home/place_panel.dart';
 import '../home/pull.dart';
 import '../home/shell.dart';
 import '../home/stage.dart';
+import '../home/steady.dart';
 import '../location/delivery_point.dart';
+import '../orders/my_orders.dart';
+import '../orders/order_live.dart';
 import 'all_restaurants.dart';
 import 'banner_strip.dart';
 import 'browsing.dart';
@@ -26,7 +33,7 @@ import 'refresh.dart';
 import 'trade.dart';
 
 /// The home's page over its scenery (CU §8.1, AP §9.11.3): the search and the
-/// bell, the sections the panel shows, in its order, then every restaurant
+/// bell, the running orders, the sections the panel shows, in its order, then every restaurant
 /// that delivers to the place. A section's restaurants come open first and
 /// closed last (the server's order).
 ///
@@ -64,21 +71,33 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
   /// How much of the page is over the categories' row.
   double _rowAt = 0;
 
+  late final _seen = ref.read(orderCardsSeenProvider.notifier);
+
+  /// How far the page scrolls until the orders' cards are behind the search.
+  double _cardsGo = 0;
+
   @override
   void initState() {
     super.initState();
     _lifecycle;
     _glide;
+    _seen;
+    widget.stage.addListener(_look);
   }
 
   @override
   void dispose() {
     final pull = widget.stage.pull;
     WidgetsBinding.instance.addPostFrameCallback((_) => pull.drop());
+    widget.stage.removeListener(_look);
+    // Without the page there is no card: the thin bar takes over.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _seen.set(false));
     _lifecycle.dispose();
     _glide.dispose();
     super.dispose();
   }
+
+  void _look() => _seen.set(widget.stage.scrolled < _cardsGo);
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
 
@@ -148,6 +167,15 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     final stage = widget.stage;
     final top = MediaQuery.paddingOf(context).top;
     final home = ref.watch(homeHereProvider);
+    final orders = ref.watch(runningOrdersProvider);
+    _cardsGo =
+        widget.sky +
+        OrderCards.heightOf(context, orders.length) -
+        top -
+        FoxSpace.md;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _look();
+    });
     ref.listen(homeTopProvider, (_, _) => _toTop());
     ref.listen<String?>(chosenCategoryProvider, _chosen);
     ref.listen(homeRefreshProvider, (was, reads) {
@@ -191,10 +219,14 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
                 : const HomeHeader(held: false),
           ),
         ),
+        SteadySliver(
+          key: const ValueKey('orders'),
+          child: orders.isEmpty ? null : OrderCards(orders: orders),
+        ),
         ...switch (home.value) {
           null => const [HomeSkeleton()],
           final value when value.restaurants.isEmpty => _none(l10n, value),
-          final value => _some(l10n, value),
+          final value => _some(l10n, value, orders: orders.isNotEmpty),
         },
       ],
     );
@@ -257,7 +289,27 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     ),
   );
 
-  List<Widget> _some(AppLocalizations l10n, HomeView home) {
+  /// Where the banners stand: in the panel's place, and under the first section
+  /// while an order runs (owner, 2026-12-27). Both places are always there, so
+  /// neither jumps when an order comes or ends.
+  Widget _bannersAt(HomeView home, {required bool here, bool under = false}) =>
+      SteadySliver(
+        key: ValueKey(('banners', under)),
+        child: here
+            ? Padding(
+                padding: EdgeInsets.only(
+                  top: under ? FoxSpace.xl : FoxSpace.xs,
+                ),
+                child: BannerStrip(banners: home.banners),
+              )
+            : null,
+      );
+
+  List<Widget> _some(
+    AppLocalizations l10n,
+    HomeView home, {
+    required bool orders,
+  }) {
     final chosen = ref.watch(chosenCategoryProvider);
     final categories = ref.watch(categoriesProvider);
     final row = switch (categories.value) {
@@ -274,9 +326,47 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     // the restaurants.
     final split = at < 0 ? home.sections.length : at;
     final waits = at >= 0 && !categories.hasValue && !categories.hasError;
+    final banners = home.banners.isEmpty
+        ? -1
+        : home.sections.indexWhere(
+            (each) => each.kind == HomeSectionKind.banners,
+          );
+    final first = home.sections.indexWhere(
+      (each) => _isShown(l10n, home, each),
+    );
+    // Banners that are under a section already stay in their place.
+    final move = banners >= 0 && first > banners;
+    Iterable<Widget> section(int i) sync* {
+      final each = home.sections[i];
+      if (i == banners) {
+        yield _bannersAt(home, here: !(move && orders));
+      } else if (_isShown(l10n, home, each)) {
+        yield _section(l10n, home, each);
+      }
+      if (move && i == first) {
+        yield _bannersAt(home, here: orders, under: true);
+      }
+    }
+
+    final again = againHere(
+      ref.watch(signedInProvider)
+          ? ref.watch(againOrdersProvider).value ?? const []
+          : const [],
+      home.restaurants.map((card) => card.id),
+    );
+    // Under the banners that open the page, or first; always over the
+    // categories.
+    final againAt = banners == 0 && split > 0 ? 1 : 0;
+    final rail = SteadySliver(
+      key: const ValueKey('again'),
+      child: again.isEmpty ? null : AgainRail(home: home, orders: again),
+    );
     return [
-      for (final section in home.sections.take(split))
-        ?_section(l10n, home, section),
+      for (var i = 0; i < split; i++) ...[
+        if (i == againAt) rail,
+        ...section(i),
+      ],
+      if (againAt >= split) rail,
       if (at >= 0 && row == null && categories.hasError)
         SliverToBoxAdapter(
           child: Center(
@@ -309,8 +399,7 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
         builder: (context, category) => SliverMainAxisGroup(
           slivers: [
             if (category == null)
-              for (final section in home.sections.skip(split))
-                ?_section(l10n, home, section),
+              for (var i = split; i < home.sections.length; i++) ...section(i),
             AllRestaurants(
               // Another category is another list: only one of them fades.
               key: ValueKey(('home-all', category)),
@@ -341,22 +430,25 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
 
   double get _bottom => MediaQuery.paddingOf(context).bottom + FoxSpace.xl;
 
-  Widget? _section(AppLocalizations l10n, HomeView home, HomeSection section) {
-    if (section.kind == HomeSectionKind.banners) {
-      return home.banners.isEmpty ? null : _banners(home);
-    }
-    if (section.kind == HomeSectionKind.categories) return null;
-    final words = sectionWords(l10n, section);
-    final cards = home.cardsOf(section);
-    // CU §19 item 7: a section without a restaurant is not there.
-    if (words == null || cards.isEmpty) return null;
+  /// CU §19 item 7: a section without a restaurant is not there.
+  bool _isShown(AppLocalizations l10n, HomeView home, HomeSection section) =>
+      !const {
+        HomeSectionKind.banners,
+        HomeSectionKind.categories,
+      }.contains(section.kind) &&
+      sectionWords(l10n, section) != null &&
+      home.cardsOf(section).isNotEmpty;
+
+  /// One that [_isShown].
+  Widget _section(AppLocalizations l10n, HomeView home, HomeSection section) {
+    final words = sectionWords(l10n, section)!;
     return SliverToBoxAdapter(
       child: HomeSectionView(
         key: Key('home-section-${home.sections.indexOf(section)}'),
         section: section,
         title: words.$1,
         line: words.$2,
-        cards: cards,
+        cards: home.cardsOf(section),
       ),
     );
   }
