@@ -223,6 +223,11 @@ class AgainSkipped extends AgainNote {
   final List<String> items;
 }
 
+/// Nothing of the order can be added now, and the cart is as it was.
+class AgainNothing extends AgainNote {
+  const AgainNothing();
+}
+
 /// Customers no longer see the restaurant.
 class AgainGone extends AgainNote {
   const AgainGone();
@@ -248,18 +253,31 @@ class HomeAgainState {
 class HomeAgain extends Notifier<HomeAgainState> {
   bool _runs = false;
 
-  /// The restaurant of the order in the cart.
+  /// The restaurant of the order in the cart, and its lines as it was put there.
   String? _restaurant;
+  Set<String> _lines = const {};
+
+  /// The order that is in the cart, for as long as all of it is there.
+  String? _held(Cart? cart) =>
+      cart != null &&
+          cart.restaurantId == _restaurant &&
+          {for (final line in cart.lines) line.key}.containsAll(_lines)
+      ? state.inCart
+      : null;
 
   @override
   HomeAgainState build() {
     browsingAccount(ref);
-    // «في السلة» holds for as long as it is true.
-    ref.listen(cartProvider, (_, now) {
-      if (state.inCart == null) return;
-      if (now.value?.cart?.restaurantId != _restaurant) {
-        state = HomeAgainState(busy: state.busy, note: state.note);
-      }
+    // «في السلة» holds for as long as it is true, and what was said of the last
+    // press until the cart is another one.
+    ref.listen(cartProvider, (was, now) {
+      final cart = now.value?.cart;
+      if (was?.value?.cart == cart) return;
+      state = HomeAgainState(
+        busy: state.busy,
+        inCart: _held(cart),
+        note: _runs ? state.note : null,
+      );
     });
     return const HomeAgainState();
   }
@@ -289,12 +307,17 @@ class HomeAgain extends Notifier<HomeAgainState> {
           .read(orderAgainProvider)
           .run(order, const {}, agreed: (cart: cart));
       if (!ref.mounted) return;
-      if (result is CartRebuilt) _restaurant = order.restaurant.id;
+      if (result is CartRebuilt) {
+        final cart = ref.read(cartProvider).value?.cart;
+        _restaurant = cart?.restaurantId;
+        _lines = {...?cart?.lines.map((line) => line.key)};
+      }
       state = HomeAgainState(
         inCart: result is CartRebuilt ? id : state.inCart,
         note: switch (result) {
           RestaurantGone() => const AgainGone(),
           CartTouched() => const AgainFailed(),
+          NothingToAdd() => const AgainNothing(),
           _ when result.skipped.isNotEmpty => AgainSkipped(result.skipped),
           _ => null,
         },

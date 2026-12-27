@@ -220,15 +220,18 @@ class RunningOrders extends Notifier<List<CustomerOrder>> {
   /// changed while it was away is read again; else it holds no channel and asks
   /// for nothing.
   void follow(bool on) {
-    if (on == _followed) return;
     if (!on) return letGo();
+    if (_followed) return;
     _followed = true;
+    // Also when the app began under another screen, as a notification opens it.
     if (_left) ref.invalidate(activeOrdersProvider);
+    _left = false;
     _listen();
+    state = _shown();
   }
 
   void letGo() {
-    _left = _left || _followed;
+    _left = true;
     _followed = false;
     _close();
   }
@@ -260,7 +263,8 @@ class RunningOrders extends Notifier<List<CustomerOrder>> {
     }
   }
 
-  /// A feed for each order that runs, and for no other.
+  /// A feed for each order that runs, and for no other. Whoever calls it shows
+  /// what the feeds gave.
   void _listen() {
     final runs = _followed
         ? {for (final order in _shown()) order.id}
@@ -278,6 +282,8 @@ class RunningOrders extends Notifier<List<CustomerOrder>> {
         if (endedStatuses.contains(order.status.name)) _listen();
         state = _shown();
       });
+      // The order's own screen may know more than the list by now.
+      if (_feeds[id]!.read().value?.value case final order?) _keep(order);
     }
   }
 

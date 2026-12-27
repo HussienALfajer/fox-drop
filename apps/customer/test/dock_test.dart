@@ -154,6 +154,25 @@ void main() {
     });
   });
 
+  testWidgets('one that ends as its list closes leaves the home there', (
+    tester,
+  ) async {
+    final app = await homeApp(tester, orders: [orderJson(), _second]);
+    await scrollHome(tester, 600);
+    await tester.tap(find.byKey(_bars));
+    await settle(tester);
+    runs(app, []);
+    await tester.tap(find.byKey(const Key('active-order-$runningId')));
+    await tester.pump(const Duration(milliseconds: 40));
+    app.container.invalidate(activeOrdersProvider);
+    await settle(tester);
+    expect(
+      app.container.read(routerProvider).state.uri.path,
+      '/orders/$runningId',
+    );
+    await app.done(tester);
+  });
+
   group('the cart', () {
     testWidgets('is not there while it is empty', (tester) async {
       final app = await homeApp(tester);
