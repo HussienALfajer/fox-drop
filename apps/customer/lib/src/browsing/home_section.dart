@@ -60,6 +60,7 @@ class HomeSectionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
+    final height = RestaurantCardView.heightOf(context, cards);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -96,7 +97,7 @@ class HomeSectionView extends StatelessWidget {
                 ),
         ),
         SizedBox(
-          height: RestaurantCardView.heightOf(context),
+          height: height,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const RailPhysics(
@@ -105,8 +106,11 @@ class HomeSectionView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: FoxSpace.lg),
             itemCount: cards.length,
             separatorBuilder: (_, _) => const SizedBox(width: FoxSpace.md),
-            itemBuilder: (context, i) =>
-                RestaurantCardView(key: ValueKey(cards[i].id), card: cards[i]),
+            itemBuilder: (context, i) => RestaurantCardView(
+              key: ValueKey(cards[i].id),
+              card: cards[i],
+              height: height,
+            ),
           ),
         ),
       ],

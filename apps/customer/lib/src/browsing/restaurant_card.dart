@@ -138,6 +138,7 @@ class _Logo extends ConsumerWidget {
     required this.radius,
     required this.art,
     required this.closed,
+    this.groundStays = false,
   });
 
   final RestaurantCard card;
@@ -146,13 +147,26 @@ class _Logo extends ConsumerWidget {
   final double art;
   final bool closed;
 
+  /// On a card the ground keeps its colour when the picture has none.
+  final bool groundStays;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<FoxColors>()!;
     final stand = _Stand(ref, colors, card);
     final other = stand.picture(art, FoxSize.icon);
+    final picture = switch (card.logoKey) {
+      final logo? => MediaImage(
+        imageKey: logo,
+        width: side,
+        height: side,
+        label: card.nameAr,
+        missing: other,
+      ),
+      null => other,
+    };
     return _Faded(
-      closed: closed,
+      closed: closed && !groundStays,
       child: Container(
         width: side,
         height: side,
@@ -161,16 +175,7 @@ class _Logo extends ConsumerWidget {
           color: stand.tint,
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: switch (card.logoKey) {
-          final logo? => MediaImage(
-            imageKey: logo,
-            width: side,
-            height: side,
-            label: card.nameAr,
-            missing: other,
-          ),
-          null => other,
-        },
+        child: _Faded(closed: closed && groundStays, child: picture),
       ),
     );
   }
@@ -232,9 +237,16 @@ class _Who extends StatelessWidget {
 /// photo and its facts in one piece. The page of the restaurant grows out of
 /// it.
 class RestaurantCardView extends ConsumerWidget {
-  const RestaurantCardView({super.key, required this.card});
+  const RestaurantCardView({
+    super.key,
+    required this.card,
+    required this.height,
+  });
 
   final RestaurantCard card;
+
+  /// Its row's, from [heightOf].
+  final double height;
 
   static const width = 268.0;
   static const _radius = 28.0;
@@ -258,21 +270,22 @@ class RestaurantCardView extends ConsumerWidget {
   static double _pillHeight(BuildContext context) =>
       math.max(_pill, _line(context, FoxType.label) + FoxSpace.xs);
 
-  static double _lastLine(BuildContext context) => math.max(
-    FoxSpace.xs + math.max(FoxSize.iconSm, _line(context, FoxType.label)),
-    _edge + _pillHeight(context),
-  );
-
-  /// How high it is with the phone's text: every card of a row is the same.
-  static double heightOf(BuildContext context) =>
-      _edge +
-      _cover(context) +
-      (_logo - _over) +
-      _edge +
-      _line(context, FoxType.strong) +
-      _line(context, FoxType.caption) +
-      _lastLine(context) +
-      FoxSpace.md;
+  /// How high a row of [cards] is with the phone's text: every card of it is
+  /// the same, and only a state's badge makes the last line higher.
+  static double heightOf(BuildContext context, List<RestaurantCard> cards) {
+    final fee =
+        FoxSpace.xs + math.max(FoxSize.iconSm, _line(context, FoxType.label));
+    final badged = cards.any((card) => card.state.state.name != 'open');
+    final last = badged ? math.max(fee, _edge + _pillHeight(context)) : fee;
+    return _edge +
+        _cover(context) +
+        (_logo - _over) +
+        _edge +
+        _line(context, FoxType.strong) +
+        _line(context, FoxType.caption) +
+        last +
+        FoxSpace.md;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -280,9 +293,10 @@ class RestaurantCardView extends ConsumerWidget {
     final facts = _factsOf(context, ref, card);
     return SizedBox(
       width: width,
-      height: heightOf(context),
+      height: height,
       child: OpenFrom(
         radius: _radius,
+        ground: colors.surface,
         builder: (context, open) => Stack(
           children: [
             FoxPress(
@@ -292,7 +306,7 @@ class RestaurantCardView extends ConsumerWidget {
               onPressed: () => unawaited(open('/restaurants/${card.id}')),
               child: Container(
                 width: width,
-                height: heightOf(context),
+                height: height,
                 padding: const EdgeInsets.all(_edge - FoxStroke.thin),
                 decoration: BoxDecoration(
                   color: colors.surface,
@@ -337,6 +351,7 @@ class RestaurantCardView extends ConsumerWidget {
                           radius: FoxRadius.full,
                           art: 38,
                           closed: facts.closed,
+                          groundStays: true,
                         ),
                       ),
                     ),
@@ -457,11 +472,16 @@ class _Pill extends StatelessWidget {
       children: [
         FoxIcon(FoxGlyph.clock, size: FoxSize.iconSm, color: ink),
         Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: FoxType.label.copyWith(color: ink, fontWeight: FoxType.bold),
+          // With large text the opening time is smaller, never cut.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              style: FoxType.label.copyWith(
+                color: ink,
+                fontWeight: FoxType.bold,
+              ),
+            ),
           ),
         ),
       ],

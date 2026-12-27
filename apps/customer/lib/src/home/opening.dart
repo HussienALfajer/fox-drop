@@ -15,10 +15,18 @@ import 'spring.dart';
 /// [builder] gets what opens a path of the router; its page is built by
 /// [openedPage].
 class OpenFrom extends StatefulWidget {
-  const OpenFrom({super.key, required this.radius, required this.builder});
+  const OpenFrom({
+    super.key,
+    required this.radius,
+    this.ground,
+    required this.builder,
+  });
 
   /// The corners of what is pressed.
   final double radius;
+
+  /// Its ground, which becomes the page's; the page's own when null.
+  final Color? ground;
   final Widget Function(
     BuildContext context,
     Future<void> Function(String path) open,
@@ -216,6 +224,7 @@ class _OpenedRoute extends PageRoute<void> {
       animation: animation,
       from: from,
       radius: origin.mounted ? origin.widget.radius : 0,
+      ground: origin.mounted ? origin.widget.ground : null,
       pressed: _pressed,
       child: child,
     );
@@ -229,6 +238,7 @@ class _Growing extends StatelessWidget {
     required this.animation,
     required this.from,
     required this.radius,
+    required this.ground,
     required this.pressed,
     required this.child,
   });
@@ -236,6 +246,7 @@ class _Growing extends StatelessWidget {
   final Animation<double> animation;
   final Rect from;
   final double radius;
+  final Color? ground;
   final Widget? pressed;
   final Widget child;
 
@@ -270,7 +281,12 @@ class _Growing extends StatelessWidget {
                       ),
                       clipBehavior: p == 1 ? Clip.none : Clip.antiAlias,
                       child: ColoredBox(
-                        color: canvas.withValues(alpha: share(p, 0, 0.4)),
+                        // Never seen through: only what is in it fades.
+                        color: Color.lerp(
+                          ground ?? canvas,
+                          canvas,
+                          share(p, 0, 0.4),
+                        )!,
                         child: Transform(
                           transform: Matrix4.translationValues(
                             left,

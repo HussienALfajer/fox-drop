@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
+import 'support.dart';
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -377,5 +378,32 @@ void main() {
     await openSham(tester);
     expect(find.text('نتوقف قليلاً ونعود'), findsOneWidget);
     await app.done(tester);
+  });
+
+  testWidgets('a row of cards is higher only for a state\'s badge', (
+    tester,
+  ) async {
+    Future<double> height(String state) async {
+      final app = TestApp()..keepPlace();
+      app.server.on('/v1/customer/restaurants', [
+        homeAnswer(
+          [
+            card(shamId, 'مطعم الشام'),
+            card(nourId, 'مطعم النور', state: state),
+          ],
+          sections: [
+            section('nearest', ids: [shamId, nourId]),
+          ],
+        ),
+      ]);
+      await app.pump(tester, size: const Size(390, 844));
+      final sham = tester.getSize(find.byKey(const Key('card-$shamId')));
+      expect(tester.getSize(find.byKey(const Key('card-$nourId'))), sham);
+      await app.done(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      return sham.height;
+    }
+
+    expect(await height('busy'), greaterThan(await height('open') + 5));
   });
 }

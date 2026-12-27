@@ -130,6 +130,7 @@ class _Bell extends StatelessWidget {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return OpenFrom(
       radius: FoxRadius.full,
+      ground: colors.surface,
       builder: (context, open) => FoxPress(
         key: const Key('home-bell'),
         label: count == 0

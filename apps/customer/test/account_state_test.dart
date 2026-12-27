@@ -78,12 +78,15 @@ void main() {
         },
       ),
     );
-    expect(find.text('حسابك محظور لأن عليك 250 ₺ لـ FOX DROP'), findsOneWidget);
+    expect(
+      find.text('حسابك محظور لأن عليك \u2066250 ₺\u2069 لـ FOX DROP'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('account-office')));
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'عليك 250 ₺ لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.',
+        'عليك \u2066250 ₺\u2069 لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.',
       ),
       findsOneWidget,
     );

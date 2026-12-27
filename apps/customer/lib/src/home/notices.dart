@@ -15,6 +15,7 @@ import '../browsing/refresh.dart';
 import '../emergency_stop.dart';
 import '../fox/fox_scene.dart';
 import '../platform.dart';
+import 'parts.dart';
 import '../terms.dart';
 
 /// What the home has to say (CU §6.2), the strongest first.
@@ -198,7 +199,7 @@ class HomeNoticeStrip extends ConsumerWidget {
   }
 
   static String _owed(AppLocalizations l10n, DuesNotice dues) =>
-      l10n.formatMoney(dues.amount, dues.currency);
+      fromLeft(l10n.formatMoney(dues.amount, dues.currency));
 
   /// The call and the WhatsApp of the support, those that are set (CU §5.5).
   List<FoxStripAction> _support(AppLocalizations l10n, WidgetRef ref) {

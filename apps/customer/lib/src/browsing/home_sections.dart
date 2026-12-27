@@ -374,28 +374,29 @@ class HomeSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = shortPhone(context) ? _shortBanner : _banner;
-    Widget rail(List<Widget> parts) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(),
-      child: Row(spacing: FoxSpace.md, children: parts),
-    );
+    const sides = EdgeInsets.symmetric(horizontal: FoxSpace.lg);
+    Widget rail(List<Widget> parts, {EdgeInsets? padding}) =>
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          physics: const NeverScrollableScrollPhysics(),
+          child: Row(spacing: FoxSpace.md, children: parts),
+        );
     return SliverToBoxAdapter(
       key: const Key('home-loading'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          FoxSpace.lg,
-          FoxSpace.sm,
-          FoxSpace.lg,
-          0,
-        ),
+        padding: const EdgeInsets.only(top: FoxSpace.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               alignment: Alignment.center,
               children: [
-                FoxSkeleton(
-                  child: FoxBone(height: height, radius: FoxRadius.lg),
+                Padding(
+                  padding: sides,
+                  child: FoxSkeleton(
+                    child: FoxBone(height: height, radius: FoxRadius.lg),
+                  ),
                 ),
                 FoxLoader(
                   label: AppLocalizations.of(
@@ -417,26 +418,33 @@ class HomeSkeleton extends StatelessWidget {
                         height: FoxSize.tileLg,
                         radius: FoxRadius.lg,
                       ),
-                  ]),
+                    // Off the edge, as the row that takes its place.
+                  ], padding: sides),
                   SizedBox(height: SectionHead.over(context) + FoxSpace.xl),
-                  FoxBone(width: _titleWidth, height: _titleHeight),
+                  Padding(
+                    padding: sides,
+                    child: FoxBone(width: _titleWidth, height: _titleHeight),
+                  ),
                   const SizedBox(height: FoxSpace.lg),
-                  rail([
-                    for (var i = 0; i < 2; i++)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: FoxSpace.sm,
-                        children: [
-                          FoxBone(
-                            width: _cardWidth,
-                            height: _cardHeight,
-                            radius: FoxRadius.lg,
-                          ),
-                          FoxBone(width: _nameWidth, height: _nameHeight),
-                          FoxBone(width: _lineWidth, height: _lineHeight),
-                        ],
-                      ),
-                  ]),
+                  Padding(
+                    padding: sides,
+                    child: rail([
+                      for (var i = 0; i < 2; i++)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: FoxSpace.sm,
+                          children: [
+                            FoxBone(
+                              width: _cardWidth,
+                              height: _cardHeight,
+                              radius: FoxRadius.lg,
+                            ),
+                            FoxBone(width: _nameWidth, height: _nameHeight),
+                            FoxBone(width: _lineWidth, height: _lineHeight),
+                          ],
+                        ),
+                    ]),
+                  ),
                 ],
               ),
             ),

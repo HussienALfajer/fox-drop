@@ -189,8 +189,14 @@ class _Banner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<FoxColors>()!;
     final path = bannerPath(banner);
+    final ground = [
+      colors.tintPeach,
+      colors.tintSky,
+      colors.tintButter,
+    ][tint % 3];
     return OpenFrom(
       radius: FoxRadius.lg,
+      ground: ground,
       builder: (context, open) => FoxPress(
         label: banner.title,
         radius: FoxRadius.lg,
@@ -201,11 +207,7 @@ class _Banner extends ConsumerWidget {
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: [
-              colors.tintPeach,
-              colors.tintSky,
-              colors.tintButter,
-            ][tint % 3],
+            color: ground,
             borderRadius: BorderRadius.circular(FoxRadius.lg),
           ),
           child: MediaImage(

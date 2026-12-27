@@ -78,6 +78,16 @@ void main() {
 
     var before = first;
     for (var i = 0; i < 4; i++) {
+      // What is under it never shows through.
+      final ground = tester.widget<ColoredBox>(
+        find
+            .descendant(
+              of: find.ancestor(of: _screen, matching: find.byType(ClipRRect)),
+              matching: find.byType(ColoredBox),
+            )
+            .first,
+      );
+      expect(ground.color.a, 1);
       await tester.pump(const Duration(milliseconds: 80));
       final now = _frame(tester);
       expect(now.height, greaterThan(before.height));

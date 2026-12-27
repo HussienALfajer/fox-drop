@@ -140,16 +140,21 @@ class _StageSkyState extends ConsumerState<StageSky> {
         maxHeight: double.infinity,
         // A fox who leaves goes under it, not on over the page's ground.
         child: ClipRect(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Ground(height: widget.height * 2, color: colors.tintSky),
-              SizedBox(
-                height: widget.height,
-                child: HomeSky(scene: scene, small: shortPhone(context)),
-              ),
-              _Ground(height: FoxRadius.xl, color: colors.tintSky),
-            ],
+          // One ground behind all of it: two that meet show a line between
+          // them while they move.
+          child: ColoredBox(
+            color: colors.tintSky,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: widget.height * 2),
+                SizedBox(
+                  height: widget.height,
+                  child: HomeSky(scene: scene, small: shortPhone(context)),
+                ),
+                _Ground(height: FoxRadius.xl, color: colors.tintSky),
+              ],
+            ),
           ),
         ),
       ),
