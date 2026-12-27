@@ -1,6 +1,6 @@
 # D.18c The four tabs and the delivery place
 
-Status: In progress · Tier: T1 · Branch: `feat/home-tabs-and-place`
+Status: Done · Tier: T1 · Branch: `feat/home-tabs-and-place`
 Spec: CU §6.1, §7.1, §7.2, §5.1, Appendix B; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 1 (choosing a location) and 4
 
 ## Goal
@@ -57,7 +57,7 @@ Checkpoints: the bar; the tabs; the guest's tabs; the asking views; the panel; t
 
 ## Stopped at
 
-Built, reviewed and seen on the emulator (2026-12-28), on `main` with D.18b in it. Left: the owner on their phone and their word on what was not drawn (below). The pull request stays a draft until then.
+Done (2026-12-28): the owner approved the screens from the emulator's pictures, with what was not drawn. Not tried on a phone yet: «To check on staging» says what to try there.
 
 ## Evidence
 
@@ -77,15 +77,11 @@ The server of D.18a first (migration `0153`), as before any customer app built a
 
 On a phone: the first opening with the permission given, refused, and with the location service off; a place outside the zones, the vote, then the vote in airplane mode; the four tabs as a guest; change the place from the panel; close the app and open it.
 
-## Left for the owner
-
-Their phone, and their word on what was not drawn (below). Then the roadmap, `gh pr ready` and auto-merge.
-
 ## Notes for the next session
 
 - Outside Azaz, a phone trial needs an entry file that is not committed and overrides `positionSourceProvider` with a point in Azaz (36.59, 37.046).
 - The restaurants below the pill keep today's undesigned look until D.18d, and the order's and the cart's bars until D.18e. The home shows them over the tabs' bar.
-- **Not drawn, decided here; show them to the owner:**
+- **Not drawn, decided here; approved by the owner on 2026-12-28:**
   - a point chosen on the map outside every zone is «النقطة المختارة», since «موقعك الحالي» is true of the phone's position only
   - when the phone no longer asks for the permission, the second button is «فتح إعدادات التطبيق», without an icon
   - a customer with saved addresses and no permission has a third button, «اختر من عناوينك»
