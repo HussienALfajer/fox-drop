@@ -34,7 +34,7 @@ void main() {
     tester,
   ) async {
     final colors = FoxColors.day;
-    for (final glyph in FoxGlyph.values) {
+    for (final glyph in FoxGlyph.values.where((glyph) => !glyph.solid)) {
       await tester.pumpWidget(stage(FoxIcon(glyph, color: colors.text)));
       final drawn = paints..path(color: colors.text);
       if (_things.contains(glyph)) drawn.path(color: colors.action);
@@ -46,6 +46,28 @@ void main() {
       );
     }
   });
+
+  testWidgets(
+    'the star is filled with the ember at every size, or with the one '
+    'colour where the ember is refused',
+    (tester) async {
+      final colors = FoxColors.day;
+      for (final (icon, color) in [
+        (const FoxIcon(FoxGlyph.star), colors.action),
+        (const FoxIcon(FoxGlyph.star, size: FoxSize.iconSm), colors.action),
+        (
+          FoxIcon(FoxGlyph.star, color: colors.text2, ember: false),
+          colors.text2,
+        ),
+      ]) {
+        await tester.pumpWidget(stage(icon));
+        expect(
+          find.byType(FoxIcon),
+          paints..path(color: color, style: PaintingStyle.fill),
+        );
+      }
+    },
+  );
 
   testWidgets('beside a text, and where the ember is refused, it is one whole '
       'line in one colour', (tester) async {

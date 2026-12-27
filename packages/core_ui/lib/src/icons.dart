@@ -62,6 +62,36 @@ enum FoxGlyph {
     gap: 'M 14.4 3.75 L 11.3 3.75 M 21.98 9.6 L 21.96 8.75 L 18.5 8.75 L 21.96 8.75 L 21.98 9.6 C 22 10.6 22 11.8 22 13',
   ),
 
+  home(
+    'M 22 14.4 C 22 17.85 21.93 19.65 20.83 20.79 C 19.66 22 17.77 22 14 22 L 10 22 C 6.23 22 4.34 22 3.17 20.79 C 2 19.58 2 17.63 2 13.72 L 2 12.2 C 2 9.92 2 8.77 2.52 7.82 C 3.04 6.87 3.99 6.29 5.88 5.11 L 7.88 3.87 C 9.89 2.62 10.89 2 12 2 C 12.55 2 13.07 2.15 13.7 2.45 M 12 15 L 12 18',
+    ember: 'M 16.02 3.81 C 16.05 3.83 16.09 3.85 16.12 3.87 L 18.12 5.11 C 20.01 6.29 20.96 6.87 21.48 7.82 C 21.96 8.7 22 9.74 22 11.7',
+    gap: 'M 16.02 3.81 C 15.05 3.21 14.32 2.76 13.7 2.45 M 22 11.7 C 22 11.86 22 12.03 22 12.2 L 22 13.72 C 22 13.96 22 14.18 22 14.4',
+  ),
+  orders(
+    'M 21 10.03 L 21 20.37 C 21 21.23 20.02 21.69 19.39 21.12 C 19.03 20.78 18.47 20.78 18.11 21.12 L 17.62 21.56 C 16.99 22.15 16.01 22.15 15.38 21.56 C 14.74 20.97 13.76 20.97 13.12 21.56 C 12.49 22.15 11.51 22.15 10.88 21.56 C 10.24 20.97 9.26 20.97 8.62 21.56 C 7.99 22.15 7.01 22.15 6.38 21.56 L 5.89 21.12 C 5.53 20.78 4.97 20.78 4.61 21.12 C 3.99 21.69 3 21.23 3 20.37 L 3 6.37 C 3 5.18 3 4.58 3.16 4.1 C 3.46 3.19 4.15 2.47 5.04 2.16 C 5.51 2 6.09 2 7.25 2 L 10.9 2 M 10.5 11 L 17 11 M 7 11 L 7.5 11 M 7 7.5 L 7.5 7.5 M 7 14.5 L 7.5 14.5 M 10.5 7.5 L 17 7.5 M 10.5 14.5 L 17 14.5',
+    ember: 'M 13.83 2 L 16.75 2 C 17.91 2 18.49 2 18.96 2.16 C 19.85 2.48 20.55 3.2 20.84 4.1 C 21 4.58 21 5.18 21 6.37 L 21 7.11',
+    gap: 'M 13.83 2 L 10.9 2 M 21 7.11 L 21 10.03',
+  ),
+  user(
+    'M 20 17.5 C 20 19.98 20 22 12 22 C 4 22 4 19.98 4 17.5 C 4 15.02 7.58 13 12 13 C 16.42 13 20 15.02 20 17.5 Z',
+    ember: 'M 12 2 C 14.21 2 16 3.79 16 6 C 16 8.21 14.21 10 12 10 C 9.79 10 8 8.21 8 6 C 8 3.79 9.79 2 12 2 Z',
+  ),
+  bell(
+    'M 18.75 9.71 L 18.75 9.01 C 18.75 5.14 15.73 2 12 2 C 8.27 2 5.25 5.14 5.25 9.01 L 5.25 9.71 C 5.25 10.55 5.01 11.38 4.56 12.09 L 3.45 13.81 C 2.44 15.38 3.21 17.53 4.97 18.02 C 9.57 19.33 14.43 19.33 19.03 18.02 C 20.79 17.53 21.56 15.39 20.55 13.81 L 19.44 12.09 C 18.99 11.38 18.75 10.55 18.75 9.71 Z',
+    ember: 'M 7.5 19 C 8.15 20.75 9.92 22 12 22 C 14.08 22 15.85 20.75 16.5 19',
+  ),
+  locate(
+    'M 19.94 11 C 19.98 11.33 20 11.66 20 12 C 20 16.42 16.42 20 12 20 C 7.58 20 4 16.42 4 12 C 4 7.58 7.58 4 12 4 C 12.34 4 12.67 4.02 13 4.06 M 12 2 L 12 6 M 12 18 L 12 22 M 2 12 L 6 12 M 18 12 L 22 12 M 12 10.5 C 12.83 10.5 13.5 11.17 13.5 12 C 13.5 12.83 12.83 13.5 12 13.5 C 11.17 13.5 10.5 12.83 10.5 12 C 10.5 11.17 11.17 10.5 12 10.5 Z',
+    ember: 'M 14.95 4.56 C 16.99 5.37 18.63 7.01 19.44 9.05',
+    gap: 'M 14.95 4.56 C 14.33 4.32 13.68 4.15 13 4.06 M 19.44 9.05 C 19.68 9.67 19.85 10.32 19.94 11',
+  ),
+
+  /// A rating. It is the one filled shape, all of it in the ember's colour.
+  star(
+    'M 9.15 5.41 C 10.42 3.14 11.05 2 12 2 C 12.95 2 13.58 3.14 14.85 5.41 L 15.17 6 C 15.53 6.64 15.71 6.96 15.99 7.18 C 16.27 7.39 16.62 7.47 17.32 7.63 L 17.96 7.77 C 20.42 8.33 21.65 8.61 21.94 9.55 C 22.23 10.49 21.4 11.47 19.72 13.43 L 19.29 13.94 C 18.81 14.49 18.57 14.77 18.46 15.12 C 18.36 15.46 18.39 15.83 18.46 16.58 L 18.53 17.25 C 18.78 19.87 18.91 21.18 18.14 21.76 C 17.38 22.34 16.23 21.81 13.93 20.75 L 13.33 20.48 C 12.67 20.17 12.35 20.02 12 20.02 C 11.65 20.02 11.33 20.17 10.67 20.48 L 10.08 20.75 C 7.77 21.81 6.62 22.34 5.86 21.76 C 5.09 21.18 5.22 19.87 5.47 17.25 L 5.54 16.58 C 5.61 15.83 5.64 15.46 5.54 15.12 C 5.43 14.77 5.19 14.49 4.71 13.94 L 4.28 13.43 C 2.6 11.47 1.77 10.49 2.06 9.55 C 2.35 8.61 3.58 8.33 6.04 7.77 L 6.68 7.63 C 7.38 7.47 7.72 7.39 8.01 7.18 C 8.29 6.96 8.47 6.64 8.83 6 L 9.15 5.41 Z',
+    solid: true,
+  ),
+
   // The marks: an ember would take half of such a small shape.
   plus('M 4 12 L 20 12 M 12 4 L 12 20'),
   minus('M 4 12 L 20 12'),
@@ -75,7 +105,7 @@ enum FoxGlyph {
     'M 5 12 C 5 15.87 8.13 19 12 19 C 15.87 19 19 15.87 19 12 C 19 8.13 15.87 5 12 5 C 9.93 5 7.8 6 6.4 7.5 L 5 9 M 5 4.5 L 5 9 L 9.5 9',
   );
 
-  const FoxGlyph(this.line, {this.ember, this.gap = ''});
+  const FoxGlyph(this.line, {this.ember, this.gap = '', this.solid = false});
 
   final String line;
   final String? ember;
@@ -83,6 +113,9 @@ enum FoxGlyph {
   /// What joins the ember to the line where it stands apart: an icon in one
   /// colour is drawn whole.
   final String gap;
+
+  /// Whether [line] is the edge of a filled shape.
+  final bool solid;
 }
 
 /// An icon beside a text or alone. It is never read out: the text or the button
@@ -118,7 +151,9 @@ class FoxIcon extends StatelessWidget {
           glyph,
           color:
               color ?? DefaultTextStyle.of(context).style.color ?? colors.text,
-          ember: ember && size >= FoxSize.icon ? colors.action : null,
+          ember: ember && (glyph.solid || size >= FoxSize.icon)
+              ? colors.action
+              : null,
         ),
       ),
     );
@@ -143,7 +178,7 @@ class _GlyphPainter extends CustomPainter {
     final scale = size.width / _grid;
     final matrix = Matrix4.diagonal3Values(scale, scale, 1).storage;
     void draw(String data, Color color) => canvas.drawPath(
-      _path(data).transform(matrix),
+      glyphPath(data).transform(matrix),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -153,6 +188,13 @@ class _GlyphPainter extends CustomPainter {
     );
     final piece = glyph.ember;
     final ember = this.ember;
+    if (glyph.solid) {
+      canvas.drawPath(
+        glyphPath(glyph.line).transform(matrix),
+        Paint()..color = ember ?? color,
+      );
+      return;
+    }
     if (piece == null || ember == null) {
       draw('${glyph.line} ${piece ?? ''} ${glyph.gap}', color);
     } else {
@@ -166,7 +208,8 @@ class _GlyphPainter extends CustomPainter {
       old.glyph != glyph || old.color != color || old.ember != ember;
 }
 
-Path _path(String data) {
+/// Reads path data with absolute `M`, `L`, `C` and `Z` commands.
+Path glyphPath(String data) {
   final path = Path();
   final parts = data.trim().split(RegExp(r'\s+')).iterator;
   double next() => double.parse((parts..moveNext()).current);

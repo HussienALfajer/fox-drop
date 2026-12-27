@@ -134,16 +134,33 @@ void main() {
     expect(await size('جارٍ الإرسال'), await size(null));
   });
 
-  testWidgets('the dots stand still when the phone asks for reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      stage(
-        FoxButton(label: 'إرسال', busyLabel: 'جارٍ', onPressed: () {}),
-        reducedMotion: true,
-      ),
-    );
-    expect(tester.hasRunningAnimations, isFalse);
+  testWidgets('while it waits the mark fills under the place of its text, '
+      'white on the orange', (tester) async {
+    for (final (kind, color) in [
+      (FoxButtonKind.main, FoxColors.day.onAction),
+      (FoxButtonKind.second, FoxColors.day.action),
+      (FoxButtonKind.quiet, FoxColors.day.action),
+    ]) {
+      await tester.pumpWidget(
+        stage(
+          FoxButton(
+            kind: kind,
+            label: 'إرسال',
+            busyLabel: 'جارٍ',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final loader = find.byType(FoxLoader);
+      expect(tester.widget<FoxLoader>(loader).color, color, reason: kind.name);
+      expect(tester.getSize(loader).width, greaterThanOrEqualTo(24));
+      expect(
+        tester.getCenter(loader),
+        within(distance: 1, from: tester.getCenter(find.byType(FoxButton))),
+      );
+      expect(tester.hasRunningAnimations, isTrue);
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('it gives a little while it is pressed', (tester) async {
