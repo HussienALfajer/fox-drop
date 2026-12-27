@@ -57,14 +57,16 @@ Checkpoints: the bar; the tabs; the guest's tabs; the asking views; the panel; t
 
 ## Stopped at
 
-Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18b's branch. Left: what is under «Left for the computer», and three of D.18b's drawings. The pull request stays a draft until then.
+Built, reviewed and seen on the emulator (2026-12-28), on `main` with D.18b in it. Left: the owner on their phone and their word on what was not drawn (below). The pull request stays a draft until then.
 
 ## Evidence
 
 - `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
 - The customer app's tests: 551, of them 156 in the five new files. Tests first: the tabs' and the bar's were partly written with their code, and the place's after it, not before as the plan asks. The tests of what the review found were run against the code before the fix and failed there.
 - `reviewer` (medium, two rounds): one blocking finding (a position arriving while the panel closes took the home away with it), five to fix, four minor; then one to fix and three minor. All fixed.
-- `critic` (one round) on 63 pictures of 21 states drawn by the app's widgets, at 390×844 by day and by night and at 360×640 with 130% text, beside the approved drawing: nothing that stops a customer, five findings, all fixed and rendered again. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
+- `critic` (one round) on 63 pictures of 21 states drawn by the app's widgets, at 390×844 by day and by night and at 360×640 with 130% text, beside the approved drawing: nothing that stops a customer, five findings, all fixed and rendered again. The pictures used another typeface.
+- **The emulator** (2026-12-28, Android, the real app and the local server, with a proxy that delays and refuses answers): 70 pictures of every state of the plan but «تعذّر تحديد موقعك الآن», by day, by night and at 360×640 with 130% text. The bar settles on the last of four quick presses, the panel goes back into the pill, the phone's back goes panel, tab, home, out, and the app opens again on its place. Found there and fixed: the map waited for the phone's position, unlike the drawing; and an error of the server over a kept list showed the bare text. Once in some twenty openings Android said the app did not respond, as it started in the second the emulator's screen changed its size; two repeats did not.
+- `critic` on those pictures (second round): nothing that stops a customer, two findings, fixed and rendered again: the panel names what failed before the advice, and a failed vote on a short phone with large text keeps the first half of its line. `reviewer` (medium, third round): nothing blocking, one to fix (this file) and three minor, all fixed: the kept list no longer flashes on «إعادة المحاولة», the pill's mark fills while a pin is checked over an open home, and one more test.
 
 ## Before deploying
 
@@ -74,15 +76,9 @@ The server of D.18a first (migration `0153`), as before any customer app built a
 
 On a phone: the first opening with the permission given, refused, and with the location service off; a place outside the zones, the vote, then the vote in airplane mode; the four tabs as a guest; change the place from the panel; close the app and open it.
 
-## Left for the computer
+## Left for the owner
 
-In this order:
-
-1. **D.18b first:** its six drawings. Here `zone-voted` (after the vote), `no-restaurants` and `no-orders` show an empty stage until then; nothing is to change in this slice's code when they come.
-2. **Put this branch on `main`** once D.18b is merged there (`git rebase --onto origin/main <D.18b's last commit>`), then `--changed`.
-3. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state named in the plan; the busy ones (locating, checking a point, sending the vote); the panel with a failed choice, with addresses that did not load and with ten of them; the bar's movement under quick presses; the panel growing out of the pill; the phone's back. Look first at «الرئيسية» inside its circle and «استخدم موقعي الحالي» on one line, both at 130%.
-4. **The `critic`** on those renders, for what the pictures could not show.
-5. **The owner on their phone,** and their word on what was not drawn (below). Then the roadmap, `gh pr ready` and auto-merge.
+Their phone, and their word on what was not drawn (below). Then the roadmap, `gh pr ready` and auto-merge.
 
 ## Notes for the next session
 
@@ -93,6 +89,7 @@ In this order:
   - when the phone no longer asks for the permission, the second button is «فتح إعدادات التطبيق», without an icon
   - a customer with saved addresses and no permission has a third button, «اختر من عناوينك»
   - a choice that fails inside the panel is told there, and the place stays
+  - a pin confirmed on the map while the phone's position had already opened the restaurants: they stay until it is checked, and the pill's mark fills
   - «البحث» without a place asks for one, as drawn; the messages of CU §6.2 are not shown over a question
   - a guest whose restaurants did not load is not offered the sign-in; the line there says «عنوانك محفوظ», which for a guest is a point and not an address
 - **More files than the plan** (58 hand-written): the home's logic is in `home/place.dart` and its shared parts in `home/parts.dart`; `scenery_card.dart` came out of the sign-in; `my_orders.dart` reads again behind its list; the kept home, the categories and checkout follow a place that shows before it is checked; and the tests of the screens that open from the home.

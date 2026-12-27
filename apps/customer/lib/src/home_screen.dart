@@ -37,7 +37,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shows = ref.watch(homeShowsProvider);
-    final place = shownPlace(ref.watch(deliveryPointProvider));
+    final point = ref.watch(deliveryPointProvider);
+    final place = shownPlace(point);
     final signedIn = ref.watch(signedInProvider);
     final cart = ref.watch(cartProvider).value?.cart;
     final active = signedIn
@@ -119,7 +120,11 @@ class HomeScreen extends ConsumerWidget {
               PositionedDirectional(
                 top: top,
                 start: FoxSpace.lg,
-                child: PlacePill(place: place),
+                child: PlacePill(
+                  place: place,
+                  // A question says so on its own button.
+                  checking: !asks && point is PointLocating,
+                ),
               ),
           ],
         ),

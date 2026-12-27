@@ -140,7 +140,9 @@ void main() {
     app.server.on(_location, [const FakeAnswer.none()]);
     await _press(tester, 'place-address-$homeAddressId');
     expect(
-      find.text('تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'),
+      find.text(
+        'تعذّر الاتصال بالخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+      ),
       findsOneWidget,
     );
     expect(find.text('خدمة الموقع متوقفة'), findsNothing);

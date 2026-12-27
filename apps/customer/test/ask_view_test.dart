@@ -65,6 +65,10 @@ void _resume(WidgetTester tester) {
 }
 
 final _served = find.byKey(const Key('home-search'));
+final _pillWaits = find.descendant(
+  of: find.byKey(const Key('place-pill')),
+  matching: find.byType(FoxLoader),
+);
 
 // CU §7.1, §7.2, CU-1 and CU-4: the question, each answer, and each failure
 // with its own way out.
@@ -108,11 +112,43 @@ void main() {
 
     app.pinMap.move(const MapCamera(_street, 17));
     await tester.pump();
-    await _press(tester, 'confirm-pin');
+    final gate = app.server.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('confirm-pin')));
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    // The first place shows meanwhile, and its pill says what is awaited.
+    expect(_served, findsOneWidget);
+    expect(tester.widget<FoxLoader>(_pillWaits).label, 'جارٍ التحقق من المكان');
+    gate.complete();
+    app.server.gate = null;
+    await tester.pumpAndSettle();
+    expect(_pillWaits, findsNothing);
     final asked = app.server.to('/v1/customer/location');
     expect(asked, hasLength(2));
     expect(asked.last.uri.queryParameters['latitude'], '${_street.latitude}');
     expect(_served, findsOneWidget);
+  });
+
+  testWidgets('a position that comes after the pin changes nothing', (
+    tester,
+  ) async {
+    final (app, position) = await _open(tester);
+    position.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('ask-here')));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byKey(const Key('ask-map')));
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    app.pinMap.move(const MapCamera(_street, 17));
+    await tester.pump();
+    await _press(tester, 'confirm-pin');
+    expect(_served, findsOneWidget);
+    position.gate!.complete();
+    await tester.pumpAndSettle();
+    final asked = app.server.to('/v1/customer/location').single;
+    expect(asked.uri.queryParameters['latitude'], '${_street.latitude}');
   });
 
   testWidgets('a guest by the map: its own button waits', (tester) async {
@@ -289,6 +325,19 @@ void main() {
     unawaited(
       tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
     );
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
+
+    // The kept list does not flash while it is asked for again.
+    final gate = app.server.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('ask-reload')));
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_served, findsNothing);
+    }
+    expect(_button(tester, 'ask-reload').busyLabel, isNotNull);
+    gate.complete();
+    app.server.gate = null;
     await tester.pumpAndSettle();
     expect(find.text('تعذّر تحميل المطاعم'), findsOneWidget);
     app.server.on('/v1/customer/restaurants', [list]);

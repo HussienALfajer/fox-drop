@@ -341,15 +341,14 @@ class _AskViewState extends ConsumerState<AskView> {
                           style: FoxType.heading.copyWith(color: colors.text),
                         ),
                       ),
-                      // On a short phone with large text, what went wrong with
-                      // the vote takes this line's place.
-                      if (!(short &&
-                          large &&
-                          widget.asks.vote == PointVote.failed))
-                        Text(
-                          line,
-                          style: FoxType.body.copyWith(color: colors.text2),
-                        ),
+                      Text(
+                        // On a short phone with large text, what went wrong
+                        // with the vote takes the second half's place.
+                        short && large && widget.asks.vote == PointVote.failed
+                            ? l10n.customerOutsideShort
+                            : line,
+                        style: FoxType.body.copyWith(color: colors.text2),
+                      ),
                     ],
                   ),
                   ...buttons,
