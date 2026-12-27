@@ -71,19 +71,12 @@ export const SCENES = {
   evening: { blinks: false },
   night: { blinks: false },
   'sign-in': { blinks: false },
+  'zone-voted': { blinks: false },
+  'no-restaurants': { blinks: false },
+  'no-results': { blinks: false },
+  'no-notifications': { blinks: false },
+  'no-orders': { blinks: false },
 };
-
-// Approved pictures that wait for Figma's Vectorize (D.18b, step 1). When one
-// is in docs/brand/character/, its name moves from here to the lists above, and
-// `awaited` goes from its scene in the app.
-export const AWAITED = [
-  'order-stages/fox-order-ready',
-  'scenes/fox-scene-zone-voted',
-  'scenes/fox-scene-no-restaurants',
-  'scenes/fox-scene-no-results',
-  'scenes/fox-scene-no-notifications',
-  'scenes/fox-scene-no-orders',
-];
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
@@ -91,10 +84,12 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => 
 // holds whole `shapes` of the drawing, by their place in it; `rest` takes all
 // that no other layer has. A shape that runs under two layers, such as the
 // cream edge around everything, is in both, each showing its side of a line
-// (`cut`); the sides lap over each other, so no gap opens when one moves. The
-// `edge` is that cream as it is drawn, for the fox who stands still (`copies`). `under` and `over` complete what the drawing hides: `over`
-// goes on top of the shape it names. `seal` stands for the drawing's shapes and
-// their order: one made again is refused, not cut in the wrong place.
+// (`cut`); the sides lap over each other, so no gap opens when one moves, except
+// the sparks of `ready`, which come apart from him, each side with its own edge.
+// The `edge` is that cream as it is drawn, for the fox who stands still
+// (`copies`). `under` and `over` complete what the drawing hides: `over` goes on
+// top of the shape it names. `seal` stands for the drawing's shapes and their
+// order: one made again is refused, not cut in the wrong place.
 const HAND = [
   [368, 263.4],
   [371.6, 267.8],
@@ -222,6 +217,32 @@ export const STAGES = {
           [
             [0, ...PAN_INK, ...PAN],
             '396.5 257.5 407.5 262 430 260 455 253 480 241 499 224 505 214 524 214 524 312 396.5 312',
+          ],
+        ],
+      },
+    },
+  },
+  ready: {
+    seal: 'cdfcd0a2fe5c',
+    layers: {
+      edge: { copies: [0] },
+      // The cream around the sparks touches his in two narrow places. Each side
+      // is rounded there, the way the rest of its edge is.
+      sparks: {
+        shapes: [167, 168, 169],
+        cut: [
+          [
+            [0],
+            '552 175 398 175 376 200 365 210 360 217 363.4 231 363.4 235 365.4 239.5 369 242.8 374 244.3 377 244.3 376 252 381 262 382.4 267.4 383 271 385 274.5 388 277.6 393 281 400 285 552 295',
+          ],
+        ],
+      },
+      fox: {
+        rest: true,
+        cut: [
+          [
+            [0],
+            '0 0 398 0 398 175 376 200 365 210 356 222 362.3 230.5 365.2 236 367.6 242.5 373 246 375 260 382.6 267.6 385.5 272 387.6 277.3 393 281 400 285 552 295 552 552 0 552',
           ],
         ],
       },
