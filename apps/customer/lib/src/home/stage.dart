@@ -55,6 +55,10 @@ class HomeStage extends ChangeNotifier {
   /// How far the scene is from its own place.
   double get shift => _lowered + pull.down - scrolled;
 
+  /// A layout that takes the page's scroll with it, as when the page gets too
+  /// short for it, does not tell [scroll]'s listeners.
+  void settle() => notifyListeners();
+
   void lower(double to, {required bool still}) {
     if (to == _to) return;
     _from = _lowered;

@@ -142,6 +142,21 @@ void main() {
     await app.done(tester);
   });
 
+  testWidgets('the row is there in the frame in which its page goes', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    for (var i = 0; i < 100 && _screen.evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_screen, findsNothing);
+    expect(_drawn(tester), isTrue);
+    await app.done(tester);
+  });
+
   testWidgets('it goes back though the card is gone, or out of sight', (
     tester,
   ) async {

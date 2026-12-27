@@ -66,7 +66,7 @@ Checkpoints: header and scenery; messages; banners; loading and failure; categor
 
 ## Stopped at
 
-Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18c's branch, and the spec, the checklist and `docs/code` say what is built. Left: what is under «Left for the computer». The pull request stays a draft until then. D.18e can start on this branch.
+Built, reviewed, and brought up to `main`, D.18b and D.18c included (merge `705e60af`, 2026-12-28; `--changed` passed). Left: what is under «Left for the computer». D.18e is stacked on this branch (`feat/home-orders`).
 
 ## Evidence
 
@@ -87,14 +87,12 @@ On a phone: the home by day and by night; choose a category and go back; each fi
 
 In this order:
 
-1. **D.18b, then D.18c,** as their slice files say. Here `no-results` and `no-notifications` show an empty stage until D.18b's drawings come, and `no-restaurants` with them; nothing is to change in this slice's code then.
-2. **The server of D.18a** on staging, before any app built from here.
-3. **Put this branch on `main`** once D.18c is merged there (`git rebase --onto origin/main <D.18c's last commit>`), then `--changed`.
-4. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state the plan names. Look first at these, which the cloud's typeface could not show: the first restaurant's name without scrolling; «إزالة التصفية» clear of the bottom bar; a closed restaurant's badge on a card; the section's line beside «عرض الكل»; real banner pictures.
-5. **The movements** on the same emulator: a category chosen and left, quick presses, the pull, a message that comes and goes, a restaurant opened from a card and from a row and the phone's back in the middle of it, the heart.
-6. **The `critic`** on those renders.
-7. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
-8. **New staging APKs** of the customer app.
+1. **The server of D.18a** on staging, before any app built from here.
+2. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state the plan names. Look first at these, which the cloud's typeface could not show: the first restaurant's name without scrolling; «إزالة التصفية» clear of the bottom bar; a closed restaurant's badge on a card; the section's line beside «عرض الكل»; real banner pictures.
+3. **The movements** on the same emulator: a category chosen and left, quick presses, the pull, a message that comes and goes, a restaurant opened from a card and from a row and the phone's back in the middle of it, the heart.
+4. **The `critic`** on those renders.
+5. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
+6. **New staging APKs** of the customer app.
 
 ## Notes for the next session
 

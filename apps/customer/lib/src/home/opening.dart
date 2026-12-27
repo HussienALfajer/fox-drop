@@ -185,6 +185,16 @@ class _OpenedRoute extends PageRoute<void> {
         );
 
   @override
+  void install() {
+    super.install();
+    // What was pressed is back in the frame in which its copy goes with the
+    // page, which is taken away for good only after it.
+    controller!.addStatusListener((status) {
+      if (status.isDismissed) _origin?._back();
+    });
+  }
+
+  @override
   bool didPop(void result) {
     final navigator = this.navigator;
     if (navigator != null && _origin != null) {

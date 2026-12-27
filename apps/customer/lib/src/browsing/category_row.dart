@@ -39,6 +39,54 @@ class CategoryRow extends ConsumerStatefulWidget {
   ConsumerState<CategoryRow> createState() => _CategoryRowState();
 }
 
+/// The place of [CategoryRow] while it is read, as high as the row with names
+/// of one line.
+class CategoryRowSkeleton extends StatelessWidget {
+  const CategoryRowSkeleton({super.key});
+
+  static const _tiles = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final sizes = _Sizes(context);
+    final name = MediaQuery.textScalerOf(
+      context,
+    ).scale(FoxType.label.fontSize! * FoxType.label.height!);
+    return FoxSkeleton(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          FoxSpace.lg,
+          _Sizes.top,
+          FoxSpace.lg,
+          FoxSpace.sm,
+        ),
+        child: Row(
+          spacing: _Sizes.gap,
+          children: [
+            for (var i = 0; i < _tiles; i++)
+              SizedBox(
+                width: sizes.item,
+                child: Column(
+                  children: [
+                    FoxBone(
+                      width: sizes.width,
+                      height: sizes.height,
+                      radius: sizes.radius,
+                    ),
+                    SizedBox(height: sizes.under),
+                    SizedBox(height: name),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The row's measures on this phone with its text.
 class _Sizes {
   _Sizes(BuildContext context)
@@ -56,6 +104,9 @@ class _Sizes {
   double get height => short ? FoxSize.touch : FoxSize.tileLg;
   double get art => short ? 40 : 54;
   double get radius => short ? FoxRadius.md : FoxRadius.lg;
+
+  /// Between a tile and its name.
+  double get under => short ? FoxStroke.thick : FoxSpace.xs;
 
   /// «الكل» with the ground that covers what goes under it.
   double get all => FoxSpace.lg + item + FoxSpace.sm;
@@ -344,7 +395,7 @@ class _Tile extends StatelessWidget {
               ),
               child: child,
             ),
-            SizedBox(height: sizes.short ? FoxStroke.thick : FoxSpace.xs),
+            SizedBox(height: sizes.under),
             Text(
               name,
               maxLines: 2,

@@ -202,12 +202,18 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
       listenable: stage.pull,
       builder: (context, child) =>
           Transform.translate(offset: Offset(0, stage.pull.down), child: child),
-      child: NotificationListener<ScrollEndNotification>(
-        onNotification: (end) {
-          if (end.depth == 0) stage.pull.release();
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (metrics) {
+          if (metrics.depth == 0) stage.settle();
           return false;
         },
-        child: Listener(onPointerDown: (_) => _glide.stop(), child: page),
+        child: NotificationListener<ScrollEndNotification>(
+          onNotification: (end) {
+            if (end.depth == 0) stage.pull.release();
+            return false;
+          },
+          child: Listener(onPointerDown: (_) => _glide.stop(), child: page),
+        ),
       ),
     );
   }
@@ -267,6 +273,7 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     // Without the row in the panel's order, a banner's category stands over all
     // the restaurants.
     final split = at < 0 ? home.sections.length : at;
+    final waits = at >= 0 && !categories.hasValue && !categories.hasError;
     return [
       for (final section in home.sections.take(split))
         ?_section(l10n, home, section),
@@ -281,7 +288,7 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
             ),
           ),
         ),
-      if (row != null && (at >= 0 || chosen != null))
+      if (waits || row != null && (at >= 0 || chosen != null))
         SliverToBoxAdapter(child: SizedBox(height: CategoryRow.topOf(context))),
       SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -289,7 +296,9 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
           return const SliverToBoxAdapter();
         },
       ),
-      if (row != null)
+      if (waits)
+        const SliverToBoxAdapter(child: CategoryRowSkeleton())
+      else if (row != null)
         if (chosen != null)
           PinnedHeaderSliver(child: row)
         else if (at >= 0)
@@ -308,23 +317,23 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
               home: home,
               category: category,
             ),
+            // A short list still leaves the row at the top, until it has gone.
+            SliverLayoutBuilder(
+              builder: (context, constraints) => SliverToBoxAdapter(
+                child: SizedBox(
+                  height: (category ?? chosen) == null
+                      ? _bottom
+                      : math.max(
+                          _bottom,
+                          _rowAt -
+                              _top +
+                              constraints.viewportMainAxisExtent -
+                              constraints.precedingScrollExtent,
+                        ),
+                ),
+              ),
+            ),
           ],
-        ),
-      ),
-      // A short list still leaves the row at the top.
-      SliverLayoutBuilder(
-        builder: (context, constraints) => SliverToBoxAdapter(
-          child: SizedBox(
-            height: chosen == null
-                ? _bottom
-                : math.max(
-                    _bottom,
-                    _rowAt -
-                        _top +
-                        constraints.viewportMainAxisExtent -
-                        constraints.precedingScrollExtent,
-                  ),
-          ),
         ),
       ),
     ];

@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:core_api/core_api.dart';
 import 'package:core_auth/testing.dart';
+import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/categories.dart';
 import 'package:customer/src/browsing/category_row.dart';
 import 'package:customer/src/food/food_art.dart';
@@ -17,6 +21,7 @@ Future<TestApp> _home(
   WidgetTester tester, {
   Size size = const Size(390, 844),
   bool still = false,
+  Completer<void>? categories,
   void Function(TestApp app)? before,
 }) async {
   if (still) {
@@ -24,7 +29,22 @@ Future<TestApp> _home(
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
   }
-  final app = TestApp()..keepPlace();
+  final app = TestApp(
+    overrides: [
+      if (categories != null)
+        categoriesProvider.overrideWith((ref) async* {
+          await categories.future;
+          yield [
+            // Short, since the tests' letters are wide: a name of one line.
+            Category(
+              (category) => category
+                ..id = shawarmaId
+                ..name = 'فول',
+            ),
+          ];
+        }),
+    ],
+  )..keepPlace();
   app.server
     ..on('/v1/customer/categories', [
       FakeAnswer(200, {
@@ -49,7 +69,7 @@ Future<TestApp> _home(
       ),
     ]);
   before?.call(app);
-  await app.pump(tester, size: size);
+  await app.pump(tester, size: size, settle: categories == null);
   return app;
 }
 
@@ -81,6 +101,24 @@ bool _chosen(WidgetTester tester, String key) =>
 
 // CU §8.1, §8.2 (D.18d): a category filters the home in place.
 void main() {
+  for (final size in const [Size(390, 844), Size(360, 640)]) {
+    testWidgets('what is under the row does not move when its answer comes, at '
+        '${size.width.toInt()}', (tester) async {
+      final answer = Completer<void>();
+      final app = await _home(tester, size: size, categories: answer);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('categories')), findsNothing);
+      final waits = tester.getTopLeft(_section).dy;
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('categories')), findsOneWidget);
+      expect(tester.getTopLeft(_section).dy, moreOrLessEquals(waits));
+      await app.done(tester);
+    });
+  }
+
   final all = shawarma['id']!;
   final grill = grills['id']!;
   final juice = juices['id']!;
@@ -160,6 +198,67 @@ void main() {
       await app.done(tester);
     });
   }
+
+  testWidgets('back from it leaves the row where it is, then the scenery and '
+      'the place are over the top of the page', (tester) async {
+    final app = await _home(tester);
+    final pill = find.byKey(const Key('place-pill'));
+    final search = find.byKey(const Key('home-search'));
+    final row = find.byKey(const Key('categories'));
+    final placed = tester.getTopLeft(pill).dy;
+    final searched = tester.getTopLeft(search).dy;
+    await _choose(tester, grill);
+    final held = tester.getTopLeft(row).dy;
+    await tester.tap(find.byKey(const Key('category-all')));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getTopLeft(row).dy, moreOrLessEquals(held));
+    }
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('home-page')), const Offset(0, 250));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(search).dy, moreOrLessEquals(searched));
+    expect(tester.getTopLeft(pill).dy, moreOrLessEquals(placed));
+    await app.done(tester);
+  });
+
+  testWidgets('chosen and left at once leaves the page as long as it was', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    double most() => tester
+        .widget<CustomScrollView>(find.byKey(const Key('home-page')))
+        .controller!
+        .position
+        .maxScrollExtent;
+    final before = most();
+    await tester.tap(find.byKey(Key('category-$grill')));
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tap(find.byKey(const Key('category-all')));
+    await tester.pumpAndSettle();
+    expect(most(), before);
+    await app.done(tester);
+  });
+
+  testWidgets('a page that gets too short for where it is scrolled to takes '
+      'the scenery with it', (tester) async {
+    final app = await _home(tester);
+    final pill = find.byKey(const Key('place-pill'));
+    final placed = tester.getTopLeft(pill).dy;
+    await tester.drag(
+      find.byKey(const Key('home-page')),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(pill).dy, lessThan(placed));
+    app.server.on('/v1/customer/restaurants', [
+      homeAnswer([card(shamId, 'مطعم الشام')]),
+    ]);
+    app.container.invalidate(homeProvider);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(pill).dy, moreOrLessEquals(placed));
+    await app.done(tester);
+  });
 
   testWidgets('another tab and back keeps the category', (tester) async {
     final app = await _home(tester);

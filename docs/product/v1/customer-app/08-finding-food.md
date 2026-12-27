@@ -18,7 +18,7 @@
 - **The categories filter in place** (U27): «الكل» stays in sight at the start of the row. A press leaves that category's restaurants, with their number and the same quick filters, and the row holds under the search. «الكل», the same category again, the phone's back, or «الرئيسية» brings the sections back, with no filter left. A category without a restaurant says «لا يوجد مطعم «{التصنيف}» يوصل إليك الآن».
 - **Restaurants:** only those that deliver to the selected location appear (§8.2).
 - **Banners:** a tap opens the banner's target: a restaurant, a category, which it chooses on the home, a list of restaurants, or a code (AP §9.11.2). They turn by themselves, and wait while they are touched. A picture that does not load leaves the banner's title. A code target opens «أكوادي» with that code shown.
-- Pull to refresh. A refresh that fails says «تعذّر تحميل المطاعم» and keeps the list.
+- Pull to refresh. When the server answers with an error, «تعذّر تحميل المطاعم» with its way out takes the list's place; without an answer the kept list stays, with its message (§4.5).
 
 ## 8.2 Restaurant cards and lists
 
