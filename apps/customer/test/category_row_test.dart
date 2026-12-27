@@ -247,6 +247,53 @@ void main() {
     await app.done(tester);
   });
 
+  testWidgets('«الرئيسية» from far down a category goes to the very top', (
+    tester,
+  ) async {
+    final app = await _home(
+      tester,
+      before: (app) => app.server.on('/v1/customer/restaurants', [
+        homeAnswer(
+          [
+            for (var i = 10; i < 50; i++)
+              card('00000000-0000-4000-8000-0000000000$i', 'مطعم $i'),
+          ],
+          sections: [section('categories')],
+        ),
+      ]),
+    );
+    await _choose(tester, all);
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(
+        find.byKey(const Key('home-page')),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+    }
+    final scroll = tester
+        .widget<CustomScrollView>(find.byKey(const Key('home-page')))
+        .controller!;
+    expect(scroll.offset, greaterThan(1500));
+    await tester.tap(find.byKey(const Key('open-home')));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0);
+    expect(app.container.read(chosenCategoryProvider), isNull);
+    await app.done(tester);
+  });
+
+  testWidgets('the old list never stands under the new title', (tester) async {
+    final app = await _home(tester);
+    await tester.tap(find.byKey(Key('category-$grill')));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.text('مطعمان يوصلان إليك').evaluate().isNotEmpty) {
+        expect(_row(shamId), findsNothing);
+      }
+    }
+    expect(find.text('مطعمان يوصلان إليك'), findsOneWidget);
+    await app.done(tester);
+  });
+
   testWidgets('with reduced motion it changes at once', (tester) async {
     final app = await _home(tester, still: true);
     await tester.tap(find.byKey(Key('category-$grill')));

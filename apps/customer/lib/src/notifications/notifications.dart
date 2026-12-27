@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api.dart';
 import '../auth.dart';
 import '../device.dart';
+import 'push.dart';
 
 typedef CustomerNotification = CustomerNotificationsDtoOutputNotificationsInner;
 
@@ -23,12 +24,18 @@ final _accountProvider = Provider.autoDispose<String?>(
 
 /// «الإشعارات» (CU §13): every push the account received in the last 30
 /// days, newest first, as the server answers them. Read again each time the
-/// screen opens, by a pull, and when the app is back in front.
+/// screen opens, by a pull, when the app is back in front, and when a push
+/// arrives in it, which the phone does not show.
 final notificationsProvider =
     FutureProvider.autoDispose<List<CustomerNotification>>((ref) async {
       ref.watch(_accountProvider);
       final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
       ref.onDispose(lifecycle.dispose);
+      final pushes = ref
+          .watch(pushProvider)
+          .received
+          .listen((_) => ref.invalidateSelf());
+      ref.onDispose(pushes.cancel);
       final answer = await ref
           .read(coreApiProvider)
           .getCustomerApi()
@@ -54,6 +61,8 @@ class NotificationsSeen extends AsyncNotifier<DateTime?> {
     final account = ref.read(_accountProvider);
     final before = await future;
     if (account == null || list.isEmpty || !ref.mounted) return;
+    // Another account's phone by now.
+    if (ref.read(_accountProvider) != account) return;
     final newest = list
         .map((notification) => notification.at)
         .reduce((a, b) => a.isAfter(b) ? a : b);

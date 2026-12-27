@@ -16,7 +16,7 @@ import 'favourites.dart';
 
 /// A press on a heart that shows [shown] (CU §9.6). A guest is sent to sign in,
 /// then back where they were; the heart is theirs to press again. It answers
-/// whether the heart is now as the customer wanted it.
+/// whether this press changed the heart.
 Future<bool> _press(
   BuildContext context,
   WidgetRef ref,
@@ -30,29 +30,12 @@ Future<bool> _press(
     return false;
   }
   final l10n = AppLocalizations.of(context);
-  final colors = Theme.of(context).extension<FoxColors>()!;
-  final messenger = ScaffoldMessenger.of(context);
+  final note = badNoteOn(context);
   final done = await ref
       .read(heartsProvider.notifier)
       .toggle(restaurantId, favourite: shown);
-  if (!done) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: colors.surface.withValues(alpha: 0),
-          elevation: 0,
-          padding: EdgeInsets.zero,
-          margin: const EdgeInsets.symmetric(
-            horizontal: FoxSpace.lg,
-            vertical: FoxSpace.sm,
-          ),
-          content: BadNote(l10n.customerFavouriteFailed, floats: true),
-        ),
-      );
-  }
-  return done;
+  if (done == HeartPress.failed) note(l10n.customerFavouriteFailed);
+  return done == HeartPress.taken;
 }
 
 /// The heart on the designed cards and rows: it fills at once, and empties if

@@ -1658,8 +1658,6 @@
   "@customerBlockedUntil": {"description": "The banner and checkout problem of a block for a duration (CU §5.5, AP §9.8, slice 2.25a); {date} is formatDate and formatTime on the city's clock, {reason} the block reason's customer text (CU Appendix C).", "placeholders": {"date": {"type": "String"}, "reason": {"type": "String"}}},
   "customerBlockedIndefinite": "حسابك محظور: {reason}. تواصل مع الدعم.",
   "@customerBlockedIndefinite": {"description": "The banner and checkout problem of a block until further notice (CU §5.5, AP §9.8, slice 2.25a).", "placeholders": {"reason": {"type": "String"}}},
-  "customerOfficeShow": "موقع المكتب وساعاته",
-  "@customerOfficeShow": {"description": "Opens the office sheet from the dues banner (CU §5.5, AP §9.12.1, slice 2.25a; our wording)."},
   "customerOfficeTitle": "المكتب",
   "@customerOfficeTitle": {"description": "The office sheet's title (CU §5.5, AP §9.12.1)."},
   "customerOfficeOpenUntil": "المكتب مفتوح حتى {time}",

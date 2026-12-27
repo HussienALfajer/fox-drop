@@ -25,11 +25,7 @@ class AllRestaurants extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final offers = home.offers.isNotEmpty;
-    // A filter that is no longer shown filters nothing.
-    final on = {
-      for (final filter in ref.watch(homeFiltersProvider))
-        if (filter != HomeFilter.offers || offers) filter,
-    };
+    final on = home.shown(ref.watch(homeFiltersProvider));
     final count = home.list(category, on).length;
     ref.listen(
       homeFiltersProvider,

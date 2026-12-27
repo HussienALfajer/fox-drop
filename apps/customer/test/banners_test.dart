@@ -4,6 +4,7 @@ import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/categories.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -191,6 +192,34 @@ void main() {
     await app.done(tester);
   });
 
+  testWidgets('a code banner stays, and opens again, after a jump home', (
+    tester,
+  ) async {
+    final app = await _home(tester, [
+      _banner('b4', 'كود الشتاء', 'code', code: 'SHITA'),
+    ]);
+    for (var i = 0; i < 2; i++) {
+      final banner = find.byKey(const Key('banner-b4'));
+      expect(
+        tester
+            .widget<Visibility>(
+              find
+                  .descendant(of: banner, matching: find.byType(Visibility))
+                  .first,
+            )
+            .visible,
+        isTrue,
+      );
+      await tester.tap(banner);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('my-code-SHITA')), findsOneWidget);
+      // As a tapped push does: the page's own answer never comes.
+      app.container.read(routerProvider).go('/');
+      await tester.pumpAndSettle();
+    }
+    await app.done(tester);
+  });
+
   testWidgets('says a banner\'s code the customer cannot use now', (
     tester,
   ) async {
@@ -258,6 +287,24 @@ void main() {
         .position
         .pixels;
     const step = 322.0 + 12;
+
+    testWidgets('the strip may go from under a finger', (tester) async {
+      final app = await _home(tester, banners);
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('banner-b1'))),
+      );
+      app.server.on('/v1/customer/restaurants', [
+        homeAnswer([card(shamId, 'مطعم الشام')]),
+      ]);
+      app.container.invalidate(homeProvider);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('banners')), findsNothing);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await app.done(tester);
+    });
 
     testWidgets('by themselves, one after another without end', (tester) async {
       final app = await _home(tester, banners);

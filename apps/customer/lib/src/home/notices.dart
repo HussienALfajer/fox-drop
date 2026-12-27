@@ -94,7 +94,7 @@ final homeNoticeProvider = Provider.autoDispose<HomeNotice?>((ref) {
   final hours = ref.watch(platformHoursProvider);
   final terms = ref.watch(termsPendingProvider);
   final offline = ref.watch(
-    homeProvider.select((home) => home.value?.offline ?? false),
+    homeHereProvider.select((home) => home.value?.offline ?? false),
   );
   if (stop != null) return StopNotice(stop);
   if (account?.block case final block?) {

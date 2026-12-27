@@ -157,6 +157,30 @@ class BadNote extends StatelessWidget {
   }
 }
 
+/// [text] over the page for a while, near the tabs' bar.
+void showBadNote(BuildContext context, String text) => badNoteOn(context)(text);
+
+/// The same, ready for after a wait in which [context] may go.
+void Function(String text) badNoteOn(BuildContext context) {
+  final messenger = ScaffoldMessenger.of(context);
+  final colors = Theme.of(context).extension<FoxColors>()!;
+  return (text) => messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: colors.surface.withValues(alpha: 0),
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.symmetric(
+          horizontal: FoxSpace.lg,
+          vertical: FoxSpace.sm,
+        ),
+        content: BadNote(text, floats: true),
+      ),
+    );
+}
+
 /// A question to a guest with «تسجيل الدخول» beside it, under a thin line.
 class SignInLine extends StatelessWidget {
   const SignInLine({super.key, required this.text, required this.onSignIn});

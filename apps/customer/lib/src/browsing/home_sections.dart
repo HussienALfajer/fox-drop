@@ -11,9 +11,11 @@ import '../fox/fox_scene.dart';
 import '../home/glide.dart';
 import '../home/header.dart';
 import '../home/parts.dart';
+import '../home/place_panel.dart';
 import '../home/pull.dart';
 import '../home/shell.dart';
 import '../home/stage.dart';
+import '../location/delivery_point.dart';
 import 'all_restaurants.dart';
 import 'banner_strip.dart';
 import 'browsing.dart';
@@ -50,7 +52,7 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
 
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
-      if (ref.read(homeProvider).value?.offline ?? false) {
+      if (ref.read(homeHereProvider).value?.offline ?? false) {
         unawaited(ref.read(homeRefreshProvider.notifier).run());
       }
     },
@@ -71,6 +73,8 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
 
   @override
   void dispose() {
+    final pull = widget.stage.pull;
+    WidgetsBinding.instance.addPostFrameCallback((_) => pull.drop());
     _lifecycle.dispose();
     _glide.dispose();
     super.dispose();
@@ -100,7 +104,7 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
 
   /// A category was chosen while the row is in sight: the row goes to its place.
   void _chosen(String? before, String? now) {
-    final home = ref.read(homeProvider).value;
+    final home = ref.read(homeHereProvider).value;
     if (home == null) return;
     final l10n = AppLocalizations.of(context);
     unawaited(
@@ -132,6 +136,8 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final scroll = widget.stage.scroll;
       if (!mounted || !scroll.hasClients) return;
+      // «الرئيسية» takes it further than that.
+      if (_glide.rises) return;
       if (scroll.offset > _rowHolds) _glide.jump(_rowHolds);
     });
   }
@@ -141,18 +147,24 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
     final l10n = AppLocalizations.of(context);
     final stage = widget.stage;
     final top = MediaQuery.paddingOf(context).top;
-    final home = ref.watch(homeProvider);
+    final home = ref.watch(homeHereProvider);
     ref.listen(homeTopProvider, (_, _) => _toTop());
     ref.listen<String?>(chosenCategoryProvider, _chosen);
     ref.listen(homeRefreshProvider, (was, reads) {
       if (was != true || reads) return;
-      unawaited(
-        SemanticsService.sendAnnouncement(
-          View.of(context),
-          l10n.customerRefreshed,
-          TextDirection.rtl,
-        ),
-      );
+      switch (ref.read(homeRefreshProvider.notifier).last) {
+        case HomeRead.fresh:
+          unawaited(
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              l10n.customerRefreshed,
+              TextDirection.rtl,
+            ),
+          );
+        case HomeRead.failed:
+          showBadNote(context, l10n.customerRestaurantsFailed);
+        case HomeRead.offline || null:
+      }
     });
     final page = CustomScrollView(
       key: const Key('home-page'),
@@ -217,10 +229,21 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
           scene: FoxScene.noRestaurants,
           title: l10n.customerNoRestaurantsHere,
           line: l10n.customerNoRestaurantsTryPlace,
+          action: l10n.customerChooseOnMap,
+          onAction: () => unawaited(_anotherPlace()),
         ),
       ),
     ),
   ];
+
+  Future<void> _anotherPlace() async {
+    final point = await choosePointOnMap(
+      context,
+      ref.read(deliveryPointProvider),
+    );
+    if (point == null || !mounted) return;
+    await ref.read(deliveryPointProvider.notifier).usePin(point);
+  }
 
   Widget _banners(HomeView home) => SliverToBoxAdapter(
     child: Padding(
@@ -281,7 +304,8 @@ class _HomeSectionsState extends ConsumerState<HomeSections>
               for (final section in home.sections.skip(split))
                 ?_section(l10n, home, section),
             AllRestaurants(
-              key: const Key('home-all'),
+              // Another category is another list: only one of them fades.
+              key: ValueKey(('home-all', category)),
               home: home,
               category: category,
             ),

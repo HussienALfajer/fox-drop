@@ -95,14 +95,19 @@ class StageSky extends ConsumerStatefulWidget {
 class _StageSkyState extends ConsumerState<StageSky> {
   Timer? _hour;
 
+  /// The phone may have slept through the hours.
+  late final _lifecycle = AppLifecycleListener(onResume: () => setState(_wait));
+
   @override
   void initState() {
     super.initState();
+    _lifecycle;
     _wait();
   }
 
   /// The fox changes with the hour of the city.
   void _wait() {
+    _hour?.cancel();
     final now = ref.read(serverClockProvider).now();
     _hour = Timer(untilNextHour(now) + const Duration(seconds: 1), () {
       setState(() {});
@@ -113,6 +118,7 @@ class _StageSkyState extends ConsumerState<StageSky> {
   @override
   void dispose() {
     _hour?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 

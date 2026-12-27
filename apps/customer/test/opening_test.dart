@@ -44,6 +44,22 @@ int _pages(TestApp app) => app.container
     .matches
     .length;
 
+/// Whether the row is drawn: it keeps its place, and its presses, when not.
+bool _drawn(WidgetTester tester) => tester
+    .widget<Visibility>(
+      find
+          .ancestor(
+            // Also behind the page.
+            of: find.byKey(
+              const Key('restaurant-$shamId'),
+              skipOffstage: false,
+            ),
+            matching: find.byType(Visibility, skipOffstage: false),
+          )
+          .first,
+    )
+    .visible;
+
 // D.18d, from the drawing of 2026-12-27: a restaurant's page grows out of what
 // was pressed and goes back into it.
 void main() {
@@ -70,6 +86,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(_frame(tester), Offset.zero & _phone);
+    expect(_drawn(tester), isFalse);
     expect(tester.getRect(_screen), Offset.zero & _phone);
 
     app.container.read(routerProvider).pop();
@@ -144,7 +161,7 @@ void main() {
     app.container.read(routerProvider).go('/');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(_row.hitTestable(), findsOneWidget);
+    expect(_drawn(tester), isTrue);
     await app.done(tester);
   });
 
@@ -157,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     app.container.read(routerProvider).pop();
     await tester.pumpAndSettle();
-    expect(_row.hitTestable(), findsOneWidget);
+    expect(_drawn(tester), isTrue);
     await app.done(tester);
   });
 
@@ -168,6 +185,28 @@ void main() {
     await tester.pump();
     expect(tester.getRect(_screen), Offset.zero & _phone);
     expect(GoRouter.of(tester.element(_screen)).canPop(), isTrue);
+    await app.done(tester);
+  });
+
+  testWidgets('a renewal of the router keeps the page and its way back', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    final row = tester.getRect(_row);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    final page = tester.state(_screen);
+    // As every change of the session does.
+    app.container.read(routerProvider).refresh();
+    await tester.pumpAndSettle();
+    expect(tester.state(_screen), same(page));
+    app.container.read(routerProvider).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(_frame(tester).height, lessThan(_phone.height));
+    await tester.pumpAndSettle();
+    expect(_drawn(tester), isTrue);
+    expect(tester.getRect(_row), row);
     await app.done(tester);
   });
 }

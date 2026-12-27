@@ -40,7 +40,7 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
   final _rail = ScrollController();
   final _curve = SpringCurve(FoxMotion.sheet);
   Timer? _next;
-  bool _held = false;
+  int _fingers = 0;
 
   double get _step =>
       (shortPhone(context) ? _shortWidth : _width).roundToDouble() + _gap;
@@ -52,13 +52,22 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _wait(_turn);
+    _goOn();
   }
 
   @override
   void didUpdateWidget(BannerStrip old) {
     super.didUpdateWidget(old);
-    _wait(_turn);
+    _goOn();
+  }
+
+  /// Turns, unless it may not now, or already waits to.
+  void _goOn() {
+    if (_still || widget.banners.length < 2) {
+      _next?.cancel();
+    } else if (!(_next?.isActive ?? false)) {
+      _wait(_turn);
+    }
   }
 
   @override
@@ -70,7 +79,7 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
 
   void _wait(Duration time) {
     _next?.cancel();
-    if (_still || _held || widget.banners.length < 2) return;
+    if (_still || _fingers > 0 || widget.banners.length < 2) return;
     _next = Timer(time, () {
       if (_seen) {
         unawaited(
@@ -98,9 +107,11 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
     return middle > 0 && middle < MediaQuery.sizeOf(context).height;
   }
 
-  void _hold(bool held) {
-    _held = held;
-    if (held) {
+  void _hold(int fingers) {
+    // The strip may go from under a finger.
+    if (!mounted) return;
+    _fingers += fingers;
+    if (_fingers > 0) {
       _next?.cancel();
     } else {
       _wait(_afterTouch);
@@ -125,9 +136,9 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Listener(
-            onPointerDown: (_) => _hold(true),
-            onPointerUp: (_) => _hold(false),
-            onPointerCancel: (_) => _hold(false),
+            onPointerDown: (_) => _hold(1),
+            onPointerUp: (_) => _hold(-1),
+            onPointerCancel: (_) => _hold(-1),
             child: SizedBox(
               height: width / bannerAspect,
               child: ListView.builder(

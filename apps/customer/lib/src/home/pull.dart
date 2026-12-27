@@ -71,6 +71,13 @@ class HomePull extends ChangeNotifier {
     }
   }
 
+  /// The page went from under the finger, which will not say that it is gone.
+  void drop() {
+    if (_gone || _finger == 0) return;
+    _finger = 0;
+    _goTo(0);
+  }
+
   Future<void> _refresh() async {
     _reads = true;
     _goTo(_held);
@@ -132,9 +139,7 @@ class PullPhysics extends ClampingScrollPhysics {
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
-  ) => pull.down > 0
-      ? null
-      : super.createBallisticSimulation(position, velocity);
+  ) => pull.holds ? null : super.createBallisticSimulation(position, velocity);
 }
 
 /// The mark over the scene while it is pulled.

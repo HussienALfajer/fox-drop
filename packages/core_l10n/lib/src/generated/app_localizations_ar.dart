@@ -3107,9 +3107,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get customerOfficeShow => 'موقع المكتب وساعاته';
-
-  @override
   String get customerOfficeTitle => 'المكتب';
 
   @override

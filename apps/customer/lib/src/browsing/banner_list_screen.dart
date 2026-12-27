@@ -17,7 +17,7 @@ class BannerListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final home = ref.watch(homeProvider);
+    final home = ref.watch(homeHereProvider);
     final banner = home.value?.bannerById(bannerId);
     return Scaffold(
       appBar: AppBar(title: Text(banner?.title ?? '')),

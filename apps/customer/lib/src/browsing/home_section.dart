@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../fox/fox_scene.dart';
 import '../home/opening.dart';
 import '../home/parts.dart';
 import 'all_restaurants.dart';
@@ -130,7 +132,7 @@ class SectionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
-    final home = ref.watch(homeProvider);
+    final home = ref.watch(homeHereProvider);
     final section = home.value?.sectionOf(kind, title);
     final words = section == null ? null : sectionWords(l10n, section);
     final cards = section == null
@@ -150,13 +152,24 @@ class SectionScreen extends ConsumerWidget {
                   child: FoxLoader(label: l10n.customerRestaurantsLoading),
                 ),
               )
+            else if (home.hasError && !home.hasValue)
+              SliverToBoxAdapter(
+                child: EmptyPart(
+                  scene: FoxScene.offline,
+                  title: l10n.customerRestaurantsFailed,
+                  line: l10n.customerRestaurantsFailedLine,
+                  action: l10n.customerRetry,
+                  onAction: () => ref.invalidate(homeProvider),
+                ),
+              )
             else if (cards.isEmpty)
               // Gone from the panel, or from the place, since it was pressed.
               SliverToBoxAdapter(
-                child: EvenTitle(
-                  l10n.customerNoRestaurantsHere,
-                  centred: true,
-                  style: FoxType.name.copyWith(color: colors.text),
+                child: EmptyPart(
+                  scene: FoxScene.noRestaurants,
+                  title: l10n.customerNoRestaurantsHere,
+                  action: l10n.customerShowAllRestaurants,
+                  onAction: () => context.go('/'),
                 ),
               )
             else

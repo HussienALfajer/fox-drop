@@ -86,7 +86,7 @@ final homeShowsProvider = Provider.autoDispose<HomeShows>((ref) {
     // CU §4.5: the last kept home at its point, offline (owner decision
     // 2026-11-21).
     case PointUnavailable(failure: null):
-      return switch (ref.watch(homeProvider)) {
+      return switch (ref.watch(homeHereProvider)) {
         AsyncValue(value: HomeView(offline: true)) => const HomeOpens(),
         AsyncLoading(hasValue: false) => const HomeWaits(),
         _ => HomeAsks(Ask.noAnswer, busy: busy == null ? null : AskWay.reload),
@@ -99,9 +99,10 @@ final homeShowsProvider = Provider.autoDispose<HomeShows>((ref) {
         PositionFailure.failed => Ask.noPosition,
       }, busy: busy);
     case PointChecked(coverage: PointCoverage.served):
-      final home = ref.watch(homeProvider);
+      final home = ref.watch(homeHereProvider);
+      final reads = ref.watch(homeProvider.select((home) => home.isLoading));
       return home.hasError && !home.hasValue
-          ? HomeAsks(Ask.noHome, busy: home.isLoading ? AskWay.reload : null)
+          ? HomeAsks(Ask.noHome, busy: reads ? AskWay.reload : null)
           : const HomeOpens();
     case PointChecked(coverage: PointCoverage.noRestaurants):
       return HomeAsks(Ask.noRestaurants, busy: busy);

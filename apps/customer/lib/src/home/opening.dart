@@ -30,34 +30,47 @@ class OpenFrom extends StatefulWidget {
 }
 
 class OpenFromState extends State<OpenFrom> {
-  bool _open = false;
+  /// A press is on its way to a page; another one does nothing.
+  bool _asked = false;
+
+  /// Its page stands in its place.
+  bool _out = false;
+  bool _seen = true;
 
   Future<void> open(String path) async {
-    // A second press while it opens does nothing.
-    if (_open) return;
-    setState(() => _open = true);
+    if (_asked) return;
+    _asked = true;
     await context.push<void>(path, extra: this);
-    // A route that shows no movement, or none at all, never says it is back.
-    if (mounted && !_travels) setState(() => _open = false);
+    _asked = false;
   }
 
-  /// Whether its page is on its way, or stands over it.
-  bool _travels = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final seen = TickerMode.valuesOf(context).enabled;
+    // Back in front: a page taken away by `go` never ends its `push`.
+    if (seen && !_seen) _asked = false;
+    _seen = seen;
+  }
 
-  void _left() => _travels = true;
+  void _left() => _set(true);
 
   void _back() {
-    _travels = false;
-    void show() {
-      if (mounted) setState(() => _open = false);
+    _asked = false;
+    _set(false);
+  }
+
+  void _set(bool out) {
+    void set() {
+      if (mounted && out != _out) setState(() => _out = out);
     }
 
-    // The router may take a page away while it builds.
+    // The router may add a page, or take one away, while it builds.
     final scheduler = SchedulerBinding.instance;
     if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      scheduler.addPostFrameCallback((_) => show());
+      scheduler.addPostFrameCallback((_) => set());
     } else {
-      show();
+      set();
     }
   }
 
@@ -83,28 +96,21 @@ class OpenFromState extends State<OpenFrom> {
   );
 
   @override
-  Widget build(BuildContext context) => Visibility.maintain(
-    visible: !_open,
-    child: widget.builder(context, open),
-  );
+  Widget build(BuildContext context) =>
+      Visibility.maintain(visible: !_out, child: widget.builder(context, open));
 }
 
 /// The page of a route that may have been opened by an [OpenFrom]; without one
 /// it only appears, as the app's other pages do.
-Page<void> openedPage(GoRouterState state, Widget child) =>
-    switch (state.extra) {
-      final OpenFromState from => _OpenedPage(
-        key: state.pageKey,
-        name: state.name ?? state.path,
-        from: from,
-        child: child,
-      ),
-      _ => NoTransitionPage(
-        key: state.pageKey,
-        name: state.name ?? state.path,
-        child: child,
-      ),
-    };
+Page<void> openedPage(GoRouterState state, Widget child) => _OpenedPage(
+  key: state.pageKey,
+  name: state.name ?? state.path,
+  from: switch (state.extra) {
+    final OpenFromState from => from,
+    _ => null,
+  },
+  child: child,
+);
 
 class _OpenedPage extends Page<void> {
   const _OpenedPage({
@@ -114,7 +120,7 @@ class _OpenedPage extends Page<void> {
     required this.child,
   });
 
-  final OpenFromState from;
+  final OpenFromState? from;
   final Widget child;
 
   @override
@@ -124,14 +130,18 @@ class _OpenedPage extends Page<void> {
 class _OpenedRoute extends PageRoute<void> {
   _OpenedRoute(_OpenedPage page, BuildContext context)
     : _still = MediaQuery.disableAnimationsOf(context),
+      _origin = page.from,
       super(settings: page) {
-    final from = page.from;
-    if (!from.mounted) return;
+    final from = _origin;
+    if (from == null || !from.mounted) return;
     _from = from._place(context);
     if (_from != null) _pressed = from._copy();
     from._left();
   }
 
+  /// What was pressed. The route keeps it: the router gives the page anew,
+  /// without it, whenever the session or the platform changes.
+  final OpenFromState? _origin;
   final bool _still;
 
   /// Where it goes back to. It is asked for again as the page leaves: what was
@@ -149,10 +159,14 @@ class _OpenedRoute extends PageRoute<void> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => _still ? FoxMotion.fade : FoxMotion.close;
+  Duration get transitionDuration => switch (_origin) {
+    null => Duration.zero,
+    _ => _still ? FoxMotion.fade : FoxMotion.close,
+  };
 
   @override
-  Simulation? createSimulation({required bool forward}) => _still
+  Simulation? createSimulation({required bool forward}) =>
+      _still || _origin == null
       ? null
       : SpringSimulation(
           FoxMotion.sheet,
@@ -165,8 +179,8 @@ class _OpenedRoute extends PageRoute<void> {
   @override
   bool didPop(void result) {
     final navigator = this.navigator;
-    if (navigator != null) {
-      _from = _page.from._place(navigator.context);
+    if (navigator != null && _origin != null) {
+      _from = _origin._place(navigator.context);
       changedInternalState();
     }
     return super.didPop(result);
@@ -174,7 +188,7 @@ class _OpenedRoute extends PageRoute<void> {
 
   @override
   void dispose() {
-    _page.from._back();
+    _origin?._back();
     super.dispose();
   }
 
@@ -192,6 +206,8 @@ class _OpenedRoute extends PageRoute<void> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    final origin = _origin;
+    if (origin == null) return child;
     final from = _from;
     if (_still || from == null) {
       return FadeTransition(opacity: animation, child: child);
@@ -199,7 +215,7 @@ class _OpenedRoute extends PageRoute<void> {
     return _Growing(
       animation: animation,
       from: from,
-      radius: _page.from.mounted ? _page.from.widget.radius : 0,
+      radius: origin.mounted ? origin.widget.radius : 0,
       pressed: _pressed,
       child: child,
     );

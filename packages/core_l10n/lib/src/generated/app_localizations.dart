@@ -5068,12 +5068,6 @@ abstract class AppLocalizations {
   /// **'حسابك محظور: {reason}. تواصل مع الدعم.'**
   String customerBlockedIndefinite(String reason);
 
-  /// Opens the office sheet from the dues banner (CU §5.5, AP §9.12.1, slice 2.25a; our wording).
-  ///
-  /// In ar, this message translates to:
-  /// **'موقع المكتب وساعاته'**
-  String get customerOfficeShow;
-
   /// The office sheet's title (CU §5.5, AP §9.12.1).
   ///
   /// In ar, this message translates to:

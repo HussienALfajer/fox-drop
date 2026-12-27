@@ -1,4 +1,6 @@
 import 'package:customer/src/browsing/all_restaurants.dart';
+import 'package:customer/src/browsing/browsing.dart';
+import 'package:customer/src/browsing/categories.dart';
 import 'package:customer/src/browsing/restaurant_card.dart';
 import 'package:customer/src/fox/fox.dart';
 import 'package:customer/src/fox/fox_scene.dart';
@@ -130,6 +132,13 @@ void main() {
     expect(find.byKey(const Key('filter-open')), findsOneWidget);
     expect(find.byKey(const Key('filter-offers')), findsNothing);
     await app.done(tester);
+  });
+
+  test('«عروض» filters nothing without its restaurants', () {
+    expect(
+      HomeView.empty.shown(const {HomeFilter.open, HomeFilter.offers}),
+      const {HomeFilter.open},
+    );
   });
 
   testWidgets('«عروض» that goes while it is on filters nothing', (

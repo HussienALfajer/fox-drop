@@ -319,5 +319,38 @@ void main() {
       expect(_scene(tester), FoxScene.noon);
       await app.done(tester);
     });
+
+    testWidgets('and when the app is back after hours', (tester) async {
+      var phone = DateTime.utc(2026, 11, 8, 2, 10);
+      final app = TestApp(
+        overrides: [
+          serverClockProvider.overrideWithValue(
+            ServerClock(deviceNow: () => phone),
+          ),
+        ],
+      )..keepPlace();
+      app.server.on('/v1/customer/restaurants', [
+        homeAnswer([card(shamId, 'مطعم الشام')]),
+      ]);
+      await app.pump(tester);
+      expect(_scene(tester), FoxScene.morning);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        // The phone's timers slept with it.
+        if (state == AppLifecycleState.paused) {
+          phone = phone.add(const Duration(hours: 15));
+        }
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(_scene(tester), FoxScene.night);
+      await app.done(tester);
+    });
   });
 }

@@ -33,6 +33,9 @@ class Glide {
     _scroll.jumpTo(offset);
   }
 
+  /// Whether it is on its way to the very top.
+  bool get rises => _way.isAnimating && _to == 0;
+
   void stop() => _way.stop();
 
   void dispose() => _way.dispose();

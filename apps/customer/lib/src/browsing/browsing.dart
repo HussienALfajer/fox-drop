@@ -48,6 +48,8 @@ class HomeView {
     this.banners = const [],
     this.offline = false,
     this.pending = false,
+    this.accountId,
+    this.point,
   });
 
   final List<RestaurantCard> restaurants;
@@ -60,6 +62,10 @@ class HomeView {
 
   /// The kept read, shown while the live read runs.
   final bool pending;
+
+  /// Whose read it is, and for which place.
+  final String? accountId;
+  final GeoPoint? point;
 
   static const empty = HomeView(restaurants: [], sections: []);
 
@@ -82,13 +88,18 @@ class HomeView {
       if (section.kind == HomeSectionKind.offers) ...section.restaurantIds,
   };
 
-  /// The restaurants of [category] (every one when null) that pass [filters],
-  /// in the server's order (CU §8.2): a filter never reorders.
+  /// Those of [filters] that are shown: «عروض» goes with its section.
+  Set<HomeFilter> shown(Set<HomeFilter> filters) =>
+      offers.isEmpty ? filters.difference(const {HomeFilter.offers}) : filters;
+
+  /// The restaurants of [category] (every one when null) that pass the shown
+  /// ones of [filters], in the server's order (CU §8.2): a filter never
+  /// reorders.
   List<RestaurantCard> list(String? category, Set<HomeFilter> filters) => [
     for (final card in restaurants)
       if ((category == null ||
               card.categories.any((each) => each?.id == category)) &&
-          filters.every(
+          shown(filters).every(
             (filter) => switch (filter) {
               // Busy and paused restaurants take no orders (CU §9.2).
               HomeFilter.open => RestaurantState.ofCard(card.state).takesOrders,
@@ -166,8 +177,33 @@ final homeProvider = StreamProvider.autoDispose<HomeView>((ref) async* {
       banners: data.banners?.toList() ?? const [],
       offline: answer.offline,
       pending: answer.pending,
+      accountId: account,
+      point: point,
     );
   }
+});
+
+/// [homeProvider] for the place and the account that show now. A provider that
+/// reads again keeps its last value, also when the new read fails; after a
+/// change of the place that is another place's restaurants, with its fees, so
+/// it counts as none.
+final homeHereProvider = Provider.autoDispose<AsyncValue<HomeView>>((ref) {
+  final home = ref.watch(homeProvider);
+  final view = home.value;
+  if (view == null) return home;
+  final account = browsingAccount(ref);
+  final point = ref.watch(deliveryPointProvider.select(servedPoint));
+  // Without a checked place, the kept home at its own point (CU §4.5).
+  if (view.accountId == account && (point == null || view.point == point)) {
+    return home;
+  }
+  return switch (home) {
+    AsyncValue(:final error?, :final stackTrace?) => AsyncError(
+      error,
+      stackTrace,
+    ),
+    _ => const AsyncLoading(),
+  };
 });
 
 /// A card's or a page's categories (AP §9.13), as one line.

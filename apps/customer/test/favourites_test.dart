@@ -195,10 +195,13 @@ void main() {
     );
     final gate = Completer<void>();
     app.server.gate = gate;
+    tester.takeAnnouncements();
     await tester.tap(_heart(shamId));
     await tester.pump();
     await tester.tap(_heart(shamId));
     await tester.pump();
+    // Nothing was removed, so nothing says that it was.
+    expect(tester.takeAnnouncements(), isEmpty);
     gate.complete();
     app.server.gate = null;
     await tester.pumpAndSettle();
