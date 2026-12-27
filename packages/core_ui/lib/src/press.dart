@@ -17,6 +17,7 @@ class FoxPress extends StatefulWidget {
     this.oneOf = false,
     this.value,
     this.error,
+    this.role = SemanticsRole.none,
   });
 
   /// What a screen reader says in place of [child].
@@ -39,6 +40,9 @@ class FoxPress extends StatefulWidget {
 
   /// What a screen reader says is wrong with it; the caller shows it.
   final String? error;
+
+  /// What it is when it is no button, such as a tab.
+  final SemanticsRole role;
   final Widget child;
 
   @override
@@ -60,7 +64,8 @@ class _FoxPressState extends State<FoxPress> {
     final enabled = onPressed != null;
     return Semantics(
       container: true,
-      button: widget.checked == null,
+      role: widget.role,
+      button: widget.checked == null && widget.role == SemanticsRole.none,
       checked: widget.checked,
       inMutuallyExclusiveGroup: widget.checked == null ? null : widget.oneOf,
       enabled: enabled,

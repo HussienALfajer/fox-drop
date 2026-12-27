@@ -62,6 +62,18 @@ void main() {
         busyLabel: 'جارٍ الإرسال',
         onPressed: () {},
       ),
+      FoxButton(
+        kind: FoxButtonKind.outline,
+        glyph: FoxGlyph.pin,
+        label: 'اختر على الخريطة',
+        onPressed: () {},
+      ),
+      FoxButton(
+        kind: FoxButtonKind.outline,
+        label: 'صوّت لمنطقتك',
+        busyLabel: 'جارٍ إرسال صوتك',
+        onPressed: () {},
+      ),
     ],
   );
 

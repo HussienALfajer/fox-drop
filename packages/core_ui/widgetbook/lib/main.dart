@@ -7,6 +7,7 @@ import 'countries.dart';
 import 'fields.dart';
 import 'food.dart';
 import 'fox.dart';
+import 'navigation.dart';
 import 'notes.dart';
 
 /// The workshop: `flutter run -d chrome` from this folder.
@@ -62,6 +63,7 @@ class Workshop extends StatelessWidget {
         useCases: [
           WidgetbookUseCase(name: 'main', builder: mainButtonPage),
           WidgetbookUseCase(name: 'second', builder: secondButtonPage),
+          WidgetbookUseCase(name: 'outline', builder: outlineButtonPage),
           WidgetbookUseCase(name: 'quiet', builder: quietButtonPage),
           WidgetbookUseCase(name: 'round', builder: roundButtonPage),
           WidgetbookUseCase(name: 'loader', builder: loaderPage),
@@ -95,6 +97,10 @@ class Workshop extends StatelessWidget {
       WidgetbookComponent(
         name: 'food',
         useCases: [WidgetbookUseCase(name: 'categories', builder: foodPage)],
+        ),
+        WidgetbookComponent(
+        name: 'navigation',
+        useCases: [WidgetbookUseCase(name: 'bar', builder: navBarPage)],
       ),
       WidgetbookComponent(
         name: 'texts',
