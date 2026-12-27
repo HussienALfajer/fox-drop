@@ -691,20 +691,22 @@ void main() {
           fix: const PositionFix(azaz, 250),
           failure: null,
         )),
-        before: (app) => app.server.on('/v1/customer/addresses', [
-          const FakeAnswer.none(),
-          FakeAnswer(200, {
-            'addresses': [_nearAddress],
-          }),
-        ]),
+        before: (app) =>
+            app.server.on('/v1/customer/addresses', [const FakeAnswer.none()]),
       );
       final street = find.byKey(const Key('address-street'));
       expect(street, findsOneWidget);
+      final before = app.server.to('/v1/customer/addresses').length;
+      app.server.on('/v1/customer/addresses', [
+        FakeAnswer(200, {
+          'addresses': [_nearAddress],
+        }),
+      ]);
       await act(tester);
-      expect(app.server.to('/v1/customer/addresses'), hasLength(1));
+      expect(app.server.to('/v1/customer/addresses'), hasLength(before));
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(app.server.to('/v1/customer/addresses'), hasLength(2));
+      expect(app.server.to('/v1/customer/addresses'), hasLength(before + 1));
       expect(street, preselected ? findsNothing : findsOneWidget);
       await app.done(tester);
     });

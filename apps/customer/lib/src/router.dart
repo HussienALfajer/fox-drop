@@ -22,6 +22,7 @@ import 'cart/cart_screen.dart';
 import 'checkout/checkout_screen.dart';
 import 'codes/my_codes_screen.dart';
 import 'content.dart';
+import 'home/shell.dart';
 import 'home_screen.dart';
 import 'location/pin.dart';
 import 'location/pin_screen.dart';
@@ -59,10 +60,31 @@ String _safeFrom(String? from) =>
     : '/';
 
 /// Goes to [from] with home under it, so that the customer has a way back
-/// from it: «أكمل بياناتك» replaced every place there was.
+/// from it: «أكمل بياناتك» replaced every place there was. A tab stands beside
+/// home, whose bar is the way back.
 void returnTo(GoRouter router, String from) {
+  if (HomeTab.isPath(Uri.parse(from).path)) return router.go(from);
   router.go('/');
-  if (Uri.parse(from).path != '/') unawaited(router.push<void>(from));
+  unawaited(router.push<void>(from));
+}
+
+/// The path of the screen on top, a pushed one included; null before the
+/// first.
+String? placeOnTop(GoRouter router) {
+  final places = router.routerDelegate.currentConfiguration;
+  return places.isEmpty ? null : places.last.matchedLocation;
+}
+
+/// The path of the screen under the one on top, or null when there is none.
+/// The tabs are one screen, whose path is the open tab's.
+String? placeUnder(GoRouter router) {
+  final places = router.routerDelegate.currentConfiguration.matches;
+  if (places.length < 2) return null;
+  var under = places[places.length - 2];
+  while (under is ShellRouteMatch) {
+    under = under.matches.last;
+  }
+  return under.matchedLocation;
 }
 
 /// The place on the screen when a sign-in or a profile makes the router look
@@ -87,14 +109,24 @@ Uri _shownPlace(GoRouter router, Uri asked) {
 /// update or maintenance leads to `/blocked`, except an order's screen (CU
 /// §4.2, §4.7). A new version of the terms is pushed by `termsPromptProvider`
 /// (`terms.dart`).
+///
+/// The four tabs are one screen (`HomeShell`, CU §6.1). What opens over them
+/// is on the root navigator, so it covers the bar; an order, the codes and a
+/// restaurant, which a notification opens by address, have home under them.
 final routerProvider = Provider<GoRouter>((ref) {
+  final root = GlobalKey<NavigatorState>();
   final changes = ValueNotifier(0);
   void changed(Object? previous, Object? next) => changes.value++;
   ref.listen(customerAuth.session, changed);
   ref.listen(profileProvider, changed);
   final platform = ref.watch(platformCheckProvider);
   late final GoRouter router;
+  String? toSignIn(BuildContext context, GoRouterState state) =>
+      ref.read(customerAuth.session).value is SignedIn
+      ? null
+      : signInFrom(state.uri.toString());
   router = GoRouter(
+    navigatorKey: root,
     // The app starts at home whatever started it: another app on the phone
     // could name the first screen, such as the sign-in with its own words.
     initialLocation: '/',
@@ -139,7 +171,124 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, tabs) => HomeShell(tabs: tabs),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'restaurants/:id',
+                    parentNavigatorKey: root,
+                    builder: (context, state) => RestaurantScreen(
+                      restaurantId: state.pathParameters['id']!,
+                    ),
+                  ),
+                  // CU §12.4 «أكوادي»: the account's, so a guest signs in
+                  // first. A banner's code opens it on that code (`?code=`,
+                  // CU §8.1).
+                  GoRoute(
+                    path: 'codes',
+                    parentNavigatorKey: root,
+                    redirect: toSignIn,
+                    builder: (context, state) =>
+                        MyCodesScreen(shown: state.uri.queryParameters['code']),
+                  ),
+                  GoRoute(
+                    path: 'orders/:id',
+                    parentNavigatorKey: root,
+                    builder: (context, state) =>
+                        OrderScreen(orderId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // CU §8.3 «البحث», open to guests, and «لم تجده؟ أخبرنا» (slice
+          // 2.28a).
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/search',
+                builder: (context, state) => const SearchScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'suggest',
+                    parentNavigatorKey: root,
+                    builder: (context, state) =>
+                        SuggestScreen(query: state.uri.queryParameters['q']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // CU §12.3 «طلباتي», and §13 «حسابي»: a guest is invited to sign in
+          // inside them (CU §5.1).
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (context, state) => const MyOrdersScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (context, state) => const MyAccountScreen(),
+                // Its pages are for signed-in customers only.
+                routes: [
+                  GoRoute(
+                    path: 'profile',
+                    parentNavigatorKey: root,
+                    redirect: toSignIn,
+                    builder: (context, state) => const ProfileScreen(),
+                  ),
+                  // CU §7.3 «عناويني» (slice 2.29a).
+                  GoRoute(
+                    path: 'addresses',
+                    parentNavigatorKey: root,
+                    redirect: toSignIn,
+                    builder: (context, state) => const AddressesScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const AddressFormScreen(),
+                      ),
+                      GoRoute(
+                        path: ':addressId',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => AddressFormScreen(
+                          addressId: state.pathParameters['addressId'],
+                        ),
+                      ),
+                    ],
+                  ),
+                  // CU §9.6 «المفضلة» (slice 2.28b).
+                  GoRoute(
+                    path: 'favourites',
+                    parentNavigatorKey: root,
+                    redirect: toSignIn,
+                    builder: (context, state) => const FavouritesScreen(),
+                  ),
+                  // CU §5.6 «حذف الحساب» (slice 2.25c).
+                  GoRoute(
+                    path: 'delete',
+                    parentNavigatorKey: root,
+                    redirect: toSignIn,
+                    builder: (context, state) => const DeleteAccountScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
       GoRoute(
         path: '/starting',
         builder: (context, state) => const StartingScreen(),
@@ -169,28 +318,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
-      GoRoute(
-        path: '/restaurants/:id',
-        builder: (context, state) =>
-            RestaurantScreen(restaurantId: state.pathParameters['id']!),
-      ),
       // A banner's list of restaurants (AP §9.11.2, slice 2.27c).
       GoRoute(
         path: '/banners/:id',
         builder: (context, state) =>
             BannerListScreen(bannerId: state.pathParameters['id']!),
-      ),
-      // CU §8.3 «البحث», open to guests, and «لم تجده؟ أخبرنا» (slice 2.28a).
-      GoRoute(
-        path: '/search',
-        builder: (context, state) => const SearchScreen(),
-        routes: [
-          GoRoute(
-            path: 'suggest',
-            builder: (context, state) =>
-                SuggestScreen(query: state.uri.queryParameters['q']),
-          ),
-        ],
       ),
       GoRoute(
         path: '/categories/:id',
@@ -220,90 +352,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       // CU §13 «الإشعارات»: the account's, so a guest signs in first.
       GoRoute(
         path: '/notifications',
-        redirect: (context, state) =>
-            ref.read(customerAuth.session).value is SignedIn
-            ? null
-            : signInFrom('/notifications'),
+        redirect: toSignIn,
         builder: (context, state) => const NotificationsScreen(),
-      ),
-      // CU §13 «حسابي» and its «بياناتي»: signed-in customers only.
-      GoRoute(
-        path: '/account',
-        redirect: (context, state) =>
-            ref.read(customerAuth.session).value is SignedIn
-            ? null
-            : signInFrom(state.uri.toString()),
-        builder: (context, state) => const MyAccountScreen(),
-        routes: [
-          GoRoute(
-            path: 'profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
-          // CU §7.3 «عناويني» (slice 2.29a).
-          GoRoute(
-            path: 'addresses',
-            builder: (context, state) => const AddressesScreen(),
-            routes: [
-              GoRoute(
-                path: 'new',
-                builder: (context, state) => const AddressFormScreen(),
-              ),
-              GoRoute(
-                path: ':addressId',
-                builder: (context, state) => AddressFormScreen(
-                  addressId: state.pathParameters['addressId'],
-                ),
-              ),
-            ],
-          ),
-          // CU §9.6 «المفضلة» (slice 2.28b).
-          GoRoute(
-            path: 'favourites',
-            builder: (context, state) => const FavouritesScreen(),
-          ),
-          // CU §5.6 «حذف الحساب» (slice 2.25c).
-          GoRoute(
-            path: 'delete',
-            builder: (context, state) => const DeleteAccountScreen(),
-          ),
-        ],
-      ),
-      // CU §12.4 «أكوادي»: the account's, so a guest signs in first. A
-      // banner's code opens it on that code (`?code=`, CU §8.1).
-      GoRoute(
-        path: '/codes',
-        redirect: (context, state) =>
-            ref.read(customerAuth.session).value is SignedIn
-            ? null
-            : signInFrom(state.uri.toString()),
-        builder: (context, state) =>
-            MyCodesScreen(shown: state.uri.queryParameters['code']),
       ),
       GoRoute(
         path: '/checkout',
         builder: (context, state) => const CheckoutScreen(),
       ),
-      // CU §12.3 «طلباتي»: the account's, so a guest signs in first.
-      GoRoute(
-        path: '/orders',
-        redirect: (context, state) =>
-            ref.read(customerAuth.session).value is SignedIn
-            ? null
-            : signInFrom('/orders'),
-        builder: (context, state) => const MyOrdersScreen(),
-      ),
-      GoRoute(
-        path: '/orders/:id',
-        builder: (context, state) =>
-            OrderScreen(orderId: state.pathParameters['id']!),
-      ),
       // CU §9.5 «أبلغ عن سعر مختلف»: signed-in customers only.
       GoRoute(
         path: '/restaurants/:id/price-report',
-        redirect: (context, state) =>
-            ref.read(customerAuth.session).value is SignedIn
-            ? null
-            : signInFrom(state.uri.path),
+        redirect: toSignIn,
         builder: (context, state) =>
             PriceReportScreen(restaurantId: state.pathParameters['id']!),
       ),
@@ -322,7 +381,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
+  // Leaving an order while the app is blocked uncovers what is under it, and
+  // the router does not look again by itself.
+  void uncovered() {
+    final top = placeOnTop(router);
+    if (platform.status.blocks && top != null && HomeTab.isPath(top)) {
+      scheduleMicrotask(() {
+        if (ref.mounted) router.go('/');
+      });
+    }
+  }
+
+  router.routerDelegate.addListener(uncovered);
   ref.onDispose(() {
+    router.routerDelegate.removeListener(uncovered);
     router.dispose();
     changes.dispose();
   });

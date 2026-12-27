@@ -15,7 +15,7 @@ void main() {
     const width = 390.0;
     final app = TestApp()..signInAnswers();
     await app.pump(tester, size: const Size(width, 844));
-    app.container.read(routerProvider).go('/orders');
+    app.container.read(routerProvider).go(signInFrom('/orders'));
     await tester.pumpAndSettle();
     await app.signIn(tester);
 
@@ -31,7 +31,7 @@ void main() {
     final app = TestApp()..signInAnswers();
     app.server.on('/v1/customer/auth/sign-in', checks);
     await app.pump(tester, size: const Size(390, 844));
-    app.container.read(routerProvider).go('/orders');
+    app.container.read(routerProvider).go(signInFrom('/orders'));
     await tester.pumpAndSettle();
     await app.signIn(tester);
     return app;

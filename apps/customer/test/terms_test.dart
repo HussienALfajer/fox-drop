@@ -21,6 +21,7 @@ void main() {
   ) async {
     final app = TestApp(signedIn: true);
     app.terms(version: 2, body: 'الشروط الجديدة', pending: true);
+    app.keepPlace();
     await app.pump(tester);
 
     expect(_location(app), startsWith('/terms'));
@@ -73,7 +74,9 @@ void main() {
     final app = TestApp();
     await app.pump(tester);
     expect(_location(app), '/');
-    await tester.tap(find.byKey(const Key('open-terms')));
+    await tester.tap(find.byKey(const Key('open-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الشروط والخصوصية'));
     await tester.pumpAndSettle();
     expect(find.text('شروط FOX DROP'), findsOneWidget);
     expect(find.byKey(const Key('terms-accept')), findsNothing);

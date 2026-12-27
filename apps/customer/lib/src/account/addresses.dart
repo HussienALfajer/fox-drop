@@ -18,6 +18,16 @@ GeoPoint pinOf(SavedAddress address) => GeoPoint(
   address.location.longitude.toDouble(),
 );
 
+/// What [address] is called, for the place that it is.
+AddressName nameOf(SavedAddress address) =>
+    (label: address.label.name, custom: address.customLabel);
+
+/// What the address that [form] saves will be called.
+AddressName nameOfForm(CheckoutForm form) => (
+  label: form.label.name,
+  custom: form.label == AddressLabel.other ? form.customLabel.trim() : null,
+);
+
 /// The fields of [address] as the form edits them (CU §7.3, U5): its own
 /// contact number as typed, empty for the account's.
 CheckoutForm formOf(SavedAddress address) => CheckoutForm(
@@ -165,7 +175,9 @@ class AddressBook {
     );
     if (_pointAddress == id) {
       final point = _ref.read(deliveryPointProvider.notifier);
-      if (outcome == AddressOutcome.done) await point.useAddress(id, pin);
+      if (outcome == AddressOutcome.done) {
+        await point.useAddress(id, pin, name: nameOfForm(form));
+      }
       // Deleted on another phone: the point stays, unsaved.
       if (outcome == AddressOutcome.gone) point.forgetAddress();
     }

@@ -22,7 +22,21 @@ class FakePositionSource implements PositionSource {
     bool ask = true,
   }) async {
     calls.add((timeLimit: timeLimit, ask: ask));
+    await gate?.future;
     return result;
+  }
+
+  /// While set, a position waits for it.
+  Completer<void>? gate;
+
+  /// The settings opened, and whether the phone could open them.
+  final List<PositionFailure> opened = [];
+  bool opens = true;
+
+  @override
+  Future<bool> openSettings(PositionFailure failure) async {
+    opened.add(failure);
+    return opens;
   }
 }
 

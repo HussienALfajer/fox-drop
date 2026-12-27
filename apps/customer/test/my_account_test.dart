@@ -21,6 +21,14 @@ Future<TestApp> _account(WidgetTester tester) async {
   return app;
 }
 
+/// «حسابي» holds the invitation, and nothing of an account.
+Future<void> _expectGuest(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('open-account')));
+  await tester.pumpAndSettle();
+  expect(find.byKey(const Key('tab-sign-in')), findsOneWidget);
+  expect(find.byKey(const Key('open-profile')), findsNothing);
+}
+
 // CU §13 «حسابي» (slice 2.25b): the details with the phone read-only, the
 // help, joining us, the version and signing out of every device.
 void main() {
@@ -56,7 +64,7 @@ void main() {
         .single;
     expect((saved.data as Map)['firstName'], 'سلمى');
     expect((saved.data as Map)['acceptTerms'], false);
-    expect(find.text('حسابي'), findsOneWidget);
+    expect(find.byKey(const Key('open-profile')), findsOneWidget);
   });
 
   // CU §13, §5.3: the saved birthday can be taken away, and a failed save says
@@ -113,7 +121,7 @@ void main() {
         .where((request) => request.method == 'PUT')
         .last;
     expect(saved.data, containsPair('birthday', null));
-    expect(find.text('حسابي'), findsOneWidget);
+    expect(find.byKey(const Key('open-profile')), findsOneWidget);
   });
 
   testWidgets('joins as a captain or adds a restaurant through WhatsApp', (
@@ -153,9 +161,9 @@ void main() {
       app.server.to('/v1/customer/auth/sign-out-everywhere'),
       hasLength(1),
     );
-    // Signed out: home, with no «حسابي» (no sign-in screen yet).
+    // Signed out: home, and «حسابي» invites a guest.
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byKey(const Key('open-account')), findsNothing);
+    await _expectGuest(tester);
   });
 
   // CU §5.6 «حذف الحساب» (slice 2.25c): the explanation, a fresh code, then
@@ -192,7 +200,7 @@ void main() {
     expect(sent, hasLength(2));
     expect((sent.last.data as Map)['code'], '123456');
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byKey(const Key('open-account')), findsNothing);
+    await _expectGuest(tester);
   });
 
   testWidgets('says no while an order is active', (tester) async {

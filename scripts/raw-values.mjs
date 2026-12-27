@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const DESIGNED = [
   'packages/core_ui/lib',
   'apps/customer/lib/src/food',
+  'apps/customer/lib/src/home',
   'apps/customer/lib/src/profile',
   'apps/customer/lib/src/scenery',
   'apps/customer/lib/src/sign_in',

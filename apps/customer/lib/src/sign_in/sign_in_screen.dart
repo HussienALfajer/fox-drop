@@ -13,8 +13,10 @@ import '../auth.dart';
 import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
 import '../profile/profile.dart';
+import '../router.dart' show placeUnder;
 import '../scenery/order_pill.dart';
 import '../scenery/scenery.dart';
+import '../scenery/scenery_card.dart';
 import 'clipboard_code.dart';
 import 'code_step.dart';
 import 'hold.dart';
@@ -342,8 +344,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     final places = router.routerDelegate.currentConfiguration.matches;
     if (!completed || places.length < 2) {
       router.go(widget.from);
-    } else if (places[places.length - 2].matchedLocation ==
-        Uri.parse(widget.from).path) {
+    } else if (placeUnder(router) == Uri.parse(widget.from).path) {
       router.pop();
     } else {
       unawaited(router.pushReplacement<void>(widget.from));
@@ -492,7 +493,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
                         ),
                       ),
                     ),
-                    _Card(
+                    SceneryCard(
                       most: math.max(box.maxHeight - bar, box.maxHeight / 2),
                       small: small,
                       child: _step(state, refusal, gap: gap),
@@ -517,78 +518,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
                     ),
                   ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The surface that holds each step. It takes the step's height, up to [most],
-/// and then scrolls; one step leaves as the next arrives in its place.
-class _Card extends StatelessWidget {
-  const _Card({required this.most, required this.small, required this.child});
-
-  final double most;
-  final bool small;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    final still = MediaQuery.disableAnimationsOf(context);
-    final above = small ? FoxSpace.lg : FoxSpace.xl;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: double.infinity, maxHeight: most),
-      child: Material(
-        color: colors.surface,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(FoxRadius.xl),
-        ),
-        child: AnimatedSize(
-          duration: still ? Duration.zero : FoxMotion.close,
-          curve: FoxMotion.out,
-          alignment: Alignment.topCenter,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              FoxSpace.lg,
-              above,
-              FoxSpace.lg,
-              FoxSpace.lg + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: AnimatedSwitcher(
-              duration: still ? Duration.zero : FoxMotion.close,
-              reverseDuration: still ? Duration.zero : FoxMotion.fade,
-              switchInCurve: FoxMotion.out,
-              layoutBuilder: (now, before) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final each in before)
-                    PositionedDirectional(
-                      top: 0,
-                      start: 0,
-                      end: 0,
-                      child: IgnorePointer(
-                        child: ExcludeSemantics(child: each),
-                      ),
-                    ),
-                  SizedBox(width: double.infinity, child: now),
-                ],
-              ),
-              transitionBuilder: (child, shown) => FadeTransition(
-                opacity: shown,
-                child: AnimatedBuilder(
-                  animation: shown,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(0, FoxSpace.lg * (1 - shown.value)),
-                    child: child,
-                  ),
-                  child: child,
-                ),
-              ),
-              child: child,
             ),
           ),
         ),

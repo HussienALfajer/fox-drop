@@ -191,12 +191,21 @@ String? browsingAccount(Ref ref) => ref.watch(
 /// and the point, so either change reads again.
 Future<({GeoPoint point, bool offline})?> browsingPlace(Ref ref) async {
   final account = browsingAccount(ref);
-  final state = ref.watch(deliveryPointProvider);
-  if (state case PointChecked(:final point, coverage: PointCoverage.served)) {
-    return (point: point, offline: false);
-  }
-  if (state is! PointUnavailable || state.failure != null) return null;
+  final (:point, :unanswered) = ref.watch(
+    deliveryPointProvider.select(
+      (state) => (
+        point: servedPoint(state),
+        unanswered: switch (shownPlace(state)) {
+          PointUnavailable(failure: null) => true,
+          _ => false,
+        },
+      ),
+    ),
+  );
+  if (point != null) return (point: point, offline: false);
+  if (!unanswered) return null;
   final home = await ref.read(browseCacheProvider).read(browseHomeKey);
+  if (!ref.mounted) return null;
   final now = ref.read(clockProvider)();
   if (home?.point case final point?
       when home!.fits(accountId: account, point: null, now: now)) {
@@ -225,6 +234,7 @@ Stream<Browsed<T>> browse<T>(
   final cache = ref.read(browseCacheProvider);
   final clock = ref.read(clockProvider);
   final entry = await cache.read(key);
+  if (!ref.mounted) return;
   Browsed<T>? kept;
   if (entry != null &&
       entry.fits(accountId: accountId, point: point, now: clock())) {
@@ -257,6 +267,8 @@ Stream<Browsed<T>> browse<T>(
     yield Browsed(kept.body, savedAt: kept.savedAt, offline: true);
     return;
   }
+  // The place or the account changed meanwhile: another read took over.
+  if (!ref.mounted) return;
   seen(live, since);
   yield Browsed(live);
   final fresh = BrowseEntry(

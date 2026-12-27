@@ -240,7 +240,7 @@ void main() {
       browseHomeKey: _kept(_home('مطعم الشام'), age: const Duration(days: 8)),
     });
     expect(find.text('مطعم الشام'), findsNothing);
-    expect(find.text('حاول مجدداً'), findsOneWidget);
+    expect(find.text('تعذّر الاتصال بالخادم'), findsOneWidget);
   });
 
   testWidgets("another account's kept home is not shown", (tester) async {

@@ -1,0 +1,187 @@
+import 'package:core_auth/testing.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:customer/src/home/place_panel.dart';
+import 'package:customer/src/location/position.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+import 'fixtures.dart';
+import 'support.dart';
+
+/// A state of the home, reached as a customer reaches it.
+typedef _State = ({
+  String name,
+  bool signedIn,
+  PositionFailure? failure,
+  String zone,
+  int restaurants,
+  List<String> presses,
+});
+
+_State _state(
+  String name, {
+  bool signedIn = false,
+  PositionFailure? failure,
+  String zone = 'served',
+  int restaurants = 200,
+  List<String> presses = const ['ask-here'],
+}) => (
+  name: name,
+  signedIn: signedIn,
+  failure: failure,
+  zone: zone,
+  restaurants: restaurants,
+  presses: presses,
+);
+
+final _states = [
+  _state('the first question', presses: const []),
+  _state('no permission', failure: PositionFailure.denied),
+  _state('no permission for good', failure: PositionFailure.blocked),
+  _state('the location service off', failure: PositionFailure.serviceOff),
+  _state('no position', failure: PositionFailure.failed),
+  _state('no answer', zone: 'none'),
+  _state('outside every zone', zone: 'outside_zones'),
+  _state(
+    'a vote that failed',
+    zone: 'outside_zones',
+    presses: const ['ask-here', 'ask-vote'],
+  ),
+  _state(
+    'a vote thanked',
+    zone: 'outside_zones',
+    presses: const ['ask-here', 'ask-vote', 'ask-vote'],
+  ),
+  _state('outside, with addresses', signedIn: true, zone: 'outside_zones'),
+  _state('no restaurants', zone: 'no_restaurants'),
+  _state('the restaurants did not come', restaurants: 500),
+  _state('the restaurants'),
+  _state(
+    'the panel',
+    signedIn: true,
+    presses: const ['ask-here', 'place-pill'],
+  ),
+  _state('the panel of a guest', presses: const ['ask-here', 'place-pill']),
+  _state('a guest’s orders', presses: const ['open-my-orders']),
+  _state('a guest’s account', presses: const ['open-account']),
+  _state('no orders', signedIn: true, presses: const ['open-my-orders']),
+  _state('the search without a place', presses: const ['open-search']),
+];
+
+/// Presses what a short phone may have under its edge.
+Future<void> _press(WidgetTester tester, String key) async {
+  final target = find.byKey(Key(key));
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+Future<TestApp> _show(
+  WidgetTester tester,
+  _State state, {
+  required Size size,
+  double textScale = 1,
+  bool still = false,
+  Brightness brightness = Brightness.light,
+}) async {
+  final platform = tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..platformBrightnessTestValue = brightness
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: still,
+    );
+  addTearDown(platform.clearAllTestValues);
+  final failure = state.failure;
+  final app = TestApp(
+    signedIn: state.signedIn,
+    overrides: [
+      positionSourceProvider.overrideWithValue(
+        FakePositionSource(
+          failure == null ? null : (fix: null, failure: failure),
+        ),
+      ),
+    ],
+  )..addresses(threeAddresses);
+  app.server.on('/v1/customer/location', [
+    state.zone == 'none' ? const FakeAnswer.none() : zoneAnswer(state.zone),
+  ]);
+  app.server.on('/v1/customer/zone-votes', [
+    const FakeAnswer.none(),
+    const FakeAnswer(200, {'status': 'recorded'}),
+  ]);
+  app.server.on('/v1/customer/restaurants', [
+    FakeAnswer(state.restaurants, {
+      'restaurants': [card(shamId, 'مطعم الشام')],
+    }),
+  ]);
+  app.server.on('/v1/customer/orders', [
+    const FakeAnswer(200, {'orders': <Object>[], 'next': null}),
+  ]);
+  await app.pump(tester, size: size);
+  for (final key in state.presses) {
+    await _press(tester, key);
+  }
+  return app;
+}
+
+// What a phone shows of each state: nothing overflows, every target is 48 and
+// what is needed is in reach.
+void main() {
+  for (final state in _states) {
+    for (final (size, textScale) in const [
+      (Size(390, 844), 1.0),
+      (Size(360, 640), 1.0),
+      (Size(360, 640), 1.3),
+    ]) {
+      testWidgets(
+        '${state.name}, ${size.width.round()} × ${size.height.round()} at '
+        '${(textScale * 100).round()}%',
+        (tester) async {
+          final app = await _show(
+            tester,
+            state,
+            size: size,
+            textScale: textScale,
+          );
+          expect(tester.takeException(), isNull);
+          for (final button in find.byType(FoxPress).evaluate()) {
+            final box = button.renderObject! as RenderBox;
+            expect(
+              box.size.shortestSide,
+              greaterThanOrEqualTo(FoxSize.touch),
+              reason: '${button.widget}',
+            );
+          }
+          await app.done(tester);
+        },
+      );
+    }
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('with reduced motion nothing moves by ${brightness.name}', (
+      tester,
+    ) async {
+      final app = await _show(
+        tester,
+        _state('the restaurants', signedIn: true),
+        size: const Size(390, 844),
+        still: true,
+        brightness: brightness,
+      );
+      await tester.tap(find.byKey(const Key('place-pill')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(PlacePanel), findsOneWidget);
+      expect(tester.getSize(find.byType(PlacePanel)).width, 390 - 2 * 12);
+      // The small give under the finger alone is left.
+      for (var beat = 0; beat < 3; beat++) {
+        await tester.pump(FoxMotion.press);
+      }
+      expect(tester.hasRunningAnimations, isFalse);
+      await app.done(tester);
+    });
+  }
+}

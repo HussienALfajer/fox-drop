@@ -97,8 +97,8 @@ class Workshop extends StatelessWidget {
       WidgetbookComponent(
         name: 'food',
         useCases: [WidgetbookUseCase(name: 'categories', builder: foodPage)],
-        ),
-        WidgetbookComponent(
+      ),
+      WidgetbookComponent(
         name: 'navigation',
         useCases: [WidgetbookUseCase(name: 'bar', builder: navBarPage)],
       ),

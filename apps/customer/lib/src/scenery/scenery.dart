@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// The system's bars over the sky and the card: their icons go against the
 /// theme's own light.
-SystemUiOverlayStyle sceneryBars(ThemeData theme) {
+///
+/// [under] is what is at the bottom of the screen, the card when null.
+SystemUiOverlayStyle sceneryBars(ThemeData theme, {Color? under}) {
   final colors = theme.extension<FoxColors>()!;
   final icons = theme.brightness == Brightness.dark
       ? Brightness.light
@@ -15,16 +17,19 @@ SystemUiOverlayStyle sceneryBars(ThemeData theme) {
     statusBarColor: colors.tintSky.withValues(alpha: 0),
     statusBarIconBrightness: icons,
     statusBarBrightness: theme.brightness,
-    systemNavigationBarColor: colors.surface,
+    systemNavigationBarColor: under ?? colors.surface,
     systemNavigationBarIconBrightness: icons,
   );
 }
 
-/// How much room the drawing may take: beside the keyboard, with it closed, or
-/// at the end, when he stands alone.
+/// How much room the drawing may take: beside the keyboard, with it closed, at
+/// the end, when he stands alone, or on the home.
 enum SceneryRoom {
   keyboard(fox: 250, sun: 236, smallFox: 190, smallSun: 170),
   open(fox: 300, sun: 290, smallFox: 240, smallSun: 210),
+
+  /// Over a question about the place, on the home.
+  place(fox: 310, sun: 290, smallFox: 230, smallSun: 216),
   end(fox: 340, sun: 290, smallFox: 240, smallSun: 210);
 
   const SceneryRoom({
@@ -130,6 +135,33 @@ class SignInScenery extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The sky and the town over the home's content, without him.
+class HomeSky extends StatelessWidget {
+  const HomeSky({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<FoxColors>()!;
+    return ColoredBox(
+      color: colors.tintSky,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _Land(
+            colors: colors,
+            night: theme.brightness == Brightness.dark,
+            bare: true,
+            top: 0,
+            sun: 0,
+            lift: 0,
+          ),
+        ),
       ),
     );
   }

@@ -3,25 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fox/fox_scene.dart';
+import '../home/parts.dart';
+import '../home/place.dart';
+import '../home/tab_guest.dart';
 import 'my_orders.dart';
 
 /// «طلباتي» (CU §12.3): the active orders first, then the past ones, newest
 /// first, each with the restaurant, the date, the status and the total; a
-/// tap opens the order. Unstyled until the design.
+/// tap opens the order. A tab: a guest is invited to sign in, and a customer
+/// without orders to browse. The list is unstyled until the design.
 class MyOrdersScreen extends ConsumerWidget {
   const MyOrdersScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    if (!ref.watch(signedInProvider)) {
+      return TabGuest(path: '/orders', title: l10n.customerGuestOrders);
+    }
     final orders = ref.watch(myOrdersProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.customerMyOrdersTitle)),
+      appBar: tabTitle(context, l10n.customerMyOrdersTitle),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(myOrdersProvider.future),
         child: switch (orders) {
-          AsyncData(:final value) when value.orders.isEmpty => ListView(
-            children: [ListTile(title: Text(l10n.customerNoOrders))],
+          AsyncData(:final value) when value.orders.isEmpty => EmptyView(
+            scene: FoxScene.noOrders,
+            title: l10n.customerNoOrders,
+            line: l10n.customerNoOrdersLine,
+            action: l10n.customerBrowseRestaurants,
+            onAction: () => context.go('/'),
           ),
           AsyncData(:final value) => ListView(
             children: [

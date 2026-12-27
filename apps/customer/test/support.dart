@@ -10,6 +10,7 @@ import 'package:customer/src/api.dart';
 import 'package:customer/src/app.dart';
 import 'package:customer/src/auth.dart';
 import 'package:customer/src/device.dart';
+import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/pin.dart';
 import 'package:customer/src/media_image.dart';
 import 'package:customer/src/notifications/permission.dart';
@@ -211,6 +212,42 @@ class TestApp {
     }),
   ]);
 
+  /// A served place kept from the last opening (CU §7.1), which the server
+  /// still serves.
+  void keepPlace({
+    GeoPoint point = azaz,
+    double? accuracyMetres = 12,
+    String zone = 'الحي الشمالي',
+    String? addressId,
+    AddressName? addressName,
+    String? account,
+  }) {
+    device.values[lastPlaceKey] = LastPlace(
+      point: point,
+      accuracyMetres: accuracyMetres,
+      zoneName: zone,
+      addressId: addressId,
+      addressName: addressName,
+      accountId: account,
+    ).encode();
+    server
+      ..on('/v1/customer/location', [
+        FakeAnswer(200, {
+          'state': 'served',
+          'zone': {'id': '00000000-0000-4000-8000-0000000000a1', 'name': zone},
+        }),
+      ])
+      ..on('/v1/customer/restaurants', [
+        const FakeAnswer(200, {'restaurants': <Object>[]}),
+      ]);
+  }
+
+  /// The signed-in customer's saved addresses (CU §7.3).
+  void addresses(List<Map<String, Object?>> addresses) =>
+      server.on('/v1/customer/addresses', [
+        FakeAnswer(200, {'addresses': addresses}),
+      ]);
+
   /// The profile answer of a customer who completed «أكمل بياناتك».
   void completedProfile() => server.on('/v1/customer/profile', [
     const FakeAnswer(200, {
@@ -280,7 +317,11 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pump(WidgetTester tester, {Size size = _tallPhone}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = _tallPhone,
+    bool settle = true,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -319,12 +360,17 @@ class TestApp {
     await tester.pumpWidget(
       TestScope(container: container, child: const CustomerApp()),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   /// Ends the app inside the test, so live order screens stop their polling
   /// before Flutter checks for pending timers.
-  Future<void> done(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+  Future<void> done(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    // The home under another screen reads as that one goes: its request is
+    // still to be answered.
+    await tester.pump(const Duration(milliseconds: 1));
+  }
 
   /// The JSON body of the only request to [path].
   Map<String, dynamic> bodyOf(String path, {int index = 0}) {

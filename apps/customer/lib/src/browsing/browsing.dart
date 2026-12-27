@@ -25,10 +25,7 @@ GeoPoint? browsingPoint(Ref ref) {
       },
     ),
   );
-  final point = ref.watch(deliveryPointProvider);
-  return point is PointChecked && point.coverage == PointCoverage.served
-      ? point.point
-      : null;
+  return ref.watch(deliveryPointProvider.select(servedPoint));
 }
 
 typedef RestaurantCard = CustomerRestaurantListDtoOutputRestaurantsInner;
@@ -99,9 +96,12 @@ String bannerPath(HomeBanner banner) => switch (banner.target) {
 /// reads it again. CU §4.5: the last good read is kept and shown first, and
 /// offline (`browse_cache.dart`).
 final homeProvider = StreamProvider.autoDispose<HomeView>((ref) async* {
+  // Disposed before its first turn.
+  if (!ref.mounted) return;
   final account = browsingAccount(ref);
   final api = ref.watch(coreApiProvider).getCustomerApi();
   final place = await browsingPlace(ref);
+  if (!ref.mounted) return;
   if (place == null) {
     yield HomeView.empty;
     return;
@@ -173,9 +173,12 @@ typedef RestaurantPage = CustomerRestaurantPageDtoOutput;
 /// shown first, and offline (`browse_cache.dart`).
 final restaurantPageProvider = StreamProvider.autoDispose
     .family<Browsed<RestaurantPage>?, String>((ref, id) async* {
+      // Disposed before its first turn.
+      if (!ref.mounted) return;
       final account = browsingAccount(ref);
       final api = ref.watch(coreApiProvider).getCustomerApi();
       final place = await browsingPlace(ref);
+      if (!ref.mounted) return;
       if (place == null) {
         yield null;
         return;

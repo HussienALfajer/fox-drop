@@ -3,6 +3,7 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
+import '../browsing/browse_cache.dart';
 import 'order_screen.dart';
 
 typedef OrderSummary = CustomerOrderHistoryDtoOutputOrdersInner;
@@ -34,6 +35,8 @@ class MyOrdersView {
 class MyOrders extends AsyncNotifier<MyOrdersView> {
   @override
   Future<MyOrdersView> build() async {
+    // Another account never sees the first one's orders.
+    browsingAccount(ref);
     final page = await _page(null);
     return MyOrdersView(page.orders.toList(), page.next);
   }
@@ -44,6 +47,32 @@ class MyOrders extends AsyncNotifier<MyOrdersView> {
               .getCustomerApi()
               .customerOrdersHistory(cursor: cursor))
           .data!;
+
+  /// Reads the first page again behind the list: a new or changed order takes
+  /// its place, and the pages read after it stay. A failed one changes nothing.
+  Future<void> readAgain() async {
+    final view = state.value;
+    if (view == null || state.isLoading || view.loadingMore) return;
+    try {
+      final page = await _page(null);
+      if (!ref.mounted || !identical(state.value, view)) return;
+      final fresh = {for (final order in page.orders) order.id};
+      final rest = [
+        for (final order in view.orders)
+          if (!order.active && !fresh.contains(order.id)) order,
+      ];
+      // Nothing of the old list is on the page: orders between the two may be
+      // missing, so only the new page is certain.
+      final joined = view.orders.any((order) => fresh.contains(order.id));
+      state = AsyncData(
+        joined
+            ? MyOrdersView([...page.orders, ...rest], view.next)
+            : MyOrdersView(page.orders.toList(), page.next),
+      );
+    } on Object {
+      return;
+    }
+  }
 
   /// The next page, once at a time; a failed one leaves the list as it was.
   Future<bool> loadMore() async {

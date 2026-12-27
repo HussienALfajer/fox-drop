@@ -128,7 +128,9 @@ class PlaceOrderController extends Notifier<PlaceState> {
       try {
         addressId = await _saveAddress(command);
         ref.invalidate(savedAddressesProvider);
-        ref.read(deliveryPointProvider.notifier).adoptAddress(addressId);
+        ref
+            .read(deliveryPointProvider.notifier)
+            .adoptAddress(addressId, name: nameOfForm(form));
       } on Object {
         state = const PlaceFailed(PlaceFailure.saveAddress);
         return;

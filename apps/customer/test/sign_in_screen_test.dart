@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_ui/core_ui.dart';
@@ -33,7 +35,7 @@ FakeAnswer _refused(String error, {int status = 400, int? left, int? after}) =>
       'retryAfterSec': ?after,
     });
 
-/// A guest on the sign-in screen that «طلباتي» opened.
+/// A guest on the sign-in screen that «طلباتي» opens, with nothing under it.
 Future<TestApp> _open(
   WidgetTester tester, {
   void Function(TestApp app)? before,
@@ -45,7 +47,7 @@ Future<TestApp> _open(
   ]);
   before?.call(app);
   await app.pump(tester, size: size);
-  app.container.read(routerProvider).go('/orders');
+  app.container.read(routerProvider).go(signInFrom('/orders'));
   await tester.pumpAndSettle();
   return app;
 }
@@ -249,7 +251,7 @@ void main() {
           }),
         ]),
       );
-      app.container.read(routerProvider).go('/orders');
+      app.container.read(routerProvider).go(signInFrom('/orders'));
       await tester.pumpAndSettle();
       final asked = app.server.to('/v1/customer/platform').last.uri;
       expect(asked.queryParameters['latitude'], '36.5862');
@@ -507,8 +509,15 @@ void main() {
       testWidgets('$path, and back to it', (tester) async {
         final app = TestApp()..signInAnswers();
         await app.pump(tester);
-        app.container.read(routerProvider).push<void>(path);
+        final router = app.container.read(routerProvider);
+        // A tab holds its own invitation, whose button leads here.
+        final tab = const {'/orders', '/account'}.contains(path);
+        tab ? router.go(path) : unawaited(router.push<void>(path));
         await tester.pumpAndSettle();
+        if (tab) {
+          await tester.tap(find.byKey(const Key('tab-sign-in')));
+          await tester.pumpAndSettle();
+        }
         expect(find.text(title), findsOneWidget);
         await app.signIn(tester);
         // The step stays up until it ends.
@@ -516,8 +525,11 @@ void main() {
         expect(find.text('تم التحقق من رقمك'), findsOneWidget);
         await app.leaveSignIn(tester);
         expect(_location(app), path);
-        // Home is still under it.
-        expect(app.container.read(routerProvider).canPop(), isTrue);
+        // Home is still under it, or beside it.
+        expect(router.canPop(), !tab);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(_location(app), '/');
         await app.done(tester);
       });
     }
@@ -525,7 +537,7 @@ void main() {
     testWidgets('closing goes back to where the guest was', (tester) async {
       final app = TestApp();
       await app.pump(tester);
-      app.container.read(routerProvider).push<void>('/orders');
+      app.container.read(routerProvider).push<void>('/notifications');
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('إغلاق'));
       await tester.pumpAndSettle();
@@ -551,7 +563,7 @@ void main() {
               Uri(path: '/sign-in', queryParameters: {'from': from}).toString(),
             );
         await tester.pumpAndSettle();
-        expect(find.text('تسجيل الدخول'), findsOneWidget);
+        expect(find.text('سجّل الدخول لتختار من عناوينك'), findsOneWidget);
         await app.signIn(tester);
         await app.leaveSignIn(tester);
         expect(_location(app), '/');

@@ -214,3 +214,51 @@ Future<void> addShawarma(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('item-add')));
   await tester.pumpAndSettle();
 }
+
+const homeAddressId = '00000000-0000-4000-8000-000000000201';
+const workAddressId = '00000000-0000-4000-8000-000000000202';
+const farAddressId = '00000000-0000-4000-8000-000000000203';
+
+/// A saved address as the list answers it; outside every zone when
+/// [neighbourhood] is null.
+Map<String, Object?> savedAddress(
+  String id, {
+  String label = 'home',
+  String? customLabel,
+  double latitude = 36.5866,
+  String? neighbourhood = 'حي المحطة',
+}) => {
+  'id': id,
+  'location': {'latitude': latitude, 'longitude': 37.0463},
+  'label': label,
+  'customLabel': customLabel,
+  'street': 'شارع القلعة، بناء 4',
+  'floor': null,
+  'landmark': 'قرب جامع النور',
+  'contactPhone': null,
+  'recipientName': null,
+  'directions': null,
+  'isDefault': id == homeAddressId,
+  'neighbourhood': neighbourhood,
+};
+
+/// «البيت», «العمل», and «بيت أهلي» outside every zone.
+final threeAddresses = [
+  savedAddress(homeAddressId),
+  savedAddress(workAddressId, label: 'work', latitude: 36.5901),
+  savedAddress(
+    farAddressId,
+    label: 'other',
+    customLabel: 'بيت أهلي',
+    neighbourhood: null,
+  ),
+];
+
+/// The zone check's answer.
+FakeAnswer zoneAnswer(String state, {String? zone = 'حي المحطة'}) =>
+    FakeAnswer(200, {
+      'state': state,
+      'zone': state == 'outside_zones' || zone == null
+          ? null
+          : {'id': '00000000-0000-4000-8000-0000000000a1', 'name': zone},
+    });

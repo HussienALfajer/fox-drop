@@ -70,7 +70,9 @@ void main() {
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pumpAndSettle();
     expect(_location(app), '/');
-    expect(find.byKey(const Key('open-account')), findsNothing);
+    await tester.tap(find.byKey(const Key('open-account')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tab-sign-in')), findsOneWidget);
     push.renew('push-token-1');
     await tester.pumpAndSettle();
     expect(app.server.to('/v1/customer/push-token'), hasLength(1));
