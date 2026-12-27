@@ -15,11 +15,27 @@ export const CATEGORIES_MAX = 200;
 // Every category ever added, removed ones included, that one reorder names.
 export const CATEGORIES_ORDER_MAX = 2000;
 
+// The drawings the customer app has for a category (docs/brand «The food
+// categories»): what an edit may choose. The answers give the code as text,
+// so an app built before a drawing was added goes on working.
+const CATEGORY_DRAWINGS: readonly string[] = [
+  'shawarma',
+  'burger',
+  'kebab',
+  'pizza',
+  'falafel',
+  'knafeh',
+  'chicken',
+  'juice',
+];
+
 export interface Category {
   id: string;
   name: string;
   // Its key in public-media (architecture §5.8); null without an image.
   imageKey: string | null;
+  // One of CATEGORY_DRAWINGS; null without one.
+  drawing: string | null;
   // False once removed: off the cards and the category list, kept on the
   // restaurants that link to it.
   active: boolean;
@@ -78,14 +94,17 @@ export class CategoriesService {
     });
   }
 
-  // The panel: a category's name, and whether it is offered (false removes
-  // it; true brings it back, its name still unique among the active ones).
+  // The panel: a category's name, whether it is offered (false removes it;
+  // true brings it back, its name still unique among the active ones) and its
+  // drawing, null for none. Without `drawing` it stays as it is, so a panel
+  // page opened before the field existed never clears it.
   async update(
     id: string,
-    fields: { name: string; active: boolean },
+    fields: { name: string; active: boolean; drawing?: string | null | undefined },
     edit: ContentEdit,
   ): Promise<Category> {
     const name = checkName(fields.name);
+    checkDrawing(fields.drawing);
     return this.database.db.transaction(async (tx) => {
       await lockCategories(tx);
       const before = await this.find(tx, id);
@@ -93,7 +112,12 @@ export class CategoriesService {
       if (fields.active && !before.active) await checkRoom(tx);
       const [row] = await tx
         .update(categories)
-        .set({ name, active: fields.active, updatedAt: sql`now()` })
+        .set({
+          name,
+          active: fields.active,
+          drawing: fields.drawing === undefined ? before.drawing : fields.drawing,
+          updatedAt: sql`now()`,
+        })
         .where(eq(categories.id, id))
         .returning();
       const after = categoryOf(row!);
@@ -225,6 +249,14 @@ function checkName(name: string): string {
   return trimmed;
 }
 
+function checkDrawing(drawing: string | null | undefined): void {
+  if (drawing === undefined || drawing === null || CATEGORY_DRAWINGS.includes(drawing)) return;
+  throw new ContentRefusedError(
+    'invalid_value',
+    `the drawing is null or one of ${CATEGORY_DRAWINGS.join(', ')}`,
+  );
+}
+
 async function checkUniqueName(tx: Executor, name: string, except: string | null): Promise<void> {
   const [row] = await tx
     .select({ id: categories.id })
@@ -257,5 +289,11 @@ async function lockCategories(tx: Pick<Database['db'], 'execute'>): Promise<void
 }
 
 function categoryOf(row: typeof categories.$inferSelect): Category {
-  return { id: row.id, name: row.name, imageKey: row.imageKey, active: row.active };
+  return {
+    id: row.id,
+    name: row.name,
+    imageKey: row.imageKey,
+    drawing: row.drawing,
+    active: row.active,
+  };
 }

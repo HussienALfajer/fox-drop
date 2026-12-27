@@ -485,6 +485,16 @@ class CustomerOrderHistoryDto extends createZodDto(
           active: z.boolean().describe('Placed to arrived: listed first.'),
           total: z.object({ amount: minor, currency: z.string().length(3) }),
           redelivery: z.boolean().describe('A free re-delivery (AP §9.9.3): no «اطلب مرة أخرى».'),
+          lines: z
+            .array(z.object({ name: z.string(), quantity: z.int() }))
+            .describe(
+              "The order's lines in their order, without the ones an edit of FOX DROP removed.",
+            ),
+          orderAgain: z
+            .boolean()
+            .describe(
+              "«اطلب مرة أخرى» is offered, by the rule of the order's own answer (GET orders/{orderId}).",
+            ),
         }),
       )
       .describe(
@@ -585,8 +595,12 @@ export class CustomerOrdersController {
       session.accountId,
       match ? { placedAt: new Date(match[1]!), id: match[2]! } : null,
     );
-    const names = await this.merchants.names([
-      ...new Set(orders.map((order) => order.restaurantId)),
+    const [names, again] = await Promise.all([
+      this.merchants.names([...new Set(orders.map((order) => order.restaurantId))]),
+      this.orderAgain(
+        session.accountId,
+        orders.map((order) => ({ ...order, redelivery: order.redeliveryOfId !== null })),
+      ),
     ]);
     const last = orders.at(-1);
     return {
@@ -602,6 +616,8 @@ export class CustomerOrdersController {
           active: order.active,
           total: { amount: text(order.total), currency: order.currency },
           redelivery: order.redeliveryOfId !== null,
+          lines: order.lines,
+          orderAgain: again.has(order.id),
         };
       }),
       next: more && last ? `${last.placedAt.toISOString()}_${last.id}` : null,
@@ -911,7 +927,9 @@ export class CustomerOrdersController {
         this.orders.redeliveriesOf(order.id),
         this.ratings.ofOrder(order.id),
       ]);
-    const orderAgain = await this.orderAgain(order);
+    const again = await this.orderAgain(order.customerAccountId, [
+      { ...order, redelivery: order.redelivery !== null },
+    ]);
     const ratingUntil = await this.ratings.until(order, deliveredAt);
     const captainRatable = order.captainId !== null && ratingUntil !== null;
     const left = ratings.length < (captainRatable ? 2 : 1);
@@ -935,7 +953,7 @@ export class CustomerOrdersController {
         restaurant: ratings.find((each) => each.party === 'restaurant') ?? null,
         captain: ratings.find((each) => each.party === 'captain') ?? null,
       },
-      orderAgain,
+      orderAgain: again.has(order.id),
       lateApologyAt: await this.lateApologyAt(order, ended),
     });
   }
@@ -950,16 +968,31 @@ export class CustomerOrdersController {
     return new Date(order.acceptance.promisedAt.getTime() + lateMin * MINUTE_MS);
   }
 
-  // CU §12.3: «اطلب مرة أخرى» on a delivered, rejected or cancelled order,
-  // never a free re-delivery, while customers (or this admin test account)
-  // see its restaurant.
-  private async orderAgain(order: OrderView): Promise<boolean> {
-    if (order.redelivery !== null || !ORDER_AGAIN.includes(order.status)) return false;
-    const [restaurant, testAccount] = await Promise.all([
-      this.merchants.restaurant(order.restaurantId, new Date()),
-      this.customers.isTestAccount(order.customerAccountId),
+  // CU §12.3: which of a customer's orders have «اطلب مرة أخرى»: delivered,
+  // rejected or cancelled, never a free re-delivery, while customers (or this
+  // admin test account) see the restaurant. The one rule of an order's own
+  // answer and of «طلباتي», in the same reads for one order or a page.
+  private async orderAgain(
+    customerAccountId: string,
+    orders: {
+      id: string;
+      restaurantId: string;
+      status: OrderView['status'];
+      redelivery: boolean;
+    }[],
+  ): Promise<Set<string>> {
+    const ended = orders.filter((order) => !order.redelivery && ORDER_AGAIN.includes(order.status));
+    if (ended.length === 0) return new Set();
+    const [restaurants, testAccount] = await Promise.all([
+      this.merchants.restaurantsById([...new Set(ended.map((order) => order.restaurantId))]),
+      this.customers.isTestAccount(customerAccountId),
     ]);
-    return restaurant !== null && seenByCustomer(restaurant, testAccount);
+    return new Set(
+      ended.flatMap((order) => {
+        const restaurant = restaurants.get(order.restaurantId);
+        return restaurant && seenByCustomer(restaurant, testAccount) ? [order.id] : [];
+      }),
+    );
   }
 
   // The captains of these orders, without their number: «اتصال بالكابتن»

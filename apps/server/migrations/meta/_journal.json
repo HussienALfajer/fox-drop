@@ -1072,6 +1072,13 @@
       "when": 1795557244838,
       "tag": "0152_geo_office_landmark",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1798342867185,
+      "tag": "0153_content_category_drawing",
+      "breakpoints": true
     }
   ]
 }

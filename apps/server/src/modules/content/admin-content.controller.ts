@@ -241,6 +241,12 @@ const category = z.object({
     .describe(
       'Its key in public-media, shown through /media/ (architecture §5.8); null without one.',
     ),
+  drawing: z
+    .string()
+    .nullable()
+    .describe(
+      "The customer app's drawing for it, such as shawarma; null without one, when its image shows. Not an enum: a later server may answer a code this client does not know.",
+    ),
   active: z
     .boolean()
     .describe('False once removed: off the cards and the list, kept on its restaurants.'),
@@ -259,7 +265,17 @@ const categoryName = z.string().trim().min(1).max(CATEGORY_NAME_MAX);
 class AdminNewCategoryDto extends createZodDto(z.object({ name: categoryName })) {}
 
 class AdminUpdateCategoryDto extends createZodDto(
-  z.object({ name: categoryName, active: z.boolean().describe('False removes it.') }),
+  z.object({
+    name: categoryName,
+    active: z.boolean().describe('False removes it.'),
+    drawing: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        'shawarma, burger, kebab, pizza, falafel, knafeh, chicken or juice (400 invalid_value for another), or null for none; left out, it stays as it is.',
+      ),
+  }),
 ) {}
 
 class AdminCategoryImageDto extends createZodDto(
@@ -336,7 +352,8 @@ export class AdminContentController {
     }));
   }
 
-  // 404 unknown_category; 400 duplicate_label.
+  // 404 unknown_category; 400 duplicate_label, invalid_value (an unknown
+  // drawing, or CATEGORIES_MAX active already).
   @Put('categories/:categoryId')
   @RequirePermission('content.categories')
   @ZodResponse({ status: 200, type: AdminCategoryDto })
