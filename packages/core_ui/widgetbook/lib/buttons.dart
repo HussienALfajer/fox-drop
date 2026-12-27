@@ -21,6 +21,18 @@ Widget mainButtonPage(BuildContext context) => StatesPage([
       onPressed: () {},
     ),
   ),
+  (
+    'منخفض، داخل بطاقة',
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FoxButton(
+        wide: false,
+        low: true,
+        label: 'أعد الطلب',
+        onPressed: () {},
+      ),
+    ),
+  ),
 ]);
 
 Widget secondButtonPage(BuildContext context) => StatesPage([

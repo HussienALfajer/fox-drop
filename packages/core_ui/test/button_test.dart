@@ -74,6 +74,34 @@ void main() {
         busyLabel: 'جارٍ إرسال صوتك',
         onPressed: () {},
       ),
+      // In a card.
+      Wrap(
+        spacing: FoxSpace.sm,
+        runSpacing: FoxSpace.sm,
+        children: [
+          FoxButton(
+            wide: false,
+            low: true,
+            label: 'أعد الطلب',
+            onPressed: () {},
+          ),
+          FoxButton(
+            wide: false,
+            low: true,
+            label: 'أعد الطلب',
+            busyLabel: 'جارٍ إضافة طلبك إلى السلة',
+            onPressed: () {},
+          ),
+          FoxButton(
+            kind: FoxButtonKind.outline,
+            wide: false,
+            low: true,
+            glyph: FoxGlyph.check,
+            label: 'في السلة',
+            onPressed: () {},
+          ),
+        ],
+      ),
     ],
   );
 
