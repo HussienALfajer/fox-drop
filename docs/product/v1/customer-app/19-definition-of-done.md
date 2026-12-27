@@ -29,6 +29,6 @@ The customer app is complete when all of the following can be demonstrated on a 
 23. A problem report works within 24 hours, once per order, with items and up to 3 photos, and its resolution reaches the order, «أكوادي» or a re-delivery order.
 24. «أبلغ عن سعر مختلف» creates the price ticket, once per restaurant per day.
 25. Reorder rebuilds the cart at current prices and lists skipped items. Favourites sync across devices.
-26. Account states in §5.5 show the right banners and block ordering. The dues banner shows the office. Account closure needs a fresh code and is refused with an active order. «تسجيل الخروج من كل الأجهزة» works.
+26. Account states in §5.5 show the right message and block ordering. The dues' message leads to the office. Account closure needs a fresh code and is refused with an active order. «تسجيل الخروج من كل الأجهزة» works.
 27. Forced update, maintenance, terms re-acceptance, platform hours and the emergency stop behave as in §4.2 and §4.7, without hiding an active order.
 28. Weak internet: commands survive drops and an app restart without double effects, cached browsing works offline, and timers stay correct with a wrong device clock.

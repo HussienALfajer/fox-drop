@@ -1,6 +1,6 @@
 # D.18d The home screen's restaurants
 
-Status: Planned · Tier: T1 · Branch: `feat/home-restaurants`
+Status: Built, waits for the computer · Tier: T1 · Branch: `feat/home-restaurants`
 Spec: CU §6.2, §8.1, §8.2, §8.4, §9.6, §4.5, §4.7, §5.5, §13 «الإشعارات», Appendix B; AP §9.11.2, §9.11.3; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 7, 25 (favourites), 26 and 27 (their messages on the home)
 
 ## Goal
@@ -66,9 +66,14 @@ Checkpoints: header and scenery; messages; banners; loading and failure; categor
 
 ## Stopped at
 
-Not started.
+Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18c's branch, and the spec, the checklist and `docs/code` say what is built. Left: what is under «Left for the computer». The pull request stays a draft until then. D.18e can start on this branch.
 
 ## Evidence
+
+- `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, format, Dart analysis and every Flutter test of the eight packages passed. Its web step needs Chromium, which that machine does not have: CI runs it.
+- Tests first for the parts of `core_ui`; the screen's own were partly written with their code, not before as the plan asks. New: `home_notices_test.dart` (every pair of messages, the stronger first, then the weaker when it ends), `category_row_test.dart`, `all_restaurants_test.dart`, `opening_test.dart`, `home_refresh_test.dart` and `home_full_layout_test.dart` (13 states with long names at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48).
+- `reviewer` (medium, two rounds): one blocking finding (another place's restaurants stayed under the new place's name), nine to fix, seven minor; then one blocking and one minor in the first one's fix. All fixed, each with a test.
+- `critic` (two rounds) on the home drawn by the app's widgets in 20 states, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed; none in the second round. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
 
 ## Before deploying
 
@@ -78,8 +83,36 @@ The server of D.18a first. New staging APKs of the customer app.
 
 On a phone: the home by day and by night; choose a category and go back; each filter; a heart in airplane mode; open a restaurant and return; pull to refresh; start and end an emergency stop from the panel.
 
+## Left for the computer
+
+In this order:
+
+1. **D.18b, then D.18c,** as their slice files say. Here `no-results` and `no-notifications` show an empty stage until D.18b's drawings come, and `no-restaurants` with them; nothing is to change in this slice's code then.
+2. **The server of D.18a** on staging, before any app built from here.
+3. **Put this branch on `main`** once D.18c is merged there (`git rebase --onto origin/main <D.18c's last commit>`), then `--changed`.
+4. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: every state the plan names. Look first at these, which the cloud's typeface could not show: the first restaurant's name without scrolling; «إزالة التصفية» clear of the bottom bar; a closed restaurant's badge on a card; the section's line beside «عرض الكل»; real banner pictures.
+5. **The movements** on the same emulator: a category chosen and left, quick presses, the pull, a message that comes and goes, a restaurant opened from a card and from a row and the phone's back in the middle of it, the heart.
+6. **The `critic`** on those renders.
+7. **The owner on their phone** («To check on staging»), and their word on what was not drawn (below) and on the table «Where the approved drawing gives way». Then the roadmap, `gh pr ready` and auto-merge.
+8. **New staging APKs** of the customer app.
+
 ## Notes for the next session
 
+- **Not drawn, decided here; show them to the owner:**
+  - «انضمت إلينا هذا الشهر» and «مطاعم عليها كود خصم الآن» under their sections; a custom section has no line
+  - «عرض الكل» shows from the third restaurant
+  - the fox changes at 5, 11, 16 and 19
+  - the review stop and the two other blocks are in the same strip, with the call and WhatsApp under the text; the sad fox of the sign-in stands over them
+  - the hours name the day only when the opening is a day away or more
+  - the bell says «9+» over nine
+  - a banner's picture is whole, 322×134, and 240×100 on a short phone
+  - a restaurant without a picture shows its first category's food on that category's colour, else the fox mark
+  - «عرض الكل», the bell and a banner grow into their page as a restaurant does
+  - a refresh that fails says «تعذّر تحميل المطاعم» and keeps the list
+  - an action that would squeeze the message's text goes under it
+- **The logo that travels into the restaurant's page** in the drawing waits for that page's design.
+- **More files than the plan** (its 43): the home's movements are in `home/stage.dart`, `pull.dart`, `glide.dart` and `spring.dart`; a section and its page in `browsing/home_section.dart`; `rail.dart`, `trade.dart` and `refresh.dart` beside them; `account_banners.dart` became `office_sheet.dart`.
+- `scripts/raw-values.mjs` takes single files now, for the designed ones of `browsing/`.
 - After D.18a (the category's drawing) and D.18c (the tabs and the place).
 - With an order running, the banners move under the first section: that comes with the order's card, in D.18e.
 - Out of scope: the design of the search, the favourites, a banner's list, the restaurant's screen and the notifications' list.

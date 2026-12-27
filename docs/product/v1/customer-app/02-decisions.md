@@ -106,8 +106,13 @@ Decided while the screens were being designed, kept in `docs/backlog.md` until 2
 
 Decided on the approved drawing of the home (slices D.18a to D.18e).
 
-| ID  | Topic               | Decision                                                                                                                                                                     |
-| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| U23 | The bottom bar      | «الرئيسية» stands alone in a circle and the other three tabs share one pill. The chosen tab is in a coloured circle over its icon and its word (§6.1).                       |
-| U24 | The last place      | The app opens on the last place that was served, without asking again, and checks it behind. Signing out forgets the saved address and its name, and keeps the point (§7.1). |
-| U25 | Thanks for the vote | «شكراً، وصلنا صوتك» in place of «شكراً، سنخبرك عندما نصل إلى منطقتك»: nobody is told later, so the app does not promise it (§7.2).                                             |
+| ID  | Topic                       | Decision                                                                                                                                                                                                           |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| U23 | The bottom bar              | «الرئيسية» stands alone in a circle and the other three tabs share one pill. The chosen tab is in a coloured circle over its icon and its word (§6.1).                                                             |
+| U24 | The last place              | The app opens on the last place that was served, without asking again, and checks it behind. Signing out forgets the saved address and its name, and keeps the point (§7.1).                                       |
+| U25 | Thanks for the vote         | «شكراً، وصلنا صوتك» in place of «شكراً، سنخبرك عندما نصل إلى منطقتك»: nobody is told later, so the app does not promise it (§7.2).                                                                                   |
+| U26 | One message at a time       | The home shows only the strongest message that holds, across the top, and the next one when it ends (§6.2).                                                                                                        |
+| U27 | A category filters in place | A press on a category leaves the home's restaurants of that category under the row; it has no page of its own (§8.1, §8.2).                                                                                        |
+| U28 | «كل المطاعم»                | Every restaurant once, under the sections, with their number and three quick filters that work together: «مفتوح الآن» (open ones only: a busy one takes no orders), «توصيل مجاني» and «عروض» (§8.1).               |
+| U29 | The bell                    | The home shows how many notifications came since the customer last looked at «الإشعارات» on this phone (§8.1, §13).                                                                                                |
+| U30 | A section's line            | Each built-in section has a line that says what it holds, and «عرض الكل» when there is more (§8.1). «الأكثر طلباً» says «الأكثر طلباً هذا الشهر»: the server counts 30 days, and no city's name is fixed in the app. |

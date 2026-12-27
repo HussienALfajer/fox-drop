@@ -71,6 +71,6 @@
 
 ## 9.6 Favourites (U18)
 
-- A heart on restaurant cards and pages. A guest is asked to sign in.
+- A heart on restaurant cards and pages. It changes at once; when the server does not take it, it goes back and the app says «تعذّر حفظ المفضلة. حاول مرة أخرى.» A guest is asked to sign in.
 - «حسابي» → «المفضلة» lists the favourite restaurants with their current state and estimate, and only those that deliver to the selected point.
 - Favourites belong to the account, so they appear on every device.
