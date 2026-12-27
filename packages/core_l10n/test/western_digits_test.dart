@@ -53,6 +53,12 @@ void main() {
       l10n.customerRestaurantsCount(100),
       l10n.customerNotificationsNew(7),
       l10n.customerNotificationsNew(30),
+      l10n.customerOrderStep(2, 5),
+      l10n.customerRunningOrdersSpoken(3),
+      l10n.customerCartSpoken(12, '410 ₺'),
+      l10n.customerItemsMore('شاورما', 4),
+      l10n.customerDaysAgo(5),
+      l10n.customerDaysAgo(20),
     ]) {
       expect(text, isNot(matches(_easternDigits)));
       expect(text, matches(RegExp(r'\d')));
@@ -68,6 +74,17 @@ void main() {
     expect(l10n.customerRestaurantsCount(10), '10 مطاعم توصل إليك');
     expect(l10n.customerRestaurantsCount(11), '11 مطعماً يوصل إليك');
     expect(l10n.customerRestaurantsCount(100), '100 مطعم يوصل إليك');
+  });
+
+  // CU §8.1: when a past order was placed, in days of the city's calendar.
+  test('the days since an order use the Arabic plural', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(l10n.customerDaysAgo(0), 'اليوم');
+    expect(l10n.customerDaysAgo(1), 'أمس');
+    expect(l10n.customerDaysAgo(2), 'منذ يومين');
+    expect(l10n.customerDaysAgo(3), 'منذ 3 أيام');
+    expect(l10n.customerDaysAgo(11), 'منذ 11 يوماً');
+    expect(l10n.customerDaysAgo(30), 'منذ 30 يوماً');
   });
 
   // The screen reader's countdown says the seconds in words for 1 and 2,
