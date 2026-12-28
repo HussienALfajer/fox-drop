@@ -1,6 +1,28 @@
 # Smoothness of the customer app
 
-A study of every screen of `apps/customer`, made on 2026-12-28 on the code of D.18e. It records each movement that hitches, its cause, the fix that was tried and the numbers on both sides. No app code was changed by it. **Status of every problem: open, waiting for the owner's approval.** Whoever fixes one writes the pull request in its row and the new numbers beside the old.
+A study of every screen of `apps/customer`, made on 2026-12-28 on the code of D.18e. It records each movement that hitches, its cause, the fix that was tried and the numbers on both sides. The study itself changed no app code. **The owner approved every fix, rule and check on 2026-12-28, except problem 7, which stays as it is until they choose.** What is fixed, with its new numbers, is in "After the fixes"; the rest of this page is the app as it was studied.
+
+## After the fixes
+
+The same flows on the same phone, three rounds, on a build with every fix. The worst is the longer of the worst build and the worst raster.
+
+| #   | Movement                       | Late before → after | Worst before → after (ms) |
+| --- | ------------------------------ | ------------------- | ------------------------- |
+| 1   | Restaurant opens               | 15% → 18%           | 24.9 → 18.2               |
+| 1   | Restaurant closes              | 43% → 16%           | 28.4 → 20.8               |
+| 1   | Cart opens                     | 11% → 4%            | 17.7 → 14.5               |
+| 1   | Cart closes                    | 25% → 11%           | 21.9 → 25.1               |
+| 1   | Order opens                    | 11% → 14%           | 29.0 → 20.1               |
+| 1   | Order closes                   | 18% → 13%           | 33.7 → 21.0               |
+| 1   | «عرض الكل» opens               | 16% → 9%            | 17.8 → 21.2               |
+| 1   | «عرض الكل» closes              | 16% → 8%            | 19.8 → 13.6               |
+| 1   | The place's panel opens        | 13% → 1%            | 13.3 → 9.8                |
+| 2   | Keyboard leaves the restaurant | 18% → 0%            | 16.7 → 7.6                |
+| 2   | Keyboard leaves the search     | 26% → 6%            | 17.7 → 10.9               |
+| 2   | Keyboard leaves the suggestion | 7% → 2%             | 15.7 → 10.1               |
+| 3   | Sign-in: number to code        | 8% → 2%             | 30.5 → 14.5               |
+
+**Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms. About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is still there ("Suspected, not proven"), and is the worst of most rows.
 
 ## How it was measured
 

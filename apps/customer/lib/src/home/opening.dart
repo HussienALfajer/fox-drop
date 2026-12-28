@@ -338,6 +338,7 @@ class _Growing extends StatelessWidget {
                           alignment: Alignment.topLeft,
                           child: StillFade(
                             opacity: 1 - share(p, 0, 0.25),
+                            floats: true,
                             child: pressed!,
                           ),
                         ),

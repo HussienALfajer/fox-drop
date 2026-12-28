@@ -7,9 +7,18 @@ import 'package:flutter/widgets.dart';
 /// `FadeTransition`, which draw it into a layer of its own in every frame
 /// (docs/performance/customer-app.md). Nothing in it moves until it is whole.
 class StillFade extends StatefulWidget {
-  const StillFade({super.key, required this.opacity, required this.child});
+  const StillFade({
+    super.key,
+    required this.opacity,
+    this.floats = false,
+    required this.child,
+  });
 
   final double opacity;
+
+  /// It may have the shadow of what floats (`FoxColors.float`), which lies
+  /// outside it and would be cut off the picture. Its place then has one size.
+  final bool floats;
   final Widget child;
 
   @override
@@ -36,14 +45,37 @@ class _StillFadeState extends State<StillFade> {
     super.dispose();
   }
 
+  /// The shadow reaches 28 under what floats, and less beside it.
+  static const _shadow = 32.0;
+
   @override
-  Widget build(BuildContext context) => SnapshotWidget(
-    controller: _still,
-    // A map cannot be in the picture; the rest of it still is.
-    mode: SnapshotMode.permissive,
-    painter: _painter,
-    child: TickerMode(enabled: !_fades, child: widget.child),
-  );
+  Widget build(BuildContext context) {
+    final child = TickerMode(enabled: !_fades, child: widget.child);
+    final picture = SnapshotWidget(
+      controller: _still,
+      // With a map in it no picture can be taken, and it fades by a layer.
+      mode: SnapshotMode.permissive,
+      autoresize: true,
+      painter: _painter,
+      child: widget.floats
+          ? Padding(padding: const EdgeInsets.all(_shadow), child: child)
+          : child,
+    );
+    if (!widget.floats) return picture;
+    return Stack(
+      alignment: Alignment.topLeft,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -_shadow,
+          top: -_shadow,
+          right: -_shadow,
+          bottom: -_shadow,
+          child: picture,
+        ),
+      ],
+    );
+  }
 }
 
 class _FadePainter extends SnapshotPainter {
@@ -57,14 +89,17 @@ class _FadePainter extends SnapshotPainter {
     notifyListeners();
   }
 
-  /// Only when no picture could be taken.
+  /// When it is whole, or no picture could be taken.
   @override
   void paint(
     PaintingContext context,
     Offset offset,
     Size size,
     PaintingContextCallback painter,
-  ) => context.pushOpacity(offset, (_opacity * 255).round(), painter);
+  ) {
+    if (_opacity == 1) return painter(context, offset);
+    context.pushOpacity(offset, (_opacity * 255).round(), painter);
+  }
 
   @override
   void paintSnapshot(

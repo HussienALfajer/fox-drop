@@ -1,4 +1,6 @@
 import 'package:customer/src/still_fade.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +44,39 @@ void main() {
     await _pump(tester, 1);
     expect((still().allowSnapshotting, moves()), (false, true));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the shadow of what floats is in the picture', (tester) async {
+    // The tests draw shadows without their blur unless told to.
+    debugDisableShadows = false;
+    const key = ValueKey('all');
+    final shadow = FoxColors.day.float;
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: Center(
+          child: SizedBox.square(
+            dimension: 100,
+            child: StillFade(
+              opacity: 0.98,
+              floats: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(boxShadow: [shadow]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final all = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+    final pixels = (await tester.runAsync(() async {
+      final image = await all.toImage();
+      return image.toByteData();
+    }))!;
+    debugDisableShadows = true;
+    final under = tester.getRect(find.byType(StillFade)).bottomCenter;
+    final dot = ((under.dy + 4) * all.size.width + under.dx).toInt();
+    expect(pixels.getUint8(dot * 4 + 3), greaterThan(0));
   });
 
   testWidgets('what is in it keeps its state from end to end', (tester) async {
