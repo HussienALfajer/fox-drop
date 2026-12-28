@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/home/parts.dart';
 import 'package:customer/src/item/item_footer.dart';
+import 'package:customer/src/item/item_photo.dart';
+import 'package:customer/src/item/item_screen.dart';
 import 'package:customer/src/router.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -79,16 +81,36 @@ void main() {
       tester.getRect(find.byType(FoxTextArea)).bottom,
       lessThanOrEqualTo(footer.top - 12),
     );
+    // Each digit comes while the page is on its way.
+    const number = '0944123456';
+    for (var i = 1; i <= number.length; i++) {
+      await tester.enterText(find.byType(EditableText), number.substring(0, i));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+    await tester.pumpAndSettle();
+    final why = tester.getRect(find.byType(BadNote));
+    expect(why.bottom, lessThanOrEqualTo(footer.top));
     await tester.enterText(find.byType(EditableText), 'بدون بصل ' * 9);
     await tester.pumpAndSettle();
     expect(
       tester.getRect(find.textContaining('بقي')).bottom,
       lessThanOrEqualTo(footer.top),
     );
-    await tester.enterText(find.byType(EditableText), '0944123456');
-    await tester.pumpAndSettle();
-    final why = tester.getRect(find.byType(BadNote));
-    expect(why.bottom, lessThanOrEqualTo(footer.top));
+  });
+
+  testWidgets('the phone\'s bar has a ground over the whole photo', (
+    tester,
+  ) async {
+    await itemApp(
+      tester,
+      page: shamPage(
+        items: [menuItem(shawarmaId, 'كباب', 18000, photoKey: 'menu/one.png')],
+      ),
+    );
+    final ground = tester.getRect(find.byType(PhotoShade));
+    expect(ground.topLeft, Offset.zero);
+    expect(ground.width, tester.getSize(find.byType(ItemScreen)).width);
   });
 
   testWidgets('the photo is there in the first frame of the way back', (

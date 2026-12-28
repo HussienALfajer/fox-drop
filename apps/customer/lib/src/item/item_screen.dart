@@ -185,9 +185,9 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
 
   void _write(String note) {
     final choice = _choice!;
-    final refused = choice.noteHasPhone;
     setState(() => choice.note = note);
-    if (!refused && choice.noteHasPhone) unawaited(_showRefusal());
+    // At each letter: the field's own way to its cursor stops the one before.
+    if (choice.noteHasPhone) unawaited(_showRefusal());
   }
 
   /// Brings the reason in sight: it stands under the note, where the footer

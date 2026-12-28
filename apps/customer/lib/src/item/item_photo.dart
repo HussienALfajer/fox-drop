@@ -36,6 +36,7 @@ class PhotoShade extends StatelessWidget {
     final dense = canvas.withValues(alpha: _dense * shown);
     return IgnorePointer(
       child: SizedBox(
+        width: double.infinity,
         height: bar + FoxSpace.lg,
         child: DecoratedBox(
           decoration: BoxDecoration(
