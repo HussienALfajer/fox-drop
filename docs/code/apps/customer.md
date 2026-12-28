@@ -103,6 +103,18 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The question of a new cart (`cart/new_cart_question.dart`)** is one for this page and the home's «أعد الطلب».
 - **Tests:** `itemApp` of `test/fixtures.dart` opens the page from its row, `bringIn` brings a part to the middle, clear of the bar and the footer. `AndroidTextCurve` is Android's large text.
 
+## The restaurant's page (`browsing/restaurant_screen.dart`, `restaurant/`, slice D.19c)
+
+- **What it is:** one `CustomScrollView`: the header, the categories held under the bar (`SliverHeld`), a list for each category, and `MenuTail`, which leaves room for the last category to reach the top.
+- **Where a category is (`MenuPlaces`)** is known only once every row over it has its height, so all rows are laid out, a few in each frame after the page has opened (`MenuPage`). A press on a category lays out the rest at once. Photos are asked for only within a screen of what is shown (`look`). Nothing in the scroll listener asks where a box is: it runs before the page is laid out at its new place, so a box answers for the frame before (`_laidOut` keeps the name's place).
+- **A new read of the menu** keeps the place and the photo of each category and item that stays (`MenuPlaces(was:)`), and an equal menu builds no row.
+- **The categories follow the page** but while `Glide` takes it to the one pressed; a finger on the page ends that way.
+- **The keyboard** builds nothing of the page (`_Room`): it covers the foot, and only the search's results read its height. The cart stays under it.
+- **The search (`menu_search.dart`)** is over the page, not a route: the page keeps its place under it, and is hidden and silent once covered. Its rule is the server's (`search/search_text.dart`, the same examples as `search-text.ts`).
+- **Before and instead of the page:** `Browsed.point` says which place a read was for, so that another place's fee and time never stand under a new one. A 404 is «غير متاح» even over a kept page; every other failure is «تعذّر تحميل».
+- **The cart button and the fade under it** are shared with the home (`cart/cart_button.dart`); `PageBar` with the item's page.
+- **Tests:** a row out of the screen is found with `itemRow(id, anywhere: true)`.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.
