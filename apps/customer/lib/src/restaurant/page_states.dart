@@ -233,6 +233,12 @@ enum InsteadOfPage {
 
   /// No delivery place is chosen.
   noPlace,
+
+  /// The chosen place is outside every zone.
+  outside,
+
+  /// No restaurant delivers to the chosen place.
+  noRestaurants,
 }
 
 /// The fox says why there is no page, with the way on.
@@ -274,15 +280,26 @@ class RestaurantInstead extends StatelessWidget {
           scene: FoxScene.locate,
           title: l10n.customerWhereToDeliver,
           line: l10n.customerRestaurantNoPlaceLine,
-          button: PlacePanelOrigin(
-            builder: (context, open) => FoxButton(
-              glyph: FoxGlyph.pin,
-              label: l10n.customerSetPlace,
-              onPressed: open,
-            ),
-          ),
+          button: _place(l10n.customerSetPlace),
+        ),
+        InsteadOfPage.outside => EmptyView(
+          scene: FoxScene.outsideZone,
+          title: l10n.customerOutsideZoneNow,
+          line: l10n.customerOutsideShort,
+          button: _place(l10n.customerChangeAddress),
+        ),
+        InsteadOfPage.noRestaurants => EmptyView(
+          scene: FoxScene.noRestaurants,
+          title: l10n.customerNoRestaurantsHere,
+          line: l10n.customerNoRestaurantsTryPlace,
+          button: _place(l10n.customerChangeAddress),
         ),
       },
     );
   }
+
+  static Widget _place(String label) => PlacePanelOrigin(
+    builder: (context, open) =>
+        FoxButton(glyph: FoxGlyph.pin, label: label, onPressed: open),
+  );
 }

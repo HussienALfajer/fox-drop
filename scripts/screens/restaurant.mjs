@@ -104,6 +104,10 @@ export default {
       /كل عام وأنتم بخير/,
     ),
     'not-here': at({ deliversHere: false, deliveryFee: null }, /لا يوصل إلى هذا العنوان/),
+    'busy-not-here': at(
+      { ...inState('busy'), deliversHere: false, deliveryFee: null },
+      /لا يوصل إلى هذا العنوان/,
+    ),
     menu: at({}, /^الوجبات/, press(/^الوجبات/)),
     end: at({}, /بدون سكر/, down(7)),
     search: at({}, '3 أصناف', press(SEARCH), types('cola')),

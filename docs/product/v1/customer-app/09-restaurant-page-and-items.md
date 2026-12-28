@@ -20,6 +20,7 @@
   - «تعذّر تحميل قائمة المطعم» with «إعادة المحاولة», when nothing is kept and no answer comes
   - «المطعم غير متاح حالياً» with the way to the restaurants, for one customers no longer see, also when a kept page was on the screen
   - «أين نوصل طلبك؟» with «تحديد المكان», when no place is chosen yet; the page then opens by itself
+  - «خارج منطقة التوصيل حالياً», or «لا توجد مطاعم توصل إلى موقعك حالياً», with «تغيير العنوان», when the chosen place is not served (§7.2)
   - the emergency stop's message over the page, which stays open for browsing (§4.7)
 
 ## 9.2 Restaurant states (U6, Q8)
@@ -34,7 +35,7 @@
 | Holiday close        | «مغلق حتى {التاريخ}», plus the restaurant's message                                                                                                     | No                  |
 | Suspended            | Not shown                                                                                                                                               | —                   |
 
-- In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver: «هذا المطعم لا يوصل إلى هذا العنوان», with «تغيير العنوان» (U39).
+- In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver: «هذا المطعم لا يوصل إلى هذا العنوان», with «تغيير العنوان» (U39); a closed, busy or paused restaurant shows this under its state.
 - **A cart from a restaurant that changed state** stays in the app. Checkout shows the state message until the restaurant can take orders again.
 
 ## 9.3 Menu and availability (U7)

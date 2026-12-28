@@ -67,7 +67,7 @@ class RestaurantHeader extends ConsumerWidget {
     final logo = logoSize(context);
     final space = headSpace(context);
     final shut = const {'closed', 'holiday'}.contains(page.state.state.name);
-    final message = _Message.of(l10n, page, now);
+    final messages = _Message.of(l10n, page, now);
     final categories = [
       if (page.testMode) l10n.customerTestMode,
       ?categoriesText(l10n, page.categories.nonNulls.map((each) => each.name)),
@@ -132,7 +132,7 @@ class RestaurantHeader extends ConsumerWidget {
                     ),
                   ],
                 ),
-                ?message,
+                ...messages,
                 _Facts(page: page),
                 ?_rules(l10n, colors),
                 _Pills(page: page, now: now),
@@ -324,6 +324,7 @@ class _Lead extends StatelessWidget {
 /// to the place, on a ground that says how it reads.
 class _Message extends StatelessWidget {
   const _Message({
+    super.key,
     required this.tone,
     required this.glyph,
     required this.text,
@@ -341,20 +342,31 @@ class _Message extends StatelessWidget {
   /// Whether another place can be chosen in it.
   final bool place;
 
-  static _Message? of(
+  /// Its state, and that it does not deliver here; that alone where it takes
+  /// orders, since the longer time of a busy hour then says nothing.
+  static List<_Message> of(
+    AppLocalizations l10n,
+    RestaurantPage page,
+    DateTime now,
+  ) => [
+    if (page.deliversHere || !RestaurantState.ofPage(page).takesOrders)
+      ?_ofState(l10n, page, now),
+    if (!page.deliversHere)
+      _Message(
+        key: const Key('restaurant-not-here'),
+        tone: FoxStripTone.warn,
+        glyph: FoxGlyph.pin,
+        text: l10n.customerNotCovered,
+        place: true,
+      ),
+  ];
+
+  static _Message? _ofState(
     AppLocalizations l10n,
     RestaurantPage page,
     DateTime now,
   ) {
     final state = RestaurantState.ofPage(page);
-    if (state.takesOrders && !page.deliversHere) {
-      return _Message(
-        tone: FoxStripTone.warn,
-        glyph: FoxGlyph.pin,
-        text: l10n.customerNotCovered,
-        place: true,
-      );
-    }
     final text = restaurantStateText(l10n, state.withoutMessage, now);
     if (text == null) return null;
     return _Message(

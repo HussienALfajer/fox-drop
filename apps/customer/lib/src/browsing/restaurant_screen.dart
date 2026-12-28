@@ -189,9 +189,13 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
       _ when read.isLoading => null,
       AsyncError(:final error) =>
         _isGone(error) ? InsteadOfPage.gone : InsteadOfPage.failed,
-      AsyncData(value: null) when !waits => InsteadOfPage.noPlace,
+      AsyncData(value: null) when !waits => _noPage(
+        ref.watch(deliveryPointProvider),
+      ),
       _ => null,
     };
+    // The search goes with the page it is in, and does not come back with it.
+    if (page == null) _searching = _covered = false;
     final stop = ref.watch(stopMessageProvider);
     final strip = stop != null
         ? HomeNoticeStrip(notice: StopNotice(stop))
@@ -230,6 +234,16 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
 
   static bool _isGone(Object error) =>
       error is DioException && error.response?.statusCode == 404;
+
+  /// Why no restaurant was asked for: what is known of the place.
+  static InsteadOfPage _noPage(DeliveryPointState place) =>
+      switch (shownPlace(place)) {
+        PointUnavailable(failure: null) => InsteadOfPage.failed,
+        PointChecked(coverage: PointCoverage.noRestaurants) =>
+          InsteadOfPage.noRestaurants,
+        PointChecked() => InsteadOfPage.outside,
+        _ => InsteadOfPage.noPlace,
+      };
 
   Widget _offlineStrip({required bool busy}) {
     final l10n = AppLocalizations.of(context);

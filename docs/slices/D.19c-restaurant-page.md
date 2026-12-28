@@ -1,6 +1,6 @@
 # D.19c The restaurant's page
 
-Status: In progress · Tier: T1 · Branch: `feat/restaurant-page`
+Status: Done · Tier: T1 · Branch: `feat/restaurant-page`
 Spec: CU §4.5, §4.7, §6.2, §8.3 (the search's rule), §9.1, §9.2, §9.3, §9.5, §9.6, Appendix B; RA §10; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 9 and 10 (the menu)
 
 ## Goal
@@ -78,6 +78,7 @@ Done, but for the movements measured on a phone (`docs/backlog.md`).
   **Not measured on a phone**, so the rule of `apps/customer/CLAUDE.md` is still open: in the backlog.
 
 - **The critic** saw the 23 states by day. Fixed: the loading page's logo and heights, which jumped as the page came (`restaurant_bones_test.dart`); the hours' column; the search's cursor over its first letter; «السلة» beside its number, as drawn. Left: a thin line under the bar before the categories hold, which the approved drawing does not have either.
+- **The reviewer** (T1): no blocking finding; fixed, each with a test seen to fail (`restaurant_instead_test.dart`): the phone's back did nothing when the page went away under the open search; a place outside the zones, or one no restaurant serves, was asked for as if none were chosen, and a place the server did not check too; a closed restaurant did not say that it does not deliver here. The drawing has no picture for the two places: they take the home's drawings and approved words.
 
 ## Before deploying
 
