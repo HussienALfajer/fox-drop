@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { answers, session } from '../smoothness/answers.mjs';
+import { answerApart, answerServer } from '../smoothness/server.mjs';
+import { changed, png, settle } from './pictures.mjs';
+import { chosen, waitFor } from './run.mjs';
+
+async function served(rules, use, options) {
+  const server = await answerServer(options);
+  server.answer(rules);
+  try {
+    await use(`http://127.0.0.1:${server.port}`, server);
+  } finally {
+    server.close();
+  }
+}
+
+test('a rule answers with a body, a failure, a delay or no connection', () =>
+  served(
+    [
+      { path: /\/body$/, method: 'GET', body: { a: 1 } },
+      { path: /\/fail$/, status: 503 },
+      { path: /\/slow$/, delay: 150, body: {} },
+      { path: /\/gone$/, drop: true },
+      { path: /\/no$/, refuse: true },
+    ],
+    async (url, server) => {
+      const body = await fetch(`${url}/body`);
+      assert.deepEqual(await body.json(), { a: 1 });
+      // The app reads the server's clock from it (architecture §11.2).
+      assert.ok(Math.abs(Number(body.headers.get('server-time')) - Date.now()) < 5000);
+      assert.equal((await fetch(`${url}/fail`)).status, 503);
+      assert.equal((await fetch(`${url}/no`)).status, 503);
+      const since = performance.now();
+      await fetch(`${url}/slow`);
+      assert.ok(performance.now() - since >= 145);
+      await assert.rejects(fetch(`${url}/gone`));
+      assert.deepEqual(server.asked, [
+        'GET /body',
+        'GET /fail',
+        'GET /no',
+        'GET /slow',
+        'GET /gone',
+      ]);
+      assert.deepEqual([...server.unanswered], []);
+    },
+  ));
+
+test('the first rule that fits answers, and what no rule answers is named', () =>
+  served(
+    [
+      { path: /\/a/, method: 'POST|PUT', body: 1 },
+      { path: /\/a/, body: 2 },
+      { path: /\/a/, body: 3 },
+    ],
+    async (url, server) => {
+      assert.equal(await (await fetch(`${url}/a`)).json(), 2);
+      assert.equal(await (await fetch(`${url}/a`, { method: 'PUT' })).json(), 1);
+      assert.equal((await fetch(`${url}/b?x=1`)).status, 404);
+      assert.deepEqual([...server.unanswered], ['GET /b?x=1']);
+    },
+  ));
+
+test('in its thread the server answers while this one waits for a program', async () => {
+  const server = await answerApart({});
+  try {
+    await server.answer([{ path: /\/a$/, body: { a: 1 } }]);
+    const ask = `fetch('http://127.0.0.1:${server.port}/a').then((r) => r.text()).then(console.log)`;
+    // This blocks the thread of the test, as adb does.
+    const got = execFileSync(process.execPath, ['-e', ask], { encoding: 'utf8', timeout: 20_000 });
+    assert.equal(got.trim(), '{"a":1}');
+    assert.equal((await fetch(`http://127.0.0.1:${server.port}/b`)).status, 404);
+    assert.deepEqual(server.asked, ['GET /a', 'GET /b']);
+    assert.deepEqual([...server.unanswered], ['GET /b']);
+  } finally {
+    await server.close();
+  }
+});
+
+test('without a rule a request goes on to the server, and one may change its answer', () =>
+  served([{ path: /./, body: { a: 1, b: 1 } }], (_, behind) =>
+    served(
+      [{ path: /\/changed/, merge: { b: 2 } }],
+      async (url) => {
+        assert.deepEqual(await (await fetch(`${url}/changed`)).json(), { a: 1, b: 2 });
+        assert.deepEqual(await (await fetch(`${url}/other`)).json(), { a: 1, b: 1 });
+      },
+      { onward: behind.port },
+    ),
+  ));
+
+test('the made-up session needs no server', () => {
+  const rules = [...session, ...answers()];
+  const first = (method, url) =>
+    rules.find((rule) => rule.path.test(url) && (!rule.method || rule.method.includes(method)));
+  for (const [method, url] of [
+    ['POST', '/v1/customer/auth/code'],
+    ['POST', '/v1/customer/auth/sign-in'],
+    ['POST', '/v1/customer/auth/refresh'],
+    ['GET', '/v1/customer/profile'],
+    ['GET', '/v1/customer/platform?version=0.1.0'],
+    ['GET', '/v1/customer/emergency-stop?latitude=1'],
+  ])
+    assert.ok(first(method, url)?.body, `${method} ${url}`);
+  assert.equal(first('PUT', '/v1/customer/profile').refuse, true);
+});
+
+const frame = (value, size = 10_000) => ({
+  width: 100,
+  height: size / 100,
+  pixels: Buffer.alloc(size * 4, value),
+});
+
+test('two pictures differ by the share of their points that changed', () => {
+  const one = frame(0);
+  const half = frame(0);
+  half.pixels.fill(200, 0, half.pixels.length / 2);
+  assert.equal(changed(one, frame(0)), 0);
+  assert.ok(Math.abs(changed(one, half) - 0.5) < 0.02);
+  assert.equal(changed(one, frame(0, 5000)), 1);
+});
+
+test('a screen is taken once it stands still, or named as moving', async () => {
+  const shown = [frame(0), frame(90), frame(180), frame(250), frame(250), frame(250), frame(250)];
+  let at = 0;
+  const { frame: taken, still } = await settle(() => shown[at++]);
+  assert.equal(still, true);
+  assert.equal(taken.pixels[0], 250);
+  assert.equal(at, 6);
+  const never = await settle(() => frame(at++ % 2 ? 0 : 200), { seconds: 0.05 });
+  assert.equal(never.still, false);
+});
+
+test('a picture is a PNG of its own size', () => {
+  const file = png(frame(7));
+  assert.equal(file.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [100, 100]);
+});
+
+test('a wait ends with what it looked for, or says what was there instead', async () => {
+  let looks = 0;
+  const look = () => (++looks < 3 ? [{ text: 'جارٍ التحميل' }] : [{ text: 'الأقرب إليك / كل' }]);
+  assert.equal((await waitFor('الأقرب إليك', look)).text, 'الأقرب إليك / كل');
+  await assert.rejects(waitFor(/^غير موجود/, look, 0.01), /غير موجود.*shows.*الأقرب إليك/s);
+  await assert.rejects(
+    waitFor('x', () => [], 0.01),
+    /shows nothing/,
+  );
+});
+
+test('states and modes are chosen by name', () => {
+  const screen = { states: { top: {}, loading: {} }, moves: { turn: {} } };
+  assert.deepEqual(chosen(screen, []), {
+    states: ['top', 'loading'],
+    moves: ['turn'],
+    modes: ['day', 'night', 'small'],
+  });
+  assert.deepEqual(chosen(screen, ['loading', '--modes=night']), {
+    states: ['loading'],
+    moves: [],
+    modes: ['night'],
+  });
+  assert.deepEqual(chosen(screen, ['turn']).moves, ['turn']);
+  assert.throws(() => chosen(screen, ['lodaing']), /lodaing.*top, loading, turn/s);
+  assert.throws(() => chosen(screen, ['--modes=dark']), /dark.*day, night, small/s);
+  // The settings of a real phone are its owner's.
+  assert.deepEqual(chosen(screen, ['--serial=X']).modes, ['as-it-is']);
+  assert.throws(() => chosen(screen, ['--serial=X', '--modes=night']), /never changed/);
+});
+
+const NOT_SCREENS = new Set(['pictures.mjs', 'run.mjs', 'steps.mjs', 'screens.test.mjs']);
+for (const file of readdirSync(import.meta.dirname).filter((name) => !NOT_SCREENS.has(name)))
+  test(`${file}: every state says what shows it`, async () => {
+    const { default: screen } = await import(`./${file}`);
+    const all = { ...screen.states, ...screen.moves };
+    assert.equal(
+      Object.keys(all).length,
+      Object.keys(screen.states).length + Object.keys(screen.moves ?? {}).length,
+      'a state and a movement share a name',
+    );
+    for (const [name, state] of Object.entries(all)) {
+      assert.match(name, /^[a-z][a-z0-9-]*$/);
+      assert.ok(state.shows, `${name} has no text to wait for`);
+      for (const rule of state.answers ?? []) assert.ok(rule.path instanceof RegExp, name);
+    }
+    for (const [name, move] of Object.entries(screen.moves ?? {})) assert.ok(move.does, name);
+  });

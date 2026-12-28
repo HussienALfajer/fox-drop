@@ -1,25 +1,30 @@
-# Looking at the phone apps' screens on the emulator
+# Looking at the customer app's screens
 
-What cost D.18d (2026-12-28) about 30 of its 110 minutes, as rules. The commands (`phone`, `shot`, `ui`) are in the skill; this is how to use them without losing time.
+`node scripts/local-run.mjs screens <screen> [<state or movement>…]` does the work, in the background with its output in a log: it opens the emulator, builds (a debug build for that one phone, and none when no file of the app changed), signs in to made-up answers, and says for each state how long it took or what was on the screen instead. A profile build is for measuring alone: six of them for pictures cost D.19b 40 minutes.
 
-## Before the first picture
+## A slice's states
 
-- **One emulator.** Look at the open ones (`adb devices`). A second one that this session did not start belongs to someone: ask the owner to close it, never close it yourself.
-- **Check its memory** (`adb -s <serial> shell cat /proc/meminfo`). Under about 300 MB available, reboot it first: with 78 MB the app took 36 s to start, and every script timed out on a white screen that looked like a fault of the app.
-- **List the states and what brings each one,** from the code: what the app keeps, for how long and for which place. The app may be right to show something else than you expect.
-
-## A state that does not appear
-
-- **After the first failed attempt, read the code that decides it,** before a second attempt with another wait. D.18d tried the loading state many times with longer waits, while `browseCacheRadiusMetres` said why: a kept list still serves a place less than 1 km away.
-- **Wait for an event, not for a time:** the request in the server's log, or a text on the screen. A fixed wait is too short on a slow start, and gives a picture of the wrong moment that looks real.
-- **Open every picture before going on.** Compare its time with the build's: a script that stopped leaves the old picture in its place.
+- A screen is one file, `scripts/screens/<screen>.mjs`; `home.mjs` is the example and the top of `run.mjs` names the fields. List the states from the spec and the code, and what brings each one: an answer (delay, failure, no connection, a changed body) or a step.
+- `shows` is a text that only this state has. A name that is on the screen anyway passes on the wrong moment.
+- New data goes in `scripts/smoothness/answers.mjs`, which the measuring uses too. The command names the requests no answer is written for.
+- Nothing waits for a time: a step waits for a text, for the screen to stand still, or for a request (`steps.mjs`).
 
 ## The order
 
-1. Day, normal size, every state. Fix what they show.
-2. The movements, recorded, since pictures miss them: a page that jumps, scenery that stays away, a card that is blank for a moment.
-3. The last build, then night and the short phone (360×640 at 130%) once. Pictures taken before a fix are taken again, or named as older in the report.
-4. The `critic`, on pictures of that one build.
+1. `--modes=day`, every state, and the movements. Fix what they show.
+2. The whole command once, on the last build. Open the sheet and each movement: a page that jumps, a card that is blank for a moment.
+3. The `critic`, on those pictures.
+
+After a fix, only the states it changes: a run replaces the pictures of the screen, so copy the sheet first when both are needed.
+
+## When a state does not come
+
+- Read the code that decides it before a second try. The app may be right: D.18d tried the loading state many times, while `browseCacheRadiusMetres` said why (a kept list still serves a place less than 1 km away).
+- Everything fails, or the app takes half a minute to start: the emulator's memory (`adb -s <serial> shell cat /proc/meminfo`). Under about 300 MB available, reboot it.
+- Another emulator that this session did not start belongs to someone: never close it, ask the owner.
+- `phone`, `shot` and `ui` are for looking around by hand, against the real local server. Do not run them while `screens` runs: the phone reads its texts for one program at a time.
+
+A real phone only when the owner names its serial: `--serial=<serial>`. Its settings stay as they are, so there is one mode, and the states that need a signed-out app are skipped.
 
 ## Measuring the movements
 

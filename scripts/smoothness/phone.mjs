@@ -9,12 +9,19 @@ import path from 'node:path';
 export const APP = 'com.foxdrop.customer.dev';
 
 const inSdk = path.join(process.env.LOCALAPPDATA ?? '', 'Android/Sdk/platform-tools/adb.exe');
-const ADB = existsSync(inSdk) ? inSdk : 'adb';
+export const ADB = existsSync(inSdk) ? inSdk : 'adb';
 const NOT_OURS = 'NOT-OUR-APP';
 const GUARD = `g() { dumpsys window 2>/dev/null | grep -q "mCurrentFocus=.*${APP}/" || { echo ${NOT_OURS}; exit 9; }; }; `;
 
 export const adb = (...args) =>
   execFileSync(ADB, args, { encoding: 'utf8', maxBuffer: 1 << 28, env: process.env });
+
+/** The screen as it is now, four bytes a point. */
+export function capture() {
+  const raw = execFileSync(ADB, ['exec-out', 'screencap'], { maxBuffer: 1 << 28 });
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  return { width, height, pixels: raw.subarray(raw.length - width * height * 4) };
+}
 
 /** Adds the check before each `input` of a shell line. */
 export const guarded = (line) => GUARD + line.replace(/\binput /g, 'g; input ');

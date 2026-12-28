@@ -4,7 +4,7 @@
 
 const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const lira = (amount) => ({ amount: String(amount), currency: 'TRY' });
-const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+export const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
 const inDays = (days) => minutesAgo(-days * 1440);
 const times = (length, make) => Array.from({ length }, (_, i) => make(i));
 
@@ -172,7 +172,7 @@ const line = (name, price, position, quantity) => ({
   added: false,
   quantityBefore: null,
 });
-const order = (n, status, restaurant, minutes = 12) => ({
+export const order = (n, status, restaurant, minutes = 12) => ({
   id: uid(n),
   number: String(10000 + n),
   lateApologyAt: null,
@@ -189,7 +189,7 @@ const order = (n, status, restaurant, minutes = 12) => ({
   doorPing: null,
   restaurant: named(restaurants[restaurant]),
   captain:
-    status === 'picked_up'
+    status === 'picked_up' || status === 'arrived'
       ? { firstName: 'سامر', vehicle: 'motorbike', atRestaurant: false, canCall: true }
       : null,
   currency: 'TRY',
@@ -331,6 +331,38 @@ const quote = {
 };
 
 const answer = (path, body, method = 'GET') => ({ path: new RegExp(path), method, body });
+
+const tokens = {
+  accessToken: 'made-up',
+  accessTokenExpiresAt: inDays(30),
+  refreshToken: 'made-up',
+};
+/**
+ * A made-up account, any code signs it in, and what else the server itself
+ * answers for measure.mjs. Before [answers], no server is needed.
+ */
+export const session = [
+  answer('/auth/code', { channel: 'whatsapp', resendAfterSec: 60, expiresAt: inDays(1) }, 'POST'),
+  answer('/auth/sign-in', { accountId: uid(1), newAccount: false, ...tokens }, 'POST'),
+  answer('/auth/refresh', tokens, 'POST'),
+  answer('/auth/session', { accountId: uid(1), sessionId: uid(2) }),
+  answer('/customer/profile', {
+    completed: true,
+    profile: { firstName: 'ليلى', lastName: null, gender: 'female', birthday: null },
+    phone: '+963944123456',
+  }),
+  answer('/customer/platform', {
+    updateNeed: 'none',
+    maintenance: false,
+    hours: { open: true, opensAt: null },
+  }),
+  answer('/customer/emergency-stop', {
+    active: false,
+    startedAt: null,
+    browseMessage: null,
+    delayNotice: null,
+  }),
+];
 
 /**
  * What is answered in place of the server, the first match first, while

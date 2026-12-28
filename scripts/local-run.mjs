@@ -11,6 +11,10 @@
 //   node scripts/local-run.mjs on-duty       keep the demo captain online, so checkout is open
 //   node scripts/local-run.mjs phone         the customer app on an Android emulator, in Azaz
 //                              [--avd=<name>] another emulator than the last one it used
+//   node scripts/local-run.mjs screens home  every state of a screen of the customer app, on one
+//                              sheet, and its movements; needs neither Docker nor `up`
+//                              [<state or movement>…] [--modes=day,night,small] [--photos=<folder>]
+//                              [--serial=<a real phone>] taken as it is, its settings untouched
 //   node scripts/local-run.mjs shot          a picture of the emulator's screen
 //   node scripts/local-run.mjs ui            the texts on that screen and where to tap them
 //   node scripts/local-run.mjs down [--wipe] stop; --wipe also deletes this run's own data
@@ -19,14 +23,16 @@
 // `<git dir>/local-run/`, never in the working tree.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
   openSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -550,10 +556,8 @@ function currentPhone() {
   return found.serial;
 }
 
-async function phone(args) {
-  assertRunning(readState());
-  const flutterBin = pinnedFlutterBin(root);
-  assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
+/** The emulator of `--avd=<name>`, or the last one used, started when it is not open. */
+async function openEmulator(args) {
   const emulator = androidTool('emulator', 'emulator');
   const avds = run(emulator, ['-list-avds']).match(/^[\w.-]+$/gm) ?? [];
   const asked = args.find((arg) => arg.startsWith('--avd='))?.slice(6);
@@ -577,13 +581,35 @@ async function phone(args) {
       240,
     );
   }
+  mkdirSync(home, { recursive: true });
   writeFileSync(avdFile, avd);
+  return serial;
+}
 
+/** Every file the customer app can be built from, tests apart, with its time and size. */
+function appFiles() {
+  const list = ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--'];
+  const from = ['apps/customer', 'packages', 'pubspec.yaml', 'pubspec.lock', '.fvmrc'];
+  return run('git', [...list, ...from], { maxBuffer: 1 << 26 })
+    .split('\0')
+    .filter((file) => file && !/\/test\/|\.md$/.test(file))
+    .map((file) => {
+      const { mtimeMs, size } = statSync(path.join(root, file), { throwIfNoEntry: false }) ?? {};
+      return `${file} ${mtimeMs} ${size}`;
+    });
+}
+
+/**
+ * Builds the customer app for this one phone and installs it, unless the same
+ * file is on it already: an emulator can come back from a snapshot with an old one.
+ */
+function installApp(serial) {
+  const flutterBin = pinnedFlutterBin(root);
+  assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
   const app = path.join(root, 'apps', 'customer');
   const port = PORTS.API_PORT[1];
   const arm = adb(serial, ['shell', 'getprop', 'ro.product.cpu.abi']).startsWith('arm64');
   const windows = process.platform === 'win32';
-  say('building the customer app (minutes the first time)…');
   const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
   const build = [
     'build',
@@ -594,17 +620,65 @@ async function phone(args) {
     // Kotlin's incremental build fails when the pub cache is on another drive than the project.
     ...(windows ? ['--android-project-arg=kotlin.incremental=false'] : []),
   ];
-  // A .bat file runs only through the shell, as one command line.
-  if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
-  else run(flutter, build, { cwd: app });
-
   const apk = path.join(app, 'build', 'app', 'outputs', 'flutter-apk', 'app-development-debug.apk');
-  adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
-  adb(serial, ['install', '-r', apk]);
-  adb(serial, ['emu', 'geo', 'fix', String(HOME.longitude), String(HOME.latitude)]);
+  const hash = (content) => createHash('sha256').update(content).digest('hex');
+  // Flutter takes a minute to find out that nothing changed: what the last build was made of
+  // is kept beside it, with its own hash, since any other build writes the same file.
+  const from = hash([flutterBin, ...build, ...appFiles()].join('\n'));
+  const kept = `${apk}.made-of`;
+  const same = () => readFileSync(kept, 'utf8') === `${from} ${hash(readFileSync(apk))}`;
+  if (!existsSync(kept) || !existsSync(apk) || !same()) {
+    say('building the customer app (minutes the first time)…');
+    // A .bat file runs only through the shell, as one command line.
+    if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
+    else run(flutter, build, { cwd: app });
+    writeFileSync(kept, `${from} ${hash(readFileSync(apk))}`);
+  }
+  const built = hash(readFileSync(apk));
+  const there = `sha256sum $(pm path ${APP_ID} | sed s/package://) 2>/dev/null || true`;
+  if (!adb(serial, ['shell', there]).startsWith(built)) adb(serial, ['install', '-r', apk]);
   adb(serial, ['shell', 'am', 'force-stop', APP_ID]);
+}
+
+const inAzaz = (serial) =>
+  adb(serial, ['emu', 'geo', 'fix', String(HOME.longitude), String(HOME.latitude)]);
+
+/** The pictures of a screen's states, and its movements (`scripts/screens/`). */
+async function screens(args) {
+  const files = readdirSync(path.join(root, 'scripts', 'screens'));
+  const named = args.find((arg) => !arg.startsWith('--'));
+  const known = files.filter((file) => !/^(run|steps|pictures|.*\.test)\.mjs$/.test(file));
+  assert.ok(
+    known.includes(`${named}.mjs`),
+    `name a screen: ${known.map((file) => file.slice(0, -4)).join(', ')}`,
+  );
+  const since = Date.now();
+  // A real phone only by its serial, and never its settings.
+  const real = args.find((arg) => arg.startsWith('--serial='))?.slice(9);
+  const serial = real ?? (await openEmulator(args));
+  installApp(serial);
+  if (!real) inAzaz(serial);
+  say(`built and installed in ${Math.round((Date.now() - since) / 1000)} s`);
+  const { screens: pictures } = await import('./screens/run.mjs');
+  await pictures({
+    name: named,
+    serial,
+    emulator: !real,
+    args: args.filter((arg) => arg !== named && !arg.startsWith('--avd=')),
+    out: path.join(root, '.claude', 'state', 'screens', named),
+    say,
+  });
+}
+
+async function phone(args) {
+  assertRunning(readState());
+  const serial = await openEmulator(args);
+  installApp(serial);
+  const port = PORTS.API_PORT[1];
+  adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
+  inAzaz(serial);
   adb(serial, ['shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
-  say(`the customer app is open on ${avd}, in Azaz`);
+  say(`the customer app is open on ${lastAvd()}, in Azaz`);
   say('sign in with any mobile, then: node scripts/local-run.mjs codes');
   say('checkout needs a captain: node scripts/local-run.mjs on-duty');
 }
@@ -844,6 +918,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     codes,
     'on-duty': onDuty,
     phone: () => phone(args),
+    screens: () => screens(args),
     shot,
     ui,
     down: () => down(args.includes('--wipe')),
