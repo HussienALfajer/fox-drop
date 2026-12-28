@@ -89,6 +89,9 @@ class _InSightState extends State<InSight> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, !_hidden && _inSight);
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    // Tickers are off under another screen.
+    !_hidden && _inSight && TickerMode.valuesOf(context).enabled,
+  );
 }

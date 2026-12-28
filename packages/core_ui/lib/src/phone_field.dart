@@ -275,6 +275,7 @@ class _Tick extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : FoxMotion.swap;
+    // smooth: one small tick.
     return AnimatedOpacity(
       opacity: shown ? 1 : 0,
       duration: duration,

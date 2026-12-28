@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { answers } from './answers.mjs';
+import { stats, table } from './frames.mjs';
+import { guarded } from './phone.mjs';
+
+const frames = (count, build, raster) => Array.from({ length: count }, () => ({ build, raster }));
+
+test('a frame is late by its build or by its raster', () => {
+  const { share, result } = stats([...frames(90, 3, 4), ...frames(5, 9, 4), ...frames(5, 3, 9)]);
+  assert.equal(share, 10);
+  assert.equal(result, '**hitches**');
+});
+
+test('the results are those of the study', () => {
+  assert.equal(stats(frames(100, 3, 4)).result, 'smooth');
+  assert.equal(stats([...frames(99, 3, 4), ...frames(1, 3, 20)]).result, 'one slow frame');
+  assert.equal(stats([...frames(965, 3, 4), ...frames(35, 3, 9)]).result, '**hitches**');
+  assert.equal(stats(frames(39, 9, 9)).result, 'too few frames to judge');
+  assert.equal(stats([]).result, 'too few frames to judge');
+  assert.match(
+    table([['cart/open', frames(100, 3, 4)]]),
+    /\| `cart\/open` \| 100 \| 3\.0 \/ 3\.0 \| 4\.0 \/ 4\.0 \| 0\.0% \| smooth \|$/,
+  );
+});
+
+test('the phone checks which app is in front before each press', () => {
+  const line = guarded('input tap 1 2; sleep 0.5; input swipe 1 2 3 4');
+  assert.match(line, /g; input tap 1 2; sleep 0\.5; g; input swipe 1 2 3 4$/);
+});
+
+test('nothing is written on the server', () => {
+  const rules = answers();
+  const first = (method, url) =>
+    rules.find((rule) => rule.path.test(url) && (!rule.method || rule.method.includes(method)));
+  for (const [method, url] of [
+    ['POST', '/v1/customer/orders'],
+    ['POST', '/v1/customer/orders/1/cancel'],
+    ['PUT', '/v1/customer/profile'],
+    ['DELETE', '/v1/customer/addresses/1'],
+    ['POST', '/v1/customer/account/close'],
+    ['POST', '/v1/customer/auth/sign-out'],
+    ['POST', '/v1/customer/auth/sign-out-everywhere'],
+  ])
+    assert.equal(first(method, url)?.refuse, true, `${method} ${url}`);
+  assert.equal(first('POST', '/v1/customer/auth/refresh').refuse, undefined);
+});

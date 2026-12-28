@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 // Distances are shares of the drawing's side, and times shares of one loop.
@@ -325,7 +326,7 @@ const _ring = OrderMove(pivot: Offset(0.58, 0.37), [
 class OrderWheels extends CustomPainter {
   OrderWheels(this.loop) : super(repaint: loop);
 
-  final Animation<double> loop;
+  final ValueListenable<double> loop;
 
   static const _frame = 552.0;
   static final _wheels = [

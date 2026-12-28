@@ -5,9 +5,11 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../drawn_at.dart';
 import 'fox.dart';
 import 'fox_parts.dart';
 import 'in_sight.dart';
+import 'loop.dart';
 import 'order_motion.dart';
 
 export 'order_motion.dart' show OrderStage;
@@ -110,6 +112,7 @@ class _OrderFoxState extends State<OrderFox>
                   animation: _change,
                   builder: (context, child) {
                     final (:dx, :seen) = _place(one);
+                    // smooth: one small fox, once for each stage.
                     return Opacity(
                       opacity: seen,
                       child: Transform.translate(
@@ -154,11 +157,8 @@ class _Stage extends StatefulWidget {
   State<_Stage> createState() => _StageState();
 }
 
-class _StageState extends State<_Stage> with SingleTickerProviderStateMixin {
-  late final _loop = AnimationController(
-    vsync: this,
-    duration: widget.stage.length,
-  );
+class _StageState extends State<_Stage> {
+  late final _loop = EndlessLoop(widget.stage.length);
 
   @override
   void initState() {
@@ -178,19 +178,13 @@ class _StageState extends State<_Stage> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  void _run() {
-    if (widget.goes) {
-      unawaited(_loop.repeat());
-    } else {
-      _loop.stop();
-      if (widget.atRest) _loop.value = 0;
-    }
-  }
+  void _run() => widget.goes ? _loop.run() : _loop.stop();
 
   Widget _moved(OrderMove move, Widget child) => AnimatedBuilder(
     animation: _loop,
     builder: (context, child) {
       final pose = widget.atRest ? OrderPose.rest : move.at(_loop.value);
+      // smooth: one layer of a small drawing, whole for most of the loop.
       return Opacity(
         opacity: pose.opacity,
         child: Transform(
@@ -253,7 +247,11 @@ class OrderHead extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(
     child: SizedBox.square(
       dimension: OrderFox._size,
-      child: FoxLayer('assets/fox/head-${stage.head}.svg'),
+      child: DrawnAt(
+        // The largest it is shown in the bar.
+        part: 0.12,
+        child: FoxLayer('assets/fox/head-${stage.head}.svg'),
+      ),
     ),
   );
 }

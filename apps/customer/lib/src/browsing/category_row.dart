@@ -343,6 +343,7 @@ class _Mark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
+      // smooth: one small mark, still.
       const Opacity(opacity: 0.5, child: FoxMark(width: FoxSize.touch));
 }
 

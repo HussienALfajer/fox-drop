@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
+import 'text_size.dart';
 
 /// Below this height a phone is short, as over the bar and the sign-in.
 bool shortPhone(BuildContext context) =>
@@ -29,11 +30,11 @@ double textHeight(
   TextStyle style, {
   double width = double.infinity,
   int lines = 1,
-}) => _laid(context, text, style, width, lines).height;
+}) => textSize(context, text, style, width: width, lines: lines).height;
 
 /// How wide [text] is in one line.
 double textWidth(BuildContext context, String text, TextStyle style) =>
-    _laid(context, text, style, double.infinity, 1).width.ceilToDouble();
+    textSize(context, text, style).width.ceilToDouble();
 
 /// [style] in the largest size, of a few under its own, in which [text] is whole
 /// in [lines] lines of [width].
@@ -62,27 +63,6 @@ TextStyle fitted(
     }
   }
   return at(least);
-}
-
-Size _laid(
-  BuildContext context,
-  String text,
-  TextStyle style,
-  double width,
-  int lines,
-) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: lines,
-  )..layout(maxWidth: width);
-  final size = painter.size;
-  painter.dispose();
-  return size;
 }
 
 /// Words that change while they are looked at: the old ones rise and fade, then
@@ -115,6 +95,7 @@ class ChangingText extends StatelessWidget {
     transitionBuilder: (child, shown) => AnimatedBuilder(
       animation: shown,
       child: child,
+      // smooth: a line or two of text.
       builder: (context, child) => Opacity(
         opacity: (shown.value * 2 - 1).clamp(0, 1),
         child: Transform.translate(

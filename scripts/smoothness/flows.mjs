@@ -1,0 +1,134 @@
+// What measure.mjs presses, screen by screen, as a person would reach it. A new
+// screen adds a flow of a few lines. The places are those of a screen 1080 wide
+// and 2340 high; a text is looked for instead, wherever it stands.
+//
+// A flow never presses what leaves the app (a call, WhatsApp, a store) or asks
+// the phone for a permission.
+import { cooking, riding } from './answers.mjs';
+
+const swipe = (from, to, ms) => `input swipe 577 ${from} 577 ${to} ${ms}`;
+
+/** A step: its name, a shell line or a text to press, and how long to look at it. */
+const step = (name, does, ms = 1100) => ({ name, does, ms });
+/** A step on the way to what is measured. */
+const way = (does, ms = 1400) => ({ does, ms });
+const back = 'input keyevent 4';
+const tab = {
+  home: 'input tap 931 2171',
+  search: 'input tap 681 2171',
+  orders: 'input tap 425 2171',
+  account: 'input tap 172 2171',
+};
+const cartBar = 'input tap 540 1966';
+const down = way(swipe(1743, 700, 600), 900);
+const firstCard = 'input tap 681 1401';
+const scroll = step(
+  'scroll',
+  [swipe(1743, 703, 600), swipe(1743, 703, 600), swipe(703, 1743, 600), swipe(703, 1743, 600)].join(
+    '; ',
+  ),
+  700,
+);
+const fling = step(
+  'fling',
+  [swipe(1743, 843, 80), swipe(1743, 843, 80), swipe(843, 1743, 80), swipe(843, 1743, 80)].join(
+    '; sleep 0.5; ',
+  ),
+  1200,
+);
+
+export const flows = {
+  home: { steps: [scroll, fling, step('pull', swipe(700, 1700, 350), 1600)] },
+  category: { steps: [down, step('choose', /^برغر/), step('all', /^الكل/)] },
+  restaurant: {
+    steps: [
+      down,
+      step('open', firstCard, 1600),
+      scroll,
+      fling,
+      step('find', 'ابحث في القائمة', 1500),
+      step('keys-away', back),
+      step('close', back, 1300),
+    ],
+  },
+  sections: {
+    steps: [down, step('open', /عرض الكل: الأقرب/, 1700), scroll, step('close', back, 1300)],
+  },
+  item: {
+    steps: [
+      down,
+      way(firstCard, 1600),
+      down,
+      step('open', /^شاورما دجاج عربي 1/, 1300),
+      step('size', /^كبير/, 700),
+      step('close', back, 1000),
+    ],
+  },
+  cart: {
+    steps: [
+      step('open', cartBar, 1500),
+      step('continue', 'متابعة', 1800),
+      scroll,
+      step('close-checkout', back, 1300),
+      step('close', back, 1300),
+    ],
+  },
+  search: {
+    steps: [
+      step('tab', tab.search, 1800),
+      way('input text b; input text u; input text r', 1800),
+      step('keys-away', back),
+      scroll,
+      fling,
+    ],
+  },
+  orders: { steps: [step('tab', tab.orders, 1500), scroll, fling] },
+  active: {
+    running: [cooking],
+    steps: [
+      step('open', /بيت المشاوي/, 1600),
+      scroll,
+      step('cancel', 'إلغاء الطلب', 1400),
+      step('cancel-away', back),
+      step('close', back, 1300),
+    ],
+  },
+  ride: {
+    running: [riding],
+    steps: [step('open', /بيت المشاوي/, 2600), step('close', back, 1300)],
+  },
+  account: {
+    steps: [
+      step('tab', tab.account),
+      scroll,
+      step('addresses', 'عناويني', 1400),
+      step('addresses-back', back, 1200),
+      step('codes', 'أكوادي', 1400),
+      step('codes-back', back, 1200),
+    ],
+  },
+  profile: {
+    steps: [
+      way(tab.account),
+      way('بياناتي'),
+      step('birthday', /^تاريخ الميلاد/, 1300),
+      step('wheel', 'input swipe 577 2000 577 1800 120', 1300),
+      step('birthday-away', back, 1000),
+    ],
+  },
+  suggest: {
+    extra: [{ path: /\/customer\/search/, method: 'GET', body: { restaurants: [], items: [] } }],
+    steps: [
+      way(tab.search, 1800),
+      way('input text z; input text z', 1500),
+      step('open', 'لم تجده؟ أخبرنا', 1500),
+      way('ملاحظة (اختياري)'),
+      step('keys-away', back),
+      step('close', back, 1200),
+    ],
+  },
+  place: { steps: [step('open', 'input tap 700 190', 1200), step('close', back, 1300)] },
+  tabs: {
+    steps: ['search', 'orders', 'account', 'home'].map((name) => step(name, tab[name], 1300)),
+  },
+};

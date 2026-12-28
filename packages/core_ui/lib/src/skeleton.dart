@@ -42,6 +42,7 @@ class _FoxSkeletonState extends State<FoxSkeleton>
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
+    // smooth: a few flat shapes, only while a page waits.
     child: FadeTransition(opacity: _strength, child: widget.child),
   );
 }

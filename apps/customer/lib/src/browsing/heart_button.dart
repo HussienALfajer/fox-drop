@@ -144,12 +144,14 @@ class _FoxHeartState extends ConsumerState<FoxHeart>
             : null,
         child: Stack(
           children: [
+            // smooth: one icon.
             FadeTransition(
               opacity: ReverseAnimation(_full),
               child: FoxIcon(FoxGlyph.heart, color: colors.text),
             ),
             AnimatedBuilder(
               animation: _full,
+              // smooth: one icon.
               builder: (context, child) => Opacity(
                 opacity: (_full.value * 6).clamp(0.0, 1.0),
                 child: Transform.scale(

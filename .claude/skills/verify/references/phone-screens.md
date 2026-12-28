@@ -21,6 +21,14 @@ What cost D.18d (2026-12-28) about 30 of its 110 minutes, as rules. The commands
 3. The last build, then night and the short phone (360×640 at 130%) once. Pictures taken before a fix are taken again, or named as older in the report.
 4. The `critic`, on pictures of that one build.
 
+## Measuring the movements
+
+Pictures and recordings do not show a late frame, and an emulator's times say nothing of a phone. The customer app's new or changed screens are measured on the owner's phone, in a profile build:
+
+1. Add the screen's presses to `scripts/smoothness/flows.mjs`, and its data to `answers.mjs` when the screen needs more. Never a press that leaves the app or asks for a permission.
+2. `node scripts/local-run.mjs up`, then the build and the command at the top of `scripts/smoothness/measure.mjs`. The build is `com.foxdrop.customer.dev`: the staging apps and the phone's settings are left alone. Sign in once by hand, after `adb reverse tcp:13000 tcp:13000`; a measurement ends with that reverse removed.
+3. Put the table in the slice file. Over the target (3% late, or a frame over 16.7 ms after the screen's first) needs a fix or a reason beside its row. Two runs of one build differ by about 5 points on a page's opening: a smaller difference is not a result.
+
 ## Large text
 
 Android 14 and later enlarge text on a curve, and the tests' scale is linear: a layout can pass at 130% in the tests and overflow on the phone. A height counted from text goes through `lineHeight` (`docs/code/apps/customer.md`), and its test uses Android's table (`home_full_layout_test.dart`).

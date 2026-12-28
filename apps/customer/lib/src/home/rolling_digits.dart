@@ -4,6 +4,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'spring.dart';
+import 'text_size.dart';
 
 /// [text] in one line, read from the left, whose digits roll to their new
 /// values. Each stands in a place as wide as the widest digit, so what is
@@ -21,20 +22,8 @@ class RollingDigits extends StatelessWidget {
   static final _digit = RegExp(r'^\d$');
   static final _curve = SpringCurve(FoxMotion.sheet);
 
-  static Size _sizeOf(BuildContext context, String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final size = painter.size;
-    painter.dispose();
-    return size;
-  }
+  static Size _sizeOf(BuildContext context, String text, TextStyle style) =>
+      textSize(context, text, style, direction: TextDirection.ltr);
 
   static Size _place(BuildContext context, TextStyle style) {
     var (width, height) = (0.0, 0.0);

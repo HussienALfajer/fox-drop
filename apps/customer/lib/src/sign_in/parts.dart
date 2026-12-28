@@ -26,6 +26,7 @@ class SignInNote extends StatelessWidget {
         ? Duration.zero
         : FoxMotion.swap,
     curve: FoxMotion.out,
+    // smooth: one short note.
     builder: (context, shown, child) => Opacity(
       opacity: shown,
       child: Transform.translate(

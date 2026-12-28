@@ -171,6 +171,7 @@ class _HomeDockState extends ConsumerState<HomeDock> {
                             height: height,
                             child: _InReach(
                               reached: shown > 0.5,
+                              // smooth: one thin bar.
                               child: Opacity(
                                 opacity: (part * 4).clamp(0, 1),
                                 child: Transform.translate(
@@ -262,6 +263,7 @@ class _Fade extends StatelessWidget {
     top: -_over,
     bottom: -_below,
     child: IgnorePointer(
+      // smooth: one gradient at the foot of the page.
       child: Opacity(
         opacity: strength,
         child: DecoratedBox(
@@ -631,6 +633,7 @@ class _CartButton extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [
+                // smooth: a number, or one icon.
                 Opacity(
                   opacity: strength,
                   child: tight ? _bag(colors, count) : _number(colors, count),
@@ -638,6 +641,7 @@ class _CartButton extends StatelessWidget {
                 Expanded(
                   child: tight
                       ? const SizedBox.shrink()
+                      // smooth: one word.
                       : Opacity(
                           opacity: strength,
                           child: Padding(
