@@ -285,8 +285,14 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
         TextDirection.rtl,
       ),
     );
-    // The phone's own way back may have closed it meanwhile.
-    if (ModalRoute.of(context)?.isCurrent ?? false) _leave();
+    // Meanwhile the phone's own way back may have closed it, or a notification
+    // put another page over it.
+    final route = ModalRoute.of(context)!;
+    if (route.isCurrent) {
+      _leave();
+    } else if (route.isActive) {
+      setState(() => _adding = false);
+    }
   }
 
   void _leave() => context.canPop()

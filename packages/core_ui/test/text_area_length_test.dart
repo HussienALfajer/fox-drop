@@ -38,4 +38,17 @@ void main() {
     insert(10, 'z');
     expect(controller.text, '12a3456789');
   });
+
+  testWidgets('a mark that finds no room leaves its letter', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      stage(
+        FoxTextArea(controller: controller, label: 'ملاحظة', maxLength: 10),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'ب' * 10);
+    await tester.enterText(find.byType(EditableText), '${'ب' * 10}\u0651');
+    expect(controller.text, 'ب' * 10);
+  });
 }

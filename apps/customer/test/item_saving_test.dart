@@ -137,6 +137,28 @@ void main() {
     expect(_lines(app).single.quantity, 1);
   });
 
+  testWidgets('a page that came over it meanwhile leaves its button working', (
+    tester,
+  ) async {
+    final phone = _Phone();
+    final app = await itemApp(tester, page: hummus, device: phone);
+    phone.gate = Completer();
+    await tester.tap(itemAdd);
+    await tester.pump();
+    final router = app.container.read(routerProvider);
+    unawaited(router.push('/cart'));
+    await tester.pump();
+    phone.gate!.complete();
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemScreen), findsOneWidget);
+    await tester.tap(itemAdd);
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemScreen), findsNothing);
+    expect(_lines(app).single.quantity, 2);
+  });
+
   testWidgets('the way back while it is being added closes one page', (
     tester,
   ) async {

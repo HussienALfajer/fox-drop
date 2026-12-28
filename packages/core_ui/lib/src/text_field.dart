@@ -280,6 +280,13 @@ class _Length extends TextInputFormatter {
 
   final int most;
 
+  /// Whether [text] is [old] with more at its cursor.
+  static bool _adds(TextEditingValue old, String text) =>
+      old.selection.isValid &&
+      old.selection.isCollapsed &&
+      text.startsWith(old.selection.textBefore(old.text)) &&
+      text.endsWith(old.selection.textAfter(old.text));
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
@@ -295,8 +302,13 @@ class _Length extends TextInputFormatter {
       if (kept.length + character.length + after.length > most) break;
       kept.write(character);
     }
+    final text = '$kept$after';
+    // A mark that finds no room would take the letter it joins with it.
+    if (text.length < oldValue.text.length && _adds(oldValue, all)) {
+      return oldValue;
+    }
     return TextEditingValue(
-      text: '$kept$after',
+      text: text,
       selection: TextSelection.collapsed(offset: kept.length),
     );
   }
