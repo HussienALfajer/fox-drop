@@ -35,7 +35,7 @@ The structure matches the admin menu editor (AP §9.6.6):
   - «حتى الغد» (until tomorrow, the default): available again at the next business-day cutoff (§4.9) (R14)
   - «حتى أعيده» (until I turn it back on)
 - An unavailable category makes all its items unavailable without changing each item's own setting.
-- If an option group is required and all its options are unavailable, the items that use it are unavailable automatically.
+- If a required option group has fewer available options than its minimum, the items that use it are unavailable automatically.
 - Customers cannot order unavailable items. They stay visible, faded, with «غير متوفر حالياً», or «يتوفر غداً» for «حتى الغد» (customer-app spec §9.3).
 - Every availability change records the user, the device and the time.
 

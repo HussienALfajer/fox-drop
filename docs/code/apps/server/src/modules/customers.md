@@ -66,9 +66,10 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
 - **The menu customers see (CU §9.3):** read through `MerchantsService.menu(id, now)`, or `menus(ids, now)` for the search, only.
   Hidden categories and items are left out;
   a category keeps its daily `window` (minutes on the city clock).
-  An unavailable item keeps its place with `unavailableReason`: `unavailable` («غير متوفر حالياً») when any switch holding it back (its own, its category's, the options of a required group with none left) is off until turned back on;
-  else `tomorrow` («يتوفر غداً») when some are off until the next cutoff;
+  An unavailable item keeps its place with `unavailableReason`: `unavailable` («غير متوفر حالياً») when its own switch or its category's is off until turned back on, or a required group with fewer available options than its minimum stays short even with those off only until the next cutoff (slice D.19a);
+  else `tomorrow` («يتوفر غداً») when one of these is off until the next cutoff;
   else `window` («متوفر من {الساعة}»), its category's window.
+  `badge` (`new`, `most_ordered`, `spicy` or null, AP §9.6.6; slice D.19a) is a nullable string in the contract, not an enum: a generated Dart enum refuses a value it does not know. The search and the panel's and the portal's previews answer it too; the previews do not show it.
   `fromPrice` («من {أقل سعر}») is set when a required group has an option with a price delta: the price with each required group's cheapest available choices, and none when an option is in another currency.
   The restaurant's `logoKey` and `coverKey` and the item's `photoKey` are keys in `public-media` (null without an image), set from the panel (slice 2.5);
   the app shows them through imgproxy at a width it picks (architecture §5.8, CU §4.5).

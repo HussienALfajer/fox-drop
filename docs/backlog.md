@@ -11,6 +11,10 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by D.19a (2026-12-28):
+
+- **«من {أقل سعر}» on an item short of options** (review; T1): `fromPrice` in `customers/browsing.service.ts` adds up only the options still on, so a required group with fewer than its minimum shows a price lower than any real choice, on a faded row that cannot be ordered. Price such a group from all its options.
+
 Left by the Fastify 5.12 update's security review (2026-12-25), all before launch:
 
 - **A lost client address is silent** (T0): if nginx's requests ever reach the API from an address it does not trust, every client shares that address in the limits, the sessions and the audit log, and the deploy stays green. Only the check in `docs/runbooks/staging-cycle.md` («Before the run») shows it. Log one warning when a request carries `X-Forwarded-For` from an untrusted peer, without the header's value.
