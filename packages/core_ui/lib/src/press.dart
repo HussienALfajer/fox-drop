@@ -18,6 +18,7 @@ class FoxPress extends StatefulWidget {
     this.value,
     this.error,
     this.role = SemanticsRole.none,
+    this.held,
   });
 
   /// What a screen reader says in place of [child].
@@ -43,6 +44,10 @@ class FoxPress extends StatefulWidget {
 
   /// What it is when it is no button, such as a tab.
   final SemanticsRole role;
+
+  /// The ground under a finger, for a row as wide as its card: it takes this
+  /// colour in place of the give.
+  final Color? held;
   final Widget child;
 
   @override
@@ -97,7 +102,7 @@ class _FoxPressState extends State<FoxPress> {
           onTapCancel: enabled ? () => _press(false) : null,
           onTap: onPressed,
           child: AnimatedScale(
-            scale: _down && enabled ? 0.96 : 1,
+            scale: _down && enabled && widget.held == null ? 0.96 : 1,
             duration: FoxMotion.press,
             curve: FoxMotion.out,
             child: DecoratedBox(
@@ -112,7 +117,13 @@ class _FoxPressState extends State<FoxPress> {
                       )
                     : null,
               ),
-              child: widget.child,
+              child: switch (widget.held) {
+                final held? => ColoredBox(
+                  color: _down && enabled ? held : held.withValues(alpha: 0),
+                  child: widget.child,
+                ),
+                null => widget.child,
+              },
             ),
           ),
         ),

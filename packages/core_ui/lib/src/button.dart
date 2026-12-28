@@ -31,6 +31,7 @@ class FoxButton extends StatelessWidget {
     this.busyLabel,
     this.wide = true,
     this.low = false,
+    this.tight = false,
     this.spoken,
   });
 
@@ -47,6 +48,9 @@ class FoxButton extends StatelessWidget {
 
   /// A main action inside a card, as high as the buttons around it.
   final bool low;
+
+  /// A button beside another control: its text gets more of the width.
+  final bool tight;
 
   /// What a screen reader says in place of [label], where many buttons have the
   /// same one.
@@ -102,6 +106,7 @@ class FoxButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(
             horizontal: switch (kind) {
               FoxButtonKind.quiet => FoxSpace.sm,
+              _ when tight => FoxSpace.md,
               _ when low => FoxSpace.lg,
               _ => FoxSpace.xl,
             },

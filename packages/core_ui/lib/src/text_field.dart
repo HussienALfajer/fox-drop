@@ -1,4 +1,5 @@
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'generated/tokens.dart';
@@ -144,6 +145,147 @@ class FoxTextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A text of a few lines, such as a note, under its label. It starts two lines
+/// high and grows with what is typed.
+///
+/// As with [FoxTextField], the caller shows [error] under it.
+class FoxTextArea extends StatelessWidget {
+  const FoxTextArea({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.maxLength,
+    this.focusNode,
+    this.note,
+    this.hint,
+    this.error,
+    this.count,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String label;
+
+  /// Beside the label, lighter, such as «(اختياري)».
+  final String? note;
+
+  /// An example, while nothing is typed.
+  final String? hint;
+
+  /// Why the text was refused, for a screen reader.
+  final String? error;
+
+  /// It takes no more, counted as the server counts, in UTF-16 units.
+  final int maxLength;
+
+  /// How much is left, under the field; the caller says when it matters.
+  final String? count;
+  final ValueChanged<String>? onChanged;
+
+  static const _least = 2;
+  static const _most = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(FoxRadius.lg),
+      borderSide: BorderSide(color: color, width: width),
+      gapPadding: 0,
+    );
+    final bad = error != null;
+    final refused = edge(colors.bad, FoxStroke.thick);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: FoxSpace.xs,
+      children: [
+        FoxFieldLabel(label, note: note),
+        MergeSemantics(
+          child: Semantics(
+            label: _spoken(label, note),
+            hint: error,
+            validationResult: bad
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              minLines: _least,
+              maxLines: _most,
+              // With «تم» in place of a new line.
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.deny('\n', replacementString: ' '),
+                _Length(maxLength),
+              ],
+              onChanged: onChanged,
+              cursorColor: colors.pick,
+              style: FoxType.body.copyWith(color: colors.text),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: colors.surface,
+                hoverColor: colors.surface,
+                hintText: hint,
+                hintStyle: FoxType.body.copyWith(color: colors.text2),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: FoxSpace.lg,
+                  vertical: FoxSpace.md,
+                ),
+                enabledBorder: bad
+                    ? refused
+                    : edge(colors.outline, FoxStroke.thin),
+                focusedBorder: bad
+                    ? refused
+                    : edge(colors.pick, FoxStroke.thick),
+              ),
+            ),
+          ),
+        ),
+        if (count case final count?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              count,
+              textAlign: TextAlign.end,
+              style: FoxType.caption.copyWith(color: colors.text2),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Keeps a text within [most] UTF-16 units, and no character in halves.
+class _Length extends TextInputFormatter {
+  const _Length(this.most);
+
+  final int most;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.length <= most) return newValue;
+    final kept = StringBuffer();
+    for (final character in newValue.text.characters) {
+      if (kept.length + character.length > most) break;
+      kept.write(character);
+    }
+    final text = kept.toString();
+    final end = newValue.selection.extentOffset;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(
+        offset: end < 0 || end > text.length ? text.length : end,
+      ),
     );
   }
 }

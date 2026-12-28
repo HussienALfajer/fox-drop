@@ -65,7 +65,7 @@ Checkpoints: the parts; the choice; the page and its groups; the note and the fo
 
 ## Stopped at
 
-Not started.
+The parts are built (`core_ui`, with their workshop pages and goldens), and every test of the slice is written and locked. Next: the choice and its price (`cart/item_choice.dart`), then the page.
 
 ## Evidence
 

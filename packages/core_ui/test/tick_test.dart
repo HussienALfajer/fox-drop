@@ -83,4 +83,22 @@ void main() {
     await tester.pumpWidget(stage(_tick(label: longArabic), textScale: 1.3));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the box is orange when it is ticked, as an option is', (
+    tester,
+  ) async {
+    await tester.pumpWidget(stage(_tick(ticked: true)));
+    final grounds = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(FoxTick),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((box) => box.color);
+    expect(grounds, contains(FoxColors.day.action));
+    expect(grounds, isNot(contains(FoxColors.day.pick)));
+  });
 }
