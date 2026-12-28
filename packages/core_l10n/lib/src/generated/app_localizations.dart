@@ -1906,6 +1906,54 @@ abstract class AppLocalizations {
   /// **'السلة'**
   String get customerCart;
 
+  /// The cart's button on the page of another restaurant (CU §10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'سلة {restaurant}'**
+  String customerCartOf(String restaurant);
+
+  /// What a screen reader says for it.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلة {restaurant}، العدد {count}، القيمة {value}'**
+  String customerCartOfSpoken(String restaurant, int count, String value);
+
+  /// What a screen reader says for «+» on an item of the menu (CU §9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف {item}'**
+  String customerRowAdd(String item);
+
+  /// The same for an item of which the cart holds some, when «+» opens its page.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف {item}، في السلة {count}'**
+  String customerRowAddMore(String item, int count);
+
+  /// The same while nothing can be ordered, with the reason (CU §9.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف {item}. {reason}'**
+  String customerRowAddOff(String item, String reason);
+
+  /// What a screen reader says for «+» on the row's counter.
+  ///
+  /// In ar, this message translates to:
+  /// **'زد {item}'**
+  String customerRowMore(String item);
+
+  /// The same for «−».
+  ///
+  /// In ar, this message translates to:
+  /// **'أنقص {item}'**
+  String customerRowLess(String item);
+
+  /// The same for the trash that «−» is at 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف {item}'**
+  String customerRowRemove(String item);
+
   /// The cart has no lines; the spec gives no wording.
   ///
   /// In ar, this message translates to:

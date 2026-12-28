@@ -1156,6 +1156,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerCart => 'السلة';
 
   @override
+  String customerCartOf(String restaurant) {
+    return 'سلة $restaurant';
+  }
+
+  @override
+  String customerCartOfSpoken(String restaurant, int count, String value) {
+    return 'سلة $restaurant، العدد $count، القيمة $value';
+  }
+
+  @override
+  String customerRowAdd(String item) {
+    return 'أضف $item';
+  }
+
+  @override
+  String customerRowAddMore(String item, int count) {
+    return 'أضف $item، في السلة $count';
+  }
+
+  @override
+  String customerRowAddOff(String item, String reason) {
+    return 'أضف $item. $reason';
+  }
+
+  @override
+  String customerRowMore(String item) {
+    return 'زد $item';
+  }
+
+  @override
+  String customerRowLess(String item) {
+    return 'أنقص $item';
+  }
+
+  @override
+  String customerRowRemove(String item) {
+    return 'احذف $item';
+  }
+
+  @override
   String get customerCartEmpty => 'سلتك فارغة';
 
   @override
