@@ -1534,6 +1534,120 @@ abstract class AppLocalizations {
   /// **'{opens} – {closes}'**
   String customerHoursRange(String opens, String closes);
 
+  /// What a screen reader says of the row of the menu's categories (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام القائمة'**
+  String get customerMenuCategories;
+
+  /// Under a menu category's title: the hours in which its items can be ordered (CU 9.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'من {opens} إلى {closes}'**
+  String customerMenuWindow(String opens, String closes);
+
+  /// Under the rating on a restaurant's page (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تقييم واحد} =2{تقييمان} few{{count} تقييمات} many{{count} تقييماً} other{{count} تقييم}}'**
+  String customerRatingsCount(int count);
+
+  /// Under «جديد», for a restaurant without ratings (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم'**
+  String get customerRatingLabel;
+
+  /// Under the estimate on a restaurant's page (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التوصيل'**
+  String get customerDeliveryTimeLabel;
+
+  /// Under the delivery fee, or «مجاني», on a restaurant's page (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get customerDeliveryLabel;
+
+  /// Under the minimum order, where neither the fee nor the time is shown (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للطلب'**
+  String get customerMinimumLabel;
+
+  /// Beside today's name in the week of a restaurant's hours (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'(اليوم)'**
+  String get customerHoursToday;
+
+  /// A day without an opening period in the week of a restaurant's hours (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق طوال اليوم'**
+  String get customerHoursClosedAllDay;
+
+  /// What a screen reader says while a restaurant's page is read (CU 4.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل القائمة'**
+  String get customerMenuLoading;
+
+  /// A restaurant's page did not come and nothing is kept (CU 4.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل قائمة المطعم'**
+  String get customerMenuFailed;
+
+  /// Under customerMenuFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get customerMenuFailedLine;
+
+  /// Under customerRestaurantUnavailable, on the page of a restaurant customers no longer see (CU 9.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يستقبل الطلبات عبر التطبيق الآن. تصفّح المطاعم التي توصل إليك.'**
+  String get customerRestaurantGoneLine;
+
+  /// On a restaurant's page opened before a delivery place is chosen (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد مكان التوصيل أولاً، لنعرض لك القائمة والرسوم ووقت التوصيل.'**
+  String get customerRestaurantNoPlaceLine;
+
+  /// What a screen reader says of the arrow that closes the search in the menu (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق البحث'**
+  String get customerMenuSearchClose;
+
+  /// How many items the search in the menu found (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صنف واحد} =2{صنفان} few{{count} أصناف} many{{count} صنفاً} other{{count} صنف}}'**
+  String customerMenuCount(int count);
+
+  /// The search in the menu found nothing (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد «{query}» في هذه القائمة'**
+  String customerMenuNoResults(String query);
+
+  /// Under customerMenuNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أقصر، أو تصفّح القائمة كلها.'**
+  String get customerMenuNoResultsLine;
+
+  /// Leaves a search that found nothing, back to the menu (CU 9.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل القائمة'**
+  String get customerMenuShowAll;
+
   /// Searches the menu (CU §9.1).
   ///
   /// In ar, this message translates to:
