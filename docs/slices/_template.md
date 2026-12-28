@@ -15,7 +15,9 @@ One or two sentences: what the owner or a user can do after this slice.
 4. Flutter: the apps.
 5. End-to-end: the journey, and what the owner tries on staging.
 
-Files (hand-written count): <every file the slice creates or changes by hand, by layer, and their number; at most about 25 or two layers (workflow §3.1); generated files and images apart>.
+Size (workflow §3.1): <the expected time and compactions, and the built slice they are measured against; why it is split from its neighbours>.
+
+Files: <every file the slice creates or changes by hand, by layer; generated files and images apart>.
 
 Tests written first (locked in the red phase): <test files and what each proves, mapped to the definition of done>.
 
@@ -27,6 +29,7 @@ Tests written first (locked in the red phase): <test files and what each proves,
 
 - `node scripts/verify.mjs --changed`: <summary line>
 - Screenshots or recordings (outside the repository): <where>
+- Took: <working time without the waits for the owner, and compactions; what took longer than planned>
 - Review: <reviewer (and security-reviewer for T0) findings fixed; deferred to the backlog>
 
 ## Before deploying

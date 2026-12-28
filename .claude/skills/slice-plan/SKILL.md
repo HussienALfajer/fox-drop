@@ -20,13 +20,13 @@ Input: what to plan, such as "Phase 2", "2.3" or a spec section like "RA §9 Men
 
 A slice is one pull request that one session can finish. It:
 
-- delivers one behaviour through every layer it touches (database, server module, API contract and generated clients, real-time events, each app screen that shows it, tests), so it can be tried end to end; a behaviour too big for one slice is split along the build order (the server and its contract first, then each client), each part tried at its own layer;
+- delivers one behaviour through every layer it touches (database, server module, API contract and generated clients, real-time events, each app screen that shows it, tests), so it can be tried end to end;
 - names the spec sections it implements and the definition-of-done items it closes;
 - states how it is verified: the tests and, for screens, what the owner can try;
 - leaves `main` working;
-- fits the size of `docs/process/development-workflow.md` §3.1: at most about 25 hand-written files or two layers.
+- has the size of `docs/process/development-workflow.md` §3.1: a whole screen or behaviour the owner accepts at one time.
 
-Estimate by counting: list in the plan, layer by layer, every file the slice creates or changes by hand (generated files and images apart), and write the count next to the plan. A slice over the limit is split now, before the owner approves it. No two slices in flight on the same hand-written file or dependency (name the files so parallel slices can be checked); a new dependency's version is pinned once, in the slice that adds it.
+Start from one slice and split it only for a reason of §3.1: a T0 area, a part built at the same time, a decision or unknown that stops the rest, or a size expected to pass two compactions. Never a slice of parts alone: a component is built with the first screen that uses it. Estimate the time and the compactions from what built slices took (their evidence), and write them with the reason for each split in the plan. List every file the slice creates or changes by hand (generated files and images apart), to keep slices apart: their number is no limit. No two slices in flight on the same hand-written file or dependency (name the files so parallel slices can be checked); a new dependency's version is pinned once, in the slice that adds it.
 
 Order the slices by dependency, then by risk: the money flows, the order state machine, timers and dispatch come before screens that only display data. Schema and API-contract changes are serialised. A screen comes after the API it uses.
 
@@ -40,7 +40,7 @@ For each slice copy `docs/slices/_template.md` to `docs/slices/<id>-<kebab-title
 
 A T0 slice's plan is critiqued first, in this session: start a fresh `reviewer` agent (effort `high`) with the slice file and the spec sections, asked to refute the plan and not to review a branch: rules missed, wrong order, an untested case, a size over the limit. Fix what is real, write its findings and what became of each into the slice file, and tell the owner in one line what it changed.
 
-Show the owner, in Arabic: the slices in order (one line each: what it delivers, its tier, its file count, what the owner can try), and the open items that need an answer. Wait for approval or changes.
+Show the owner, in Arabic: the slices in order (one line each: what it delivers, its tier, its expected time, what the owner can try), and the open items that need an answer. Wait for approval or changes.
 
 ## 5. Record
 

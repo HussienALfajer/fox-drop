@@ -1,0 +1,84 @@
+# D.19b The item's page
+
+Status: Planned · Tier: T1 (effort high for the choice and its price) · Branch: `feat/item-page`
+Spec: CU §9.2, §9.3, §9.4, §10.1, Q25, Appendix B; [design method](../process/design-method.md) §4, §5 · Definition of done: CU §19 items 10 and 13 (the item's note)
+
+## Goal
+
+A customer opens an item as a full page, chooses, sees the exact price on the button, and adds it or saves a change to a line of the cart.
+
+## Plan
+
+The approved drawing is `.claude/state/restaurant/` (owner, 2026-12-28), on the owner's machine only, so this slice is built **locally**. Its states here: `item`, `must`, `done`, `miss`, `kinds`, `full`, `bare`, `longItem`, `longOpts`, `typing`, `phone`, `most`, `offItem`, `shutItem`, `edit`, `ask`. The page opens from today's menu rows until D.19c replaces them.
+
+**The parts,** in `core_ui`, each with its page in the workshop and its goldens, by day and by night:
+
+- **`FoxOption`** (`option.dart`, new): one choice of a group, as a whole row that is pressed: a circle for one of a few, a square with the `sm` corner for several; the name over as many lines as it needs; a price at the end; faded with its reason when it cannot be picked. Chosen, the mark is `action` with white in it, and it settles in with the drawing's springs. It takes plain texts, never an API model.
+- **`FoxStepper`** (`stepper.dart`, new): «−», the number, «+», on `sunken`. Each side is a 48 target and has its words for a screen reader. The menu's orange look comes with D.19d.
+- **A field of several lines** in `text_field.dart`: the shape, edge, label, note and refusal of `FoxTextField`, with the corner of the drawing in place of the pill, and the count when little is left.
+- **The tick box** (`FoxTick`) turns orange too, so the app has one tick box: today only the terms on «أكمل بياناتك» use it. `FoxChoice`, a whole filled tile, stays blue.
+
+**The page:**
+
+1. **The choice and its price** (`cart/item_choice.dart`), before any screen. Integer minor units, never a float.
+   - A required choice of one changes and is never left empty; an optional one can be taken off. A press over the maximum changes nothing and is answered.
+   - Until the required choices are complete the price is «من» with the least it can still be: what is chosen and the cheapest available ones for the rest. With nothing chosen that is the menu's `fromPrice`, so the two never differ again.
+   - In a required choice of one, each option shows its price **over the cheapest available one**, because «من» holds the cheapest already. In any other group, its own delta.
+   - An option in another currency than the item: no «من» and no sum, as the server does.
+   - **A phone number in a note** is refused by the rule of D.19a (`hasPhoneNumber`, both notes): separators between the digits do not hide it. Ordering again (`rebuildLines`) leaves out a past note that the rule now refuses and keeps the line.
+   - The most that can be added is 20 less what an equal line of the cart holds (the line being edited not counted).
+2. **The page** (`item/item_screen.dart`, new), a route under the restaurant's, `items/:itemId`, that reads the restaurant's page already read. The top bar turns solid before the words reach it and says the name only once it is behind it. Without a photo the name starts at the top.
+   - **The groups** (`item/option_group.dart`, new): the rule, how many are chosen, «إجباري» that becomes «تم», the maximum's message in place.
+   - **The note** (`item/item_note.dart`, new): refused with a phone number, the letters left from the last 30.
+   - **The footer** (`item/item_footer.dart`, new) over the keyboard: the counter and «أضف — {المبلغ}», or «حفظ — {المبلغ}» for a cart's line; over them why it cannot be ordered (the item's reason first, then the restaurant's state or «لا يوصل إلى هذا العنوان») or why no more can be added.
+   - **A missing required choice:** the page scrolls to the first, marks every one, and they shake once at every press; no shake with reduced motion. A refused note scrolls to it.
+3. **The photo travels** from what was pressed to the top and back (`item/item_route.dart`, new), the words a little after it. Back when the page is scrolled, when the photo is out of sight or gone, and with reduced motion: a fade. The phone's back in the middle turns it round.
+4. **A new read while the page is open:** a chosen option that is no longer available is released and its group asks again; a new price shows on the button; an item no longer in the menu stays with its last content and «غير متوفر حالياً».
+5. **Another restaurant's cart** is asked about before anything is lost: the question of D.18e moves out of `again_rail.dart` to `cart/new_cart_question.dart` (new) and serves both.
+6. **From the cart,** «تعديل» opens the page on its line, found by `CartLine.key`, never by its index: `replace` takes the key. A line whose option is gone opens with that group to choose again. `ItemSheet` is deleted.
+7. **Spec, in the same pull request:** CU §2.7 (new, «Owner decisions on the restaurant and item pages (2026-12-28)») U35 (the item is a page) and U36 (the price over the cheapest); §9.4, §6 and §10.1 («item sheet» becomes the page, the maximum's messages, «حفظ»), Appendix B; CU-10 in the checklist and in §19; `design-method.md` §5 (the orange exception for the counter, the radio and the tick box: white on it is 2.79:1); `docs/code` of `core_ui` and the customer app.
+
+**Where the drawing gives way:** the question of a new cart has the close button and the words of the one approved on the home (D.18e).
+
+Size (workflow §3.1): 90 to 130 minutes, one or two compactions, measured against D.17 (one screen with its components: 166 minutes, three). Over 130 minutes, the rule is looked at again with the owner before D.19c is built.
+
+Files:
+
+- `packages/core_ui`: `lib/src/option.dart`, `lib/src/stepper.dart` (two new), `lib/src/text_field.dart`, `lib/src/tick.dart`, `lib/core_ui.dart`; `test/option_test.dart`, `test/stepper_test.dart` (two new), `test/text_field_test.dart`, `test/tick_test.dart`; `widgetbook/lib/lists.dart`, `widgetbook/lib/fields.dart`, `widgetbook/lib/main.dart`.
+- `apps/customer/lib/src`: `item/item_screen.dart`, `item/option_group.dart`, `item/item_note.dart`, `item/item_footer.dart`, `item/item_route.dart`, `cart/new_cart_question.dart` (six new), `cart/item_choice.dart`, `cart/cart.dart`, `cart/cart_screen.dart`, `cart/item_sheet.dart` (deleted), `home/again_rail.dart`, `orders/order_again.dart`, `browsing/restaurant_screen.dart`, `router.dart`.
+- Strings and checks: `app_ar.arb`; `scripts/raw-values.mjs` (`item/` and `new_cart_question.dart` join the designed).
+- `apps/customer/test`: `item_choice_test.dart`, `item_screen_test.dart`, `item_route_test.dart`, `item_layout_test.dart` (four new), `cart_test.dart`, `orders_test.dart`, `browsing_test.dart`, `fixtures.dart`.
+
+Tests written first:
+
+- **The parts:** a golden for each state of the option (empty, chosen, unavailable; circle and square; a long name with a long price) at 100% and 130%; the whole row is the target; a screen reader meets a radio button or a tick box with its price and its reason; an unavailable one takes no press. The stepper: each end disabled, two quick presses are two, 48 targets, the number read once. The field: several lines, refused, focused, the count. The new tick.
+- **The note's rule:** the list of notes, refused and accepted, of D.19a's test; ordering again leaves out a refused note and keeps the line.
+- **The choice:** each rule of point 1; a group of two to four with the cheapest unavailable; the price on the button equals the line's price times its quantity, for every order of the choices.
+- **CU-10:** the scroll to the first missing group with several groups between; all are marked; nothing is added; a choice clears its mark; the second press shakes again.
+- **The page:** the maximum's message and its end; 15 in the cart leave 5; the phone number; an unavailable item and each blocked state open for reading with the button off and the reason; «حفظ» joins an equal line, and changes the right line when another was removed meanwhile.
+- **A new read:** the three cases of point 4.
+- **Another cart:** cancel changes nothing; a new cart holds the new item only.
+- **The way in and back:** turned round midway; two quick presses open one page; the row scrolled away; reduced motion.
+- **Layout:** each state at 390×844 and 360×640, at 100% and at 130% with Android's own table: nothing overflows, every target is 48, the button is over the keyboard.
+
+Checkpoints: the parts; the choice; the page and its groups; the note and the footer; the photo; the cart's edit; spec and evidence.
+
+## Stopped at
+
+Not started.
+
+## Evidence
+
+## Before deploying
+
+New staging APKs of the customer app, with D.19d.
+
+## To check on staging
+
+On a phone: an item with a required size, «أضف» before choosing; the price beside the menu's «من»; a note with a phone number; a change from the cart.
+
+## Notes for the next session
+
+- Can run beside D.19a: no code file in common. If D.19a is merged first, take its list of notes from its test; else write the same list from its plan.
+- The ember that flies into the cart when an item is added is D.19d's, with the bar it lands in.
+- Left out: an item of the search opens its restaurant's page, as today.

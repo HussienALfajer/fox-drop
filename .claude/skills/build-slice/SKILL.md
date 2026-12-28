@@ -10,7 +10,7 @@ Input: the slice, such as `1.14h`, or its file `docs/slices/<id>-<name>.md`. The
 
 ## 1. Start
 
-- Read the slice file. If it does not exist, or has no plan yet, stop: the slice is planned first with `/slice-plan` in a fresh session in plan mode. If its plan names more than about 25 hand-written files or more than two layers, stop too: it is split first (workflow §3.1).
+- Read the slice file. If it does not exist, or has no plan yet, stop: the slice is planned first with `/slice-plan` in a fresh session in plan mode. Note the time: the evidence says how long the slice took (workflow §3.1).
 - `git fetch`, then `git status`. Switch to the branch the file names if it exists on `origin` (pull it), or create it from an up-to-date `origin/main`.
 - Read the spec and architecture sections the file cites and their definition of done; for what a feature already does and why, grep the folder's `docs/code/<folder path>.md`. Build only what the cited sections say.
 - Restate the goal and the tier to the owner in one line. The tier sets the effort (§2 of the workflow): T0 high or xhigh, T1 medium (high for tricky logic), T2 medium or low.
@@ -24,18 +24,24 @@ Input: the slice, such as `1.14h`, or its file `docs/slices/<id>-<name>.md`. The
 
 ## 3. Build layer by layer
 
-In the plan's order: database and server module → routes, contract and generated clients (`pnpm generate:api`) → web (the panel and portal) → Flutter (the apps) → end-to-end. While building, run only the test file being edited; the Stop hook checks the format and lint of the edited files by itself. Send independent tool calls together in one message; change an existing file with Edit, never a rewrite with Write; search a log or a long output with Grep, never read it whole. After each finished layer:
+In the plan's order: database and server module → routes, contract and generated clients (`pnpm generate:api`) → web (the panel and portal) → Flutter (the apps) → end-to-end. While building, run only the test files of what is being edited; the Stop hook checks the format and lint of the edited files by itself. Send independent tool calls together in one message; change an existing file with Edit, never a rewrite with Write; search a log or a long output with Grep, never read it whole. At each checkpoint of the plan:
 
-- run the check once: `node scripts/verify.mjs --changed > .claude/state/verify-<layer>.log 2>&1` in a Bash call with `run_in_background: true`, and go on with work that does not depend on it; you are told when it exits. It does the rest by itself (workflow §5): parallel parts, skips what passed unchanged, waits for the lock, one line per step, each step's whole output under `<git dir>/verify-runs/`. Grep the log for the failing steps. Never run it in the foreground, never pipe it into `tail`, never poll it, never start a second run for a docs-only edit. Fix at the root and run it again until it passes;
-- update the slice file's "Stopped at" line, commit at the green checkpoint (Conventional Commits, the slice ID in the scope, the body says what and why; generated files in a commit of their own), then push once.
+- the test files of what it changed pass. **T0 only:** run the check of §4 too, after each finished layer;
+- update the slice file's "Stopped at" line, commit (Conventional Commits, the slice ID in the scope, the body says what and why; generated files in a commit of their own), then push once.
+
+At a third compaction with building still left, stop at the next green checkpoint, tell the owner and plan the rest as a slice (workflow §3.1).
+
+**The check,** once per slice (§4): `node scripts/verify.mjs --changed > .claude/state/verify.log 2>&1` in a Bash call with `run_in_background: true`, and go on with work that does not depend on it; you are told when it exits. It does the rest by itself (workflow §5): parallel parts, skips what passed unchanged, waits for the lock, one line per step, each step's whole output under `<git dir>/verify-runs/`. Grep the log for the failing steps. Never run it in the foreground, never pipe it into `tail`, never poll it, never start a second run for a docs-only edit. Fix at the root and run it again until it passes.
 
 In the same slice: a rule an agent editing a folder would get wrong goes in that folder's `CLAUDE.md` (at most 4 KB; `pnpm verify` checks), a rule a machine can check goes in a test or a lint rule, and what the slice built, decided or left out goes in the folder's `docs/code/<folder path>.md`.
 
 ## 4. Before the pull request
 
-- `node scripts/verify.mjs --changed` passes on the final tree (in the background, as in §3). Run the full `pnpm verify` the same way as well when the slice changes `scripts/verify.mjs`, `scripts/classify-changes.mjs`, `.github/` or the generators; CI is the gate (everything on main).
-- For screens (a phone app's: read `.claude/skills/verify/references/phone-screens.md` first): run them in the app in Arabic, right to left, take a screenshot of each state (workflow §6 says which states, and what to do when one cannot be rendered), and give them to the `critic` agent with the spec sections and their definition-of-done items as what it is judged on; fix the real findings before the review.
-- Write the evidence into the slice file: the commands and their summary lines, what the owner can try. Fill "Before deploying" and "To check on staging".
+In this order, so that the check runs once:
+
+- For screens (a phone app's: read `.claude/skills/verify/references/phone-screens.md` first): when the whole slice is built, run them in the app in Arabic, right to left, and take a screenshot of each state in one round (workflow §6 says which states, and what to do when one cannot be rendered). Give them to the `critic` agent with the spec sections and their definition-of-done items as what it is judged on; fix the real findings.
+- `node scripts/verify.mjs --changed` passes on that tree (in the background, as in §3). Run the full `pnpm verify` the same way as well when the slice changes `scripts/verify.mjs`, `scripts/classify-changes.mjs`, `.github/` or the generators; CI is the gate (everything on main).
+- Write the evidence into the slice file: the commands and their summary lines, what the owner can try, and what the slice took (working time without the waits for the owner, and compactions). Fill "Before deploying" and "To check on staging".
 - Review by tier (workflow §6): the `reviewer` agent with the branch, the slice file and the tier in its prompt, and the Agent tool's `effort` set to `medium` for T2 and T1 or `high` for T0 (it applies `REVIEW.md` from `origin/main`); for T0 also the `security-reviewer`, in the same message. Fix every blocking and should-fix finding and run the check again (§3); send the fixes' diff to the same reviewer (SendMessage) for the next round. After three rounds with a blocking finding still open, stop and ask the owner. Non-blocking findings go to `docs/backlog.md` with their source.
 
 ## 5. Pull request
