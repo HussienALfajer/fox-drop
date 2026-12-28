@@ -181,6 +181,7 @@ class _Counted extends StatefulWidget {
 
 class _CountedState extends State<_Counted> {
   int _value = 1;
+  int _small = 0;
 
   @override
   Widget build(BuildContext context) => StatesPage([
@@ -195,6 +196,22 @@ class _CountedState extends State<_Counted> {
             moreLabel: 'زد الكمية',
             onLess: _value > 1 ? () => setState(() => _value--) : null,
             onMore: _value < 5 ? () => setState(() => _value++) : null,
+          ),
+        ],
+      ),
+    ),
+    (
+      'على صف في القائمة، من 0 إلى 5',
+      Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          FoxStepper.small(
+            value: _small,
+            spoken: 'الكمية $_small',
+            lessLabel: _small > 1 ? 'أنقص الكمية' : 'احذف الصنف',
+            moreLabel: _small > 0 ? 'زد الكمية' : 'أضف الصنف',
+            onLess: _small > 0 ? () => setState(() => _small--) : null,
+            onMore: _small < 5 ? () => setState(() => _small++) : null,
           ),
         ],
       ),

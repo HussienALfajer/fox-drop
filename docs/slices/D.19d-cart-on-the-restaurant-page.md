@@ -50,7 +50,7 @@ Checkpoints: the counter and the heads; what is left; «+» and the counter; the
 
 ## Stopped at
 
-Not started.
+Built: the counter and the heads; what is left. Next: «+» and the counter on the rows, then the bar.
 
 ## Evidence
 

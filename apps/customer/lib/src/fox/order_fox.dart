@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../drawn_at.dart';
 import 'fox.dart';
+import 'fox_head.dart';
 import 'fox_parts.dart';
 import 'in_sight.dart';
 import 'loop.dart';
@@ -244,14 +245,8 @@ class OrderHead extends StatelessWidget {
   final OrderStage stage;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    child: SizedBox.square(
-      dimension: OrderFox._size,
-      child: DrawnAt(
-        // The largest it is shown in the bar.
-        part: 0.12,
-        child: FoxLayer('assets/fox/head-${stage.head}.svg'),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => FoxHead(stage.head, size: _largest);
+
+  /// In the bar.
+  static const _largest = 41.0;
 }

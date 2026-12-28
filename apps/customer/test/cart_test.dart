@@ -117,6 +117,32 @@ void main() {
     expect(code(), isNull);
   });
 
+  // CU §9.4 (U40): each press is one, whatever number the screen shows.
+  testWidgets('changes that come together are all counted', (tester) async {
+    final app = await browsingApp(tester);
+    final carts = app.container.read(cartProvider.notifier);
+    List<CartLine> lines() =>
+        app.container.read(cartProvider).value?.cart?.lines ?? const [];
+    final plain = cartLine();
+    final noted = cartLine(note: 'بدون بصل');
+
+    await Future.wait([
+      for (var i = 0; i < 3; i++) carts.add(shamId, 'مطعم الشام', plain),
+    ]);
+    expect(lines().single.quantity, 3);
+    await carts.add(shamId, 'مطعم الشام', noted);
+    await Future.wait([carts.takeOne(plain.key), carts.takeOne(plain.key)]);
+    expect([for (final line in lines()) line.quantity], [1, 1]);
+    // By its key: the other line has another place now.
+    await carts.takeOne(plain.key);
+    expect(lines().single.note, 'بدون بصل');
+    await carts.takeOne(plain.key);
+    expect(lines().single.quantity, 1);
+    await carts.takeOne(noted.key);
+    expect(lines(), isEmpty);
+    expect(app.device.values['cart'], isNull);
+  });
+
   testWidgets('a cart older than 24 hours empties', (tester) async {
     final app = await browsingApp(
       tester,

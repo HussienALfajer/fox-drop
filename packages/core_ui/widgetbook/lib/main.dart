@@ -94,6 +94,7 @@ class Workshop extends StatelessWidget {
         useCases: [
           WidgetbookUseCase(name: 'scenes', builder: foxScenesPage),
           WidgetbookUseCase(name: 'try', builder: foxTryPage),
+          WidgetbookUseCase(name: 'heads', builder: foxHeadsPage),
           WidgetbookUseCase(name: 'order', builder: orderFoxPage),
           WidgetbookUseCase(name: 'order-try', builder: orderTryPage),
         ],

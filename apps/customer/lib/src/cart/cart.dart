@@ -219,6 +219,19 @@ class CartController extends AsyncNotifier<CartState> {
     }
   });
 
+  /// «−» on a row of the menu: one less of the line with [key], whatever the
+  /// row shows; the last one takes the line with it.
+  Future<void> takeOne(String key) => _change((lines) {
+    final index = lines.indexWhere((l) => l.key == key);
+    if (index == -1) return;
+    final quantity = lines[index].quantity - 1;
+    if (quantity == 0) {
+      lines.removeAt(index);
+    } else {
+      lines[index] = lines[index].copyWith(quantity: quantity);
+    }
+  });
+
   Future<void> remove(int index) => _change((lines) {
     if (index < lines.length) lines.removeAt(index);
   });
@@ -285,7 +298,9 @@ class CartController extends AsyncNotifier<CartState> {
   Future<Cart?> current() => _fresh();
 
   Future<Cart?> _fresh() async {
-    final cart = (await future).cart;
+    await future;
+    // As it is now: another change of the same moment may have come first.
+    final cart = state.requireValue.cart;
     if (cart != null && _now().difference(cart.changedAt) > cartLifetime) {
       await _store.delete(_cartKey);
       state = const AsyncData(CartState(null, expired: true));

@@ -297,8 +297,18 @@ export const STAGES = {
   },
 };
 
-/** The heads of the thin bar, one for each stage. They are not cut. */
-export const HEADS = ['smile', 'cooking', 'delivering', 'riding', 'happy'];
+/** The heads of the order's thin bar and of the cart's bar. They are not cut. */
+export const HEADS = [
+  'smile',
+  'cooking',
+  'delivering',
+  'riding',
+  'happy',
+  'asleep',
+  'celebrate',
+  'sorry',
+  'wink',
+];
 
 export const FOODS = [
   'shawarma',

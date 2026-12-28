@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'fox_head.dart';
+
 // Distances are shares of the drawing's side, and times shares of one loop.
 
 /// The stages of a running order on the home, with what moves in each. Its
@@ -12,7 +14,7 @@ enum OrderStage {
   /// The restaurant has not answered: his paper floats.
   waiting(
     'waiting',
-    head: 'smile',
+    head: FoxFace.smile,
     length: Duration(milliseconds: 3200),
     layers: [(edge, null), ('fox', _nod), ('paper', _paper)],
   ),
@@ -20,7 +22,7 @@ enum OrderStage {
   /// He tosses the food in the pan.
   cooking(
     'cooking',
-    head: 'cooking',
+    head: FoxFace.cooking,
     length: Duration(seconds: 2),
     layers: [
       ('skewer-edge', _skewer),
@@ -40,7 +42,7 @@ enum OrderStage {
   /// He bounces with the bag. The sparks come out from behind him.
   ready(
     'ready',
-    head: 'delivering',
+    head: FoxFace.delivering,
     length: Duration(milliseconds: 2400),
     layers: [(edge, null), ('sparks', _sparks), ('fox', _cheer)],
   ),
@@ -48,7 +50,7 @@ enum OrderStage {
   /// He rides. Two bounces, and one turn of the wheels.
   riding(
     'riding',
-    head: 'riding',
+    head: FoxFace.riding,
     length: Duration(milliseconds: 1120),
     whole: _ride,
     layers: [
@@ -62,7 +64,7 @@ enum OrderStage {
   /// He rings the bell.
   atDoor(
     'at-door',
-    head: 'happy',
+    head: FoxFace.happy,
     length: Duration(milliseconds: 2800),
     layers: [
       (edge, null),
@@ -89,7 +91,7 @@ enum OrderStage {
   static const fill = 'fill';
 
   final String _file;
-  final String head;
+  final FoxFace head;
 
   /// How long one loop takes.
   final Duration length;
