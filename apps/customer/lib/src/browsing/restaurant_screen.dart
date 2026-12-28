@@ -235,9 +235,11 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
   static bool _isGone(Object error) =>
       error is DioException && error.response?.statusCode == 404;
 
-  /// Why no restaurant was asked for: what is known of the place.
-  static InsteadOfPage _noPage(DeliveryPointState place) =>
+  /// Why no restaurant was asked for: what is known of the place. Null while a
+  /// check that had no answer is tried again.
+  static InsteadOfPage? _noPage(DeliveryPointState place) =>
       switch (shownPlace(place)) {
+        PointUnavailable(failure: null) when place is PointLocating => null,
         PointUnavailable(failure: null) => InsteadOfPage.failed,
         PointChecked(coverage: PointCoverage.noRestaurants) =>
           InsteadOfPage.noRestaurants,

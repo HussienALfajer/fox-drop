@@ -63,7 +63,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تعذّر تحميل قائمة المطعم'), findsOneWidget);
     app.server.on('/v1/customer/location', [zoneAnswer('served')]);
+    final gate = app.server.gate = Completer<void>();
     await tester.tap(find.text('إعادة المحاولة').hitTestable());
+    await settle(tester);
+    expect(find.bySemanticsLabel('جارٍ تحميل القائمة'), findsOneWidget);
+    gate.complete();
+    app.server.gate = null;
     await tester.pumpAndSettle();
     expect(itemRow(shawarmaId, anywhere: true), findsOneWidget);
     await app.done(tester);
