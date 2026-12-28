@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { describe, expect, it, vi } from 'vitest';
+import { databaseNow } from '../../database/test-database.js';
 import { MerchantStatementsService } from '../cashdesk/index.js';
 import { GeoService } from '../geo/index.js';
 import { MerchantAccountsService } from '../identity/index.js';
@@ -13,6 +14,7 @@ import {
   orderAtDoor,
   phoneNumber,
   restaurant,
+  sql,
 } from './delivery.fixture.js';
 
 // RA §8.4, §12.1–12.2, R10 (slice 2.19d): the owners' money lines on the
@@ -170,7 +172,7 @@ describe('GET /v1/merchant/account (RA §12.2)', () => {
     const owners = await owner();
     const earlier = await orderAtDoor();
     expect((await earlier.deliver()).statusCode).toBe(200);
-    const cutoff = new Date();
+    const cutoff = await databaseNow(sql);
     await app.get(MerchantStatementsService).closeAt(azaz, cutoff, cutoff, { notify: false });
     const later = await orderAtDoor();
     expect((await later.deliver()).statusCode).toBe(200);
