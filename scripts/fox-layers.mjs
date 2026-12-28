@@ -76,6 +76,7 @@ export const SCENES = {
   'no-results': { blinks: false },
   'no-notifications': { blinks: false },
   'no-orders': { blinks: false },
+  gone: { blinks: false },
 };
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
