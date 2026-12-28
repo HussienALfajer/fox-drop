@@ -39800,6 +39800,13 @@
                         ],
                         "description": "«يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً»."
                       },
+                      "badge": {
+                        "description": "`new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "optionGroups": {
                         "type": "array",
                         "items": {
@@ -39892,6 +39899,7 @@
                       "fromPrice",
                       "available",
                       "unavailableReason",
+                      "badge",
                       "optionGroups"
                     ],
                     "additionalProperties": false
@@ -40493,6 +40501,13 @@
                   ],
                   "description": "«يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً»."
                 },
+                "badge": {
+                  "description": "`new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "optionGroups": {
                   "type": "array",
                   "items": {
@@ -40655,6 +40670,7 @@
                 "fromPrice",
                 "available",
                 "unavailableReason",
+                "badge",
                 "optionGroups",
                 "restaurantId",
                 "restaurantName",
@@ -42598,6 +42614,13 @@
                         ],
                         "description": "«يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً»."
                       },
+                      "badge": {
+                        "description": "`new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "optionGroups": {
                         "type": "array",
                         "items": {
@@ -42690,6 +42713,7 @@
                       "fromPrice",
                       "available",
                       "unavailableReason",
+                      "badge",
                       "optionGroups"
                     ],
                     "additionalProperties": false
@@ -42844,6 +42868,13 @@
                   ],
                   "description": "«يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً»."
                 },
+                "badge": {
+                  "description": "`new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "optionGroups": {
                   "type": "array",
                   "items": {
@@ -42936,6 +42967,7 @@
                 "fromPrice",
                 "available",
                 "unavailableReason",
+                "badge",
                 "optionGroups"
               ],
               "additionalProperties": false

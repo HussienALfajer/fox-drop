@@ -116,6 +116,8 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInner
   final AdminMenuPreviewDtoOutputMenuInnerItemsInnerUnavailableReasonEnum?
   unavailableReason;
   @override
+  final String? badge;
+  @override
   final BuiltList<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>
   optionGroups;
 
@@ -133,6 +135,7 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInner
     this.fromPrice,
     required this.available,
     this.unavailableReason,
+    this.badge,
     required this.optionGroups,
   }) : super._();
   @override
@@ -156,6 +159,7 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInner
         fromPrice == other.fromPrice &&
         available == other.available &&
         unavailableReason == other.unavailableReason &&
+        badge == other.badge &&
         optionGroups == other.optionGroups;
   }
 
@@ -170,6 +174,7 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInner
     _$hash = $jc(_$hash, fromPrice.hashCode);
     _$hash = $jc(_$hash, available.hashCode);
     _$hash = $jc(_$hash, unavailableReason.hashCode);
+    _$hash = $jc(_$hash, badge.hashCode);
     _$hash = $jc(_$hash, optionGroups.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -188,6 +193,7 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInner
           ..add('fromPrice', fromPrice)
           ..add('available', available)
           ..add('unavailableReason', unavailableReason)
+          ..add('badge', badge)
           ..add('optionGroups', optionGroups))
         .toString();
   }
@@ -242,6 +248,10 @@ class AdminMenuPreviewDtoOutputMenuInnerItemsInnerBuilder
     unavailableReason,
   ) => _$this._unavailableReason = unavailableReason;
 
+  String? _badge;
+  String? get badge => _$this._badge;
+  set badge(String? badge) => _$this._badge = badge;
+
   ListBuilder<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>?
   _optionGroups;
   ListBuilder<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>
@@ -267,6 +277,7 @@ class AdminMenuPreviewDtoOutputMenuInnerItemsInnerBuilder
       _fromPrice = $v.fromPrice?.toBuilder();
       _available = $v.available;
       _unavailableReason = $v.unavailableReason;
+      _badge = $v.badge;
       _optionGroups = $v.optionGroups.toBuilder();
       _$v = null;
     }
@@ -314,6 +325,7 @@ class AdminMenuPreviewDtoOutputMenuInnerItemsInnerBuilder
               'available',
             ),
             unavailableReason: unavailableReason,
+            badge: badge,
             optionGroups: optionGroups.build(),
           );
     } catch (_) {

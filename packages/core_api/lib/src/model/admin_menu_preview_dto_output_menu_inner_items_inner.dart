@@ -23,6 +23,7 @@ part 'admin_menu_preview_dto_output_menu_inner_items_inner.g.dart';
 /// * [fromPrice]
 /// * [available]
 /// * [unavailableReason] - «يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً».
+/// * [badge] - `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.
 /// * [optionGroups]
 @BuiltValue()
 abstract class AdminMenuPreviewDtoOutputMenuInnerItemsInner
@@ -58,6 +59,10 @@ abstract class AdminMenuPreviewDtoOutputMenuInnerItemsInner
   AdminMenuPreviewDtoOutputMenuInnerItemsInnerUnavailableReasonEnum?
   get unavailableReason;
   // enum unavailableReasonEnum {  tomorrow,  window,  unavailable,  };
+
+  /// `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.
+  @BuiltValueField(wireName: r'badge')
+  String? get badge;
 
   @BuiltValueField(wireName: r'optionGroups')
   BuiltList<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>
@@ -147,6 +152,13 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInnerSerializer
             specifiedType: const FullType.nullable(
               AdminMenuPreviewDtoOutputMenuInnerItemsInnerUnavailableReasonEnum,
             ),
+          );
+    yield r'badge';
+    yield object.badge == null
+        ? null
+        : serializers.serialize(
+            object.badge,
+            specifiedType: const FullType.nullable(String),
           );
     yield r'optionGroups';
     yield serializers.serialize(
@@ -263,6 +275,16 @@ class _$AdminMenuPreviewDtoOutputMenuInnerItemsInnerSerializer
                   as AdminMenuPreviewDtoOutputMenuInnerItemsInnerUnavailableReasonEnum?;
           if (valueDes == null) continue;
           result.unavailableReason = valueDes;
+          break;
+        case r'badge':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.badge = valueDes;
           break;
         case r'optionGroups':
           final valueDes =
