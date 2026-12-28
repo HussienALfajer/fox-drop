@@ -49,6 +49,7 @@ import {
   gitDir,
   hasPassed,
   inputsFingerprint,
+  MACHINE_LOCK,
   passKey,
   pinnedFlutterBin,
   pinnedSdkPath,
@@ -62,6 +63,7 @@ import {
   stepTable,
   turboNote,
   waitForLock,
+  waitForMachine,
   withDependents,
 } from './verify-support.mjs';
 
@@ -129,7 +131,9 @@ if (
 // A check waits for the one running (up to LOCK_WAIT_MS); `--no-wait`, or the
 // wait running out, exits 3. A lock whose process is gone is taken over.
 const BUSY = 3;
-const LOCK_WAIT_MS = 20 * 60 * 1000;
+// Longer than the 30 minutes that the one running may itself wait for the
+// computer (waitForMachine), and then its run.
+const LOCK_WAIT_MS = 50 * 60 * 1000;
 const lockDir = gitDir();
 if (!lockDir) {
   console.error('verify: run it inside the repository, with git 2.31 or later.');
@@ -152,6 +156,7 @@ const startedAtProcess = Date.now() - process.uptime() * 1000 - 1000;
 // The state file belongs to the run that holds the lock: a run that waits for
 // it, or gives up, never writes or removes it.
 let holdsLock = false;
+let hasTurn = false;
 /** Writes the state file whole (renamed into place), with the time verify was last alive. */
 function writeState() {
   if (CI || !holdsLock) return;
@@ -185,6 +190,7 @@ process.on('exit', () => {
     startedAtProcess,
   );
   if (holdsLock && !CI) removeIf(stateFile, (text) => ownState(text));
+  if (hasTurn) releaseLock(MACHINE_LOCK);
   releaseLock(lockFile);
 });
 for (const [signal, code] of [
@@ -241,6 +247,28 @@ if (!CI) {
       cwd: os.tmpdir(),
     },
   ).unref();
+}
+
+// Then this computer's turn: a check of another worktree or project ends first
+// (waitForMachine). After the limit this one runs anyway; `--no-wait` exits 3.
+// The format checks and the contract alone are light and never wait.
+const LIGHT = ['contract', 'format'];
+if (changed || [...parts].some((part) => !LIGHT.includes(part))) {
+  const wait = !args.includes('--no-wait');
+  const turn = await waitForMachine({
+    command: `fox-drop: verify.mjs ${args.join(' ')}`.trim(),
+    wait,
+    onWait: ({ pid, command, started } = {}) =>
+      console.error(
+        `verify: waiting for another check on this computer to end (process ${pid ?? '?'},` +
+          ` \`${command ?? '?'}\`, started ${started ?? '?'}); up to 30 min.`,
+      ),
+  });
+  hasTurn = turn === 'turn';
+  if (turn === 'late') {
+    console.error('verify: another check is still running on this computer.');
+    if (!wait) process.exit(BUSY);
+  }
 }
 
 // ---------------------------------------------------------------- the pinned Flutter

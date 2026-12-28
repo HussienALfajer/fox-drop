@@ -8,6 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   existsSync,
   linkSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -15,6 +16,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 
 /** Whether a process with this id is running. */
@@ -32,13 +34,21 @@ export function processAlive(pid) {
  * holder } while another running process holds it. The file appears whole or
  * not at all (a hard link of a written file), so a reader never sees it half
  * written. A lock is stale, and taken over, when its process is gone or it is
- * older than any check (a hard kill skips the release, and Windows soon gives
- * its process id to another process).
+ * older than any check or than the computer's start (a hard kill skips the
+ * release, and Windows soon gives its process id to another process).
  */
 export function takeLock(
   file,
-  { pid = process.pid, command = '', isAlive = processAlive, now = Date.now() } = {},
+  {
+    pid = process.pid,
+    command = '',
+    isAlive = processAlive,
+    now = Date.now(),
+    uptimeMs = os.uptime() * 1000,
+  } = {},
 ) {
+  // Five seconds for the rounding of the two clocks.
+  const oldest = Math.min(STALE_AFTER_MS, uptimeMs + 5000);
   const pending = `${file}.${pid}`;
   writeFileSync(pending, JSON.stringify({ pid, command, started: new Date(now).toISOString() }));
   try {
@@ -53,7 +63,7 @@ export function takeLock(
       if (seen === null) continue; // released meanwhile: link again
       const holder = parse(seen);
       const age = now - Date.parse(holder?.started ?? '');
-      if (holder && isAlive(holder.pid) && age < STALE_AFTER_MS) return { taken: false, holder };
+      if (holder && isAlive(holder.pid) && age < oldest) return { taken: false, holder };
       // Remove the stale lock only if it is still the one read, not a fresh one.
       removeIf(file, (text) => text === seen);
     }
@@ -240,6 +250,40 @@ export async function waitForLock(
     told = holder;
     await sleep(everyMs);
   }
+}
+
+/**
+ * One heavy check at a time on this computer, across worktrees and the owner's
+ * other projects: two at once take longer than one after the other and time
+ * tests out. The projects share only this file and takeLock's format, so a
+ * change of either goes to all of them.
+ */
+export const MACHINE_LOCK = path.join(os.homedir(), '.cache', 'heavy-check', 'lock');
+
+/**
+ * Waits for this computer's turn: 'turn' once taken, 'late' when another check
+ * still runs after the limit (or at once without `wait`), 'none' where there is
+ * no queue (CI, a check inside a check, a folder that cannot be written). It
+ * limits load and protects nothing, so nobody has to stop for it.
+ */
+export async function waitForMachine({
+  file = MACHINE_LOCK,
+  env = process.env,
+  limitMs = 30 * 60 * 1000,
+  ...options
+} = {}) {
+  if (env.CI || env.HEAVY_CHECK_HELD) return 'none';
+  let lock;
+  try {
+    mkdirSync(path.dirname(file), { recursive: true });
+    lock = await waitForLock(file, { limitMs, ...options });
+  } catch {
+    return 'none';
+  }
+  // For what this check starts, also when it runs late: a check inside it must
+  // not wait for it, nor a second time for the other one.
+  env.HEAVY_CHECK_HELD = String(process.pid);
+  return lock.taken ? 'turn' : 'late';
 }
 
 /**
