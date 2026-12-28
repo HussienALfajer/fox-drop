@@ -542,7 +542,7 @@ function checkInstructionSizes() {
 const SCRIPT_TESTS = {
   name: 'Claude Code hooks and scripts',
   command:
-    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/fetch-fonts.test.mjs scripts/raw-values.test.mjs scripts/fox-layers.test.mjs scripts/fox-layers-refusals.test.mjs',
+    'node --test .claude/hooks/hooks.test.mjs scripts/classify-changes.test.mjs scripts/verify-support.test.mjs scripts/green-tree.test.mjs scripts/server-test-readers.test.mjs scripts/turbo-inputs.test.mjs scripts/dependency-pins.test.mjs scripts/countries.test.mjs scripts/generate-api.test.mjs scripts/fetch-fonts.test.mjs scripts/raw-values.test.mjs scripts/smoothness.test.mjs scripts/smoothness/smoothness.test.mjs scripts/fox-layers.test.mjs scripts/fox-layers-refusals.test.mjs',
 };
 
 function formatSteps(files) {
@@ -550,6 +550,7 @@ function formatSteps(files) {
     { name: 'Instruction file sizes', check: checkInstructionSizes },
     SCRIPT_TESTS,
     { name: 'Design values', command: 'node scripts/raw-values.mjs' },
+    { name: 'Smooth movements', command: 'node scripts/smoothness.mjs' },
   ];
   if (!files) return [...steps, { name: 'Prettier', command: 'pnpm exec prettier --check .' }];
   const present = files.filter((file) => existsSync(file)).map((file) => `"${file}"`);

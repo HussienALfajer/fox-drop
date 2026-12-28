@@ -46,6 +46,10 @@ class Fox extends StatefulWidget {
   /// given: each layout size would cost a new picture of about 230 shapes.
   static const _size = 340.0;
 
+  /// What part of his drawing's size he is when shown [width] wide, for
+  /// `DrawnAt`.
+  static double partAt(double width) => width / _size;
+
   /// Below this height his board has room for one line alone.
   static const _twoLines = 130.0;
 
@@ -346,6 +350,7 @@ class _Drawing extends StatelessWidget {
           animation: held ?? kAlwaysCompleteAnimation,
           builder: (context, child) {
             final at = foxPartAt(part, held?.value ?? double.infinity);
+            // smooth: a small part of the drawing, once as he comes.
             return Opacity(
               opacity: at.opacity,
               child: Transform(

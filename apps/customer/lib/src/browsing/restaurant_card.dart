@@ -102,6 +102,7 @@ class _Stand {
             dimension: art,
             child: FoodArt(code: drawing),
           )
+        // smooth: one small mark, still.
         : Opacity(opacity: 0.5, child: FoxMark(width: mark)),
   );
 }

@@ -4,7 +4,7 @@ A study of every screen of `apps/customer`, made on 2026-12-28 on the code of D.
 
 ## After the fixes
 
-Problems 1 to 3 are fixed in the code. The same flows on the same phone, three rounds, on a local build with the fixes of all the problems but 7. The worst is the longer of the worst build and the worst raster.
+The code has the fixes of all the problems but 7: 1 to 3 from [#537](https://github.com/HussienALfajer/fox-drop/pull/537), the others from the pull request after it. The same flows on the same phone, three rounds, on a build with all of them. The worst is the longer of the worst build and the worst raster.
 
 | #   | Movement                       | Late before → after | Worst before → after (ms) |
 | --- | ------------------------------ | ------------------- | ------------------------- |
@@ -21,6 +21,14 @@ Problems 1 to 3 are fixed in the code. The same flows on the same phone, three r
 | 2   | Keyboard leaves the search     | 26% → 6%            | 17.7 → 10.9               |
 | 2   | Keyboard leaves the suggestion | 7% → 2%             | 15.7 → 10.1               |
 | 3   | Sign-in: number to code        | 8% → 2%             | 30.5 → 14.5               |
+| 4   | A category is chosen           | 6% → 2%, back 4%    | raster p99 10.7 → 8.2     |
+| 5   | The birthday sheet opens       | 8% → 1%             |                           |
+| 5   | The birthday sheet closes      | 8% → 0%             |                           |
+| 5   | A birthday wheel turns         | 2% → 0%             |                           |
+
+- **8, the courier fox:** 126 → 60 frames a second at rest.
+- **9, graphics memory of the home:** 228 → 206 MB, and with a running order about 310 → 247 to 272 MB (two starts). The study's own experiment gave 230.
+- **6, texts laid out while the dock moves:** the layouts are gone (a test holds it); the weak setting was not measured again.
 
 **Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms (the table shows the build where it is the longer). Closings fell by a quarter to two thirds and are still over 3%. Two worst frames got longer: the cart's closing and the opening of «عرض الكل». About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is still there ("Suspected, not proven"), and is the worst of most rows.
 
@@ -77,24 +85,17 @@ Start in 0.62 s. The home scrolls at 0% and flings at 1%; so do the restaurant w
 
 On the A56: at most 3% late in any movement and no frame over 16.7 ms after a page's first. The opening of a full page from a card is the exception until the rest of problem 1 has a fix: no frame over 16.7 ms, and its share written down. For cheap phones there is no number until one is measured.
 
-## Rules, proposed
+## Rules
 
-For `apps/customer/CLAUDE.md` (770 bytes of its 4 KB; `.claude/rules/flutter-apps.md` is full). Each comes from a problem above.
+They are in force: `apps/customer/CLAUDE.md`, "Smooth movements". Each comes from a problem above: 1 from problems 1, 3, 4 and 5; 2 from 2; 3 from 6; 4 from 8; 5 from 9.
 
-1. Never put a page, a sheet's body, a long list or a sliver inside `Opacity`, `FadeTransition`, `SliverOpacity`, `AnimatedOpacity` or `ShaderMask`. Fade the ground's colour over it, or fade a still picture. Small things (an icon, a line of text) may fade. (1, 3, 4, 5)
-2. Read `MediaQuery.sizeOf`, `viewPaddingOf` or `textScalerOf`, never `MediaQuery.of`. A screen that stays under another must not be built by the other's keyboard. (2)
-3. Never measure text inside a build that runs on each frame. Keep the size until the text, the style or the text scale changes. (6)
-4. A movement that never ends runs on a timer at the rate it needs, not on every refresh. (8)
-5. A drawing is made at the size it shows. (9)
-6. Before a screen is accepted, its movements are measured on the phone in a profile build and the table goes in the slice file.
+**The item's page (D.19b) and the restaurant's page (D.19c, D.19d) need rules 1, 2 and 6.** The photo that travels and the fade back of D.19b are rule 1. The note over the keyboard and the menu's search are rule 2. Both pages open through `opening.dart` over the home, whose fix is problems 1 and 2.
 
-**The item's page (D.19b) and the restaurant's page (D.19c, D.19d) need 1, 2 and 6 first.** The photo that travels and the fade back of D.19b are rule 1. The note over the keyboard and the menu's search are rule 2. They also need the fix of problems 1 and 2 on `main` before them, because both pages open through `opening.dart` over the home.
+## Checks
 
-## Checks, proposed
-
-- **`scripts/smoothness.mjs`**, beside `scripts/raw-values.mjs` and run by `verify.mjs` the same way: refuses `MediaQuery.of(`, and refuses the five widgets of rule 1 unless the line above says why it is small. It reads text, so it cannot see the size; the reason is for the reviewer. Today it would find 6 uses of `MediaQuery.of(` and 30 of the fading widgets, most of them small.
-- **A widget test** that opens the keyboard over a covered home and expects no build of it. It holds problem 2 for good.
-- **The measuring tool** (`walk.mjs`, `flows.mjs`, `world.mjs` and the check that our app is in front before every press), now in the git-ignored `.claude/state/perf/` of the study's worktree, moved to `scripts/smoothness/`. A new screen adds a flow of a few lines.
+- **`scripts/smoothness.mjs`**, run by `verify.mjs`, refuses `MediaQuery.of(` and the five widgets of rule 1 in the customer app and `core_ui`, unless a `// smooth: <why>` is right above. It reads text and cannot see a size: the reason is for the reviewer.
+- **Widget tests** (`apps/customer/test/`): the keyboard over a covered home builds nothing of it, a page is never drawn half seen through (`opening_test.dart`), an endless movement draws at most 60 times a second (`loop_test.dart`), a text is laid out once (`text_size_test.dart`), a drawing is made at the size shown (`drawn_at_test.dart`).
+- **The measuring tool**, `scripts/smoothness/measure.mjs`: runs flows on a phone, with its own answers, and prints the table. A new screen adds a flow of a few lines to `flows.mjs`.
 - **A step in `/build-slice` §4**, through `.claude/skills/verify/references/phone-screens.md`: run the slice's flow, put the table in the slice file, and explain anything over the target.
 
 ## What was not covered

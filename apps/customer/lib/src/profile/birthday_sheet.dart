@@ -293,14 +293,17 @@ class _Wheel extends StatelessWidget {
           context,
           at + ((tap.localPosition.dy - row * rows / 2) / row).round(),
         ),
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (box) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [clear, colors.surface, colors.surface, clear],
-            stops: _clear,
-          ).createShader(box),
+        // The sheet's colour over the lines, without a layer of their own.
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [colors.surface, clear, clear, colors.surface],
+              stops: _clear,
+            ),
+          ),
           child: ListWheelScrollView.useDelegate(
             controller: controller,
             itemExtent: row,

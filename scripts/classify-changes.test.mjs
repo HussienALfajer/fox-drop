@@ -134,6 +134,7 @@ describe('the change classifier', () => {
       'scripts/classify-changes.mjs',
       'scripts/green-tree.mjs',
       'scripts/raw-values.mjs',
+      'scripts/smoothness.mjs',
       'scripts/server-test-readers.mjs',
       'scripts/outside-reads.mjs',
     ])

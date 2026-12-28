@@ -65,7 +65,11 @@ Future<void> _load(WidgetTester tester) async {
   }
 }
 
-bool _asks(WidgetTester tester) => tester.binding.transientCallbackCount > 0;
+/// Whether he asks for a frame, once the rest between two of them is over.
+Future<bool> _asks(WidgetTester tester) async {
+  await tester.binding.delayed(const Duration(milliseconds: 10));
+  return tester.binding.transientCallbackCount > 0;
+}
 
 Future<ByteData> _picture(WidgetTester tester, Key key) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
@@ -252,7 +256,7 @@ void main() {
       await tester.pumpWidget(_stage(_fox(stage)));
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 100));
-        expect(_asks(tester), isTrue, reason: stage.name);
+        expect(await _asks(tester), isTrue, reason: stage.name);
       }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -263,7 +267,7 @@ void main() {
       'once', (tester) async {
     await tester.pumpWidget(_stage(_fox(OrderStage.riding), still: true));
     await _load(tester);
-    expect(_asks(tester), isFalse);
+    expect(await _asks(tester), isFalse);
     expect(
       find.byWidgetPredicate(
         (widget) => widget is CustomPaint && widget.painter is OrderWheels,
@@ -272,7 +276,7 @@ void main() {
     );
     await tester.pumpWidget(_stage(_fox(OrderStage.atDoor), still: true));
     await tester.pump();
-    expect(_asks(tester), isFalse);
+    expect(await _asks(tester), isFalse);
     expect(find.byType(FoxLayer), findsNWidgets(4));
     for (final moved in tester.widgetList<Transform>(
       find.descendant(
@@ -297,6 +301,7 @@ void main() {
         (tester.widget<CustomPaint>(wheels).painter! as OrderWheels).loop.value;
     expect(wheels, paints..line());
     expect(turned(), 0);
+    await tester.pump();
     await tester.pump(OrderStage.riding.length ~/ 4);
     expect(turned(), closeTo(0.25, 0.01));
     await tester.pumpWidget(const SizedBox());
@@ -366,7 +371,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_stage(_fox(OrderStage.waiting)));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(_asks(tester), isTrue);
+    expect(await _asks(tester), isTrue);
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,
@@ -374,7 +379,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await tester.pump();
-    expect(_asks(tester), isFalse);
+    expect(await _asks(tester), isFalse);
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -382,7 +387,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await tester.pump();
-    expect(_asks(tester), isTrue);
+    expect(await _asks(tester), isTrue);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -392,11 +397,11 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
     await tester.pumpAndSettle();
-    expect(_asks(tester), isFalse);
+    expect(await _asks(tester), isFalse);
     navigator.pop();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(_asks(tester), isTrue);
+    expect(await _asks(tester), isTrue);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -440,23 +445,27 @@ void main() {
         )
         .transform;
     await tester.pump(const Duration(milliseconds: 300));
-    expect(_asks(tester), isTrue);
+    expect(await _asks(tester), isTrue);
     for (final scroll in [list, row]) {
       scroll.jumpTo(200);
       await tester.pump();
       await tester.pump();
-      expect(_asks(tester), isTrue, reason: 'a part of him is still seen');
+      expect(
+        await _asks(tester),
+        isTrue,
+        reason: 'a part of him is still seen',
+      );
       scroll.jumpTo(700);
       await tester.pump();
       await tester.pump();
-      expect(_asks(tester), isFalse);
+      expect(await _asks(tester), isFalse);
       final stopped = paper();
       expect(stopped.isIdentity(), isFalse);
       await tester.pump(const Duration(seconds: 1));
       scroll.jumpTo(0);
       await tester.pump();
       await tester.pump();
-      expect(_asks(tester), isTrue);
+      expect(await _asks(tester), isTrue);
       expect(paper(), stopped);
     }
     await tester.pumpWidget(const SizedBox());
@@ -495,7 +504,8 @@ void main() {
         for (final MapEntry(key: layer, value: (at, seen)) in now.entries) {
           final (wasAt, wasSeen) = before[layer] ?? (at, 0.0);
           if (seen > 0.05 && wasSeen > 0.05) {
-            expect((at - wasAt).distance, lessThan(12));
+            // The loop steps every third time here, the change every time.
+            expect((at - wasAt).distance, lessThan(16));
           }
           expect((seen - wasSeen).abs(), lessThan(0.2));
         }

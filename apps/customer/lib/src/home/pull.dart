@@ -164,6 +164,7 @@ class PullMark extends StatelessWidget {
       if (down <= _shows) return const SizedBox.shrink();
       final colors = Theme.of(context).extension<FoxColors>()!;
       return IgnorePointer(
+        // smooth: one small mark.
         child: Opacity(
           opacity: share(down, _shows, 22),
           child: Transform.scale(

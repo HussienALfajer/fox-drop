@@ -363,11 +363,13 @@ class _Place extends StatelessWidget {
               child: Stack(
                 children: [
                   if (held < 1)
+                    // smooth: one icon.
                     Opacity(
                       opacity: 1 - held,
                       child: FoxIcon(place.glyph, color: ink),
                     ),
                   if (held > 0)
+                    // smooth: one icon.
                     Opacity(
                       opacity: held,
                       child: FoxIcon(place.glyph, color: ink, ember: false),

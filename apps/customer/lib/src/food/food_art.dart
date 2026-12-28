@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
+import '../drawn_at.dart';
+
 /// The drawing of a food category (docs/brand/README.md, «The food
 /// categories»), as large as it is let be. Each time [plays] grows it makes the
 /// one movement that comes from what it is; a press in the middle of it changes
@@ -84,13 +86,18 @@ class _FoodArtState extends State<FoodArt> with SingleTickerProviderStateMixin {
           );
     return ExcludeSemantics(
       child: RepaintBoundary(
-        child: FittedBox(
-          child: SizedBox.square(
-            dimension: _side,
-            child: switch (food == null ? _hop : food.whole) {
-              null => layers,
-              final move => _moved('whole', move, layers),
-            },
+        child: LayoutBuilder(
+          builder: (context, box) => FittedBox(
+            child: SizedBox.square(
+              dimension: _side,
+              child: DrawnAt(
+                part: math.min(1, box.biggest.shortestSide / _side),
+                child: switch (food == null ? _hop : food.whole) {
+                  null => layers,
+                  final move => _moved('whole', move, layers),
+                },
+              ),
+            ),
           ),
         ),
       ),

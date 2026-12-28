@@ -3,10 +3,14 @@ import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../browsing/rail.dart';
+import '../drawn_at.dart';
+import '../fox/fox.dart';
 import '../fox/in_sight.dart';
+import '../fox/loop.dart';
 import '../fox/order_fox.dart';
 import '../orders/order_live.dart';
 import '../orders/order_screen.dart';
@@ -310,6 +314,7 @@ class _Scene extends StatelessWidget {
             right: 0,
             bottom: _Road.under,
             height: _Road.thick,
+            // smooth: a line of four points.
             child: AnimatedOpacity(
               opacity: stage != OrderStage.riding ? 0 : (night ? 0.45 : 0.8),
               duration: MediaQuery.disableAnimationsOf(context)
@@ -326,7 +331,11 @@ class _Scene extends StatelessWidget {
             bottom: -foxUnder,
             width: fox,
             height: fox,
-            child: OrderFox(stage),
+            // Some of his layers grow a little as they move.
+            child: DrawnAt(
+              part: Fox.partAt(fox * 1.12),
+              child: OrderFox(stage),
+            ),
           ),
           PositionedDirectional(
             start: FoxSpace.lg,
@@ -376,12 +385,9 @@ class _Road extends StatefulWidget {
   State<_Road> createState() => _RoadState();
 }
 
-class _RoadState extends State<_Road> with SingleTickerProviderStateMixin {
+class _RoadState extends State<_Road> {
   /// The time a dash takes to the next one's place.
-  late final _way = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 420),
-  );
+  final _way = EndlessLoop(const Duration(milliseconds: 420));
 
   @override
   void dispose() {
@@ -395,7 +401,7 @@ class _RoadState extends State<_Road> with SingleTickerProviderStateMixin {
     return InSight(
       builder: (context, inSight) {
         if (widget.goes && inSight && !still) {
-          if (!_way.isAnimating) unawaited(_way.repeat());
+          _way.run();
         } else {
           _way.stop();
         }
@@ -411,7 +417,7 @@ class _RoadState extends State<_Road> with SingleTickerProviderStateMixin {
 class _Dashes extends CustomPainter {
   _Dashes(this.way, this.color) : super(repaint: way);
 
-  final Animation<double> way;
+  final ValueListenable<double> way;
   final Color color;
 
   static const _dash = 18.0;

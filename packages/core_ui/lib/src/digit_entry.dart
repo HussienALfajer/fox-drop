@@ -291,6 +291,7 @@ class _DigitGlyphState extends State<DigitGlyph>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _in,
+    // smooth: one digit.
     builder: (context, child) => Opacity(
       opacity: _in.value.clamp(0, 1),
       child: Transform.translate(

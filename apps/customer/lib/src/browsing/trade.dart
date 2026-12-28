@@ -74,10 +74,20 @@ class _SliverTradeState<T> extends State<SliverTrade<T>>
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _time,
-    child: widget.builder(context, _shown),
-    builder: (context, child) =>
-        SliverOpacity(opacity: _strength, sliver: child),
-  );
+  Widget build(BuildContext context) {
+    final canvas = Theme.of(context).extension<FoxColors>()!.canvas;
+    return AnimatedBuilder(
+      animation: _time,
+      child: widget.builder(context, _shown),
+      // The page's colour over the part looks as the part fading does, without
+      // a layer of its own in every frame.
+      builder: (context, child) => DecoratedSliver(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: _strength < 1 ? canvas.withValues(alpha: 1 - _strength) : null,
+        ),
+        sliver: child,
+      ),
+    );
+  }
 }

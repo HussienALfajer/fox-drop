@@ -5,6 +5,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../drawn_at.dart';
 import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
 
@@ -132,6 +133,7 @@ class SignInScenery extends StatelessWidget {
                   heightFactor: 1,
                   child: SizedBox.square(
                     dimension: size,
+                    // smooth: all or nothing, which takes no layer.
                     child: Opacity(opacity: size < _least ? 0 : 1, child: fox),
                   ),
                 ),
@@ -193,7 +195,10 @@ class HomeSky extends StatelessWidget {
                 bottom: -_Land._townSinks,
                 width: size,
                 height: size,
-                child: Fox(scene: scene),
+                child: DrawnAt(
+                  part: Fox.partAt(size),
+                  child: Fox(scene: scene),
+                ),
               ),
             ],
           );
