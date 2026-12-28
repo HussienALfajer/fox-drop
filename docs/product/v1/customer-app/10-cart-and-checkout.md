@@ -35,7 +35,7 @@ From top to bottom:
    - the recipient and contact phone, when they are not the account's
 2. **Notes:**
    - preset chips from Content (AP §9.13, Appendix C)
-   - a free note to the restaurant and the captain, up to 200 characters (fixed). A note with a run of 7 or more digits is refused: «لا تكتب أرقام هواتف في الملاحظة. رقم التواصل يصل إلى الكابتن تلقائياً.» (Q25)
+   - a free note to the restaurant and the captain, up to 200 characters (fixed). A note with a run of 7 or more digits, also one broken only by spaces, hyphens, dots, parentheses or «+», is refused: «لا تكتب أرقام هواتف في الملاحظة. رقم التواصل يصل إلى الكابتن تلقائياً.» (Q25)
 3. **«سأدفع بـ»** (§10.5).
 4. **Code** (§10.4).
 5. **Payment:** «نقداً عند الاستلام» (cash on delivery), the only method in V1.

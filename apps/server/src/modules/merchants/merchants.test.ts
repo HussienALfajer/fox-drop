@@ -606,6 +606,60 @@ describe('MerchantsService menu (AP §9.6.6, RA §9)', () => {
     expect((await merchants.menu(id)).categories[0]!.items[0]!.available).toBe(false);
   });
 
+  it('makes an item unavailable when a required group has fewer options left than its minimum', async () => {
+    const { cityId } = await city();
+    const id = await merchants.createRestaurant(cityId, restaurant, change);
+    const category = await merchants.addCategory(id, { name: 'وجبات' }, change);
+    const threeOptions = (name: string, minChoices: number) =>
+      merchants.addOptionGroup(
+        id,
+        {
+          name,
+          minChoices,
+          maxChoices: 3,
+          options: ['أ', 'ب', 'ج'].map((option) => ({
+            name: option,
+            priceDelta: { amount: 0n, currency: 'TRY' },
+          })),
+        },
+        change,
+      );
+    const two = await threeOptions('اختر صنفين', 2);
+    const extras = await threeOptions('إضافات', 0);
+    for (const [name, optionGroupIds] of [
+      ['مشكل', [two]],
+      ['مشكل كبير', [extras, two]],
+      ['شاورما', [extras]],
+    ] as const) {
+      await merchants.addItem(
+        id,
+        {
+          categoryId: category,
+          name,
+          price: { amount: 12_000n, currency: 'TRY' },
+          optionGroupIds: [...optionGroupIds],
+        },
+        change,
+      );
+    }
+    // Leaves the group its first options only.
+    const leave = (group: string, count: number) =>
+      sql.query(
+        `UPDATE merchants.options SET available = id IN (
+           SELECT id FROM merchants.options WHERE group_id = $1 ORDER BY position LIMIT $2
+         ) WHERE group_id = $1`,
+        [group, count],
+      );
+    const available = async () =>
+      (await merchants.menu(id)).categories[0]!.items.map((item) => item.available);
+
+    await leave(extras, 0);
+    await leave(two, 2);
+    expect(await available()).toEqual([true, true, true]);
+    await leave(two, 1);
+    expect(await available()).toEqual([false, false, true]);
+  });
+
   it('reads each amount with its own currency, and generates codes past the ones entered', async () => {
     const { cityId } = await city();
     const id = await merchants.createRestaurant(cityId, restaurant, change);

@@ -12066,6 +12066,8 @@ export interface components {
                     available: boolean;
                     /** @description «يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً». */
                     unavailableReason: ("tomorrow" | "window" | "unavailable") | null;
+                    /** @description `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know. */
+                    badge: string | null;
                     optionGroups: {
                         /** Format: uuid */
                         id: string;
@@ -12227,6 +12229,8 @@ export interface components {
                 available: boolean;
                 /** @description «يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً». */
                 unavailableReason: ("tomorrow" | "window" | "unavailable") | null;
+                /** @description `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know. */
+                badge: string | null;
                 optionGroups: {
                     /** Format: uuid */
                     id: string;
@@ -12733,6 +12737,8 @@ export interface components {
                     available: boolean;
                     /** @description «يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً». */
                     unavailableReason: ("tomorrow" | "window" | "unavailable") | null;
+                    /** @description `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know. */
+                    badge: string | null;
                     optionGroups: {
                         /** Format: uuid */
                         id: string;
@@ -12786,6 +12792,8 @@ export interface components {
                 available: boolean;
                 /** @description «يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً». */
                 unavailableReason: ("tomorrow" | "window" | "unavailable") | null;
+                /** @description `new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know. */
+                badge: string | null;
                 optionGroups: {
                     /** Format: uuid */
                     id: string;

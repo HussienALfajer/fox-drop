@@ -21,7 +21,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   Such a line has no price and stays out of the money.
   Every line carries the `knownUnitPrice` the app last showed;
   a line whose unit price differs is priced and flagged `price_changed` (CU §10.1), so the customer sees «تغيّر سعر…» before confirming.
-  Quantities are 1 to 20 and item notes up to 100 characters without a run of 7 or more digits (Q25), checked by the route's schema.
+  Quantities are 1 to 20 and item notes up to 100 characters without a run of 7 or more digits (Q25), checked by the route's schema: `noPhone` in `customer-quote.controller.ts`, shared with the order's note, reads any Unicode digits and counts across spaces, hyphens, dots, parentheses, «+» and direction marks (slice D.19a).
 - **Money (`quoteMoney`, AP §8.4):** items value + delivery fee − discount, never below 0, rounded to the base currency's unit and mode from the rate snapshot (`rounding`, 0 without a snapshot).
   The fee is `GeoService.deliveryFee` for the items value;
   the equivalents and «ستدفع حوالي» are `equivalent` from fx, each currency by its own rounding.

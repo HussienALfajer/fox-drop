@@ -107,6 +107,8 @@ class _$CustomerSearchDtoOutputItemsInner
   final CustomerSearchDtoOutputItemsInnerUnavailableReasonEnum?
   unavailableReason;
   @override
+  final String? badge;
+  @override
   final BuiltList<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>
   optionGroups;
   @override
@@ -129,6 +131,7 @@ class _$CustomerSearchDtoOutputItemsInner
     this.fromPrice,
     required this.available,
     this.unavailableReason,
+    this.badge,
     required this.optionGroups,
     required this.restaurantId,
     required this.restaurantName,
@@ -155,6 +158,7 @@ class _$CustomerSearchDtoOutputItemsInner
         fromPrice == other.fromPrice &&
         available == other.available &&
         unavailableReason == other.unavailableReason &&
+        badge == other.badge &&
         optionGroups == other.optionGroups &&
         restaurantId == other.restaurantId &&
         restaurantName == other.restaurantName &&
@@ -172,6 +176,7 @@ class _$CustomerSearchDtoOutputItemsInner
     _$hash = $jc(_$hash, fromPrice.hashCode);
     _$hash = $jc(_$hash, available.hashCode);
     _$hash = $jc(_$hash, unavailableReason.hashCode);
+    _$hash = $jc(_$hash, badge.hashCode);
     _$hash = $jc(_$hash, optionGroups.hashCode);
     _$hash = $jc(_$hash, restaurantId.hashCode);
     _$hash = $jc(_$hash, restaurantName.hashCode);
@@ -191,6 +196,7 @@ class _$CustomerSearchDtoOutputItemsInner
           ..add('fromPrice', fromPrice)
           ..add('available', available)
           ..add('unavailableReason', unavailableReason)
+          ..add('badge', badge)
           ..add('optionGroups', optionGroups)
           ..add('restaurantId', restaurantId)
           ..add('restaurantName', restaurantName)
@@ -246,6 +252,10 @@ class CustomerSearchDtoOutputItemsInnerBuilder
     CustomerSearchDtoOutputItemsInnerUnavailableReasonEnum? unavailableReason,
   ) => _$this._unavailableReason = unavailableReason;
 
+  String? _badge;
+  String? get badge => _$this._badge;
+  set badge(String? badge) => _$this._badge = badge;
+
   ListBuilder<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>?
   _optionGroups;
   ListBuilder<CustomerSearchDtoOutputItemsInnerOptionGroupsInner>
@@ -289,6 +299,7 @@ class CustomerSearchDtoOutputItemsInnerBuilder
       _fromPrice = $v.fromPrice?.toBuilder();
       _available = $v.available;
       _unavailableReason = $v.unavailableReason;
+      _badge = $v.badge;
       _optionGroups = $v.optionGroups.toBuilder();
       _restaurantId = $v.restaurantId;
       _restaurantName = $v.restaurantName;
@@ -339,6 +350,7 @@ class CustomerSearchDtoOutputItemsInnerBuilder
               'available',
             ),
             unavailableReason: unavailableReason,
+            badge: badge,
             optionGroups: optionGroups.build(),
             restaurantId: BuiltValueNullFieldError.checkNotNull(
               restaurantId,

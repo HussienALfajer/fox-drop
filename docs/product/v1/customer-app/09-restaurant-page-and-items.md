@@ -38,7 +38,7 @@
   - «غير متوفر حالياً» otherwise
 - **A category outside its availability window** (for example breakfast until 12:00) shows its items faded with «متوفر من {الساعة}».
 - **Unavailable options** appear faded inside their group and cannot be picked.
-- An item whose required option group has no available option is unavailable (RA §9.3).
+- An item whose required option group has fewer available options than its minimum is unavailable (RA §9.3): «يتوفر غداً» when the options off only until tomorrow bring it back to the minimum, «غير متوفر حالياً» otherwise.
 - **Prices:** an item shows its price. If a required group changes the price, it shows «من {أقل سعر}».
 
 ## 9.4 Item sheet
@@ -49,7 +49,7 @@
   - «اختر {العدد}» (choose n), «اختر حتى {العدد}» (up to n), or «اختر من {أ} إلى {ب}» (from a to b)
   - each option with its price delta
 - **Quantity:** 1 to 20 per line (fixed).
-- **Item note:** up to 100 characters (fixed), with the placeholder «مثلاً: بدون بصل». The restaurant sees it (RA §8.4), so it cannot contain a phone number (Q25).
+- **Item note:** up to 100 characters (fixed), with the placeholder «مثلاً: بدون بصل». The restaurant sees it (RA §8.4), so it cannot contain a phone number, also one written with spaces or hyphens (Q25).
 - **The add button** shows the line price live: «أضف — {المبلغ}».
 - **Validation:** if a required group is incomplete, the sheet scrolls to it and highlights it with «اختر {العدد} على الأقل».
 - The same item with different options or notes becomes separate cart lines.

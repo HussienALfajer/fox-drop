@@ -12,8 +12,12 @@ export const minor = z
   .regex(/^-?\d+$/)
   .describe('Integer minor units (AP §8.6).');
 
-// Q25: a note with a run of 7 or more digits looks like a phone number.
-export const noPhone = (text: string) => !/\p{Nd}{7,}/u.test(text);
+// Q25: a note with a run of 7 or more digits looks like a phone number, also
+// when only spaces, hyphens, dots, parentheses, «+» or direction marks stand
+// between them («0944 123 456»); a comma, a slash or a word ends the run.
+const phoneNumber =
+  /\p{Nd}(?:[\s\p{Pd}.()+\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]*\p{Nd}){6}/u;
+export const noPhone = (text: string) => !phoneNumber.test(text);
 
 export const cartLines = z
   .array(

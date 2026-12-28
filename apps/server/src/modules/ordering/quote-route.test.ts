@@ -554,4 +554,68 @@ describe('the quote (CU §10.6)', () => {
     const answer = await quote({ lines: [line(ids.tea!)], ...body });
     expect(answer.statusCode).toBe(status);
   });
+
+  // Q25. The app's twin of the rule tests this same list.
+  it.each([
+    ['0933123456', 400],
+    ['٠٩٣٣١٢٣٤٥٦', 400],
+    ['1234567', 400],
+    ['0944 123 456', 400],
+    ['+963-944-123-456', 400],
+    ['+963 (944) 123.456', 400],
+    ['٠٩٤٤ ١٢٣ ٤٥٦', 400],
+    ['0944\u00a0123\u2011456', 400],
+    ['\u200e0944\u200f 123\u2069 456', 400],
+    ['اتصل 0944 – 123 – 456 عند الوصول', 400],
+    ['123456', 200],
+    ['123 456', 200],
+    ['12/1/2027', 200],
+    ['2 كباب و 3 لبن', 200],
+    ['1234, 5678', 200],
+    ['1234، 5678', 200],
+    ['طابق 12 شقة 34 باب 567', 200],
+    ['بدون بصل', 200],
+  ])('answers the item note «%s» with %i', async (note, status) => {
+    const answer = await quote({ lines: [line(ids.tea!, [], { note })] });
+    expect(answer.statusCode).toBe(status);
+  });
+
+  it('refuses an item whose required group is short of options (RA §9.3)', async () => {
+    const merchants = app.get(MerchantsService);
+    const group = await merchants.addOptionGroup(
+      restaurant,
+      {
+        name: 'اختر صنفين',
+        minChoices: 2,
+        maxChoices: 2,
+        options: ['كباب', 'شيش', 'كفتة'].map((name) => ({ name, priceDelta: tryAmount(0n) })),
+      },
+      change,
+    );
+    const category = await merchants.addCategory(restaurant, { name: 'مشكل' }, change);
+    const mixed = await merchants.addItem(
+      restaurant,
+      { categoryId: category, name: 'مشكل', price: tryAmount(12_000n), optionGroupIds: [group] },
+      change,
+    );
+    const options = (
+      await sql.query('SELECT id FROM merchants.options WHERE group_id = $1 ORDER BY position', [
+        group,
+      ])
+    ).rows.map((row) => row.id as string);
+    const switchOff = (id: string) =>
+      merchants.setAvailability(
+        restaurant,
+        { type: 'option', id },
+        { available: false, until: 'turned_back_on' },
+        change,
+      );
+    const cart = { lines: [line(mixed, options.slice(0, 2), { knownUnitPrice: '12000' })] };
+    await switchOff(options[2]!);
+    expect((await quote(cart)).json().problems).toEqual([]);
+    await switchOff(options[1]!);
+    expect((await quote(cart)).json().problems).toContainEqual(
+      expect.objectContaining({ code: 'item_unavailable', line: 0 }),
+    );
+  });
 });
