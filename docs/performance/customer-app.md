@@ -4,7 +4,7 @@ A study of every screen of `apps/customer`, made on 2026-12-28 on the code of D.
 
 ## After the fixes
 
-The same flows on the same phone, three rounds, on a build with every fix. The worst is the longer of the worst build and the worst raster.
+Problems 1 to 3 are fixed in the code. The same flows on the same phone, three rounds, on a local build with the fixes of all the problems but 7. The worst is the longer of the worst build and the worst raster.
 
 | #   | Movement                       | Late before → after | Worst before → after (ms) |
 | --- | ------------------------------ | ------------------- | ------------------------- |
@@ -22,7 +22,7 @@ The same flows on the same phone, three rounds, on a build with every fix. The w
 | 2   | Keyboard leaves the suggestion | 7% → 2%             | 15.7 → 10.1               |
 | 3   | Sign-in: number to code        | 8% → 2%             | 30.5 → 14.5               |
 
-**Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms. About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is still there ("Suspected, not proven"), and is the worst of most rows.
+**Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms (the table shows the build where it is the longer). Closings fell by a quarter to two thirds and are still over 3%. Two worst frames got longer: the cart's closing and the opening of «عرض الكل». About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is still there ("Suspected, not proven"), and is the worst of most rows.
 
 ## How it was measured
 
