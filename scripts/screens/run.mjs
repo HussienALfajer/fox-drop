@@ -126,6 +126,9 @@ const size = (small) =>
 const night = (on) => `cmd uimode night ${on ? 'yes' : 'no'}`;
 /** An emulator's day, size and text, which a run that was killed leaves changed. */
 export const LOOKS_AS_USUAL = `${night(false)}; ${size(false)}`;
+const FILM = '/sdcard/fox-move.mp4';
+/** The seconds a start may take: 6 as a rule, 26 on a busy computer (2026-12-28). */
+const STARTS = 60;
 const SIGNALS = ['SIGINT', 'SIGTERM'];
 
 /** What the app keeps on the phone, but for the session: put back before each state. */
@@ -165,12 +168,13 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   };
   const stopped = () => {
     leave();
-    shell('pkill -INT screenrecord || true');
+    shell(`pkill -INT screenrecord; rm -f ${FILM}`);
     process.exit(130);
   };
   for (const signal of SIGNALS) process.on(signal, stopped);
   // A real phone keeps its own session: a made-up token saved over it would sign it out.
-  const signedIn = emulator ? session : [{ path: /\/auth\//, status: 503 }, ...session];
+  // After a 503 the app would ask again for 7 s before each request (core_auth, session.dart).
+  const signedIn = emulator ? session : [{ path: /\/auth\//, status: 500 }, ...session];
   phone.asked = server.count;
   phone.askedFor = (request, since) =>
     waitFor(request, () => server.asked.slice(since).map((text) => ({ text })));
@@ -184,18 +188,18 @@ export async function screens({ name, serial, emulator, args, out, say }) {
     if (kept) {
       await server.answer([...signedIn, ...answers()]);
       open();
-      await phone.seen(screen.opened);
+      await phone.seen(screen.opened, STARTS);
       await phone.still();
       stop();
     }
     await server.answer([...extra, ...signedIn, ...answers({ running })]);
     open();
     if (steps.length > 0) {
-      await phone.seen(screen.opened);
+      await phone.seen(screen.opened, STARTS);
       await phone.still();
     }
     for (const step of steps) await step(phone);
-    await phone.seen(shows);
+    await phone.seen(shows, steps.length > 0 ? undefined : STARTS);
     const { frame, still } = await phone.still();
     if (!still && !does) say('  still moving when its picture was taken');
     return frame;
@@ -208,7 +212,7 @@ export async function screens({ name, serial, emulator, args, out, say }) {
     stop();
     if (emulator) shell(`run-as ${APP} rm -rf files/datastore ${START}`);
     open();
-    await phone.seen(OPENED, 60);
+    await phone.seen(OPENED, STARTS);
     await phone.still();
     const entry = look().find(({ text }) => text === 'تسجيل الدخول');
     if (!emulator) {
@@ -278,26 +282,29 @@ export async function screens({ name, serial, emulator, args, out, say }) {
     const { does, ...state } = screen.moves[move];
     await bring({ ...state, does });
     const go = does.aim ? await does.aim(phone) : () => does(phone);
-    const film = '/sdcard/fox-move.mp4';
-    shell(`rm -f ${film}`);
-    const recorder = spawn(ADB, ['shell', `screenrecord --bit-rate 12000000 ${film}`]);
+    const file = path.join(out, `move-${move}.mp4`);
+    shell(`rm -f ${FILM}`);
+    const recorder = spawn(ADB, ['shell', `screenrecord --bit-rate 12000000 ${FILM}`]);
     const ended = new Promise((done) => recorder.once('exit', done));
+    const finish = async () => {
+      shell('pkill -INT screenrecord || true');
+      await ended;
+    };
     try {
       // It records from the moment its file has something in it.
       for (
         const end = Date.now() + 10_000;
-        !(Number(shell(`stat -c %s ${film} 2>/dev/null || echo 0`)) > 0);
+        !(Number(shell(`stat -c %s ${FILM} 2>/dev/null || echo 0`)) > 0);
       )
         if (Date.now() > end) throw new Error('the recording did not start');
       await go();
       await phone.still();
+      await finish();
+      adb('pull', '-q', FILM, file);
     } finally {
-      shell('pkill -INT screenrecord || true');
-      await ended;
+      await finish();
+      shell(`rm -f ${FILM}`);
     }
-    const file = path.join(out, `move-${move}.mp4`);
-    adb('pull', '-q', film, file);
-    shell(`rm -f ${film}`);
     const picture = file.replace('.mp4', '.png');
     say(`         ${await strip(file, picture)} ms of movement: ${picture}`);
   }

@@ -1,6 +1,6 @@
 # Looking at the customer app's screens
 
-`node scripts/local-run.mjs screens <screen> [<state or movement>…]` does the work, in the background with its output in a log: it opens the emulator, builds (a debug build for that one phone, and none when no file of the app changed), signs in to made-up answers, and says for each state how long it took or what was on the screen instead. A profile build is for measuring alone: six of them for pictures cost D.19b 40 minutes.
+`node scripts/local-run.mjs screens <screen> [<state or movement>…]` does the work, in the background with its output in a log: it opens the emulator, builds (a debug build for that one phone, and none when no file of the app changed), signs in to made-up answers, and says for each state how long it took or what was on the screen instead. The home's 22 states in all three looks and its 3 movements took 18 minutes. A profile build is for measuring alone: six of them for pictures cost D.19b 40 minutes.
 
 ## A slice's states
 
@@ -20,7 +20,7 @@ After a fix, only the states it changes: a run replaces the pictures of the scre
 ## When a state does not come
 
 - Read the code that decides it before a second try. The app may be right: D.18d tried the loading state many times, while `browseCacheRadiusMetres` said why (a kept list still serves a place less than 1 km away).
-- Everything fails, or the app takes half a minute to start: the emulator's memory (`adb -s <serial> shell cat /proc/meminfo`). Under about 300 MB available, reboot it.
+- Everything fails, «the app is not in front», or the app takes half a minute to start instead of 6 s: an emulator that this session started has tired (after an hour of work, or under about 300 MB available in its `/proc/meminfo`). `adb -s <serial> reboot`, and run the failed states again.
 - Another emulator that this session did not start belongs to someone: never close it, ask the owner.
 - `phone`, `shot` and `ui` are for looking around by hand, against the real local server. Do not run them while `screens` runs: the phone reads its texts for one program at a time.
 

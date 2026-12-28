@@ -21,7 +21,7 @@ export default {
     guest: { guest: true, shows: 'تسجيل الدخول' },
     top: { shows: NEAREST },
     sections: { steps: [to(/^الأكثر طلباً/)], shows: /^الأكثر طلباً/ },
-    end: { steps: [down(7)], shows: /عصائر الربيع/ },
+    end: { steps: [down(14)], shows: /عصائر الربيع/ },
     loading: {
       empty: true,
       answers: [{ path: restaurants, delay: 120_000 }],

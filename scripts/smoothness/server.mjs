@@ -108,10 +108,13 @@ export async function answerServer({ photos: folder, onward, tell = () => {} } =
     }
     asked.push(`${method} ${url}`);
     tell({ request: `${method} ${url}` });
-    const rule = rules.find(
+    const fits = rules.filter(
       (each) => each.path.test(url) && (!each.method || each.method.split('|').includes(method)),
     );
-    if (rule?.delay) await new Promise((done) => setTimeout(done, rule.delay).unref());
+    if (fits[0]?.delay) await new Promise((done) => setTimeout(done, fits[0].delay).unref());
+    // One that only delays leaves the answer to the next.
+    const answers = ['body', 'status', 'refuse', 'drop', 'merge'];
+    const rule = fits.find((each) => !each.delay || answers.some((key) => key in each));
     if (rule?.drop) return request.destroy();
     if (rule?.refuse || rule?.status) return problem(rule.status ?? 503);
     if (rule?.body !== undefined) return json(200, rule.body);

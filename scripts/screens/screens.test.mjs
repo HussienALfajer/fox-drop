@@ -56,8 +56,13 @@ test('the first rule that fits answers, and what no rule answers is named', () =
       { path: /\/a/, method: 'POST|PUT', body: 1 },
       { path: /\/a/, body: 2 },
       { path: /\/a/, body: 3 },
+      { path: /\/late/, delay: 150 },
+      { path: /\/late/, body: 4 },
     ],
     async (url, server) => {
+      const since = performance.now();
+      assert.equal(await (await fetch(`${url}/late`)).json(), 4);
+      assert.ok(performance.now() - since >= 145);
       assert.equal(await (await fetch(`${url}/a`)).json(), 2);
       assert.equal(await (await fetch(`${url}/a`, { method: 'PUT' })).json(), 1);
       assert.equal((await fetch(`${url}/b?x=1`)).status, 404);
