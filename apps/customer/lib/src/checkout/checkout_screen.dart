@@ -232,7 +232,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(cart?.restaurantName ?? l10n.customerCart)),
       body: cart == null
-          ? Center(child: Text(l10n.customerCartEmpty))
+          // The cart empties a moment before the order's screen comes.
+          ? Center(
+              child: Text(
+                sending ? l10n.customerSending : l10n.customerCartEmpty,
+              ),
+            )
           : ListView(
               padding: const EdgeInsetsDirectional.all(16),
               children: [

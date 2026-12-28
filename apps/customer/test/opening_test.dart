@@ -1,5 +1,6 @@
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/browsing/browsing.dart';
+import 'package:customer/src/browsing/restaurant_card.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
 import 'package:customer/src/home/shell.dart';
 import 'package:customer/src/home_screen.dart';
@@ -61,6 +62,27 @@ bool _drawn(WidgetTester tester) => tester
           .first,
     )
     .visible;
+
+/// The restaurant's logos that nothing over them hides: in its row, in the copy
+/// of the row under the page, in the page's head, or on its way.
+List<Element> _seenLogos() => [
+  for (final logo
+      in find
+          .byWidgetPredicate(
+            (widget) => widget is RestaurantLogo && widget.id == shamId,
+          )
+          .evaluate())
+    if (find
+        .ancestor(
+          of: find.byElementPredicate((element) => element == logo),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Visibility && !widget.visible,
+          ),
+        )
+        .evaluate()
+        .isEmpty)
+      logo,
+];
 
 // D.18d, from the drawing of 2026-12-27: a restaurant's page grows out of what
 // was pressed and goes back into it.
@@ -253,6 +275,120 @@ void main() {
     await tester.pumpAndSettle();
     expect(_drawn(tester), isTrue);
     await app.done(tester);
+  });
+
+  // D.19d, from the approved home: the logo travels from what was pressed into
+  // the page's head, and back.
+  group('the logo', () {
+    final flight = find.byKey(const Key('logo-flight'));
+    final inRow = find.descendant(
+      of: _row,
+      matching: find.byType(RestaurantLogo),
+    );
+    final inHead = find.descendant(
+      of: find.byKey(const Key('restaurant-logo')),
+      matching: find.byType(RestaurantLogo),
+    );
+
+    testWidgets('goes from the row into the head, once at a time', (
+      tester,
+    ) async {
+      final app = await _home(tester);
+      final from = tester.getRect(inRow);
+      await tester.tap(_row);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(tester.getRect(flight).center.dx, closeTo(from.center.dx, 3));
+      expect(tester.getRect(flight).center.dy, closeTo(from.center.dy, 3));
+      expect(_seenLogos(), hasLength(1));
+      var last = tester.getRect(flight).top;
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+        // Neither the row's nor the head's is seen beside it.
+        expect(flight, findsOneWidget);
+        final own = find
+            .ancestor(of: inHead, matching: find.byType(Visibility))
+            .first;
+        expect(tester.widget<Visibility>(own).visible, isFalse);
+        expect(_seenLogos(), hasLength(1));
+        expect(
+          find.descendant(
+            of: flight,
+            matching: find.byElementPredicate(
+              (logo) => logo == _seenLogos().single,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.getRect(flight).top, lessThan(last));
+        last = tester.getRect(flight).top;
+      }
+      await tester.pumpAndSettle();
+      expect(flight, findsNothing);
+      expect(inHead.hitTestable(), findsOneWidget);
+      final there = tester.getRect(inHead);
+      expect(last, closeTo(there.top, 12));
+
+      app.container.read(routerProvider).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(tester.getRect(flight).top, closeTo(there.top, 6));
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(tester.getRect(flight).top, greaterThan(there.top));
+      await tester.pumpAndSettle();
+      expect(flight, findsNothing);
+      expect(tester.getRect(inRow), from);
+      expect(_drawn(tester), isTrue);
+      await app.done(tester);
+    });
+
+    testWidgets('turns round in the middle, from where it is', (tester) async {
+      final app = await _home(tester);
+      await tester.tap(_row);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      final middle = tester.getRect(flight).top;
+      app.container.read(routerProvider).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getRect(flight).top, closeTo(middle, 40));
+      await tester.pumpAndSettle();
+      expect(flight, findsNothing);
+      expect(tester.takeException(), isNull);
+      await app.done(tester);
+    });
+
+    testWidgets('stays when the page was scrolled away from it', (
+      tester,
+    ) async {
+      final app = await _home(tester);
+      await tester.tap(_row);
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const Key('restaurant-page')),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      app.container.read(routerProvider).pop();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(flight, findsNothing);
+      }
+      await tester.pumpAndSettle();
+      expect(_drawn(tester), isTrue);
+      await app.done(tester);
+    });
+
+    testWidgets('does not travel with reduced motion', (tester) async {
+      final app = await _home(tester, still: true);
+      await tester.tap(_row);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(flight, findsNothing);
+      await tester.pumpAndSettle();
+      expect(inHead.hitTestable(), findsOneWidget);
+      await app.done(tester);
+    });
   });
 
   testWidgets('opened by its address, it is there at once', (tester) async {

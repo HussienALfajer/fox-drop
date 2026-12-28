@@ -24,8 +24,9 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 - **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
 - **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
 
-Left by D.19d (2026-12-29), all from the critique:
+Left by D.19d (2026-12-29), the last three from the critique:
 
+- **The movements of D.19b, D.19c and D.19d measured on a phone, in one sitting** (T2): `measure.mjs counter` and `restaurant`, with the two entries below, on the merged build. None of D.19d's was measured.
 - **«+» that is off, at night** (T2, owner): its ground is a little lighter than that of one that is on, as in the approved drawing. Give it the page's ground and only its edge, or let a press on it make the foot's line answer.
 - **No way out at the foot where the restaurant does not deliver** (T2, owner): «هذا المطعم لا يوصل إلى هذا العنوان» stands there without «تغيير العنوان», which is at the top of the page. The drawing has none either.
 - **The close button beside a long title** (T2): `showFoxSheet` centres it on the title, so on the question of a new cart it stands at the middle of three or four lines. Align it with the first line, for every sheet.
