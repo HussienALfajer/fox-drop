@@ -10,12 +10,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../cart/cart.dart';
+import '../cart/cart_button.dart';
 import '../fox/order_fox.dart';
 import '../orders/order_live.dart';
 import 'opening.dart';
 import 'order_card.dart';
 import 'parts.dart';
-import 'rolling_digits.dart';
 import 'spring.dart';
 
 /// Whether the home shows the running orders' cards now. While it does the thin
@@ -41,15 +41,6 @@ class OrderCardsSeen extends Notifier<bool> {
 
 final orderCardsSeenProvider = NotifierProvider<OrderCardsSeen, bool>(
   OrderCardsSeen.new,
-);
-
-/// How many things the cart holds, and what they cost.
-({int count, String value, String currency}) cartSum(Cart cart) => (
-  count: cart.lines.fold(0, (sum, line) => sum + line.quantity),
-  value: cart.lines
-      .fold(BigInt.zero, (sum, line) => sum + BigInt.parse(line.lineTotal))
-      .toString(),
-  currency: cart.lines.first.currency,
 );
 
 /// What floats over the tabs on the home and the search (CU §6.1): the running
@@ -138,7 +129,7 @@ class _HomeDockState extends ConsumerState<HomeDock> {
                 final width = box.maxWidth - 2 * FoxSpace.lg;
                 final tight = cart == null
                     ? 0.0
-                    : _CartButton.tightWidth(context, cart, width);
+                    : CartButton.tightWidth(context, cart, width);
                 final beside = cart == null ? 0.0 : tight + FoxSpace.sm;
                 return TweenAnimationBuilder<double>(
                   tween: Tween(
@@ -152,7 +143,7 @@ class _HomeDockState extends ConsumerState<HomeDock> {
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        _Fade(
+                        FootFade(
                           color: widget.ground,
                           strength: cart == null ? part : 1,
                         ),
@@ -203,7 +194,7 @@ class _HomeDockState extends ConsumerState<HomeDock> {
                                     offset: Offset(0, (1 - up) * _cartFrom),
                                     child: child,
                                   ),
-                              child: _CartButton(
+                              child: CartButton(
                                 cart: cart,
                                 tight: orders.isNotEmpty && part > 0.5,
                                 // Its words change while they cannot be read.
@@ -240,43 +231,6 @@ class _InReach extends StatelessWidget {
     child: ExcludeFocus(
       excluding: !reached,
       child: ExcludeSemantics(excluding: !reached, child: child),
-    ),
-  );
-}
-
-/// The page's ground behind what floats, which the page fades into.
-class _Fade extends StatelessWidget {
-  const _Fade({required this.color, required this.strength});
-
-  final Color color;
-  final double strength;
-
-  static const _over = 26.0;
-
-  /// As far down as the bar's own fade is not whole yet.
-  static const _below = 28.0;
-
-  @override
-  Widget build(BuildContext context) => Positioned(
-    left: 0,
-    right: 0,
-    top: -_over,
-    bottom: -_below,
-    child: IgnorePointer(
-      // smooth: one gradient at the foot of the page.
-      child: Opacity(
-        opacity: strength,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              stops: const [0.82, 1],
-              colors: [color, color.withValues(alpha: 0)],
-            ),
-          ),
-        ),
-      ),
     ),
   );
 }
@@ -556,177 +510,4 @@ class _OrderList extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// The cart, one press away: how many things are in it and their value. Beside
-/// a running order it is narrow.
-class _CartButton extends StatelessWidget {
-  const _CartButton({
-    required this.cart,
-    required this.tight,
-    required this.strength,
-  });
-
-  final Cart cart;
-  final bool tight;
-
-  /// How much of its first part is seen.
-  final double strength;
-
-  static const _side = FoxSpace.xl;
-  static const _tightEnd = 14.0;
-  static const _tightGap = 6.0;
-  static const _circle = 32.0;
-  static const _badge = 22.0;
-
-  /// What a long amount leaves for the number of things and «السلة».
-  static const _forWords = 112.0;
-
-  /// The most of the line that it takes from the order.
-  static const _most = 0.55;
-
-  static TextStyle _style(FoxColors colors) =>
-      FoxType.name.copyWith(color: colors.onAction);
-
-  static String _value(AppLocalizations l10n, Cart cart) {
-    final sum = cartSum(cart);
-    return l10n.formatMoney(sum.value, sum.currency);
-  }
-
-  static double tightWidth(BuildContext context, Cart cart, double line) {
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    final value = RollingDigits.widthOf(
-      context,
-      _value(AppLocalizations.of(context), cart),
-      _style(colors),
-    );
-    return math.min(
-      _side + FoxSize.icon + _tightGap + value + _tightEnd,
-      line * _most,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    final count = cartSum(cart).count;
-    final value = _value(l10n, cart);
-    final style = _style(colors);
-    return OpenFrom(
-      radius: FoxRadius.full,
-      ground: colors.action,
-      builder: (context, open) => FoxPress(
-        key: const Key('open-cart'),
-        label: l10n.customerCartSpoken(count, value),
-        onPressed: () => unawaited(open('/cart')),
-        child: Container(
-          padding: EdgeInsetsDirectional.only(
-            start: _side,
-            end: tight ? _tightEnd : _side,
-          ),
-          decoration: BoxDecoration(
-            color: colors.action,
-            borderRadius: BorderRadius.circular(FoxRadius.full),
-            boxShadow: [colors.float],
-          ),
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                // smooth: a number, or one icon.
-                Opacity(
-                  opacity: strength,
-                  child: tight ? _bag(colors, count) : _number(colors, count),
-                ),
-                Expanded(
-                  child: tight
-                      ? const SizedBox.shrink()
-                      // smooth: one word.
-                      : Opacity(
-                          opacity: strength,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: FoxSpace.sm,
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                l10n.customerCart,
-                                maxLines: 1,
-                                style: style,
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: math.max(
-                      0,
-                      box.maxWidth -
-                          (tight ? FoxSize.icon + _tightGap : _forWords),
-                    ),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: RollingDigits(value, style: style),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _number(FoxColors colors, int count) => Container(
-    constraints: const BoxConstraints(minWidth: _circle, minHeight: _circle),
-    padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-    decoration: BoxDecoration(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(FoxRadius.full),
-    ),
-    child: Center(
-      widthFactor: 1,
-      heightFactor: 1,
-      child: RollingDigits(
-        '$count',
-        style: FoxType.strong.copyWith(color: colors.text),
-      ),
-    ),
-  );
-
-  Widget _bag(FoxColors colors, int count) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      FoxIcon(FoxGlyph.bag, color: colors.onAction, ember: false),
-      PositionedDirectional(
-        top: -FoxSpace.sm,
-        start: -FoxSpace.sm,
-        child: Container(
-          constraints: const BoxConstraints(
-            minWidth: _badge,
-            minHeight: _badge,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(FoxRadius.full),
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: RollingDigits(
-              '$count',
-              style: FoxType.caption.copyWith(
-                color: colors.text,
-                fontWeight: FoxType.bold,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 }

@@ -84,8 +84,8 @@ final stopMessageProvider = Provider.autoDispose<String?>((ref) {
   return check.stop.active ? check.stop.browseMessage : null;
 });
 
-/// The stop's browsing message on a restaurant's page and in the cart; the home
-/// says it in its own place (`home/notices.dart`).
+/// The stop's browsing message in the cart; the home and a restaurant's page say
+/// it in the strip over them (`home/notices.dart`).
 class EmergencyStopNotice extends ConsumerWidget {
   const EmergencyStopNotice({super.key});
 

@@ -111,7 +111,7 @@ const option = (id, name, delta, available = true) => ({
   priceDelta: lira(delta),
   available,
 });
-const item = (i) => ({
+export const item = (i) => ({
   id: uid(2000 + i),
   name: `${dishes[i % 10]} ${i + 1}`,
   description: 'مع الثوم والمخلل والخبز الطازج، تكفي شخصًا واحدًا',
@@ -142,6 +142,34 @@ const item = (i) => ({
           },
         ],
 });
+/** What asks for a restaurant's page, and the usual page with `more` in it. */
+export const pagePath = (n) => new RegExp(`/customer/restaurants/${restaurants[n].id}(\\?|$)`);
+export const pageOf = (n, more = {}) => ({
+  path: pagePath(n),
+  method: 'GET',
+  body: { ...page(restaurants[n]), ...more },
+});
+/** A menu of 150 items in 10 categories, in place of the usual 60 in 5. */
+export const longMenu = (n) =>
+  pageOf(n, {
+    menu: [
+      'السندويش',
+      'الوجبات',
+      'المشاوي',
+      'المقبلات الباردة',
+      'السلطات',
+      'الشوربات',
+      'المعجنات',
+      'الفطور',
+      'الحلويات',
+      'المشروبات',
+    ].map((name, c) => ({
+      id: uid(1950 + c),
+      name,
+      window: null,
+      items: times(15, (i) => item(c * 15 + i)),
+    })),
+  });
 const page = (restaurant) => ({
   ...restaurant,
   description: 'مطعم عائلي منذ 1998',

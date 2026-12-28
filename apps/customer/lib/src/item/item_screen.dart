@@ -17,6 +17,8 @@ import '../device.dart';
 import '../fox/fox_scene.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
+import '../restaurant/item_row.dart' show ItemTag, itemTag;
+import '../restaurant/top_bar.dart';
 import 'item_footer.dart';
 import 'item_note.dart';
 import 'item_photo.dart';
@@ -110,9 +112,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
 
   // The top bar.
 
-  double get _headHeight => MediaQuery.paddingOf(context).top + _barHeight;
-
-  static const _barHeight = FoxSize.touch + itemBarGap + FoxSpace.sm;
+  double get _headHeight => PageBar.heightOf(context);
 
   /// Where [key] is in the page's view, from its top.
   Rect? _at(GlobalKey key) {
@@ -412,8 +412,8 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
                 ),
               Align(
                 alignment: Alignment.topCenter,
-                child: _TopBar(
-                  height: _headHeight,
+                child: PageBar(
+                  nameKey: const Key('item-top-name'),
                   name: item.name,
                   shown: _bar,
                   onBack: _leave,
@@ -607,23 +607,8 @@ class _Words extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FoxSpace.xs,
       children: [
-        if (_tag(l10n, colors, item.badge) case (final words, final ground))
-          Container(
-            key: const Key('item-badge'),
-            constraints: const BoxConstraints(minHeight: FoxSize.tag),
-            padding: const EdgeInsets.symmetric(
-              horizontal: FoxSpace.sm,
-              vertical: FoxStroke.thick,
-            ),
-            decoration: BoxDecoration(
-              color: ground,
-              borderRadius: BorderRadius.circular(FoxRadius.full),
-            ),
-            child: Text(
-              words,
-              style: FoxType.caption.copyWith(color: colors.text),
-            ),
-          ),
+        if (itemTag(l10n, colors, item.badge) case (final words, final ground))
+          ItemTag(words, key: const Key('item-badge'), ground: ground),
         Semantics(
           header: true,
           child: Text(
@@ -639,88 +624,6 @@ class _Words extends StatelessWidget {
           style: FoxType.name.copyWith(color: colors.text),
         ),
       ],
-    );
-  }
-
-  /// A badge the panel added after this version of the app is left out.
-  static (String, Color)? _tag(
-    AppLocalizations l10n,
-    FoxColors colors,
-    String? badge,
-  ) => switch (badge) {
-    'new' => (l10n.customerTagNew, colors.tintSky),
-    'most_ordered' => (l10n.customerTagMostOrdered, colors.tintButter),
-    'spicy' => (l10n.customerTagSpicy, colors.tintEmber),
-    _ => null,
-  };
-}
-
-/// The way back, over the photo; its ground and the item's name come as the
-/// page goes up behind it.
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.height,
-    required this.name,
-    required this.shown,
-    required this.onBack,
-  });
-
-  final double height;
-  final String name;
-  final ValueNotifier<({double ground, double name})> shown;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    return ValueListenableBuilder(
-      valueListenable: shown,
-      child: FoxRoundButton(
-        key: const Key('page-back'),
-        glyph: FoxGlyph.chevronRight,
-        label: AppLocalizations.of(context).customerBack,
-        onPressed: onBack,
-      ),
-      builder: (context, shown, back) => Container(
-        height: height,
-        alignment: AlignmentDirectional.bottomStart,
-        padding: const EdgeInsets.fromLTRB(
-          FoxSpace.lg,
-          0,
-          FoxSpace.lg,
-          FoxSpace.sm,
-        ),
-        decoration: BoxDecoration(
-          color: colors.canvas.withValues(alpha: shown.ground),
-          border: Border(
-            bottom: BorderSide(
-              color: colors.divider.withValues(alpha: shown.ground),
-              width: FoxStroke.thin,
-            ),
-          ),
-        ),
-        child: Row(
-          spacing: FoxSpace.md,
-          children: [
-            back!,
-            Expanded(
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: Text(
-                    name,
-                    key: const Key('item-top-name'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: FoxType.name.copyWith(
-                      color: colors.text.withValues(alpha: shown.name),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

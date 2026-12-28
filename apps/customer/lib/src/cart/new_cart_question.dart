@@ -2,8 +2,8 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../home/dock.dart';
 import 'cart.dart';
+import 'cart_button.dart';
 
 /// CU §10.1's question, before [cart] is emptied for a new one: from
 /// [restaurant], or from its own when null. Whether the customer agreed.

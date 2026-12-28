@@ -4,7 +4,7 @@
 //
 // A flow never presses what leaves the app (a call, WhatsApp, a store) or asks
 // the phone for a permission.
-import { cooking, riding } from './answers.mjs';
+import { cooking, longMenu, riding, session } from './answers.mjs';
 
 const swipe = (from, to, ms) => `input swipe 577 ${from} 577 ${to} ${ms}`;
 
@@ -21,7 +21,8 @@ const tab = {
 };
 const cartBar = 'input tap 540 1966';
 const down = way(swipe(1743, 700, 600), 900);
-const firstCard = 'input tap 681 1401';
+/** By what its card says: the name alone is also on a past order's. */
+const firstCard = /^شاورما الزاوية، شاورما/;
 const scroll = step(
   'scroll',
   [swipe(1743, 703, 600), swipe(1743, 703, 600), swipe(703, 1743, 600), swipe(703, 1743, 600)].join(
@@ -46,8 +47,21 @@ export const flows = {
       step('open', firstCard, 1600),
       scroll,
       fling,
+      step('choose', /^الوجبات/, 1500),
       step('find', 'ابحث في القائمة', 1500),
       step('keys-away', back),
+      step('found', back),
+      step('close', back, 1300),
+    ],
+  },
+  menu: {
+    extra: [longMenu(0), ...session],
+    steps: [
+      down,
+      step('open', firstCard, 2000),
+      scroll,
+      fling,
+      step('choose', /^الوجبات/, 1500),
       step('close', back, 1300),
     ],
   },

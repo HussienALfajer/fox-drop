@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
 import '../auth.dart';
+import '../home/parts.dart' show fromLeft;
 import '../location/delivery_point.dart';
 import '../location/position.dart';
 import 'browse_cache.dart';
@@ -216,6 +217,8 @@ String? categoriesText(AppLocalizations l10n, Iterable<String> names) =>
     names.isEmpty ? null : names.join(l10n.listSeparator);
 
 typedef RestaurantPage = CustomerRestaurantPageDtoOutput;
+typedef MenuCategory = CustomerRestaurantPageDtoOutputMenuInner;
+typedef MenuWindow = CustomerRestaurantPageDtoOutputMenuInnerWindow;
 
 /// A restaurant's page and menu for the point (CU §9.1–9.3), or null with
 /// no point. CU §4.5: the last [browseCachePages] pages read are kept and
@@ -284,6 +287,23 @@ class RestaurantState {
         message: s.message,
       );
 
+  factory RestaurantState.ofPage(RestaurantPage page) => RestaurantState(
+    state: page.state.state.name,
+    busyMode: page.state.busyMode,
+    until: page.state.until,
+    opensAt: page.state.opensAt,
+    message: page.state.message,
+  );
+
+  /// The same without the restaurant's or the team's own words.
+  RestaurantState get withoutMessage => RestaurantState(
+    state: state,
+    busyMode: busyMode,
+    until: until,
+    opensAt: opensAt,
+    message: null,
+  );
+
   /// `open`, `busy`, `paused`, `closed` or `holiday` (RA §7.1).
   final String state;
   final bool busyMode;
@@ -339,14 +359,8 @@ String? restaurantBlock(
   RestaurantPage page,
   DateTime now,
 ) {
-  final state = RestaurantState(
-    state: page.state.state.name,
-    busyMode: page.state.busyMode,
-    until: page.state.until,
-    opensAt: page.state.opensAt,
-    // The team's own words stand on the restaurant's page.
-    message: null,
-  );
+  // The team's own words stand on the restaurant's page.
+  final state = RestaurantState.ofPage(page).withoutMessage;
   if (!state.takesOrders) return restaurantStateText(l10n, state, now);
   return page.deliversHere ? null : l10n.customerNotCovered;
 }
@@ -385,5 +399,6 @@ int _minutesUntil(DateTime now, DateTime until) {
 }
 
 /// «30–40 د» (CU §8.4).
-String estimateText(AppLocalizations l10n, int fromMin, int toMin) =>
-    l10n.customerEstimate(fromMin, toMin);
+String estimateText(AppLocalizations l10n, int fromMin, int toMin) => l10n
+    .customerEstimate(fromMin, toMin)
+    .replaceFirst('$fromMin–$toMin', fromLeft('$fromMin–$toMin'));

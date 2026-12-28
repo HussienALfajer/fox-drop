@@ -39,12 +39,8 @@ class _Facts {
 
   String? get rating => card.rating?.toStringAsFixed(1);
 
-  String get estimate {
-    final (from, to) = (card.estimate.fromMin, card.estimate.toMin);
-    return l10n
-        .customerEstimate(from, to)
-        .replaceFirst('$from–$to', fromLeft('$from–$to'));
-  }
+  String get estimate =>
+      estimateText(l10n, card.estimate.fromMin, card.estimate.toMin);
 
   bool get free => card.deliveryFee?.free ?? false;
 
@@ -79,19 +75,27 @@ _Facts _factsOf(BuildContext context, WidgetRef ref, RestaurantCard card) =>
 
 /// What stands for a restaurant without a picture of its own: the food of its
 /// first category on that category's ground, else the fox mark.
-class _Stand {
-  factory _Stand(WidgetRef ref, FoxColors colors, RestaurantCard card) {
+class RestaurantStand {
+  factory RestaurantStand(
+    WidgetRef ref,
+    FoxColors colors, {
+    required String id,
+    required Iterable<String> categoryIds,
+  }) {
     final all = ref.watch(categoriesProvider).value ?? const <Category>[];
-    for (final each in card.categories.nonNulls) {
-      final index = all.indexWhere((category) => category.id == each.id);
+    for (final each in categoryIds) {
+      final index = all.indexWhere((category) => category.id == each);
       if (index >= 0) {
-        return _Stand._(categoryTint(colors, index), all[index].drawing);
+        return RestaurantStand._(
+          categoryTint(colors, index),
+          all[index].drawing,
+        );
       }
     }
-    return _Stand._(categoryTint(colors, card.id.hashCode.abs()), null);
+    return RestaurantStand._(categoryTint(colors, id.hashCode.abs()), null);
   }
 
-  const _Stand._(this.tint, this.drawing);
+  const RestaurantStand._(this.tint, this.drawing);
 
   final Color tint;
   final String? drawing;
@@ -140,7 +144,10 @@ class Faded extends StatelessWidget {
 class RestaurantLogo extends ConsumerWidget {
   const RestaurantLogo({
     super.key,
-    required this.card,
+    required this.id,
+    required this.categoryIds,
+    required this.logoKey,
+    required this.name,
     required this.side,
     required this.radius,
     required this.art,
@@ -148,7 +155,23 @@ class RestaurantLogo extends ConsumerWidget {
     this.groundStays = false,
   });
 
-  final RestaurantCard card;
+  RestaurantLogo.ofCard(
+    RestaurantCard card, {
+    super.key,
+    required this.side,
+    required this.radius,
+    required this.art,
+    this.closed = false,
+    this.groundStays = false,
+  }) : id = card.id,
+       categoryIds = card.categories.nonNulls.map((each) => each.id),
+       logoKey = card.logoKey,
+       name = card.nameAr;
+
+  final String id;
+  final Iterable<String> categoryIds;
+  final String? logoKey;
+  final String name;
   final double side;
   final double radius;
   final double art;
@@ -160,14 +183,19 @@ class RestaurantLogo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<FoxColors>()!;
-    final stand = _Stand(ref, colors, card);
+    final stand = RestaurantStand(
+      ref,
+      colors,
+      id: id,
+      categoryIds: categoryIds,
+    );
     final other = stand.picture(art, FoxSize.icon);
-    final picture = switch (card.logoKey) {
+    final picture = switch (logoKey) {
       final logo? => MediaImage(
         imageKey: logo,
         width: side,
         height: side,
-        label: card.nameAr,
+        label: name,
         missing: other,
       ),
       null => other,
@@ -353,8 +381,8 @@ class RestaurantCardView extends ConsumerWidget {
                           color: colors.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: RestaurantLogo(
-                          card: card,
+                        child: RestaurantLogo.ofCard(
+                          card,
                           side: _logo,
                           radius: FoxRadius.full,
                           art: 38,
@@ -397,7 +425,12 @@ class _Cover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<FoxColors>()!;
-    final stand = _Stand(ref, colors, card);
+    final stand = RestaurantStand(
+      ref,
+      colors,
+      id: card.id,
+      categoryIds: card.categories.nonNulls.map((each) => each.id),
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(RestaurantCardView._inner),
       child: LayoutBuilder(
@@ -588,8 +621,8 @@ class RestaurantRow extends ConsumerWidget {
                   child: Row(
                     spacing: FoxSpace.md,
                     children: [
-                      RestaurantLogo(
-                        card: card,
+                      RestaurantLogo.ofCard(
+                        card,
                         side: FoxSize.tileLg,
                         radius: FoxRadius.md,
                         art: 56,
