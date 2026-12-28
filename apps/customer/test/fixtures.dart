@@ -167,13 +167,36 @@ Map<String, Object?> menuItem(
 
 /// «مطعم الشام»'s page: a shawarma with a required size and optional
 /// extras, a falafel off until tomorrow, and a breakfast item outside its
-/// window. With [items], those alone.
+/// window. With [items], those alone; [more] stands over the rest.
 Map<String, Object?> shamPage({
   String state = 'open',
   String? opensAt,
   bool deliversHere = true,
   List<Map<String, Object?>>? items,
+  Map<String, Object?> more = const {},
+}) => {..._sham(state, opensAt, deliversHere, items), ...more};
+
+/// A category of the menu.
+Map<String, Object?> menuCategory(
+  int n,
+  String name,
+  List<Map<String, Object?>> items, {
+  (int, int)? window,
 }) => {
+  'id': orderId(800 + n),
+  'name': name,
+  'window': window == null
+      ? null
+      : {'startsAt': window.$1, 'endsAt': window.$2},
+  'items': items,
+};
+
+Map<String, Object?> _sham(
+  String state,
+  String? opensAt,
+  bool deliversHere,
+  List<Map<String, Object?>>? items,
+) => {
   ...card(shamId, 'مطعم الشام', state: state, opensAt: opensAt),
   'description': null,
   'minimumOrder': try_(10000),
@@ -226,8 +249,10 @@ Map<String, Object?> shamPage({
   ],
 };
 
-/// The phone's own row of [id] on a restaurant's page.
-Finder itemRow(String id) => find.byKey(Key('item-$id'));
+/// The row of [id] on a restaurant's page, or with [anywhere] also when it is
+/// out of the screen.
+Finder itemRow(String id, {bool anywhere = false}) =>
+    find.byKey(Key('item-$id'), skipOffstage: !anywhere);
 
 /// An option on the item's page.
 Finder itemOption(String id) => find.byKey(Key('option-$id'));
@@ -253,6 +278,8 @@ Future<TestApp> itemApp(
   double textScale = 1,
   TextScaler? textScaler,
   bool still = false,
+  bool signedIn = false,
+  List<Override> overrides = const [],
   Future<void> Function(TestApp app)? cart,
   void Function(TestApp app)? before,
   MemoryDeviceStore? device,
@@ -263,7 +290,8 @@ Future<TestApp> itemApp(
       disableAnimations: still,
     );
   addTearDown(platform.clearAllTestValues);
-  final app = TestApp(device: device)..keepPlace();
+  final app = TestApp(signedIn: signedIn, overrides: overrides, device: device)
+    ..keepPlace(account: signedIn ? accountId : null);
   app.server.on('/v1/customer/restaurants/$shamId', [
     FakeAnswer(200, page ?? shamPage()),
   ]);

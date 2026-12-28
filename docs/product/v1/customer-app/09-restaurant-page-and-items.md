@@ -5,15 +5,23 @@
 ## 9.1 Restaurant page
 
 - **Header:**
-  - cover, logo, name and categories
+  - cover, logo, name and categories; without a cover or a logo, what stands for it on the home
   - the rating with the number of ratings, or «جديد» (Q16)
-  - the estimate range and the delivery fee for the selected point
+  - the estimate range and the delivery fee for the selected point, or «مجاني»; no time while the restaurant takes no orders, and neither where it does not deliver (U39)
   - the minimum order
   - the free-delivery threshold, when there is one: «توصيل مجاني للطلبات من {المبلغ} فأكثر» (AP §9.12.3)
   - the price-parity badge (§9.5)
   - the heart (§9.6)
-- **«أوقات العمل» (opening hours):** a sheet with the weekly schedule (RA §10).
-- **Menu:** categories in the restaurant's order, with a category bar that follows the scroll, and «ابحث في القائمة».
+- **«أوقات العمل» (opening hours):** a sheet with the weekly schedule (RA §10), from Saturday, today marked by the city's clock, «مغلق طوال اليوم» on a day without hours, and the restaurant's description under it (U38).
+- **Menu:** categories in the restaurant's order, with a category bar that follows the scroll and takes the page to the one pressed, and «ابحث في القائمة», which searches the names and the descriptions by the rule of §8.3, what can be ordered first.
+- **The cart** floats over the page whenever something is in it, whosever restaurant it is.
+- **Before and instead of the page:**
+  - the kept page while the live one is read, and without a connection, with «لا يوجد اتصال بالإنترنت» and «إعادة المحاولة» (§4.5)
+  - «تعذّر تحميل قائمة المطعم» with «إعادة المحاولة», when nothing is kept and no answer comes
+  - «المطعم غير متاح حالياً» with the way to the restaurants, for one customers no longer see, also when a kept page was on the screen
+  - «أين نوصل طلبك؟» with «تحديد المكان», when no place is chosen yet; the page then opens by itself
+  - «خارج منطقة التوصيل حالياً», or «لا توجد مطاعم توصل إلى موقعك حالياً», with «تغيير العنوان», when the chosen place is not served (§7.2)
+  - the emergency stop's message over the page, which stays open for browsing (§4.7)
 
 ## 9.2 Restaurant states (U6, Q8)
 
@@ -27,7 +35,7 @@
 | Holiday close        | «مغلق حتى {التاريخ}», plus the restaurant's message                                                                                                     | No                  |
 | Suspended            | Not shown                                                                                                                                               | —                   |
 
-- In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver.
+- In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver: «هذا المطعم لا يوصل إلى هذا العنوان», with «تغيير العنوان» (U39); a closed, busy or paused restaurant shows this under its state.
 - **A cart from a restaurant that changed state** stays in the app. Checkout shows the state message until the restaurant can take orders again.
 
 ## 9.3 Menu and availability (U7)
@@ -36,9 +44,10 @@
 - **Unavailable items** stay in place, faded, and open for reading but cannot be ordered (U35), with:
   - «يتوفر غداً» when the restaurant switched them off until tomorrow (RA §9.3, R14)
   - «غير متوفر حالياً» otherwise
-- **A category outside its availability window** (for example breakfast until 12:00) shows its items faded with «متوفر من {الساعة}».
+- **A category outside its availability window** (for example breakfast until 12:00) shows its hours under its title, «من {الساعة} إلى {الساعة}», and its items faded with «متوفر من {الساعة}».
 - **Unavailable options** appear faded inside their group and cannot be picked.
 - An item whose required option group has fewer available options than its minimum is unavailable (RA §9.3): «يتوفر غداً» when the options off only until tomorrow bring it back to the minimum, «غير متوفر حالياً» otherwise.
+- **Badges** (U37): «جديد», «الأكثر طلباً» or «حار» over the item's name (AP §9.6.6).
 - **Prices:** an item shows its price. If a required group changes the price, it shows «من {أقل سعر}».
 
 ## 9.4 Item page (U35)

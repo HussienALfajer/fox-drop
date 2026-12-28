@@ -33,6 +33,8 @@ class Glide {
     _scroll.jumpTo(offset);
   }
 
+  bool get moves => _way.isAnimating;
+
   /// Whether it is on its way to the very top.
   bool get rises => _way.isAnimating && _to == 0;
 

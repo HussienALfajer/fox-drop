@@ -156,9 +156,17 @@ final browseCacheProvider = Provider<BrowseCache>(
 /// one, [offline] when the server could not be reached, so the screen shows
 /// «لا يوجد اتصال بالإنترنت» over it.
 class Browsed<T> {
-  const Browsed(this.body, {this.savedAt, this.offline = false});
+  const Browsed(
+    this.body, {
+    required this.point,
+    this.savedAt,
+    this.offline = false,
+  });
 
   final T body;
+
+  /// The place it was read for: its fee and its time are that place's.
+  final GeoPoint? point;
   final DateTime? savedAt;
   final bool offline;
 
@@ -239,7 +247,7 @@ Stream<Browsed<T>> browse<T>(
   if (entry != null &&
       entry.fits(accountId: accountId, point: point, now: clock())) {
     try {
-      kept = Browsed(decode(entry.body), savedAt: entry.savedAt);
+      kept = Browsed(decode(entry.body), point: point, savedAt: entry.savedAt);
     } on Object {
       kept = null;
     }
@@ -247,7 +255,12 @@ Stream<Browsed<T>> browse<T>(
   if (offline) {
     if (kept == null) throw const NothingKept();
     seen(kept.body, kept.savedAt!);
-    yield Browsed(kept.body, savedAt: kept.savedAt, offline: true);
+    yield Browsed(
+      kept.body,
+      point: point,
+      savedAt: kept.savedAt,
+      offline: true,
+    );
     return;
   }
   if (kept != null) {
@@ -264,13 +277,18 @@ Stream<Browsed<T>> browse<T>(
       await cache.delete(key);
     }
     if (kept == null || !noAnswer(error)) rethrow;
-    yield Browsed(kept.body, savedAt: kept.savedAt, offline: true);
+    yield Browsed(
+      kept.body,
+      point: point,
+      savedAt: kept.savedAt,
+      offline: true,
+    );
     return;
   }
   // The place or the account changed meanwhile: another read took over.
   if (!ref.mounted) return;
   seen(live, since);
-  yield Browsed(live);
+  yield Browsed(live, point: point);
   final fresh = BrowseEntry(
     savedAt: since,
     accountId: accountId,

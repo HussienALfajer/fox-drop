@@ -119,7 +119,10 @@ enum FoxScene {
   /// Nothing here: after filtering, among the notifications, among the orders.
   noResults('no-results', FoxMove.none, held: 0, blinks: false),
   noNotifications('no-notifications', FoxMove.none, held: 0, blinks: false),
-  noOrders('no-orders', FoxMove.none, held: 0, blinks: false);
+  noOrders('no-orders', FoxMove.none, held: 0, blinks: false),
+
+  /// The restaurant takes no orders in the app any more.
+  gone('gone', FoxMove.none, held: 0, blinks: false);
 
   const FoxScene(
     this._file,

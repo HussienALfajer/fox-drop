@@ -888,6 +888,93 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get customerMenuCategories => 'أقسام القائمة';
+
+  @override
+  String customerMenuWindow(String opens, String closes) {
+    return 'من $opens إلى $closes';
+  }
+
+  @override
+  String customerRatingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      many: '$count تقييماً',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerRatingLabel => 'التقييم';
+
+  @override
+  String get customerDeliveryTimeLabel => 'وقت التوصيل';
+
+  @override
+  String get customerDeliveryLabel => 'التوصيل';
+
+  @override
+  String get customerMinimumLabel => 'الحد الأدنى للطلب';
+
+  @override
+  String get customerHoursToday => '(اليوم)';
+
+  @override
+  String get customerHoursClosedAllDay => 'مغلق طوال اليوم';
+
+  @override
+  String get customerMenuLoading => 'جارٍ تحميل القائمة';
+
+  @override
+  String get customerMenuFailed => 'تعذّر تحميل قائمة المطعم';
+
+  @override
+  String get customerMenuFailedLine =>
+      'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get customerRestaurantGoneLine =>
+      'لا يستقبل الطلبات عبر التطبيق الآن. تصفّح المطاعم التي توصل إليك.';
+
+  @override
+  String get customerRestaurantNoPlaceLine =>
+      'حدّد مكان التوصيل أولاً، لنعرض لك القائمة والرسوم ووقت التوصيل.';
+
+  @override
+  String get customerMenuSearchClose => 'إغلاق البحث';
+
+  @override
+  String customerMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفاً',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerMenuNoResults(String query) {
+    return 'لا يوجد «$query» في هذه القائمة';
+  }
+
+  @override
+  String get customerMenuNoResultsLine =>
+      'جرّب كلمة أقصر، أو تصفّح القائمة كلها.';
+
+  @override
+  String get customerMenuShowAll => 'عرض كل القائمة';
+
+  @override
   String get customerMenuSearch => 'ابحث في القائمة';
 
   @override

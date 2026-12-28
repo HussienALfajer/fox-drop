@@ -298,20 +298,11 @@ void main() {
     await browsingApp(tester);
     await openSham(tester);
 
-    expect(find.text('الحد الأدنى للطلب 100 ₺'), findsOneWidget);
-    expect(find.text('توصيل مجاني للطلبات من 300 ₺ فأكثر'), findsOneWidget);
-    expect(find.text('50 ₺'), findsOneWidget);
-    expect(find.text('30 ₺\nيتوفر غداً'), findsOneWidget);
-    expect(find.text('40 ₺\nمتوفر من 6:00 ص'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('menu-search')), 'فول');
-    await tester.pumpAndSettle();
-    expect(find.text('شاورما دجاج'), findsNothing);
-    expect(find.byKey(const Key('item-$fulId')), findsOneWidget);
-
-    await tester.tap(find.text('أوقات العمل'));
-    await tester.pumpAndSettle();
-    expect(find.text('10:00 ص – 11:00 م'), findsOneWidget);
+    // Its parts one by one are in restaurant_screen_test.dart.
+    expect(find.text('الحد الأدنى للطلب \u2066100 ₺\u2069'), findsOneWidget);
+    expect(find.text('\u206650 ₺\u2069'), findsOneWidget);
+    expect(find.text('يتوفر غداً'), findsOneWidget);
+    expect(find.text('متوفر من 6:00 ص'), findsOneWidget);
   });
 
   test('an image is asked at the smallest width that fills it (CU §4.5)', () {
@@ -338,7 +329,7 @@ void main() {
     await openSham(tester);
 
     // The test phone is 800 pixels wide: the cover takes the 1280 preset,
-    // the 56 and 64 pixel logo and photo the 160 one.
+    // the 76 and 104 pixel logo and photo the 160 one.
     expect(
       app.mediaUrls,
       containsAll([

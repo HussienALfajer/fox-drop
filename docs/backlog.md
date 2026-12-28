@@ -24,6 +24,10 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 - **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
 - **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
 
+Left by D.19c (2026-12-29):
+
+- **The restaurant's page measured on a phone** (T2, with D.19d's movements): `measure.mjs menu restaurant` in a profile build. No phone was at hand, and an emulator's drawing times judge nothing; the app's own work is in the slice's table.
+
 Left by D.19b (2026-12-28):
 
 - **A line saved again after another page covered its save** (review; T2): «تعديل» with a change, and a page opened by a notification in the moment the phone writes: a second «حفظ» no longer finds the line by its old key (`item_screen.dart`, `widget.lineKey`) and adds to it. Keep the key in the state and move it after `replace`.

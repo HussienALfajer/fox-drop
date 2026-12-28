@@ -87,6 +87,21 @@ void main() {
     expect(l10n.customerRestaurantsCount(100), '100 مطعم يوصل إليك');
   });
 
+  // CU §9.1: under the rating, and over what the search in the menu found.
+  test('ratings and items use the Arabic plural', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    for (final (count, ratings, items) in [
+      (1, 'تقييم واحد', 'صنف واحد'),
+      (2, 'تقييمان', 'صنفان'),
+      (10, '10 تقييمات', '10 أصناف'),
+      (11, '11 تقييماً', '11 صنفاً'),
+      (100, '100 تقييم', '100 صنف'),
+    ]) {
+      expect(l10n.customerRatingsCount(count), ratings);
+      expect(l10n.customerMenuCount(count), items);
+    }
+  });
+
   // CU §8.1: when a past order was placed, in days of the city's calendar.
   test('the days since an order use the Arabic plural', () {
     final l10n = lookupAppLocalizations(const Locale('ar'));

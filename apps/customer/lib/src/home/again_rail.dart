@@ -252,8 +252,8 @@ class _AgainCard extends ConsumerWidget {
               spacing: FoxSpace.md,
               children: [
                 ExcludeSemantics(
-                  child: RestaurantLogo(
-                    card: card,
+                  child: RestaurantLogo.ofCard(
+                    card,
                     side: _logo,
                     radius: FoxRadius.md,
                     art: 37,

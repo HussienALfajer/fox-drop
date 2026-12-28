@@ -47,7 +47,7 @@ Future<TestApp> _coldOffline(WidgetTester tester, Map<String, String> kept) =>
     );
 
 Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.byType(BackButton));
+  await tester.tap(find.byKey(const Key('page-back')));
   await tester.pumpAndSettle();
 }
 
@@ -193,7 +193,7 @@ void main() {
       const FakeAnswer.none(),
     ]);
     await openSham(tester);
-    expect(find.text('حاول مجدداً'), findsOneWidget);
+    expect(find.text('تعذّر تحميل قائمة المطعم'), findsOneWidget);
     expect(find.byKey(const Key('offline')), findsNothing);
   });
 

@@ -327,17 +327,21 @@ class EmptyView extends StatelessWidget {
     required this.scene,
     required this.title,
     required this.line,
-    required this.action,
+    this.action,
     this.glyph,
-    required this.onAction,
-  });
+    this.onAction,
+    this.button,
+  }) : assert((action == null) != (button == null), 'one way out');
 
   final FoxScene scene;
   final String title;
   final String line;
-  final String action;
+  final String? action;
   final FoxGlyph? glyph;
-  final VoidCallback onAction;
+  final VoidCallback? onAction;
+
+  /// In place of [action], for a button that something grows out of.
+  final Widget? button;
 
   static const _least = 220.0;
 
@@ -373,11 +377,9 @@ class EmptyView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: _least),
             child: IntrinsicWidth(
-              child: FoxButton(
-                glyph: glyph,
-                label: action,
-                onPressed: onAction,
-              ),
+              child:
+                  button ??
+                  FoxButton(glyph: glyph, label: action!, onPressed: onAction),
             ),
           ),
         ),

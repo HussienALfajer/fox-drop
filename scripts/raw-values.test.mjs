@@ -103,8 +103,8 @@ describe('designedFiles', () => {
   it('covers a designed file of a folder that is not', () => {
     const files = designedFiles().filter((file) => file.includes('/browsing/'));
     assert.ok(files.includes('apps/customer/lib/src/browsing/category_row.dart'), files.join(' '));
-    assert.ok(!files.includes('apps/customer/lib/src/browsing/restaurant_screen.dart'));
+    assert.ok(!files.includes('apps/customer/lib/src/browsing/price_report_screen.dart'));
     // Each file named is there.
-    assert.equal(files.length, 9);
+    assert.equal(files.length, 10);
   });
 });

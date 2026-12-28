@@ -1,6 +1,6 @@
 # D.19c The restaurant's page
 
-Status: Planned · Tier: T1 · Branch: `feat/restaurant-page`
+Status: Done · Tier: T1 · Branch: `feat/restaurant-page`
 Spec: CU §4.5, §4.7, §6.2, §8.3 (the search's rule), §9.1, §9.2, §9.3, §9.5, §9.6, Appendix B; RA §10; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md) · Definition of done: CU §19 items 9 and 10 (the menu)
 
 ## Goal
@@ -52,9 +52,35 @@ Checkpoints: the measurement; the icons and the drawing; the head and the states
 
 ## Stopped at
 
-Not started.
+Done, but for the movements measured on a phone (`docs/backlog.md`).
 
 ## Evidence
+
+- **How the menu is laid out** (point 4; the owner had no phone at hand and asked for the emulator, 2026-12-29): a menu of 150 items, both ways, in a profile build. In the opening the app's own work on its longest frame was 73.9 ms with every row at once (one round), and 12.8 and 17.7 ms (two rounds) a few rows at a time once the page has opened. It is built the second way; a press on a category lays out the rest at once.
+- **The movements on the emulator** (the last of those rounds; `measure.mjs menu restaurant`). Only the build column says something: an emulator draws with the computer's processor, so its raster times and its late frames are no judgement of a phone.
+
+  | Step                   | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  |
+  | ---------------------- | ------ | -------------------- | --------------------- | ----- |
+  | `menu/open`            | 72     | 17.7 / 17.7          | 29.5 / 29.5           | 98.6% |
+  | `menu/scroll`          | 170    | 2.7 / 4.1            | 7.5 / 8.3             | 0.0%  |
+  | `menu/fling`           | 174    | 3.5 / 3.7            | 18.0 / 21.8           | 23.0% |
+  | `menu/choose`          | 45     | 4.8 / 4.8            | 9.3 / 9.3             | 6.7%  |
+  | `menu/close`           | 38     | 10.3 / 10.3          | 34.6 / 34.6           | 100%  |
+  | `restaurant/open`      | 54     | 9.8 / 9.8            | 23.6 / 23.6           | 98.1% |
+  | `restaurant/scroll`    | 172    | 2.6 / 3.7            | 7.9 / 8.5             | 0.6%  |
+  | `restaurant/fling`     | 171    | 2.6 / 2.7            | 8.2 / 8.8             | 0.6%  |
+  | `restaurant/choose`    | 45     | 2.2 / 2.2            | 17.4 / 17.4           | 48.9% |
+  | `restaurant/find`      | 34     | 13.1 / 13.1          | 38.1 / 38.1           | 20.6% |
+  | `restaurant/keys-away` | 21     | 2.6 / 2.6            | 5.5 / 5.5             | 0.0%  |
+  | `restaurant/found`     | 32     | 2.5 / 2.5            | 8.1 / 8.1             | 0.0%  |
+  | `restaurant/close`     | 40     | 7.8 / 7.8            | 31.3 / 31.3           | 97.5% |
+
+  **Not measured on a phone**, so the rule of `apps/customer/CLAUDE.md` is still open: in the backlog.
+
+- **The critic** saw the 23 states by day. Fixed: the loading page's logo and heights, which jumped as the page came (`restaurant_bones_test.dart`); the hours' column; the search's cursor over its first letter; «السلة» beside its number, as drawn. Left: a thin line under the bar before the categories hold, which the approved drawing does not have either.
+- **The reviewer** (T1): no blocking finding; fixed, each with a test seen to fail (`restaurant_instead_test.dart`): the phone's back did nothing when the page went away under the open search; a place outside the zones, or one no restaurant serves, was asked for as if none were chosen, and a place the server did not check too; a closed restaurant did not say that it does not deliver here. The drawing has no picture for the two places: they take the home's drawings and approved words.
+- **The check:** `node scripts/verify.mjs --changed`, twice, and neither run passed whole. The first passed every step (the customer app's 1074 tests among them) but one test of `raw-values.mjs`, which named this page as not designed yet. The second, after that test was corrected, passed every step but one test of `core_auth`, «retries a refresh that got no answer with the same token»: the known failure on a loaded machine (`docs/backlog.md`, D.19a). It passed alone right after, and no Dart file changed between the two runs. CI decides.
+- **What it took:** about 2 h 10 min from 22:52 to 01:00, waits included: inside the plan's 100 to 140 minutes, but with four compactions where it expected two. From the finished code (23:39, the first pictures) to the pull request about 1 h 20 min, against 1 h 55 min for D.19b (19:21 to 21:15). `local-run.mjs screens` took 29 minutes of it: 52 pictures in three modes and four recorded movements, at about 26 s each, while the reviews and the fixes went on beside it. The owner keeps the size rule of workflow §3.1 as it is, and looks at it again after D.19d (2026-12-29).
 
 ## Before deploying
 

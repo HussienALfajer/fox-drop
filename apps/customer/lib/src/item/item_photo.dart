@@ -6,7 +6,7 @@ import '../home/parts.dart';
 import '../media_image.dart';
 
 /// How wide the photo of an item is in the menu's rows.
-const rowPhotoSide = 64.0;
+const rowPhotoSide = 104.0;
 
 /// How much of the photo the words of the item's page cover, with the round
 /// corners of their ground.
