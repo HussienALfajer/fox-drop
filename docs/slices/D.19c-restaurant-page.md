@@ -79,6 +79,7 @@ Done, but for the movements measured on a phone (`docs/backlog.md`).
 
 - **The critic** saw the 23 states by day. Fixed: the loading page's logo and heights, which jumped as the page came (`restaurant_bones_test.dart`); the hours' column; the search's cursor over its first letter; «السلة» beside its number, as drawn. Left: a thin line under the bar before the categories hold, which the approved drawing does not have either.
 - **The reviewer** (T1): no blocking finding; fixed, each with a test seen to fail (`restaurant_instead_test.dart`): the phone's back did nothing when the page went away under the open search; a place outside the zones, or one no restaurant serves, was asked for as if none were chosen, and a place the server did not check too; a closed restaurant did not say that it does not deliver here. The drawing has no picture for the two places: they take the home's drawings and approved words.
+- **What it took:** about 2 h 10 min from 22:52 to 01:00, waits included, and one compaction: inside the plan's 100 to 140 minutes. From the finished code (23:39, the first pictures) to the pull request about 1 h 20 min, against 1 h 55 min for D.19b (19:21 to 21:15). `local-run.mjs screens` took 29 minutes of it: 52 pictures in three modes and four recorded movements, at about 26 s each, while the reviews and the fixes went on beside it. The owner keeps the size rule of workflow §3.1 as it is, and looks at it again after D.19d (2026-12-29).
 
 ## Before deploying
 
