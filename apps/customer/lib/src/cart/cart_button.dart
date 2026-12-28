@@ -6,6 +6,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../home/opening.dart';
+import '../home/parts.dart';
 import '../home/rolling_digits.dart';
 import 'cart.dart';
 
@@ -65,10 +66,27 @@ class CartButton extends StatelessWidget {
     this.tight = false,
     this.strength = 1,
     this.word = AlignmentDirectional.center,
+    this.restaurant,
+    this.floats = true,
+    this.answer = const AlwaysStoppedAnimation(1),
+    this.numberKey,
   });
 
   final Cart cart;
   final bool tight;
+
+  /// Whose cart it is, where that is another restaurant's page: it is said in
+  /// place of «السلة».
+  final String? restaurant;
+
+  /// Whether it is over the page by itself, not on a card that is.
+  final bool floats;
+
+  /// How large its number is drawn, as it answers what was added.
+  final Animation<double> answer;
+
+  /// On the number, for what flies into it.
+  final GlobalKey? numberKey;
 
   /// How much of its first part is seen.
   final double strength;
@@ -121,7 +139,10 @@ class CartButton extends StatelessWidget {
       ground: colors.action,
       builder: (context, open) => FoxPress(
         key: const Key('open-cart'),
-        label: l10n.customerCartSpoken(count, value),
+        label: switch (restaurant) {
+          null => l10n.customerCartSpoken(count, value),
+          final name => l10n.customerCartOfSpoken(name, count, value),
+        },
         onPressed: () => unawaited(open('/cart')),
         child: Container(
           padding: EdgeInsetsDirectional.only(
@@ -131,7 +152,7 @@ class CartButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.action,
             borderRadius: BorderRadius.circular(FoxRadius.full),
-            boxShadow: [colors.float],
+            boxShadow: [if (floats) colors.float],
           ),
           child: LayoutBuilder(
             builder: (context, box) => Row(
@@ -151,15 +172,30 @@ class CartButton extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                               horizontal: FoxSpace.sm,
                             ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: word,
-                              child: Text(
-                                l10n.customerCart,
-                                maxLines: 1,
-                                style: style,
+                            child: switch (restaurant) {
+                              null => FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: word,
+                                child: Text(
+                                  l10n.customerCart,
+                                  maxLines: 1,
+                                  style: style,
+                                ),
                               ),
-                            ),
+                              final name => Align(
+                                alignment: word,
+                                child: Text(
+                                  l10n.customerCartOf(name),
+                                  maxLines:
+                                      lineHeight(context, style) * 2 <=
+                                          FoxSize.main
+                                      ? 2
+                                      : 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: style,
+                                ),
+                              ),
+                            },
                           ),
                         ),
                 ),
@@ -184,19 +220,24 @@ class CartButton extends StatelessWidget {
     );
   }
 
-  Widget _number(FoxColors colors, int count) => Container(
-    constraints: const BoxConstraints(minWidth: _circle, minHeight: _circle),
-    padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-    decoration: BoxDecoration(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(FoxRadius.full),
-    ),
-    child: Center(
-      widthFactor: 1,
-      heightFactor: 1,
-      child: RollingDigits(
-        '$count',
-        style: FoxType.strong.copyWith(color: colors.text),
+  Widget _number(FoxColors colors, int count) => ScaleTransition(
+    key: numberKey,
+    scale: answer,
+    child: Container(
+      key: const Key('cart-number'),
+      constraints: const BoxConstraints(minWidth: _circle, minHeight: _circle),
+      padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(FoxRadius.full),
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: RollingDigits(
+          '$count',
+          style: FoxType.strong.copyWith(color: colors.text),
+        ),
       ),
     ),
   );

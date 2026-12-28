@@ -5,7 +5,6 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../drawn_at.dart';
 import 'fox.dart';
 import 'fox_head.dart';
 import 'fox_parts.dart';

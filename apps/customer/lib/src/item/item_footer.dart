@@ -21,6 +21,7 @@ class ItemFooter extends StatelessWidget {
     required this.failed,
     required this.onQuantity,
     required this.onAdd,
+    required this.addAt,
   });
 
   final int quantity;
@@ -46,6 +47,9 @@ class ItemFooter extends StatelessWidget {
   final bool failed;
   final ValueChanged<int> onQuantity;
   final VoidCallback onAdd;
+
+  /// On «أضف», for what sets out from it.
+  final GlobalKey addAt;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +132,10 @@ class ItemFooter extends StatelessWidget {
                           ? () => onQuantity(quantity + 1)
                           : null,
                     ),
-                  Expanded(child: _button(context, l10n, box.maxWidth)),
+                  Expanded(
+                    key: addAt,
+                    child: _button(context, l10n, box.maxWidth),
+                  ),
                 ],
               ),
             ),

@@ -67,7 +67,7 @@ class FoxStepper extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _Side(
-            key: const Key('stepper-less'),
+            side: 'less',
             glyph: FoxGlyph.minus,
             label: lessLabel,
             onPressed: onLess,
@@ -87,7 +87,7 @@ class FoxStepper extends StatelessWidget {
             ),
           ),
           _Side(
-            key: const Key('stepper-more'),
+            side: 'more',
             glyph: FoxGlyph.plus,
             label: moreLabel,
             onPressed: onMore,
@@ -194,7 +194,7 @@ class _SmallState extends State<_Small> with SingleTickerProviderStateMixin {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _Side(
-                        key: const Key('stepper-less'),
+                        side: 'less',
                         glyph: _value == 1 ? FoxGlyph.trash : FoxGlyph.minus,
                         label: stepper.lessLabel,
                         color: colors.onAction,
@@ -225,7 +225,7 @@ class _SmallState extends State<_Small> with SingleTickerProviderStateMixin {
               ),
             ),
           _Side(
-            key: const Key('stepper-more'),
+            side: 'more',
             glyph: FoxGlyph.plus,
             label: stepper.moreLabel,
             color: switch ((_open, off)) {
@@ -309,7 +309,7 @@ class _Ground extends CustomPainter {
 
 class _Side extends StatelessWidget {
   const _Side({
-    super.key,
+    required this.side,
     required this.glyph,
     required this.label,
     required this.onPressed,
@@ -317,6 +317,8 @@ class _Side extends StatelessWidget {
     this.size = FoxSize.icon,
   });
 
+  /// `less` or `more`, for the key of what is pressed.
+  final String side;
   final FoxGlyph glyph;
   final String label;
   final VoidCallback? onPressed;
@@ -329,6 +331,7 @@ class _Side extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;
     return FoxPress(
+      key: Key('stepper-$side'),
       label: label,
       onPressed: onPressed,
       child: SizedBox.square(

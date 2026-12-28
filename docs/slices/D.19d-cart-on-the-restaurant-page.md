@@ -50,7 +50,7 @@ Checkpoints: the counter and the heads; what is left; «+» and the counter; the
 
 ## Stopped at
 
-Built: the counter and the heads; what is left. Next: «+» and the counter on the rows, then the bar.
+Built: the counter and the heads; what is left; «+» on the rows; the bar; the ember. Next: the logo's way (`opening_test.dart` holds its failing tests, not committed), then spec and evidence.
 
 ## Evidence
 

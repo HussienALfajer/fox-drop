@@ -46,6 +46,7 @@ class RestaurantHeader extends ConsumerWidget {
     required this.now,
     required this.scroll,
     required this.nameKey,
+    required this.messageKey,
   });
 
   final RestaurantPage page;
@@ -58,6 +59,10 @@ class RestaurantHeader extends ConsumerWidget {
 
   /// On the name, for the bar to know when it is out of sight.
   final GlobalKey nameKey;
+
+  /// On its first message, for the cart's bar to say it once it is out of
+  /// sight.
+  final GlobalKey messageKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,7 +137,11 @@ class RestaurantHeader extends ConsumerWidget {
                     ),
                   ],
                 ),
-                ...messages,
+                for (final (i, message) in messages.indexed)
+                  if (i == 0)
+                    KeyedSubtree(key: messageKey, child: message)
+                  else
+                    message,
                 _Facts(page: page),
                 ?_rules(l10n, colors),
                 _Pills(page: page, now: now),
