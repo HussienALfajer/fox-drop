@@ -3016,6 +3016,144 @@ abstract class AppLocalizations {
   /// **'طلباتك النشطة: {count}'**
   String customerActiveOrders(int count);
 
+  /// Over the state of a running order on the home (CU §6.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك من {restaurant}'**
+  String customerOrderFrom(String restaurant);
+
+  /// Over the promised time on a running order's card (CU §8.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل حوالي'**
+  String get customerArrivesAboutLabel;
+
+  /// Over the estimate's range on the card of an order that waits for the restaurant (CU §8.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل خلال'**
+  String get customerArrivesWithinLabel;
+
+  /// Over the amount on the card of an order whose captain is at the door (CU §11.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز نقداً'**
+  String get customerPrepareCash;
+
+  /// Beside what is to be paid on a running order's card (CU §11.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ نقداً'**
+  String get customerCashDue;
+
+  /// In the amount's place on the card, at the door, when nothing is to be paid (CU §11.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تدفع شيئاً'**
+  String get customerNothingDue;
+
+  /// Opens the running order from its card on the home.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الطلب'**
+  String get customerTrackOrder;
+
+  /// What a screen reader says for the five steps on the card (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة {step} من {count}'**
+  String customerOrderStep(int step, int count);
+
+  /// The bar of several running orders, beside their number, which opens their list (CU §6.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتك الجارية'**
+  String get customerRunningOrders;
+
+  /// The same bar where there is no room for the number's circle, and for a screen reader.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتك الجارية: {count}'**
+  String customerRunningOrdersSpoken(int count);
+
+  /// The floating cart button for a screen reader (CU §6.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة، العدد {count}، القيمة {value}'**
+  String customerCartSpoken(int count, String value);
+
+  /// Puts a past order in the cart from the home (CU §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد الطلب'**
+  String get customerOrderAgainAction;
+
+  /// The same button for a screen reader.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد الطلب من {restaurant}'**
+  String customerOrderAgainFrom(String restaurant);
+
+  /// A screen reader hears it while «أعد الطلب» works.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ إضافة طلبك إلى السلة'**
+  String get customerOrderingAgain;
+
+  /// In the place of «أعد الطلب» once the order is in the cart; it opens the cart (CU §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'في السلة'**
+  String get customerInCart;
+
+  /// A screen reader hears it once the order is in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت أصناف طلبك إلى السلة'**
+  String get customerOrderAgainAdded;
+
+  /// Under the past orders when one could not be put in the cart (CU §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.'**
+  String get customerOrderAgainFailed;
+
+  /// Under the past orders when nothing of one can be added (CU §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.'**
+  String get customerOrderAgainNothing;
+
+  /// The title of the question before «أعد الطلب» replaces the cart (CU §10.1, §12.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سلتك فيها صنف واحد من {restaurant}} =2{سلتك فيها صنفان من {restaurant}} few{سلتك فيها {count} أصناف من {restaurant}} many{سلتك فيها {count} صنفاً من {restaurant}} other{سلتك فيها {count} صنف من {restaurant}}}'**
+  String customerCartHolds(int count, String restaurant);
+
+  /// The question under it when the order is from another restaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تفرغها وتبدأ سلة جديدة من {restaurant}؟'**
+  String customerCartStartNew(String restaurant);
+
+  /// The question under it when the order is from the same restaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تفرغها وتضع طلبك السابق مكانها؟'**
+  String get customerCartReplaceSame;
+
+  /// The first items of a past order and how many more it has.
+  ///
+  /// In ar, this message translates to:
+  /// **'{items} +{count}'**
+  String customerItemsMore(String items, int count);
+
+  /// When a past order was placed, in days of the city's calendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0{اليوم} =1{أمس} =2{منذ يومين} few{منذ {days} أيام} many{منذ {days} يوماً} other{منذ {days} يوم}}'**
+  String customerDaysAgo(int days);
+
   /// Availability (CA §7.1).
   ///
   /// In ar, this message translates to:

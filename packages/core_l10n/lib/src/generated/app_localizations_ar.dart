@@ -1832,6 +1832,114 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String customerOrderFrom(String restaurant) {
+    return 'طلبك من $restaurant';
+  }
+
+  @override
+  String get customerArrivesAboutLabel => 'يصل حوالي';
+
+  @override
+  String get customerArrivesWithinLabel => 'يصل خلال';
+
+  @override
+  String get customerPrepareCash => 'جهّز نقداً';
+
+  @override
+  String get customerCashDue => 'المبلغ نقداً';
+
+  @override
+  String get customerNothingDue => 'لن تدفع شيئاً';
+
+  @override
+  String get customerTrackOrder => 'تتبع الطلب';
+
+  @override
+  String customerOrderStep(int step, int count) {
+    return 'المرحلة $step من $count';
+  }
+
+  @override
+  String get customerRunningOrders => 'طلباتك الجارية';
+
+  @override
+  String customerRunningOrdersSpoken(int count) {
+    return 'طلباتك الجارية: $count';
+  }
+
+  @override
+  String customerCartSpoken(int count, String value) {
+    return 'السلة، العدد $count، القيمة $value';
+  }
+
+  @override
+  String get customerOrderAgainAction => 'أعد الطلب';
+
+  @override
+  String customerOrderAgainFrom(String restaurant) {
+    return 'أعد الطلب من $restaurant';
+  }
+
+  @override
+  String get customerOrderingAgain => 'جارٍ إضافة طلبك إلى السلة';
+
+  @override
+  String get customerInCart => 'في السلة';
+
+  @override
+  String get customerOrderAgainAdded => 'أُضيفت أصناف طلبك إلى السلة';
+
+  @override
+  String get customerOrderAgainFailed =>
+      'تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.';
+
+  @override
+  String get customerOrderAgainNothing =>
+      'كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.';
+
+  @override
+  String customerCartHolds(int count, String restaurant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سلتك فيها $count صنف من $restaurant',
+      many: 'سلتك فيها $count صنفاً من $restaurant',
+      few: 'سلتك فيها $count أصناف من $restaurant',
+      two: 'سلتك فيها صنفان من $restaurant',
+      one: 'سلتك فيها صنف واحد من $restaurant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCartStartNew(String restaurant) {
+    return 'هل تفرغها وتبدأ سلة جديدة من $restaurant؟';
+  }
+
+  @override
+  String get customerCartReplaceSame => 'هل تفرغها وتضع طلبك السابق مكانها؟';
+
+  @override
+  String customerItemsMore(String items, int count) {
+    return '$items +$count';
+  }
+
+  @override
+  String customerDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'منذ $days يوم',
+      many: 'منذ $days يوماً',
+      few: 'منذ $days أيام',
+      two: 'منذ يومين',
+      one: 'أمس',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get captainStateOffline => 'غير متصل';
 
   @override

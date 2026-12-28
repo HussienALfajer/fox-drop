@@ -6,6 +6,8 @@ import '../account/account_state.dart';
 import '../emergency_stop.dart';
 import '../location/delivery_point.dart';
 import '../notifications/notifications.dart';
+import '../orders/my_orders.dart';
+import '../orders/order_live.dart';
 import '../platform.dart';
 import 'browsing.dart';
 import 'categories.dart';
@@ -26,7 +28,8 @@ enum HomeRead {
 /// or by the message of the lost connection.
 ///
 /// CU §4.5: the zone check is asked again after it failed, else the home, its
-/// banners and the categories. It ends with the live read, not the kept one.
+/// banners, the categories and the customer's orders. It ends with the live
+/// read, not the kept one.
 class HomeRefresh extends Notifier<bool> {
   Future<void>? _running;
 
@@ -53,6 +56,8 @@ class HomeRefresh extends Notifier<bool> {
       ..invalidate(categoriesProvider)
       ..invalidate(notificationsProvider)
       ..invalidate(accountStateProvider)
+      ..invalidate(activeOrdersProvider)
+      ..invalidate(againOrdersProvider)
       ..invalidate(homeProvider);
     if (ref.exists(hoursCheckProvider)) {
       unawaited(ref.read(hoursCheckProvider)?.check());

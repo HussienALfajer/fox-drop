@@ -96,6 +96,8 @@ Future<T?> showFoxSheet<T>(
   final colors = Theme.of(context).extension<FoxColors>()!;
   return showModalBottomSheet<T>(
     context: context,
+    // Over the tabs' bar too, whichever part of the screen asks.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: colors.surface.withValues(alpha: 0),

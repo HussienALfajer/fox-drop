@@ -63,6 +63,10 @@
   - lines whose item or options are no longer available are skipped and listed: «لم نضف: {الأصناف} لأنها غير متوفرة»
   - item notes are copied; the code is not
   - if the restaurant cannot take orders now, the cart is still built, and checkout shows the state (§9.2)
+- **From the home** (U33, §8.1): «أعد الطلب» follows the same rules and does not open the cart.
+  - A cart that holds something is asked about first: «سلتك فيها {العدد} من {المطعم}», «هل تفرغها وتبدأ سلة جديدة من {المطعم الجديد}؟», with «سلة جديدة» and «إلغاء».
+  - The button then says «في السلة», which opens the cart, for as long as those items are in it.
+  - The skipped items are named under the past orders. So is a failure: «تعذّرت إعادة الطلب، وسلتك كما هي. حاول مرة أخرى.», «كل أصناف هذا الطلب غير متوفرة الآن، وسلتك كما هي.» or «المطعم غير متاح حالياً». The cart is then as it was.
 
 ## 12.4 «أكوادي» (my codes)
 

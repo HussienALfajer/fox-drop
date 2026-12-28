@@ -16,7 +16,13 @@
 - **A section** has its title, a line that says what it holds (none under a custom one), and its restaurants as cards. «عرض الكل» opens all of them when they are more than two (U30). A section without a restaurant is not shown.
 - **«كل المطاعم»** (U28) comes after the sections: every restaurant once, as rows, with their number and the quick filters «مفتوح الآن», «توصيل مجاني» and «عروض». The filters work together and never change the order. «عروض» is there only while «العروض» has a restaurant. When nothing is left: «لا يوجد مطعم بهذه التصفية الآن», with «إزالة التصفية».
 - **The categories filter in place** (U27): «الكل» stays in sight at the start of the row. A press leaves that category's restaurants, with their number and the same quick filters, and the row holds under the search. «الكل», the same category again, the phone's back, or «الرئيسية» brings the sections back, with no filter left. A category without a restaurant says «لا يوجد مطعم «{التصنيف}» يوصل إليك الآن».
+- **An active order** stands under the search, before everything else (§6.1).
+- **«اطلب مرة أخرى»** (U33): the signed-in customer's past orders that can be ordered again (§12.3), when their restaurant is on this home.
+  - One for each restaurant, the newest, up to 10 (fixed), from their last 20 past orders. Older ones are not looked for.
+  - Each has the restaurant, its first items, the total, and when: «اليوم», «أمس», «منذ {n} أيام», then the date after 30 days.
+  - It stands under the banners that open the page, or first, and always before the categories.
 - **Restaurants:** only those that deliver to the selected location appear (§8.2).
+- **With an active order** the banners that open the page go under the first section (U34).
 - **Banners:** a tap opens the banner's target: a restaurant, a category, which it chooses on the home, a list of restaurants, or a code (AP §9.11.2). They turn by themselves, and wait while they are touched. A picture that does not load leaves the banner's title. A code target opens «أكوادي» with that code shown.
 - Pull to refresh. When the server answers with an error, «تعذّر تحميل المطاعم» with its way out takes the list's place; without an answer the kept list stays, with its message (§4.5).
 

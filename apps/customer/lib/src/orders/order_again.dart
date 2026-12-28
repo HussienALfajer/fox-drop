@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
+import '../browsing/browse_cache.dart';
 import '../cart/cart.dart';
 import '../cart/item_choice.dart';
 import 'order_live.dart';
@@ -149,6 +150,11 @@ class RestaurantGone extends OrderAgainResult {
   const RestaurantGone() : super(const []);
 }
 
+/// The cart changed while the menu was read: it is left as it is.
+class CartTouched extends OrderAgainResult {
+  const CartTouched() : super(const []);
+}
+
 /// CU §11.9 (Q22), §12.3: rebuilding the cart from an order.
 final orderAgainProvider = Provider<OrderAgain>(OrderAgain.new);
 
@@ -163,8 +169,13 @@ class OrderAgain {
       (await _ref.read(cartProvider.notifier).current())?.restaurantName;
 
   /// The order's lines without [without], from the restaurant's menu at the
-  /// order's pin now, replacing the cart.
-  Future<OrderAgainResult> run(CustomerOrder order, Set<String> without) async {
+  /// order's pin now, replacing the cart. With [agreed], the cart the customer
+  /// agreed to replace (null for an empty one), another one is not touched.
+  Future<OrderAgainResult> run(
+    CustomerOrder order,
+    Set<String> without, {
+    ({Cart? cart})? agreed,
+  }) async {
     final CustomerRestaurantPageDtoOutput? page;
     try {
       page =
@@ -185,6 +196,10 @@ class OrderAgain {
     if (page == null) return const RestaurantGone();
     final rebuilt = rebuildLines(orderedLines(order), page.menu, without);
     if (rebuilt.lines.isEmpty) return NothingToAdd(rebuilt.skipped);
+    if (agreed != null) {
+      final now = await _ref.read(cartProvider.notifier).current();
+      if (now?.changedAt != agreed.cart?.changedAt) return const CartTouched();
+    }
     await _ref
         .read(cartProvider.notifier)
         .replaceWith(
@@ -195,3 +210,128 @@ class OrderAgain {
     return CartRebuilt(rebuilt.skipped);
   }
 }
+
+/// What stands under the past orders of the home after a press on one of them.
+sealed class AgainNote {
+  const AgainNote();
+}
+
+/// «لم نضف: {الأصناف} لأنها غير متوفرة».
+class AgainSkipped extends AgainNote {
+  const AgainSkipped(this.items);
+
+  final List<String> items;
+}
+
+/// Nothing of the order can be added now, and the cart is as it was.
+class AgainNothing extends AgainNote {
+  const AgainNothing();
+}
+
+/// Customers no longer see the restaurant.
+class AgainGone extends AgainNote {
+  const AgainGone();
+}
+
+/// It did not work, and the cart is as it was.
+class AgainFailed extends AgainNote {
+  const AgainFailed();
+}
+
+/// «اطلب مرة أخرى» on the home: the order that is being put in the cart, the
+/// one that is in it, and what is to be said of the last press.
+class HomeAgainState {
+  const HomeAgainState({this.busy, this.inCart, this.note});
+
+  final String? busy;
+  final String? inCart;
+  final AgainNote? note;
+}
+
+/// CU §12.3 from the home: the cart is rebuilt behind the list, by the rules of
+/// [OrderAgain], and does not open.
+class HomeAgain extends Notifier<HomeAgainState> {
+  bool _runs = false;
+
+  /// The restaurant of the order in the cart, and its lines as it was put there.
+  String? _restaurant;
+  Set<String> _lines = const {};
+
+  /// The order that is in the cart, for as long as all of it is there.
+  String? _held(Cart? cart) =>
+      cart != null &&
+          cart.restaurantId == _restaurant &&
+          {for (final line in cart.lines) line.key}.containsAll(_lines)
+      ? state.inCart
+      : null;
+
+  @override
+  HomeAgainState build() {
+    browsingAccount(ref);
+    // «في السلة» holds for as long as it is true, and what was said of the last
+    // press until the cart is another one.
+    ref.listen(cartProvider, (was, now) {
+      final cart = now.value?.cart;
+      if (was?.value?.cart == cart) return;
+      state = HomeAgainState(
+        busy: state.busy,
+        inCart: _held(cart),
+        note: _runs ? state.note : null,
+      );
+    });
+    return const HomeAgainState();
+  }
+
+  /// Puts the order [id] in the cart. A cart that holds something is replaced
+  /// only when [mayReplace] says so. A press while one runs does nothing.
+  Future<void> run(
+    String id, {
+    required Future<bool> Function(Cart cart) mayReplace,
+  }) async {
+    if (_runs) return;
+    _runs = true;
+    final before = state;
+    try {
+      final cart = await ref.read(cartProvider.notifier).current();
+      if (cart != null && !await mayReplace(cart)) return;
+      if (!ref.mounted) return;
+      state = HomeAgainState(busy: id, inCart: before.inCart);
+      final order =
+          (await ref
+                  .read(coreApiProvider)
+                  .getCustomerApi()
+                  .customerOrdersOrder(orderId: id))
+              .data!
+              .order;
+      final result = await ref
+          .read(orderAgainProvider)
+          .run(order, const {}, agreed: (cart: cart));
+      if (!ref.mounted) return;
+      if (result is CartRebuilt) {
+        final cart = ref.read(cartProvider).value?.cart;
+        _restaurant = cart?.restaurantId;
+        _lines = {...?cart?.lines.map((line) => line.key)};
+      }
+      state = HomeAgainState(
+        inCart: result is CartRebuilt ? id : state.inCart,
+        note: switch (result) {
+          RestaurantGone() => const AgainGone(),
+          CartTouched() => const AgainFailed(),
+          NothingToAdd() => const AgainNothing(),
+          _ when result.skipped.isNotEmpty => AgainSkipped(result.skipped),
+          _ => null,
+        },
+      );
+    } on Object {
+      if (ref.mounted) {
+        state = HomeAgainState(inCart: state.inCart, note: const AgainFailed());
+      }
+    } finally {
+      _runs = false;
+    }
+  }
+}
+
+final homeAgainProvider = NotifierProvider<HomeAgain, HomeAgainState>(
+  HomeAgain.new,
+);

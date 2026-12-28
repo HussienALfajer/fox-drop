@@ -77,6 +77,19 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **Without a picture** a restaurant shows its first category's food on that category's ground, else the mark (`_Stand`). A banner shows its title.
 - **`RestaurantTile` and `HeartButton`** are the undesigned ones, left for the search, the favourites, a banner's list and the restaurant's page. The designed are `RestaurantCardView`, `RestaurantRow` and `FoxHeart`.
 
+## The running order, the cart and ordering again (`home/`, `orders/`, slice D.18e)
+
+- **The running orders (`order_live.dart`, CU §6.1):** `runningOrdersProvider` holds them, the newest first: the list (`activeOrdersProvider`) says which run, and each one's `orderFeedProvider` keeps it current. The newest version wins, whichever answered last.
+  `HomeShell` calls `follow` while the home or the search is on the screen and `letGo` under another screen, on another tab and in the background, so nothing is asked and no channel is held there. After any time away the list is read again.
+- **The card (`order_card.dart`):** `OrderWords` is what the home says of an order, for the card, the bar, the list and a screen reader; its title is `titleTexts`, as on the order's screen. `OrderCard.heightOf` is the same for every state, so a change moves nothing under it.
+- **`HomeDock` (`dock.dart`)** stands over the tabs: the thin bar and the cart button, on one line. The home says through `orderCardsSeenProvider` whether its cards are in sight, and the bar shows only when they are not. The page fades out behind them, so while either stands there the whole line keeps presses from it. The dock also ends a cart whose 24 hours are over.
+  Beside the cart, what does not fit leaves the bar in this order: the time, the head, the restaurant. A time after a name is isolated (`_timed`), as a Latin name would else take its digits to the other side.
+  `RollingDigits` gives each digit a place of one width, so a changing amount moves nothing beside it.
+- **`SteadySliver` (`steady.dart`)** is a part of the home that comes, goes or grows by itself. In sight it moves softly; once it is scrolled past, it corrects the scroll, so what is in sight stays. What leaves is seen until its place is closed (`SoftSize`), never an empty hole. The orders, the banners' two places and the past orders are in one each.
+- **«اطلب مرة أخرى» (`again_rail.dart`):** `againOrdersProvider` reads the first page of the history, and again when a running order ends; `againHere` keeps the newest of each restaurant that is on the home.
+  `homeAgainProvider` runs `OrderAgain.run` behind the list, one at a time. It gives the cart the customer agreed to replace: when another one is there by then, nothing is replaced. «في السلة» holds while the order's lines are in the cart.
+- **Tests:** a running order's fox never rests, so `pumpAndSettle` waits for ever: use `homeApp`, `settle`, `runs` and `answers` of `test/fixtures.dart`. `FakeServer.on('POST /path', …)` answers one method of a path that is both read and written.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.
@@ -128,13 +141,13 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   the screen never patches the order.
   `titleOf` maps the order to the title and subtitle of CU §11.2 and §11.9 (the captain from `captain`, never the captain track), `stepOf` to the five-step progress;
   `titleTexts` and `statusText` turn them into strings.
-  The home's active-order bar (`activeOrdersProvider`, CU §6) is read when home opens.
+  The home follows the running orders by the same feeds («The running order, the cart and ordering again»).
   Every countdown runs on `serverClockProvider` (`packages/core_time/CLAUDE.md`).
   Tests drive the channel with `FakeTransport` (`test/fakes.dart`, in `TestApp`) and end a test that opens an order with `app.done(tester)`, which stops the feed's polling before Flutter checks for pending timers.
   **«اتصال بالكابتن» (CU §11.3, §19 item 17; slice L.1b):** the captain card shows it while the order says `captain.canCall` (from pickup to the end), and the door ring's call uses the same `callCaptain` (`door_ring.dart`).
   The order never carries the captain's phone: a tap reveals it through `customerOrderContactsCallCaptain`, which records the tap, then dials `tel:`; a refusal dials nothing and shows the error snackbar. The button and the map leave when the order ends.
   **The late apology (CU §11.6, §19 item 19; slice L.1b):** `LateApologyBanner` shows «نعتذر، طلبك متأخر قليلاً…» once the server clock passes the order's `lateApologyAt` (20 minutes past the promised time) while the order is open; the push of the same moment comes from the server's timer.
-  Not yet: «تريد تغيير العنوان؟» in «مساعدة» (§11.5, §11.10), the edit's banner of §11.6 and the delivery's amounts (§11.8), and the bar's refresh while home stays open.
+  Not yet: «تريد تغيير العنوان؟» in «مساعدة» (§11.5, §11.10), the edit's banner of §11.6 and the delivery's amounts (§11.8).
   **A rejected or unanswered order (CU §11.9, Q22; slice 2.7b):** the title's subtitle is the rejection's customer text;
   `OrderAgainSection` lists the similar restaurants (`similarRestaurantsProvider`, the restaurant list with `similarTo` at the order's pin) and, for «صنف غير متوفر» while an item is left, «اطلب بدون الأصناف غير المتوفرة»: `OrderAgain.run` (`order_again.dart`) reads the restaurant's page at the pin and `rebuildLines` builds the cart from the order's lines without `unavailableItemIds`, at today's prices with the notes, skipping and naming («لم نضف: …») a line whose item or options are gone, unavailable or no longer fit their groups;
   the screen asks first when the cart is not empty, then `CartController.replaceWith` and `/cart`.

@@ -1,9 +1,11 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
 import 'package:core_realtime/core_realtime.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
+import '../browsing/browse_cache.dart';
 
 typedef CustomerOrder = CustomerOrderDtoOutputOrder;
 
@@ -168,16 +170,149 @@ OrderTitle titleOf(CustomerOrder order) {
   };
 }
 
-/// The customer's active orders (CU §6), newest first, for the home's bar.
-/// Fetched when home opens; the order screen keeps each one live. The bar is
+/// The customer's active orders (CU §6), newest first. What shows them is
 /// absent while the read fails, so it is read again.
 final activeOrdersProvider =
-    FutureProvider.autoDispose<List<CustomerActiveOrdersDtoOutputOrdersInner>>(
-      (ref) => ref.readAgainOnFailure(() async {
+    FutureProvider.autoDispose<List<CustomerActiveOrdersDtoOutputOrdersInner>>((
+      ref,
+    ) {
+      // Another account never sees the first one's orders.
+      browsingAccount(ref);
+      return ref.readAgainOnFailure(() async {
         final response = await ref
             .watch(coreApiProvider)
             .getCustomerApi()
             .customerOrdersActive();
         return response.data!.orders.toList();
-      }),
-    );
+      });
+    });
+
+/// The running orders as the home shows them (CU §6.1), the newest first. Each
+/// one is the newest the server has answered: from the list of the active ones,
+/// and from its own feed ([orderFeedProvider]) while the home follows them. An
+/// order that ends leaves them; its own screen tells how.
+class RunningOrders extends Notifier<List<CustomerOrder>> {
+  final _latest = <String, CustomerOrder>{};
+  final _feeds =
+      <String, ProviderSubscription<AsyncValue<LiveState<CustomerOrder>>>>{};
+  bool _followed = false;
+  bool _left = false;
+
+  @override
+  List<CustomerOrder> build() {
+    ref.onDispose(_close);
+    _latest.clear();
+    if (browsingAccount(ref) == null) return const [];
+    ref.listen(activeOrdersProvider, (_, read) {
+      if (read case AsyncData(:final value, isLoading: false)) _take(value);
+    });
+    _take(ref.read(activeOrdersProvider).value ?? const [], shows: false);
+    return _shown();
+  }
+
+  @override
+  bool updateShouldNotify(
+    List<CustomerOrder> previous,
+    List<CustomerOrder> next,
+  ) => !listEquals(previous, next);
+
+  /// Whether the home is on the screen. It then follows each order, and what
+  /// changed while it was away is read again; else it holds no channel and asks
+  /// for nothing.
+  void follow(bool on) {
+    if (!on) return letGo();
+    if (_followed) return;
+    _followed = true;
+    // Also when the app began under another screen, as a notification opens it.
+    if (_left) ref.invalidate(activeOrdersProvider);
+    _left = false;
+    _listen();
+    state = _shown();
+  }
+
+  void letGo() {
+    _left = true;
+    _followed = false;
+    _close();
+  }
+
+  void _close() {
+    for (final feed in _feeds.values) {
+      feed.close();
+    }
+    _feeds.clear();
+  }
+
+  /// The server's list says which orders run.
+  void _take(
+    List<CustomerActiveOrdersDtoOutputOrdersInner> listed, {
+    bool shows = true,
+  }) {
+    final ids = {for (final order in listed) order.id};
+    _latest.removeWhere((id, _) => !ids.contains(id));
+    listed.map(_asOrder).forEach(_keep);
+    _listen();
+    if (shows) state = _shown();
+  }
+
+  void _keep(CustomerOrder order) {
+    final known = _latest[order.id];
+    // An answer that was on its way may be older than what the feed gave.
+    if (known == null || order.version >= known.version) {
+      _latest[order.id] = order;
+    }
+  }
+
+  /// A feed for each order that runs, and for no other. Whoever calls it shows
+  /// what the feeds gave.
+  void _listen() {
+    final runs = _followed
+        ? {for (final order in _shown()) order.id}
+        : const <String>{};
+    _feeds.removeWhere((id, feed) {
+      if (runs.contains(id)) return false;
+      feed.close();
+      return true;
+    });
+    for (final id in runs) {
+      _feeds[id] ??= ref.listen(orderProvider(id), (_, read) {
+        final order = read.value?.value;
+        if (order == null) return;
+        _keep(order);
+        if (endedStatuses.contains(order.status.name)) _listen();
+        state = _shown();
+      });
+      // The order's own screen may know more than the list by now.
+      if (_feeds[id]!.read().value?.value case final order?) _keep(order);
+    }
+  }
+
+  List<CustomerOrder> _shown() => [
+    for (final order in _latest.values)
+      if (!endedStatuses.contains(order.status.name)) order,
+  ]..sort((a, b) => b.placedAt.compareTo(a.placedAt));
+}
+
+final runningOrdersProvider =
+    NotifierProvider<RunningOrders, List<CustomerOrder>>(RunningOrders.new);
+
+/// An order of the list as its own read answers it: the same fields, which the
+/// generated client gives two types.
+CustomerOrder _asOrder(CustomerActiveOrdersDtoOutputOrdersInner order) =>
+    standardSerializers.deserializeWith(
+      CustomerOrder.serializer,
+      standardSerializers.serializeWith(
+        CustomerActiveOrdersDtoOutputOrdersInner.serializer,
+        order,
+      ),
+    )!;
+
+/// What the captain collects at the door (CU §11.6): an outcome's amount once
+/// operations set one, else the total. Null when nothing is to be paid.
+String? amountDue(CustomerOrder order) {
+  final outcome = order.outcome;
+  final due = outcome != null && outcome.awaitingCollection
+      ? outcome.amountToCollect.amount
+      : order.money.total;
+  return BigInt.parse(due) == BigInt.zero ? null : due;
+}
