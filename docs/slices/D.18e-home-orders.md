@@ -1,6 +1,6 @@
 # D.18e The running order, the cart and «اطلب مرة أخرى» on the home
 
-Status: Built and seen on a phone, waits for the owner's word · Tier: T1 · Branch: `feat/home-orders`
+Status: Done · Tier: T1 · Branch: `feat/home-orders`
 Spec: CU §6.1, §8.1, §8.4, §10.1, §11.1, §11.2, §12.3, §4.3, Appendix B; U18; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves) «The one exception, the running order» · Definition of done: CU §19 items 16 (on the home), 25 (reorder) and 27 (an active order is never hidden)
 
 ## Goal
@@ -43,7 +43,7 @@ Checkpoints: the live orders; the card; the bar and the cart; «اطلب مرة 
 
 ## Stopped at
 
-Built, on `main` (2026-12-28), reviewed, and seen on the owner's phone against the local server. Left: the owner's word on the two lists under «Notes for the next session», then the roadmap, `gh pr ready` and auto-merge.
+Done. The owner approved what was not drawn and where the drawing gives way (2026-12-28), after the pictures and the app on their phone. What is left waits for the staging server.
 
 ## Evidence
 
@@ -68,13 +68,12 @@ On a phone, with the restaurant and captain apps or the panel moving the order: 
 
 ## Left
 
-1. **The owner's word** on what was not drawn and where the drawing gives way (below). Then the roadmap, `gh pr ready` and auto-merge.
-2. **The server of D.18a on staging.** It is not there (checked 2026-12-28: `/v1/customer/categories` answers without `drawing`): `deploy-staging` is skipped on `main` since 2026-11-19, a fix the owner has postponed. The past orders of the home come from that server, so no staging app is built from here before it.
-3. **New staging APKs** of the customer app after that, and «To check on staging».
+1. **The server of D.18a on staging.** It is not there (checked 2026-12-28: `/v1/customer/categories` answers without `drawing`): `deploy-staging` is skipped on `main` since 2026-11-19, a fix the owner has postponed. The past orders of the home come from that server, so no staging app is built from here before it.
+2. **New staging APKs** of the customer app after that, and «To check on staging».
 
 ## Notes for the next session
 
-- **Where the approved drawing gives way to the spec; show these to the owner:**
+- **Where the approved drawing gives way to the spec; approved by the owner, 2026-12-28:**
 
   | In the drawing                                                  | Built                                                                                             |
   | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -84,7 +83,7 @@ On a phone, with the restaurant and captain apps or the panel moving the order: 
   | A failure of «أعد الطلب» floats over the bar for 4 seconds      | It stands under the past orders, as this slice's plan says, and the page moves it over the cart   |
   | Several orders beside the cart: «طلباتك الجارية» alone          | «طلباتك الجارية: 2»: CU §6.1 wants their number                                                   |
 
-- **Not drawn, decided here; show them to the owner:**
+- **Not drawn, decided here and approved by the owner, 2026-12-28:**
   - at the door with nothing to pay: «لن تدفع شيئاً»; a free re-delivery says so in the restaurant's line
   - a cart from the same restaurant is asked about too, with «هل تفرغها وتضع طلبك السابق مكانها؟»
   - while the home asks for a place, and in a chosen category once the card is scrolled away, the order is the bar
