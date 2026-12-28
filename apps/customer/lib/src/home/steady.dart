@@ -15,23 +15,61 @@ class SteadySliver extends StatelessWidget {
   Widget build(BuildContext context) => _Steady(child: SoftSize(child: child));
 }
 
-/// Takes the height of [child] softly, and none without one. With reduced
-/// motion at once.
-class SoftSize extends StatelessWidget {
+/// Takes the height of [child] softly. Without one it closes over what was
+/// there, which is seen until its place is gone. With reduced motion at once.
+class SoftSize extends StatefulWidget {
   const SoftSize({super.key, required this.child});
 
   final Widget? child;
 
   @override
+  State<SoftSize> createState() => _SoftSizeState();
+}
+
+class _SoftSizeState extends State<SoftSize> {
+  /// What is on its way out.
+  Widget? _gone;
+
+  @override
+  void didUpdateWidget(SoftSize old) {
+    super.didUpdateWidget(old);
+    if (widget.child != null) {
+      _gone = null;
+    } else {
+      _gone = old.child ?? _gone;
+    }
+  }
+
+  void _closed() {
+    if (_gone != null) setState(() => _gone = null);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final child = this.child ?? const SizedBox(width: double.infinity);
+    const nothing = SizedBox(width: double.infinity);
     // No AnimatedSize then: one of no duration changes in its own layout.
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return AnimatedSize(
-      duration: FoxMotion.swap,
-      curve: FoxMotion.out,
-      alignment: Alignment.topCenter,
-      child: child,
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child ?? nothing;
+    final goes = widget.child == null;
+    return ClipRect(
+      // Its child is as high as nothing then, and would be drawn whole.
+      clipBehavior: goes ? Clip.hardEdge : Clip.none,
+      child: AnimatedSize(
+        duration: FoxMotion.swap,
+        curve: FoxMotion.out,
+        alignment: Alignment.topCenter,
+        onEnd: _closed,
+        child: IgnorePointer(
+          ignoring: goes,
+          child: ExcludeSemantics(
+            excluding: goes,
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: goes ? 0 : 1,
+              child: widget.child ?? _gone ?? nothing,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

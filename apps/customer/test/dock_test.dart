@@ -97,6 +97,24 @@ void main() {
       await app.done(tester);
     });
 
+    testWidgets('a press beside the bar does not reach the page it hides', (
+      tester,
+    ) async {
+      final app = await homeApp(tester, orders: [orderJson()]);
+      final page = tester.renderObject(find.byKey(const Key('home-page')));
+      bool reaches(Offset at) =>
+          tester.hitTestOnBinding(at).path.any((hit) => hit.target == page);
+      final line = tester.getRect(find.byType(HomeDock));
+      final gap = line.bottomCenter - const Offset(0, 4);
+      // Nothing stands there yet: it is the page's.
+      expect(reaches(gap), isTrue);
+      await scrollHome(tester, 600);
+      expect(tester.getRect(find.byKey(_bar)).contains(gap), isFalse);
+      expect(reaches(gap), isFalse);
+      expect(reaches(line.topCenter - const Offset(0, 40)), isTrue);
+      await app.done(tester);
+    });
+
     testWidgets('while the home asks for a place it is the bar', (
       tester,
     ) async {

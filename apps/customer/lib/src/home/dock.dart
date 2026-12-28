@@ -156,6 +156,12 @@ class _HomeDockState extends ConsumerState<HomeDock> {
                           color: widget.ground,
                           strength: cart == null ? part : 1,
                         ),
+                        // The page is hidden there: a finger that misses them
+                        // must not press what it cannot see.
+                        if (cart != null || shown > 0.5)
+                          const Positioned.fill(
+                            child: MetaData(behavior: HitTestBehavior.opaque),
+                          ),
                         if (orders.isNotEmpty)
                           PositionedDirectional(
                             key: const ValueKey('order'),
