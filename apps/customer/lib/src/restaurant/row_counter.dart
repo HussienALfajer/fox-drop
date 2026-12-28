@@ -26,7 +26,7 @@ class MenuOrders extends InheritedWidget {
   final String restaurantId;
   final String restaurantName;
 
-  /// Why nothing can be ordered now, or null (CU §9.5).
+  /// Why nothing can be ordered now, or null (CU §9.2).
   final String? blocked;
 
   static MenuOrders of(BuildContext context) =>
