@@ -1,6 +1,6 @@
 # D.19b The item's page
 
-Status: Planned · Tier: T1 (effort high for the choice and its price) · Branch: `feat/item-page`
+Status: Done · Tier: T1 (effort high for the choice and its price) · Branch: `feat/item-page`
 Spec: CU §9.2, §9.3, §9.4, §10.1, Q25, Appendix B; [design method](../process/design-method.md) §4, §5 · Definition of done: CU §19 items 10 and 13 (the item's note)
 
 ## Goal
@@ -65,7 +65,7 @@ Checkpoints: the parts; the choice; the page and its groups; the note and the fo
 
 ## Stopped at
 
-Everything is built and its tests pass: the parts, the choice, the page, its route, the cart's edit. The spec, the docs and the screens are done. Next: the critic's findings, the check, the review, and the way in and out measured again on the phone.
+Done. Left for later, in `docs/backlog.md`: the way in and out measured on a phone, and two rare cases of the review.
 
 ## Evidence
 
@@ -116,6 +116,9 @@ Everything is built and its tests pass: the parts, the choice, the page, its rou
   | `restaurant/*`   | 1414   | 11.2 / 11.5          | 56.2 / 56.2           | 9–98% |
 
   The build times hold: no frame over 16.7 ms. The raster times are the emulator's own drawing and decide nothing: one round before these gave `item/open` 2.4% late with 11.5 ms at most, and the restaurant's page, unchanged here, gives up to 98%. So the raster of the last build on a phone is not known.
+
+- **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed" (the customer app's 956 tests among them). A first run stopped at the format step: Windows could not list a path of the profile build under `apps/customer/build/`, longer than 260; the code itself was formatted. The build's folders were set aside for the second run.
+- **What it took:** about 2 h 25 min from 18:48 to 21:13, waits for four profile builds included, and three compactions. Over the 130 minutes of the size rule: look at the rule with the owner before D.19c is built.
 
 ## Before deploying
 
