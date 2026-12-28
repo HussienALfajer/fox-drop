@@ -14,7 +14,7 @@
   - the heart (§9.6)
 - **«أوقات العمل» (opening hours):** a sheet with the weekly schedule (RA §10), from Saturday, today marked by the city's clock, «مغلق طوال اليوم» on a day without hours, and the restaurant's description under it (U38).
 - **Menu:** categories in the restaurant's order, with a category bar that follows the scroll and takes the page to the one pressed, and «ابحث في القائمة», which searches the names and the descriptions by the rule of §8.3, what can be ordered first.
-- **The cart** floats over the page whenever something is in it, whosever restaurant it is.
+- **The cart** floats over the page whenever something is in it, with what is left to the minimum order and to free delivery (U41, §10.2). The cart of another restaurant says whose it is, «سلة {المطعم}», and nothing of what is left.
 - **Before and instead of the page:**
   - the kept page while the live one is read, and without a connection, with «لا يوجد اتصال بالإنترنت» and «إعادة المحاولة» (§4.5)
   - «تعذّر تحميل قائمة المطعم» with «إعادة المحاولة», when nothing is kept and no answer comes
@@ -36,6 +36,7 @@
 | Suspended            | Not shown                                                                                                                                               | —                   |
 
 - In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver: «هذا المطعم لا يوصل إلى هذا العنوان», with «تغيير العنوان» (U39); a closed, busy or paused restaurant shows this under its state.
+- **Where nothing can be added,** «+» on the menu's rows is off. Once the message at the top is scrolled away, the foot of the page says why, with or without a cart (U41); over the cart of another restaurant it begins with this one's name, «{المطعم}: {السبب}».
 - **A cart from a restaurant that changed state** stays in the app. Checkout shows the state message until the restaurant can take orders again.
 
 ## 9.3 Menu and availability (U7)
@@ -49,6 +50,10 @@
 - An item whose required option group has fewer available options than its minimum is unavailable (RA §9.3): «يتوفر غداً» when the options off only until tomorrow bring it back to the minimum, «غير متوفر حالياً» otherwise.
 - **Badges** (U37): «جديد», «الأكثر طلباً» or «حار» over the item's name (AP §9.6.6).
 - **Prices:** an item shows its price. If a required group changes the price, it shows «من {أقل سعر}».
+- **«+» (U40),** in the menu and in its search, on every item that is available:
+  - without a required choice it adds the item at once, and becomes a counter: «−» takes one off, the last one with a trash in its place, and «+» stops at the most of one line (§9.4)
+  - with a required choice, or when the cart holds the item with choices, with a note or on several lines, it opens the item's page; the row says how many are in the cart
+  - with another restaurant's cart it asks first (§10.1)
 
 ## 9.4 Item page (U35)
 

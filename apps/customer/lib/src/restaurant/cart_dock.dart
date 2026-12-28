@@ -151,7 +151,7 @@ class _CartDockState extends ConsumerState<CartDock>
         : 0;
   }
 
-  _Block? _blockOf(AppLocalizations l10n) {
+  _Block? _blockOf(AppLocalizations l10n, Cart? cart) {
     final text = restaurantBlock(
       l10n,
       widget.page,
@@ -161,7 +161,10 @@ class _CartDockState extends ConsumerState<CartDock>
     final state = widget.page.state.state.name;
     final shut = const {'closed', 'holiday'}.contains(state);
     return (
-      text: text,
+      // Over another restaurant's cart it would seem to be about that one.
+      text: cart == null || cart.restaurantId == widget.page.id
+          ? text
+          : l10n.customerBlockedHere(widget.page.nameAr, text),
       face: shut
           ? FoxFace.asleep
           : state == 'busy'
@@ -174,7 +177,7 @@ class _CartDockState extends ConsumerState<CartDock>
   @override
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider).value?.cart;
-    final block = _blockOf(AppLocalizations.of(context));
+    final block = _blockOf(AppLocalizations.of(context), cart);
     // As over the tabs' bar: there is no room for more.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
@@ -466,7 +469,7 @@ class _GoalWords extends StatelessWidget {
           TextSpan(text: words.substring(0, at)),
           TextSpan(
             text: amount,
-            style: const TextStyle(fontWeight: FoxType.bold),
+            style: style.copyWith(fontWeight: FoxType.bold),
           ),
           TextSpan(text: words.substring(at + amount.length)),
         ],

@@ -50,7 +50,7 @@ Checkpoints: the counter and the heads; what is left; «+» and the counter; the
 
 ## Stopped at
 
-Built: the counter and the heads; what is left; «+» on the rows; the bar; the ember. Next: the logo's way (`opening_test.dart` holds its failing tests, not committed), then spec and evidence.
+Built: the counter and the heads; what is left; «+» on the rows; the bar; the ember; the logo's way; the spec and the documents. Next: one locked test of the logo waits for the owner's yes to correct it (`opening_test.dart`, «the logo goes from the row into the head»: it counts the page's own `Visibility` too), so that file is not committed yet. The pictures and the critic are done; then the review and `verify`.
 
 ## Evidence
 

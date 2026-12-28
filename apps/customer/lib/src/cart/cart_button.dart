@@ -6,7 +6,6 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../home/opening.dart';
-import '../home/parts.dart';
 import '../home/rolling_digits.dart';
 import 'cart.dart';
 
@@ -103,6 +102,9 @@ class CartButton extends StatelessWidget {
   /// What a long amount leaves for the number of things and «السلة».
   static const _forWords = 112.0;
 
+  /// The largest text of which two lines fit its height.
+  static const _twoLines = 1.07;
+
   /// The most of the line that it takes from the order.
   static const _most = 0.55;
 
@@ -184,15 +186,16 @@ class CartButton extends StatelessWidget {
                               ),
                               final name => Align(
                                 alignment: word,
-                                child: Text(
-                                  l10n.customerCartOf(name),
-                                  maxLines:
-                                      lineHeight(context, style) * 2 <=
-                                          FoxSize.main
-                                      ? 2
-                                      : 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: style,
+                                // Two lines of the name say more than one that
+                                // is larger.
+                                child: MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: _twoLines,
+                                  child: Text(
+                                    l10n.customerCartOf(name),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: style,
+                                  ),
                                 ),
                               ),
                             },

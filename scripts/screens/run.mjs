@@ -15,7 +15,8 @@
 //     empty,    true: comes only while the app keeps nothing (each state of an emulator starts so)
 //     kept,     true: the app was open before, with the usual answers
 //   } }
-//   moves: { name: { …the same, does } }, where `does` is the step recorded
+//   moves: { name: { …the same, does, least } }, where `does` is the step recorded
+//     and `least` how little of the screen moves in it (pictures.mjs, `strip`)
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -279,7 +280,7 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   }
 
   async function record(move) {
-    const { does, ...state } = screen.moves[move];
+    const { does, least, ...state } = screen.moves[move];
     await bring({ ...state, does });
     const go = does.aim ? await does.aim(phone) : () => does(phone);
     const file = path.join(out, `move-${move}.mp4`);
@@ -306,7 +307,7 @@ export async function screens({ name, serial, emulator, args, out, say }) {
       shell(`rm -f ${FILM}`);
     }
     const picture = file.replace('.mp4', '.png');
-    say(`         ${await strip(file, picture)} ms of movement: ${picture}`);
+    say(`         ${await strip(file, picture, least)} ms of movement: ${picture}`);
   }
 
   try {

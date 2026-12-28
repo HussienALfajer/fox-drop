@@ -3,6 +3,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fox/fox_scene.dart';
+import '../home/opening.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
@@ -66,10 +67,13 @@ class RestaurantBones extends StatelessWidget {
                       color: colors.canvas,
                       shape: BoxShape.circle,
                     ),
-                    child: FoxBone(
-                      width: logo.side,
-                      height: logo.side,
-                      radius: FoxRadius.full,
+                    child: TravelsTo(
+                      under: PageBar.heightOf(context),
+                      child: FoxBone(
+                        width: logo.side,
+                        height: logo.side,
+                        radius: FoxRadius.full,
+                      ),
                     ),
                   ),
                 ),

@@ -4,7 +4,7 @@
 
 ## 10.1 Cart (U8, Q9)
 
-- **One restaurant:** adding an item from another restaurant asks, with how many items the cart holds and from which restaurant, whether to empty it and start a new one from the other, with «سلة جديدة» and «إلغاء». It is the same question as «أعد الطلب» on the home.
+- **One restaurant:** adding an item from another restaurant, from its page or with «+» on its row (U40), asks, with how many items the cart holds and from which restaurant, whether to empty it and start a new one from the other, with «سلة جديدة» and «إلغاء». It is the same question as «أعد الطلب» on the home.
 - **Each line:** quantity with «−» and «+», «تعديل», and removal. «تعديل» opens the item's page on that line, with its choices, its note and its quantity, and «حفظ — {المبلغ}» in place of «أضف» (§9.4). A choice that is no longer there is left to choose again. A line saved to be the same as another joins it, up to the most of one line.
 - **Kept on the device:** for 24 hours (fixed) after the last change. After that it empties with «انتهت صلاحية سلتك».
 - **Changes since adding:** the cart and checkout show them before the customer can confirm (§10.6):
@@ -21,6 +21,7 @@
 - **Free delivery:** when the restaurant has a threshold (AP §9.12.3), compared with the items value:
   - below it: «أضف {المبلغ} لتحصل على توصيل مجاني», with a progress bar
   - at or above it: «توصيلك مجاني»
+- **On the restaurant's page (U41)** one line over the cart says the same, one thing at a time: what is left to the minimum order, then to free delivery, then «توصيلك مجاني». It says nothing of free delivery without a threshold or where the delivery is free already. It counts from what the page knows; the quote decides in the cart.
 - None of them is re-checked after the order is placed (AP §9.3.3).
 
 ## 10.3 Checkout

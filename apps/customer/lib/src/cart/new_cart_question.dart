@@ -51,7 +51,6 @@ Future<bool> askNewCart(
 }) async {
   if (!context.mounted) return false;
   final l10n = AppLocalizations.of(context);
-  final colors = Theme.of(context).extension<FoxColors>()!;
   return await showFoxSheet<bool>(
         context,
         title: l10n.customerCartHolds(cartSum(cart).count, cart.restaurantName),
@@ -65,7 +64,10 @@ Future<bool> askNewCart(
               restaurant == null
                   ? l10n.customerCartReplaceSame
                   : l10n.customerCartStartNew(restaurant),
-              style: FoxType.body.copyWith(color: colors.text),
+              // The sheet's own: night may come while it is open.
+              style: FoxType.body.copyWith(
+                color: Theme.of(context).extension<FoxColors>()!.text,
+              ),
             ),
             FoxButton(
               key: const Key('replace-cart'),

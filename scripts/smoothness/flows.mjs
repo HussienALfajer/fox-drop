@@ -84,6 +84,18 @@ export const flows = {
       step('add', /^أضف/, 1500),
     ],
   },
+  counter: {
+    steps: [
+      down,
+      way(firstCard, 1600),
+      down,
+      step('first', /^أضف برغر لحم دبل 2/, 1500),
+      step('more', /^زد برغر لحم دبل 2/, 1200),
+      step('less', /^أنقص برغر لحم دبل 2/, 1200),
+      step('last-off', /^احذف برغر لحم دبل 2/, 1300),
+      step('close', back, 1300),
+    ],
+  },
   note: {
     steps: [
       down,

@@ -611,6 +611,8 @@
   "@customerCartOf": {"description": "The cart's button on the page of another restaurant (CU §10.1).", "placeholders": {"restaurant": {"type": "String"}}},
   "customerCartOfSpoken": "سلة {restaurant}، العدد {count}، القيمة {value}",
   "@customerCartOfSpoken": {"description": "What a screen reader says for it.", "placeholders": {"restaurant": {"type": "String"}, "count": {"type": "int"}, "value": {"type": "String"}}},
+  "customerBlockedHere": "{restaurant}: {reason}",
+  "@customerBlockedHere": {"description": "Why nothing can be ordered from the restaurant of the page, over the cart of another one (CU §9.2).", "placeholders": {"restaurant": {"type": "String"}, "reason": {"type": "String"}}},
   "customerRowAdd": "أضف {item}",
   "@customerRowAdd": {"description": "What a screen reader says for «+» on an item of the menu (CU §9.1).", "placeholders": {"item": {"type": "String"}}},
   "customerRowAddMore": "أضف {item}، في السلة {count}",

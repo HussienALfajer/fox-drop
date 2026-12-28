@@ -69,45 +69,141 @@ class OpenFromState extends State<OpenFrom> {
     _set(false);
   }
 
-  void _set(bool out) {
-    void set() {
-      if (mounted && out != _out) setState(() => _out = out);
-    }
+  void _set(bool out) => _afterBuild(() {
+    if (mounted && out != _out) setState(() => _out = out);
+  });
 
-    // The router may add a page, or take one away, while it builds.
-    final scheduler = SchedulerBinding.instance;
-    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      scheduler.addPostFrameCallback((_) => set());
-    } else {
-      set();
-    }
-  }
+  /// What of it travels to its place on the page, if something does.
+  _TravelsFromState? _traveller;
 
-  /// Where it is on the screen now, or null when it is not on it: gone, or
-  /// scrolled out of sight.
-  Rect? _place(BuildContext over) {
-    if (!mounted) return null;
-    final box = context.findRenderObject() as RenderBox?;
-    final root = over.findRenderObject() as RenderBox?;
-    if (box == null || root == null || !box.attached || !box.hasSize) {
-      return null;
-    }
-    final place = box.localToGlobal(Offset.zero, ancestor: root) & box.size;
-    return place.overlaps(Offset.zero & root.size) ? place : null;
-  }
-
-  Widget _copy() => InheritedTheme.captureAll(
-    context,
-    MediaQuery(
-      // As it is now: a copy does not follow the phone.
-      data: context.getInheritedWidgetOfExactType<MediaQuery>()!.data,
-      child: widget.builder(context, (_) async {}),
-    ),
-  );
+  Widget _copy() => _copyOf(context, widget.builder(context, (_) async {}));
 
   @override
   Widget build(BuildContext context) =>
       Visibility.maintain(visible: !_out, child: widget.builder(context, open));
+}
+
+/// The router may add a page, or take one away, while it builds.
+void _afterBuild(VoidCallback set) {
+  final scheduler = SchedulerBinding.instance;
+  if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    scheduler.addPostFrameCallback((_) => set());
+  } else {
+    set();
+  }
+}
+
+/// Where [what] is on [over] now, or null when it is not on it: gone, or
+/// scrolled out of sight.
+Rect? _placeOn(BuildContext? over, BuildContext what) {
+  if (!what.mounted) return null;
+  final box = what.findRenderObject() as RenderBox?;
+  final root = over?.findRenderObject() as RenderBox?;
+  if (box == null || root == null || !box.attached || !box.hasSize) {
+    return null;
+  }
+  final place = box.localToGlobal(Offset.zero, ancestor: root) & box.size;
+  return place.overlaps(Offset.zero & root.size) ? place : null;
+}
+
+/// [child] as [context] shows it now, for a place over the page: a copy does
+/// not follow the phone.
+Widget _copyOf(BuildContext context, Widget child) => InheritedTheme.captureAll(
+  context,
+  MediaQuery(
+    data: context.getInheritedWidgetOfExactType<MediaQuery>()!.data,
+    child: child,
+  ),
+);
+
+/// Inside an [OpenFrom]: what goes from it to a [TravelsTo] on its page, and
+/// comes back, such as the restaurant's logo. It becomes round on its way.
+class TravelsFrom extends StatefulWidget {
+  const TravelsFrom({super.key, required this.radius, required this.child});
+
+  /// The corners of [child].
+  final double radius;
+  final Widget child;
+
+  @override
+  State<TravelsFrom> createState() => _TravelsFromState();
+}
+
+class _TravelsFromState extends State<TravelsFrom> {
+  OpenFromState? _origin;
+
+  @override
+  void initState() {
+    super.initState();
+    // None in a copy.
+    _origin = context.findAncestorStateOfType<OpenFromState>()
+      ?.._traveller = this;
+  }
+
+  @override
+  void dispose() {
+    if (_origin?._traveller == this) _origin!._traveller = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    // In the copy of what was pressed it is the one that travels.
+    visible: context.dependOnInheritedWidgetOfExactType<_Without>() == null,
+    child: widget.child,
+  );
+}
+
+/// Over a copy whose [TravelsFrom] is on its way.
+class _Without extends InheritedWidget {
+  const _Without({required super.child});
+
+  @override
+  bool updateShouldNotify(_Without old) => false;
+}
+
+/// The place on the page of what a [TravelsFrom] sends. [child] is not seen
+/// while that is on its way.
+class TravelsTo extends StatefulWidget {
+  const TravelsTo({super.key, required this.under, required this.child});
+
+  /// How much of the page's top is under its bar: nothing comes back from
+  /// there.
+  final double under;
+  final Widget child;
+
+  @override
+  State<TravelsTo> createState() => _TravelsToState();
+}
+
+class _TravelsToState extends State<TravelsTo> {
+  _OpenedRoute? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _route || route is! _OpenedRoute) return;
+    _route?._ends.remove(this);
+    _route = route.._ends.add(this);
+  }
+
+  @override
+  void dispose() {
+    _route?._ends.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_route) {
+    null => widget.child,
+    final route => ValueListenableBuilder(
+      valueListenable: route._flying,
+      child: widget.child,
+      builder: (context, flying, child) =>
+          Visibility.maintain(visible: !flying, child: child!),
+    ),
+  };
 }
 
 /// The page of a route that may have been opened by an [OpenFrom]; without one
@@ -144,9 +240,45 @@ class _OpenedRoute extends PageRoute<void> {
       super(settings: page) {
     final from = _origin;
     if (from == null || !from.mounted) return;
-    _from = from._place(context);
+    _from = _placeOn(context, from.context);
     if (_from != null) _pressed = from._copy();
+    if (from._traveller case final traveller? when !_still && _from != null) {
+      _travelsFrom = _placeOn(context, traveller.context);
+      _travels = _copyOf(traveller.context, traveller.widget.child);
+      _corner = traveller.widget.radius;
+      _flying.value = _travelsFrom != null;
+    }
     from._left();
+  }
+
+  /// What travels between the two, from where, and its corners there.
+  Widget? _travels;
+  Rect? _travelsFrom;
+  double _corner = 0;
+
+  /// Where it may end on the page; the last one is what the page shows now.
+  final _ends = <_TravelsToState>[];
+  final _root = GlobalKey();
+
+  /// Whether it is on its way: its place on the page is then empty.
+  final _flying = ValueNotifier(false);
+
+  /// Its place on the page, as the page stands when nothing moves.
+  Rect? get _end => switch (_ends.lastOrNull) {
+    final end? => _placeOn(_root.currentContext, end.context),
+    null => null,
+  };
+
+  /// As the page leaves: it goes back from a place that is seen, to one that
+  /// is.
+  bool _fliesBack(BuildContext over) {
+    final traveller = _origin?._traveller;
+    if (_travels == null || traveller == null) return false;
+    _travelsFrom = _placeOn(over, traveller.context);
+    final end = _end;
+    return _travelsFrom != null &&
+        end != null &&
+        end.center.dy > _ends.last.widget.under;
   }
 
   /// What was pressed. The route keeps it: the router gives the page anew,
@@ -193,22 +325,36 @@ class _OpenedRoute extends PageRoute<void> {
     // page, which is taken away for good only after it.
     controller!.addStatusListener((status) {
       if (status.isDismissed) _origin?._back();
+      if (status.isCompleted) _afterBuild(() => _fly(false));
     });
   }
 
   @override
   bool didPop(void result) {
     final navigator = this.navigator;
-    if (navigator != null && _origin != null) {
-      _from = _origin._place(navigator.context);
+    final origin = _origin;
+    if (navigator != null && origin != null) {
+      _from = origin.mounted
+          ? _placeOn(navigator.context, origin.context)
+          : null;
+      final flies = _from != null && _fliesBack(navigator.context);
+      _afterBuild(() => _fly(flies));
       changedInternalState();
     }
     return super.didPop(result);
   }
 
+  bool _gone = false;
+
+  void _fly(bool flies) {
+    if (!_gone) _flying.value = flies;
+  }
+
   @override
   void dispose() {
     _origin?._back();
+    _gone = true;
+    _flying.dispose();
     super.dispose();
   }
 
@@ -233,15 +379,90 @@ class _OpenedRoute extends PageRoute<void> {
       // smooth: short and rare (reduced motion, or what was pressed is gone).
       return FadeTransition(opacity: animation, child: child);
     }
-    return _Growing(
-      animation: animation,
-      from: from,
-      radius: origin.mounted ? origin.widget.radius : 0,
-      ground: origin.mounted ? origin.widget.ground : null,
-      pressed: _pressed,
-      child: child,
+    final page = KeyedSubtree(key: _root, child: child);
+    return ValueListenableBuilder(
+      valueListenable: _flying,
+      builder: (context, flying, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          _Growing(
+            animation: animation,
+            from: from,
+            radius: origin.mounted ? origin.widget.radius : 0,
+            ground: origin.mounted ? origin.widget.ground : null,
+            pressed: switch (_pressed) {
+              final pressed? when flying => _Without(child: pressed),
+              final pressed => pressed,
+            },
+            child: page,
+          ),
+          if (flying)
+            _Travelling(
+              animation: animation,
+              from: _travelsFrom!,
+              end: () => _end,
+              radius: _corner,
+              child: _travels!,
+            ),
+        ],
+      ),
     );
   }
+}
+
+/// What travels, over the page: from its place in what was pressed to its place
+/// on the page, growing and becoming round.
+class _Travelling extends StatelessWidget {
+  const _Travelling({
+    required this.animation,
+    required this.from,
+    required this.end,
+    required this.radius,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final Rect from;
+
+  /// Null before the page's first layout, and on a page without such a place.
+  final Rect? Function() end;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: animation,
+        child: RepaintBoundary(child: child),
+        builder: (context, child) {
+          final p = animation.value.clamp(0.0, 1.0);
+          final at = Rect.lerp(from, end() ?? from, p)!;
+          return Stack(
+            children: [
+              Positioned(
+                left: at.left,
+                top: at.top,
+                width: from.width,
+                height: from.height,
+                child: Transform.scale(
+                  scale: at.width / from.width,
+                  alignment: Alignment.topLeft,
+                  child: ClipRRect(
+                    key: const Key('logo-flight'),
+                    borderRadius: BorderRadius.circular(
+                      lerpDouble(radius, from.shortestSide / 2, p)!,
+                    ),
+                    child: child,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 /// The page on its way out of what was pressed: its frame goes from there to
