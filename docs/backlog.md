@@ -24,6 +24,12 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 - **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
 - **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
 
+Left by D.19b (2026-12-28):
+
+- **A line saved again after another page covered its save** (review; T2): «تعديل» with a change, and a page opened by a notification in the moment the phone writes: a second «حفظ» no longer finds the line by its old key (`item_screen.dart`, `widget.lineKey`) and adds to it. Keep the key in the state and move it after `replace`.
+- **A long refused note on a short phone** (review; T2): at 360×640 with 130% text the page goes to the reason at each letter, so the first line of a note of four lines may be behind the top bar while it is corrected. Try it, then keep the cursor's line in sight before the reason.
+- **The way in and out measured again on the phone** (T2, with D.19d's movements): `measure.mjs item note` on the merged build; the emulator could not judge the drawing time, and `note/close` was at 6.4% late on the phone before the last fixes.
+
 Left by D.18d (2026-12-28):
 
 - **Line heights under Android's large text** (critique, found on the home's cards and fixed there; T2): `note.dart` and `phone_field.dart` of `core_ui`, and `birthday_sheet.dart`, still send `fontSize * height` through the text scaler. Since Android 14 that comes out some pixels short at 130%. Take `lineHeight` (`home/parts.dart`), moved to `core_ui`, and test with the curve of `home_full_layout_test.dart`.

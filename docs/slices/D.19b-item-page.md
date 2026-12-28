@@ -96,7 +96,26 @@ Everything is built and its tests pass: the parts, the choice, the page, its rou
   | `note/keys-away` | 42     | 4.2 / 4.2            | 8.3 / 8.3             | 0.0%  | smooth                  |
   | `note/close`     | 157    | 9.7 / 13.0           | 11.0 / 11.4           | 6.4%  | over the target         |
 
-  This was before the fixes above; the way in and out now also draws the menu that fades under it, so `item/open`, `item/close` and `note/close` are to be measured again. The phone was in use, then off the cable, when the last build was ready. `note/close` is the same movement as `item/close`, and two runs of one opening differ by about 5 points.
+  This was before the fixes above; the way in and out now also draws the menu that fades under it. The phone was in use, then off the cable, when the last build was ready.
+
+- **On the emulator, the last build** (the owner's choice in place of the phone, 2026-12-28; three rounds, 60 Hz, with the accepted restaurant's page beside it):
+
+  | Step             | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  |
+  | ---------------- | ------ | -------------------- | --------------------- | ----- |
+  | `item/open`      | 126    | 13.8 / 16.4          | 19.0 / 19.5           | 63.5% |
+  | `item/miss`      | 177    | 2.6 / 2.7            | 8.2 / 11.0            | 0.6%  |
+  | `item/size`      | 119    | 2.9 / 3.1            | 8.0 / 10.7            | 0.8%  |
+  | `item/scroll`    | 549    | 2.4 / 4.5            | 18.7 / 21.8           | 55.6% |
+  | `item/fling`     | 375    | 2.1 / 2.4            | 17.9 / 18.1           | 7.2%  |
+  | `item/close`     | 129    | 6.6 / 8.2            | 19.4 / 20.2           | 62.8% |
+  | `item/add`       | 99     | 3.9 / 3.9            | 7.6 / 7.6             | 0.0%  |
+  | `note/write`     | 85     | 9.6 / 9.6            | 46.9 / 46.9           | 28.2% |
+  | `note/letters`   | 20     | 7.7 / 7.7            | 7.1 / 7.1             | 0.0%  |
+  | `note/keys-away` | 58     | 2.5 / 2.5            | 5.2 / 5.2             | 0.0%  |
+  | `note/close`     | 132    | 5.0 / 5.0            | 16.7 / 16.8           | 6.8%  |
+  | `restaurant/*`   | 1414   | 11.2 / 11.5          | 56.2 / 56.2           | 9–98% |
+
+  The build times hold: no frame over 16.7 ms. The raster times are the emulator's own drawing and decide nothing: one round before these gave `item/open` 2.4% late with 11.5 ms at most, and the restaurant's page, unchanged here, gives up to 98%. So the raster of the last build on a phone is not known.
 
 ## Before deploying
 
