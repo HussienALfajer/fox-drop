@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { databaseNow } from '../../database/test-database.js';
 import {
   CashDeskService,
   type DeskUser,
@@ -137,7 +138,7 @@ describe('the statements and receipts in the restaurant app (RA §12.3–12.4)',
     expect(
       week.find((line: { orderId: string | null }) => line.orderId === door.order.id),
     ).toMatchObject({ decidedBy: null, decidedByName: null });
-    const cutoff = new Date();
+    const cutoff = await databaseNow(sql);
     await app.get(MerchantStatementsService).closeAt(azaz, cutoff, cutoff, { notify: false });
 
     const list = await get('/v1/merchant/statements', owners);
@@ -247,7 +248,7 @@ describe('the statements and receipts in the restaurant app (RA §12.3–12.4)',
     async () => {
       const other = await otherOwner();
       await systemCredit(other.id, 5_000n);
-      const cutoff = new Date();
+      const cutoff = await databaseNow(sql);
       await app.get(MerchantStatementsService).closeAt(azaz, cutoff, cutoff, { notify: false });
       const [latest] = (await get('/v1/merchant/statements', other.headers)).json().statements;
       // The platform owes the restaurant: the statement asks nothing of it.

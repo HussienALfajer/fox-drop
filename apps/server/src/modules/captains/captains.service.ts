@@ -1314,10 +1314,8 @@ export class CaptainsService implements OnModuleInit {
         sql`SELECT pg_advisory_xact_lock(hashtextextended(${`pay-table:${cityId}`}, 0))`,
       );
       await this.checkBaseCurrency(tx, cityId, table.currency);
-      const [{ now }] = (await tx
-        .execute<{ now: Date }>(sql`SELECT now() AS now`)
-        .then((result) => result.rows)) as [{ now: Date }];
-      const published = new Date(now).getTime();
+      // The server's clock, as every reader of the pay table.
+      const published = Date.now();
       const [{ count }] = (await tx
         .select({ count: sql<number>`count(*)::int` })
         .from(payTables)
@@ -1459,16 +1457,14 @@ export class CaptainsService implements OnModuleInit {
   }
 
   // AP §9.12.5 (slice 2.37b): the earliest start of a version published now,
-  // on the database clock setPayTable checks: now for a city's first table,
+  // on the server's clock as setPayTable checks: now for a city's first table,
   // else PAY_TABLE_NOTICE_DAYS later.
   async earliestPayTableStart(cityId: string): Promise<Date> {
     const [row] = (await this.database.db
-      .execute<{ now: Date; count: number }>(
-        sql`SELECT now() AS now, (SELECT count(*)::int FROM ${payTables}
-              WHERE ${payTables.cityId} = ${cityId}) AS count`,
-      )
-      .then((result) => result.rows)) as [{ now: Date; count: number }];
-    const now = new Date(row.now).getTime();
+      .select({ count: sql<number>`count(*)::int` })
+      .from(payTables)
+      .where(eq(payTables.cityId, cityId))) as [{ count: number }];
+    const now = Date.now();
     return new Date(row.count === 0 ? now : now + PAY_TABLE_NOTICE_MS);
   }
 

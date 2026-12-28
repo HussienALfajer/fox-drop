@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
 import pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
 import { type FxChange, FxRefusedError, FxService } from '../fx/index.js';
@@ -378,6 +378,24 @@ describe('MerchantsService hours and state (RA §7.1, §10)', () => {
 });
 
 describe('MerchantsService.setCommission (AP §9.6.5, D16)', () => {
+  // Readers ask with the server's clock, so a start «now» is on it too.
+  it('is in force at once with the database clock ahead of the server’s', async () => {
+    const { cityId } = await city();
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() - 5_000 });
+    try {
+      const id = await merchants.createRestaurant(cityId, restaurant, change);
+      expect((await merchants.restaurant(id))?.commissionBp).toBe(1500);
+      await merchants.setAccountStatus(id, 'active', change);
+      await merchants.setCommission(id, { rateBp: 1300 }, { ...change, reason: 'renegotiated' });
+      expect(await merchants.commissionSchedule(id, new Date())).toEqual({
+        rateBp: 1300,
+        next: null,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the current commission until a later one takes effect', async () => {
     const { cityId } = await city();
     const id = await merchants.createRestaurant(cityId, restaurant, change);

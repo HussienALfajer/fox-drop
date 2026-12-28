@@ -342,6 +342,22 @@ describe('the device check', () => {
 });
 
 describe('CaptainsService.setPayTable', () => {
+  // Readers ask with the server's clock, so a start «now» is on it too.
+  it('starts the first table at once with the database clock ahead of the server’s', async () => {
+    const cityId = await city();
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() - 5_000 });
+    try {
+      const first = await captains.setPayTable(
+        cityId,
+        { currency: 'TRY', rates: everyVehicle(rate) },
+        change,
+      );
+      expect((await captains.payTable(cityId, new Date()))?.id).toBe(first);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('starts the first table now and every later one 7 days or more after', async () => {
     const cityId = await city();
     const first = await captains.setPayTable(
@@ -510,8 +526,8 @@ describe('CaptainsService.setPayTable', () => {
       },
       { ...change, reason: 'رفع الحد الأدنى' },
     );
-    // The first starts at the database's clock when saved, after `now`: read
-    // as of a moment after the saves.
+    // The first starts when it is saved, after `now`: read as of a moment
+    // after the saves.
     const versions = await captains.payTableVersions(cityId, new Date());
     expect(versions.map((version) => [version.id, version.state])).toEqual([
       [announced, 'announced'],

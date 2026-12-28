@@ -145,10 +145,8 @@ export class PeakBonusService implements OnModuleInit {
           'the peak bonus is in the base currency, not chosen yet',
         );
       }
-      const [{ now }] = (await tx
-        .execute<{ now: Date }>(sql`SELECT now() AS now`)
-        .then((result) => result.rows)) as [{ now: Date }];
-      const createdAt = new Date(now);
+      // The server's clock, as every reader of the bonus.
+      const createdAt = new Date();
       const versions = await this.versions(cityId, tx);
       const current = versionInForce(versions, createdAt);
       // A change still waiting, which this one replaces.

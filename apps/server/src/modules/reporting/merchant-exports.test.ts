@@ -6,7 +6,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiModule } from '../../api.module.js';
 import { createDatabase, type Database } from '../../database/database.js';
-import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
+import { databaseNow, startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { createApiApp } from '../../http/create-api-app.js';
 import { startTestStorage, type TestStorage } from '../../storage/test-storage.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
@@ -292,7 +292,7 @@ describe('the portal’s Excel files (RA §17)', () => {
     expect(historyRows[0]).toEqual(['سجل الطلبات']);
     expect(historyRows[2]?.[0]).toBe('رقم الطلب');
 
-    const cutoff = new Date();
+    const cutoff = await databaseNow(sql);
     await app.get(MerchantStatementsService).closeAt(azaz, cutoff, cutoff, { notify: false });
     const { rows } = await sql.query(
       'SELECT id FROM cashdesk.merchant_statements WHERE restaurant_id = $1',

@@ -71,6 +71,18 @@ export async function startTestDatabase(): Promise<TestDatabase> {
   };
 }
 
+// A moment by the database's clock, for a cutoff: entries carry their
+// transaction's time, and the test's clock can differ from it by a few
+// milliseconds (Docker Desktop's virtual machine), enough to put an entry on
+// the wrong side. The pauses keep it 2 ms from the entries on either side,
+// since times reach JavaScript cut to the millisecond.
+export async function databaseNow(sql: pg.Pool): Promise<Date> {
+  await sql.query('SELECT pg_sleep(0.002)');
+  const { rows } = await sql.query<{ now: Date }>('SELECT clock_timestamp() AS now');
+  await sql.query('SELECT pg_sleep(0.002)');
+  return rows[0]!.now;
+}
+
 // The template's month partitions date from the run's start; a run across
 // the turn of a month still gives each file this month's and the next.
 async function monthPartitionsNow(migratorUrl: string): Promise<void> {

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
 import pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
 import { type FxChange, FxService } from '../fx/index.js';
@@ -142,6 +142,24 @@ describe('PeakBonusService', () => {
       [saved.id],
     );
     expect(rows).toEqual([{ action: 'peak_bonus.set' }]);
+  });
+
+  // Readers ask with the server's clock, so a start «now» is on it too.
+  it('enables at once with the database clock ahead of the server’s', async () => {
+    const cityId = await city();
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() - 5_000 });
+    try {
+      const saved = await peak.setPeakBonus(
+        cityId,
+        { enabled: true, windows: [aroundNow(500n)] },
+        change,
+      );
+      const state = await peak.state(cityId, new Date());
+      expect(state.inForce?.id).toBe(saved.id);
+      expect(state.pending).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('lowers or disables what is running at the end of the current window', async () => {

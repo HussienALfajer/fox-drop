@@ -5,7 +5,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiModule } from '../../api.module.js';
 import { createDatabase, type Database } from '../../database/database.js';
-import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
+import { databaseNow, startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { createApiApp } from '../../http/create-api-app.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
 import { FxService } from '../fx/index.js';
@@ -182,16 +182,6 @@ async function pay(user: DeskUser, restaurantId: string, amount: bigint) {
   );
 }
 
-// A moment between two transactions, by the database's clock. The 2 ms pauses
-// are deliberate: times reach JavaScript cut to the millisecond, so they keep
-// the moment apart from the entries on either side (merchant-statements.test.ts).
-async function databaseNow(): Promise<Date> {
-  await sql.query('SELECT pg_sleep(0.002)');
-  const { rows } = await sql.query<{ now: Date }>('SELECT clock_timestamp() AS now');
-  await sql.query('SELECT pg_sleep(0.002)');
-  return rows[0]!.now;
-}
-
 const dayOffset = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
@@ -201,13 +191,13 @@ describe('a restaurant statement for a period', () => {
     const cashier = await admin(['FIN']);
     await desk.openSession(cashier.user, azaz, [{ currency: 'TRY', amount: 0n }], new Date());
     await post(id, 'merchant.commission', 1_000n);
-    const from = await databaseNow();
+    const from = await databaseNow(sql);
     const order = randomUUID();
     await post(id, 'merchant.commission', 2_000n, { orderId: order });
     await post(id, 'merchant.discount_share', 300n, { orderId: order });
     await post(id, 'merchant.credit', -500n, { reason: 'food_credit' });
     const receipt = await pay(cashier.user, id, 1_500n);
-    const to = await databaseNow();
+    const to = await databaseNow(sql);
     await post(id, 'merchant.commission', 700n);
 
     const statement = await periods.between(id, from, to);
@@ -236,7 +226,7 @@ describe('a restaurant statement for a period', () => {
     });
 
     // The closing is the balance at the end; the next period opens on it.
-    const next = await periods.between(id, to, await databaseNow());
+    const next = await periods.between(id, to, await databaseNow(sql));
     expect(next).toMatchObject({ opening: 1_300n, commission: 700n, closing: 2_000n });
   });
 

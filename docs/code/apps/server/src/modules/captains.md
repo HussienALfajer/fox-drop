@@ -209,7 +209,7 @@ The captain record, its vehicle, status and cash limit, its availability and loc
   `announcedPayTables(cityId, at)` lists the versions starting after a moment, soonest first, one per start (the later version).
   **For the panel (AP §9.12.5; slice 2.37b, owner decisions 2026-11-19):** `payTableVersions(cityId, at, 50)` lists the versions newest first with their editor, reason and `state` (from the same rows, the rates in one read) (`in_force`, `announced`, `replaced` by a later version with the same start before it started, `ended`).
   A repeat of the newest version (same currency, start and rates) answers its id without a new row, so the panel's publishing needs no key.
-  `earliestPayTableStart(cityId)` gives the earliest start on the database clock (`PAY_TABLE_NOTICE_DAYS`).
+  `earliestPayTableStart(cityId)` gives the earliest start on the server's clock (`PAY_TABLE_NOTICE_DAYS`).
   A version starting after its publication calls the `onPayTableAnnounced` listeners in its transaction with the city's clock and its captains not terminated, a suspended one included (`captainsNotTerminated`, read in the transaction; the table applies once they work again): notifications push CA §14 #22.
   The routes are ordering's (`admin-pay-tables.controller.ts`), since the editors' names are identity's.
   **For «ملفي» (CA §12.5; slice 2.36c, owner decisions 2026-11-19):** `GET /v1/captain/pay-table` (`captain-pay-table.controller.ts`, `@AppSignedIn()`) answers the captain's vehicle, `captain.waiting_threshold_min` and its row of the table in force and of each announced one (a table published shows from its publication, so the captain sees it at least 7 days ahead);
@@ -261,7 +261,7 @@ The captain record, its vehicle, status and cash limit, its availability and loc
   `payParts` reads them by the order's pay table, and the delivery posts `earn.order_pay` and `earn.waiting_pay` apart.
 - **For the alerts (AP §9.1.3):** `cashLimits(cityId, now)` gives each captain not terminated and whether its usage reached 100% of its limit (null when its cash cannot be read);
   `lastFixes(captainIds, since)` the newest point of each since a moment, which `ordering` reads for «انقطع اتصال كابتن أثناء طلب».
-- **Time:** services take `now`; the pay table's 7 days count from the database clock, as the commission's start does.
+- **Time:** services take `now`; a pay table, a peak bonus and a restaurant's commission are saved on the server's clock too, the one their readers ask with, so a start «now» is in force at once (2026-12-28).
 - **The panel's captain management (AP §9.7.3–9.7.5; slice 2.36a):** `POST /v1/admin/captains/{id}/status` (`captains.suspend`: OWN, OPS; no key, it sets a state) is `setStatus` with `suspended` (an end after now, or null for further notice) or `active`, the reason required: `409 status_change_not_allowed` (terminated, or active reactivated), `offboarding_open`;
   `400 invalid_captain`.
   `setStatusIn` tells `onAvailabilityChanged` `suspended` (with the reason and end) or `reactivated`, so notifications pushes CA §14 #26 («أوقفت العمليات حسابك: {السبب}», «أعادت العمليات تفعيل حسابك»; ours) and the app reads its state again;

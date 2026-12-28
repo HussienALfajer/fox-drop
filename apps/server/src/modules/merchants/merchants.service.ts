@@ -628,7 +628,8 @@ export class MerchantsService implements OnModuleInit {
       await tx.insert(commissionRates).values({
         restaurantId: id,
         rateBp: restaurant.commissionBp,
-        effectiveFrom: sql`now()`,
+        // The server's clock, as every reader of the commission.
+        effectiveFrom: new Date(),
         ...changedBy(change.actor),
         reason: change.reason ?? null,
       });
@@ -1136,10 +1137,9 @@ export class MerchantsService implements OnModuleInit {
         throw new MerchantsRefusedError('restaurant_terminated', 'the restaurant is terminated');
       }
       // New orders only (D16): never from a moment already past.
-      const [{ now }] = (await tx
-        .execute<{ now: Date }>(sql`SELECT now() AS now`)
-        .then((result) => result.rows)) as [{ now: Date }];
-      if (effectiveFrom !== undefined && effectiveFrom.getTime() < new Date(now).getTime()) {
+      // The server's clock, as every reader of the commission.
+      const now = new Date();
+      if (effectiveFrom !== undefined && effectiveFrom.getTime() < now.getTime()) {
         throw new MerchantsRefusedError(
           'invalid_commission',
           'a commission change takes effect now or later',
@@ -1155,7 +1155,7 @@ export class MerchantsService implements OnModuleInit {
         .where(
           and(eq(commissionRates.restaurantId, restaurantId), isNull(commissionRates.withdrawnAt)),
         );
-      const before = commissionAt(rates, new Date(now));
+      const before = commissionAt(rates, now);
       // A request sent again (the same rate and start, or the same rate «now»
       // within REPEAT_WINDOW_MS of the latest version) changes nothing, so a
       // retry neither adds a version nor pushes twice.
@@ -1176,15 +1176,15 @@ export class MerchantsService implements OnModuleInit {
         latest.rateBp === rateBp &&
         (effectiveFrom !== undefined
           ? latest.effectiveFrom.getTime() === effectiveFrom.getTime()
-          : latest.effectiveFrom.getTime() <= new Date(now).getTime() &&
-            new Date(now).getTime() - latest.createdAt.getTime() < COMMISSION_REPEAT_WINDOW_MS)
+          : latest.effectiveFrom.getTime() <= now.getTime() &&
+            now.getTime() - latest.createdAt.getTime() < COMMISSION_REPEAT_WINDOW_MS)
       ) {
         return;
       }
       await tx.insert(commissionRates).values({
         restaurantId,
         rateBp,
-        effectiveFrom: effectiveFrom ?? sql`now()`,
+        effectiveFrom: effectiveFrom ?? now,
         ...changedBy(change.actor),
         reason: change.reason ?? null,
       });
@@ -1206,8 +1206,8 @@ export class MerchantsService implements OnModuleInit {
         restaurantId,
         cityId: row.cityId,
         kind: 'commission_change',
-        at: new Date(now),
-        values: { rateBp, from: (effectiveFrom ?? new Date(now)).toISOString() },
+        at: now,
+        values: { rateBp, from: (effectiveFrom ?? now).toISOString() },
       });
     });
   }
