@@ -1,6 +1,8 @@
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
+import 'package:customer/src/home/shell.dart';
+import 'package:customer/src/home_screen.dart';
 import 'package:customer/src/router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -106,6 +108,56 @@ void main() {
     await tester.tap(_row);
     await tester.pumpAndSettle();
     expect(_screen, findsOneWidget);
+    await app.done(tester);
+  });
+
+  // docs/performance/customer-app.md, problem 1: a page that is half seen
+  // through is drawn into a layer of its own in every frame.
+  testWidgets('the page is never drawn half seen through', (tester) async {
+    final app = await _home(tester);
+    Future<void> watch() async {
+      for (var i = 0; i < 40 && _screen.evaluate().isNotEmpty; i++) {
+        final over = find.ancestor(of: _screen, matching: find.byType(Opacity));
+        for (final each in tester.widgetList<Opacity>(over)) {
+          expect(each.opacity, anyOf(0, 1));
+        }
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await tester.tap(_row);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+    await watch();
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    await tester.pump();
+    await watch();
+    await app.done(tester);
+  });
+
+  // Problem 2 there: the home stays under every page.
+  testWidgets('a keyboard over the page builds nothing of the home', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    final built = <Type>{};
+    debugOnRebuildDirtyWidget = (element, _) =>
+        built.add(element.widget.runtimeType);
+    addTearDown(tester.view.resetViewInsets);
+    for (final height in [80.0, 200.0, 300.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      await tester.pump();
+    }
+    debugOnRebuildDirtyWidget = null;
+    // The page itself hears of it.
+    expect(built, contains(MediaQuery));
+    expect(built, isNot(contains(HomeScreen)));
+    expect(built, isNot(contains(HomeShell)));
+    // Nor what is in the home, not only its root.
+    expect(built, isNot(contains(CustomScrollView)));
     await app.done(tester);
   });
 

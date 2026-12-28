@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../still_fade.dart';
 import 'spring.dart';
 
 /// Something whose page grows out of it when it is pressed, and goes back into
@@ -98,7 +99,8 @@ class OpenFromState extends State<OpenFrom> {
   Widget _copy() => InheritedTheme.captureAll(
     context,
     MediaQuery(
-      data: MediaQuery.of(context),
+      // As it is now: a copy does not follow the phone.
+      data: context.getInheritedWidgetOfExactType<MediaQuery>()!.data,
       child: widget.builder(context, (_) async {}),
     ),
   );
@@ -228,6 +230,7 @@ class _OpenedRoute extends PageRoute<void> {
     if (origin == null) return child;
     final from = _from;
     if (_still || from == null) {
+      // smooth: short and rare (reduced motion, or what was pressed is gone).
       return FadeTransition(opacity: animation, child: child);
     }
     return _Growing(
@@ -278,6 +281,13 @@ class _Growing extends StatelessWidget {
             final scale = math.max(_least, frame.width / screen.width);
             final left = frame.center.dx - screen.width * scale / 2;
             final corner = math.min(radius, from.shortestSide / 2);
+            // Never seen through: only what is in it fades.
+            final under = Color.lerp(
+              ground ?? canvas,
+              canvas,
+              share(p, 0, 0.4),
+            )!;
+            final shown = share(p, 0.08, 0.42);
             // One tree for the whole way, so the page keeps its state.
             return Stack(
               children: [
@@ -291,21 +301,27 @@ class _Growing extends StatelessWidget {
                       ),
                       clipBehavior: p == 1 ? Clip.none : Clip.antiAlias,
                       child: ColoredBox(
-                        // Never seen through: only what is in it fades.
-                        color: Color.lerp(
-                          ground ?? canvas,
-                          canvas,
-                          share(p, 0, 0.4),
-                        )!,
+                        color: under,
                         child: Transform(
                           transform: Matrix4.translationValues(
                             left,
                             frame.top,
                             0,
                           )..scaleByDouble(scale, scale, 1, 1),
-                          child: Opacity(
-                            opacity: share(p, 0.08, 0.42),
-                            child: child,
+                          // The ground over the page gives the colours of the
+                          // page fading, without a layer of its own.
+                          child: DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              color: shown < 1
+                                  ? under.withValues(alpha: 1 - shown)
+                                  : null,
+                            ),
+                            // smooth: all or nothing, which takes no layer.
+                            child: Opacity(
+                              opacity: shown == 0 ? 0 : 1,
+                              child: child,
+                            ),
                           ),
                         ),
                       ),
@@ -320,9 +336,9 @@ class _Growing extends StatelessWidget {
                         child: Transform.scale(
                           scale: frame.width / from.width,
                           alignment: Alignment.topLeft,
-                          child: Opacity(
+                          child: StillFade(
                             opacity: 1 - share(p, 0, 0.25),
-                            child: pressed,
+                            child: pressed!,
                           ),
                         ),
                       ),

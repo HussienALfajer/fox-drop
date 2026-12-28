@@ -454,13 +454,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     final refusal = _shown(state);
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
-    final media = MediaQuery.of(context);
-    final small = media.size.height < _short;
+    final above = MediaQuery.paddingOf(context).top;
+    final small = MediaQuery.sizeOf(context).height < _short;
     final end = state.step == SignInStep.verified;
     final pill = !small && !end && signInForOrder(widget.from);
     final numbers = state.step == SignInStep.phone;
     final gap = small ? FoxSpace.sm : FoxSpace.md;
-    final bar = media.padding.top + FoxSpace.sm + FoxSize.touch + FoxSpace.sm;
+    final bar = above + FoxSpace.sm + FoxSize.touch + FoxSpace.sm;
     return PopScope(
       canPop: numbers,
       onPopInvokedWithResult: (popped, _) => popped ? null : _back(),
@@ -477,11 +477,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
                       child: SignInScenery(
                         room: end
                             ? SceneryRoom.end
-                            : media.viewInsets.bottom > 0
+                            : MediaQuery.viewInsetsOf(context).bottom > 0
                             ? SceneryRoom.keyboard
                             : SceneryRoom.open,
                         small: small,
-                        bar: end ? media.padding.top : bar,
+                        bar: end ? above : bar,
                         wideBar: pill,
                         fox: Fox(
                           scene: _scene(state, refusal),
@@ -502,7 +502,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
                 ),
                 if (!end)
                   PositionedDirectional(
-                    top: media.padding.top + FoxSpace.sm,
+                    top: above + FoxSpace.sm,
                     start: FoxSpace.lg,
                     end: FoxSpace.lg,
                     child: Row(

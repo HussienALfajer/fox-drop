@@ -1,6 +1,8 @@
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../still_fade.dart';
+
 /// The surface under the scenery. It takes its content's height, up to [most],
 /// and then scrolls; one content leaves as the next, with another key, arrives
 /// in its place.
@@ -45,16 +47,13 @@ class SceneryCard extends StatelessWidget {
             SizedBox(width: double.infinity, child: now),
           ],
         ),
-        transitionBuilder: (child, shown) => FadeTransition(
-          opacity: shown,
-          child: AnimatedBuilder(
-            animation: shown,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, FoxSpace.lg * (1 - shown.value)),
-              child: child,
-            ),
-            child: child,
+        transitionBuilder: (child, shown) => AnimatedBuilder(
+          animation: shown,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(0, FoxSpace.lg * (1 - shown.value)),
+            child: StillFade(opacity: shown.value, child: child!),
           ),
+          child: child,
         ),
         child: child,
       ),
