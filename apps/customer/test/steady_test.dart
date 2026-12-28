@@ -64,6 +64,24 @@ void main() {
     expect(pressed, 1);
   });
 
+  testWidgets('a row narrower than the page starts at its start', (
+    tester,
+  ) async {
+    await open(tester);
+    // Two orders on a wide screen: a row that scrolls takes the page's width
+    // only when it is told to.
+    shown.value = const SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SizedBox(width: 300, height: 100, child: Text('طلبان')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopRight(find.text('طلبان')).dx,
+      tester.getTopRight(find.byType(SoftSize)).dx,
+    );
+    expect(tester.getSize(find.byType(SoftSize)).width, 800);
+  });
+
   testWidgets('with reduced motion it goes at once', (tester) async {
     await open(tester, still: true);
     shown.value = null;

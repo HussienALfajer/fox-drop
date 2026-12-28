@@ -43,7 +43,8 @@ class RollingDigits extends StatelessWidget {
       width = math.max(width, size.width);
       height = math.max(height, size.height);
     }
-    return Size(width.ceilToDouble(), height.ceilToDouble());
+    // Not a whole number: the digits would stand apart.
+    return Size(width, height.ceilToDouble());
   }
 
   /// How wide [text] stands, for what shares its line.

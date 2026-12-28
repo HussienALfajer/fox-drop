@@ -279,6 +279,11 @@ class _Fade extends StatelessWidget {
   );
 }
 
+/// [name] and when it arrives. The time is apart from the name: after Latin
+/// letters its digits would else be read with them, on the other side.
+String _timed(String name, String? time) =>
+    time == null ? name : '$name · \u2067$time\u2069';
+
 /// The running order as a thin bar with his head; several of them as their
 /// number, which opens their list.
 class _OrderBar extends StatelessWidget {
@@ -298,6 +303,9 @@ class _OrderBar extends StatelessWidget {
   static const _face = 36.0;
   static const _side = FoxSpace.sm;
   static const _end = 14.0;
+
+  /// Beside the cart every point counts for the words.
+  static const _endBeside = 10.0;
   static const _pad = 6.0;
 
   /// The state's name: a label, in bold.
@@ -375,7 +383,8 @@ class _OrderBar extends StatelessWidget {
     String? time,
   }) {
     final colors = Theme.of(context).extension<FoxColors>()!;
-    final timed = time == null ? line : '$line · $time';
+    final timed = _timed(line, time);
+    final end = beside ? _endBeside : _end;
     // What its words have beside the head and the arrow.
     final room =
         width -
@@ -383,30 +392,27 @@ class _OrderBar extends StatelessWidget {
         _head -
         2 * FoxSpace.sm -
         FoxSize.iconSm -
-        _end -
+        end -
         2 * FoxStroke.thin;
-    bool fits(String line) =>
-        textWidth(context, line, FoxType.caption) <= room &&
-        textWidth(context, title, _title) <= room;
-    // With little room, first without the time, then the state alone.
-    final alone = beside && !fits(line);
-    final words = alone ? bare ?? title : title;
+    final wide = room + _side + _head + FoxSpace.sm - FoxSpace.lg;
+    // With little room, first without the time, then without the head, then
+    // the state alone.
+    final marked =
+        !beside ||
+        textWidth(context, title, _title) <= room &&
+            textWidth(context, line, FoxType.caption) <= room;
+    final words = marked ? title : bare ?? title;
+    final alone = !marked && textWidth(context, words, _title) > wide;
+    final timeFits =
+        textWidth(context, timed, FoxType.caption) <= (marked ? room : wide);
     // Alone they are all there is to read: smaller sooner than cut.
     final ink =
-        (alone
-                ? fitted(
-                    context,
-                    words,
-                    _title,
-                    width: room + _side + _head + FoxSpace.sm - FoxSpace.lg,
-                    lines: 2,
-                  )
-                : _title)
+        (alone ? fitted(context, words, _title, width: wide, lines: 2) : _title)
             .copyWith(color: colors.text);
     return Container(
       padding: EdgeInsetsDirectional.only(
-        start: alone ? FoxSpace.lg : _side,
-        end: _end,
+        start: marked ? _side : FoxSpace.lg,
+        end: end,
         top: _pad,
         bottom: _pad,
       ),
@@ -419,7 +425,7 @@ class _OrderBar extends StatelessWidget {
       child: Row(
         spacing: FoxSpace.sm,
         children: [
-          if (!alone) mark,
+          if (marked) mark,
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -427,7 +433,7 @@ class _OrderBar extends StatelessWidget {
               children: [
                 if (!alone)
                   Text(
-                    fits(timed) ? timed : line,
+                    timeFits ? timed : line,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: FoxType.caption.copyWith(color: colors.text2),
@@ -450,7 +456,7 @@ class _OrderBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final id = await showFoxSheet<String>(
       context,
-      title: l10n.customerActiveOrdersTitle,
+      title: l10n.customerRunningOrders,
       closeLabel: l10n.signInClose,
       fill: false,
       builder: (context) => const _OrderList(),
@@ -529,7 +535,7 @@ class _OrderList extends ConsumerWidget {
                           style: FoxType.strong.copyWith(color: colors.text),
                         ),
                         Text(
-                          words.whose,
+                          _timed(words.whose, words.time),
                           style: FoxType.caption.copyWith(color: colors.text2),
                         ),
                       ],
@@ -570,6 +576,9 @@ class _CartButton extends StatelessWidget {
   static const _tightGap = 6.0;
   static const _circle = 32.0;
   static const _badge = 22.0;
+
+  /// What a long amount leaves for the number of things and «السلة».
+  static const _forWords = 112.0;
 
   /// The most of the line that it takes from the order.
   static const _most = 0.55;
@@ -619,54 +628,69 @@ class _CartButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(FoxRadius.full),
             boxShadow: [colors.float],
           ),
-          child: Row(
-            spacing: tight ? _tightGap : FoxSpace.md,
-            children: [
-              Opacity(
-                opacity: strength,
-                child: tight
-                    ? _bag(colors, count)
-                    : _words(l10n, colors, count),
-              ),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: RollingDigits(value, style: style),
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Opacity(
+                  opacity: strength,
+                  child: tight ? _bag(colors, count) : _number(colors, count),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: tight
+                      ? const SizedBox.shrink()
+                      : Opacity(
+                          opacity: strength,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: FoxSpace.sm,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.customerCart,
+                                maxLines: 1,
+                                style: style,
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(
+                      0,
+                      box.maxWidth -
+                          (tight ? FoxSize.icon + _tightGap : _forWords),
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: RollingDigits(value, style: style),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _words(AppLocalizations l10n, FoxColors colors, int count) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: FoxSpace.sm,
-    children: [
-      Container(
-        constraints: const BoxConstraints(
-          minWidth: _circle,
-          minHeight: _circle,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(FoxRadius.full),
-        ),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: RollingDigits(
-            '$count',
-            style: FoxType.strong.copyWith(color: colors.text),
-          ),
-        ),
+  Widget _number(FoxColors colors, int count) => Container(
+    constraints: const BoxConstraints(minWidth: _circle, minHeight: _circle),
+    padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
+    decoration: BoxDecoration(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(FoxRadius.full),
+    ),
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: RollingDigits(
+        '$count',
+        style: FoxType.strong.copyWith(color: colors.text),
       ),
-      Text(l10n.customerCart, maxLines: 1, style: _style(colors)),
-    ],
+    ),
   );
 
   Widget _bag(FoxColors colors, int count) => Stack(

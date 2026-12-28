@@ -1,6 +1,6 @@
 # D.18e The running order, the cart and «اطلب مرة أخرى» on the home
 
-Status: Built, waits for the computer · Tier: T1 · Branch: `feat/home-orders`
+Status: Built and seen on a phone, waits for the owner's word · Tier: T1 · Branch: `feat/home-orders`
 Spec: CU §6.1, §8.1, §8.4, §10.1, §11.1, §11.2, §12.3, §4.3, Appendix B; U18; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves) «The one exception, the running order» · Definition of done: CU §19 items 16 (on the home), 25 (reorder) and 27 (an active order is never hidden)
 
 ## Goal
@@ -43,14 +43,20 @@ Checkpoints: the live orders; the card; the bar and the cart; «اطلب مرة 
 
 ## Stopped at
 
-Everything that needs no computer is built and reviewed (2026-12-27, in the cloud), on D.18d's branch, and the spec, the checklist and `docs/code` say what is built. Left: what is under «Left for the computer». The pull request stays a draft until then.
+Built, on `main` (2026-12-28), reviewed, and seen on the owner's phone against the local server. Left: the owner's word on the two lists under «Notes for the next session», then the roadmap, `gh pr ready` and auto-merge.
 
 ## Evidence
 
 - Every test of the customer app passes (789). New: `order_card_test.dart`, `dock_test.dart` and `again_rail_test.dart` hold the plan's list; `home_full_layout_test.dart` has eight more states with long names and amounts at 390×844 and 360×640, at 100% and 130%: nothing overflows, every target is 48. They were written after their code, not before as the plan asks; four of the review's fixes were taken out again to see their tests fail.
 - `node scripts/verify.mjs --changed` in the cloud: hooks and scripts, design values, Prettier, Dart analysis, format and every Flutter test of the eight packages passed. Its web steps need Chromium, which that machine does not have: CI runs them.
 - `reviewer` (medium, two rounds): one blocking finding (an order placed after the app began under another screen, as a notification opens it, was missing from the home), one to fix and four minor; the second round found one more to fix, with reduced motion. All fixed, each with a test.
-- `critic` (two rounds) on 23 states drawn by the app's widgets, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed. The pictures used another typeface, and nobody has seen the screens on a phone or an emulator.
+- `critic` (two rounds) on 23 states drawn by the app's widgets, by day and by night at 390×844 and at 360×640 with 130% text, beside the approved drawing: six findings, all fixed. The pictures used another typeface.
+- **On `main` (2026-12-28):** `node scripts/verify.mjs --changed` passes on the final tree; the server and web steps are skipped there, as nothing they read changed.
+- **On an Android 16 emulator** (debug, the brand's fonts), before the last fixes: every state by day and by night, the cards also at 360×640 with 130% text, and the movements, an order that ends during a fling among them.
+- **On the owner's phone** (Galaxy A56, Android 17, 384 wide, dark, debug, through a proxy that answers the states): all five stages, the free re-delivery, several orders and their list, the bar alone and beside the cart, long names, the replace question and a skipped item; and the movements: an order that comes, a stage that changes, the card giving way to the bar and back, the order and the cart opening and the phone's back midway, the rolling digits.
+- What the two devices showed, fixed with tests seen to fail first: a press beside the bar opened the hidden restaurant under it; what left the home left a hole; beside the cart at 384 wide the bar lost the head, the restaurant and the time for want of two points.
+- `reviewer` (medium, two more rounds): two orders were centred on a wide screen, and the time stood on the wrong side of a Latin name; both fixed with tests. `critic` (two more rounds): five findings, all fixed.
+- **Not seen:** the bars at 360×640 with 130% text on a device (widget tests cover the size); the order's bar on a live socket; a screen reader; how smooth a release build is; the update and maintenance screens with an order; an order that ends, on the last build.
 
 ## Before deploying
 
@@ -60,18 +66,11 @@ The server of D.18a first. New staging APKs of the customer app.
 
 On a phone, with the restaurant and captain apps or the panel moving the order: place one and watch the card through every stage from the home; scroll until the bar replaces it; order again from the home with another restaurant's cart full.
 
-## Left for the computer
+## Left
 
-In this order:
-
-1. **D.18c and D.18d,** as their slice files say. D.18b merged with its last drawings (#525) while this slice was built on the older branch: here «طلبك جاهز» shows no fox on the card and in the bar, and it will after step 3, with nothing to change in this slice's code.
-2. **The server of D.18a** on staging, before any app built from here: the past orders of the home come from it.
-3. **Put this branch on `main`** once D.18d is merged there (`git rebase --onto origin/main <D.18d's last commit>`), then `--changed`.
-4. **The emulator,** with the brand's fonts, by day and by night, at 360×640 with 130% text too: `cart`, `order`, `both`, `many`, `catOrder`, `user`. Look first at these, which the cloud's typeface could not show: the bar beside the cart, where the head and the restaurant's name need the brand's narrower letters; five-digit amounts; «أعد الطلب» on its card.
-5. **The movements** on the same emulator: the card giving way to the bar and back; the cart narrowing beside it; the rolling numbers; the road; an order that comes and one that ends while the page is scrolled, also during a fling; the order and the cart growing out of what was pressed and the phone's back in the middle of it; the banners moving.
-6. **The `critic`** on those renders.
-7. **The owner on their phone** («To check on staging»), and their word on what was not drawn and where the drawing gives way (below). Then the roadmap, `gh pr ready` and auto-merge.
-8. **New staging APKs** of the customer app.
+1. **The owner's word** on what was not drawn and where the drawing gives way (below). Then the roadmap, `gh pr ready` and auto-merge.
+2. **The server of D.18a on staging.** It is not there (checked 2026-12-28: `/v1/customer/categories` answers without `drawing`): `deploy-staging` is skipped on `main` since 2026-11-19, a fix the owner has postponed. The past orders of the home come from that server, so no staging app is built from here before it.
+3. **New staging APKs** of the customer app after that, and «To check on staging».
 
 ## Notes for the next session
 
@@ -93,6 +92,7 @@ In this order:
   - the past orders stand under the banners that open the page
   - days are the city's: «اليوم», «أمس», «منذ 5 أيام», then the date after 30
   - with large text the amount stands under its words
+  - beside the cart, with little room, the bar drops the time, then the head, then the restaurant; the state is never cut
 - **More files than the plan:** `home/steady.dart` (what comes and goes without moving the page), `fox/in_sight.dart` (from the fox's file), `parts.dart`, `cart.dart`, `refresh.dart`, `router.dart` and `restaurant_card.dart`; in `core_ui` the button that is low inside a card, and a sheet now covers the tabs' bar; `FakeServer` answers one method of a path.
 
 - The last of the home. When it is merged and the owner has accepted the home on a phone, ask about deleting `.claude/state/home/`.

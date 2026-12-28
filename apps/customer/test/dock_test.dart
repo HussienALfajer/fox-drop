@@ -2,11 +2,13 @@ import 'package:core_auth/testing.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/device.dart';
+import 'package:customer/src/fox/order_fox.dart';
 import 'package:customer/src/home/dock.dart';
 import 'package:customer/src/home/order_card.dart';
 import 'package:customer/src/home/rolling_digits.dart';
 import 'package:customer/src/orders/order_live.dart';
 import 'package:customer/src/router.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -141,6 +143,9 @@ void main() {
         inOrder(tester, ['بانتظار تأكيد المطعم', 'المطعم يحضّر طلبك']),
         hasLength(2),
       );
+      // Titled as the bar that opened it, and each says when it arrives.
+      expect(find.text('الطلبات الجارية'), findsNothing);
+      expect(find.textContaining('طلبك من مطعم النور · '), findsOneWidget);
       final first = tester.getTopLeft(
         find.byKey(const Key('active-order-$otherRunningId')),
       );
@@ -155,6 +160,43 @@ void main() {
         app.container.read(routerProvider).state.uri.path,
         '/orders/$runningId',
       );
+      await app.done(tester);
+    });
+
+    testWidgets('the time stands after a Latin name, read from the right', (
+      tester,
+    ) async {
+      final app = await homeApp(
+        tester,
+        // The test's letters are wide: room for the time.
+        size: const Size(700, 844),
+        orders: [
+          orderJson(
+            restaurant: 'KFC',
+            status: 'accepted',
+            promisedAt: '2026-11-07T12:45:00.000Z',
+          ),
+        ],
+      );
+      await scrollHome(tester, 600);
+      final line = find.descendant(
+        of: find.byKey(_bar),
+        matching: find.textContaining('KFC · '),
+      );
+      final text = tester.widget<Text>(line).data!;
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: line, matching: find.byType(RichText)),
+      );
+      double left(String part) => paragraph
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: text.indexOf(part),
+              extentOffset: text.indexOf(part) + part.length,
+            ),
+          )
+          .first
+          .left;
+      expect(left('45'), lessThan(left('KFC')));
       await app.done(tester);
     });
 
@@ -269,6 +311,71 @@ void main() {
       expect(bar.right, 390 - 16);
       expect(cart.left, 16);
       expect(cart.height, bar.height);
+      await app.done(tester);
+    });
+
+    testWidgets('takes the head from the bar before the restaurant and the '
+        'time', (tester) async {
+      final app = await homeApp(
+        tester,
+        orders: [
+          orderJson(status: 'accepted', promisedAt: '2026-11-07T12:45:00.000Z'),
+        ],
+      );
+      await fillCart(app);
+      await settle(tester);
+      await scrollHome(tester, 600);
+      final inBar = find.descendant(
+        of: find.byKey(_bar),
+        matching: find.byType(Text),
+      );
+      final shapes = <String>{};
+      for (var width = 360.0; width <= 900; width += 12) {
+        tester.view.physicalSize =
+            Size(width, 844) * tester.view.devicePixelRatio;
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        final head = find.descendant(
+          of: find.byKey(_bar),
+          matching: find.byType(OrderHead),
+        );
+        final words = [
+          for (final text in tester.widgetList<Text>(inBar)) text.data!,
+        ].join('|');
+        shapes.add(
+          [
+            if (head.evaluate().isNotEmpty) 'head',
+            if (words.contains('مطعم الشام')) 'name',
+            if (words.contains(' · ')) 'time',
+          ].join('+'),
+        );
+      }
+      // From the narrowest: never the head without the name.
+      expect(shapes.first, '');
+      expect(shapes, contains('name+time'));
+      expect(shapes.last, 'head+name+time');
+      expect(shapes, isNot(contains('head')));
+      await app.done(tester);
+    });
+
+    testWidgets('its word stands between the number and the value', (
+      tester,
+    ) async {
+      final app = await homeApp(tester);
+      await fillCart(app);
+      await settle(tester);
+      final word = tester.getRect(
+        find.descendant(of: find.byKey(_cart), matching: find.text('السلة')),
+      );
+      final digits = find.descendant(
+        of: find.byKey(_cart),
+        matching: find.byType(RollingDigits),
+      );
+      final number = tester.getRect(digits.first);
+      final value = tester.getRect(digits.last);
+      // The number's circle is 32 wide; the word is in the middle of the rest.
+      final free = (number.center.dx - 16 + value.right) / 2;
+      expect(word.center.dx, moreOrLessEquals(free, epsilon: 1));
       await app.done(tester);
     });
 

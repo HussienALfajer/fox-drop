@@ -65,7 +65,11 @@ class _SoftSizeState extends State<SoftSize> {
             child: Align(
               alignment: Alignment.topCenter,
               heightFactor: goes ? 0 : 1,
-              child: widget.child ?? _gone ?? nothing,
+              // As wide as the page: a row that scrolls starts at its start.
+              child: SizedBox(
+                width: double.infinity,
+                child: widget.child ?? _gone,
+              ),
             ),
           ),
         ),
