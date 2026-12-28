@@ -491,6 +491,8 @@ export class CaptainsService implements OnModuleInit {
   // base currency, so fx refuses a base change while one is in another.
   onModuleInit(): void {
     this.fx.useCityAmounts(async (cityId, executor) => {
+      // The server's clock, as every reader of the pay table.
+      const now = new Date().toISOString();
       const { rows } = await executor.execute<{ key: string; currency: string }>(sql`
         SELECT 'captain.custody_limit' AS key, custody_limit_currency AS currency
           FROM captains.captains WHERE city_id = ${cityId} AND status <> 'terminated'
@@ -508,8 +510,8 @@ export class CaptainsService implements OnModuleInit {
             AND stage IN ('awaiting_kit', 'active')
         UNION
         SELECT 'captain.pay_table' AS key, currency FROM captains.pay_tables
-          WHERE city_id = ${cityId} AND (effective_from > now() OR id = (
-            SELECT id FROM captains.pay_tables WHERE city_id = ${cityId} AND effective_from <= now()
+          WHERE city_id = ${cityId} AND (effective_from > ${now}::timestamptz OR id = (
+            SELECT id FROM captains.pay_tables WHERE city_id = ${cityId} AND effective_from <= ${now}::timestamptz
               ORDER BY effective_from DESC, id DESC LIMIT 1))`);
       return rows;
     });
