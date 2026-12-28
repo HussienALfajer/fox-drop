@@ -1918,6 +1918,12 @@ abstract class AppLocalizations {
   /// **'سلة {restaurant}، العدد {count}، القيمة {value}'**
   String customerCartOfSpoken(String restaurant, int count, String value);
 
+  /// Why nothing can be ordered from the restaurant of the page, over the cart of another one (CU §9.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'{restaurant}: {reason}'**
+  String customerBlockedHere(String restaurant, String reason);
+
   /// What a screen reader says for «+» on an item of the menu (CU §9.1).
   ///
   /// In ar, this message translates to:

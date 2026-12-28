@@ -1166,6 +1166,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String customerBlockedHere(String restaurant, String reason) {
+    return '$restaurant: $reason';
+  }
+
+  @override
   String customerRowAdd(String item) {
     return 'أضف $item';
   }
