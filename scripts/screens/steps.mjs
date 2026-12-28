@@ -1,15 +1,18 @@
 // What a state's `steps` and a movement's `does` are made of. Each waits for
 // what it needs, and never for a time.
 
-/** Presses a text once it is on the screen. */
-export const press = (text) => async (phone) => {
-  const { x, y } = await phone.seen(text);
-  phone.tap(x, y);
+/** Presses a text once it is on the screen. `aim` finds it alone, before a movement is recorded. */
+export const press = (text) => {
+  const aim = async (phone) => {
+    const { x, y } = await phone.seen(text);
+    return () => phone.tap(x, y);
+  };
+  return Object.assign(async (phone) => (await aim(phone))(), { aim });
 };
 
 /** Does a step, and waits until the app has asked for something after it: a RegExp of `GET /v1/…`. */
 export const asks = (request, step) => async (phone) => {
-  const since = phone.asked().length;
+  const since = await phone.asked();
   await step(phone);
   await phone.askedFor(request, since);
 };

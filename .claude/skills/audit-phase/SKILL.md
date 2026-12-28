@@ -7,7 +7,7 @@ argument-hint: '<phase, such as D or L>'
 # Audit a phase
 
 1. Read `docs/roadmap.md` (the phase's exit criteria and slice list), the phase's slice files in `docs/slices/`, and `docs/backlog.md`.
-2. Run the full `pnpm verify` in a Bash call with `run_in_background: true` and its output in a log file; read the log when it exits.
+2. Read CI's run of the audited commit on `main` (`gh run list --branch main --workflow ci.yml`), which runs every check on every package: each job must have passed. Do not repeat it here (workflow §5).
 3. Start read-only reviewers in parallel (at most four), each with one dimension, the phase's slice files and its commit range on `origin/main` (`<commit before the first slice>..<last slice's commit>`, with the folders of that dimension), which replaces the branch diff of their first step; the `reviewer` runs at effort `high` and applies the full T0 list:
    - money, ledger, order states and timers (`security-reviewer`);
    - auth, scope across cities, restaurants, captains and customers, secrets, CI (`security-reviewer`);

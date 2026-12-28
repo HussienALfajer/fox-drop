@@ -15,22 +15,39 @@ import { Worker, parentPort, workerData } from 'node:worker_threads';
 
 import { png } from '../screens/pictures.mjs';
 
-/** A photo where none is given: a picture of 960 × 540 with something in every part. */
-function drawnPhoto() {
+/** A photo where none is given: food on a plate, of 960 × 540, with something in every part. */
+function drawnPhoto([table, food]) {
   const [width, height] = [960, 540];
   const pixels = Buffer.alloc(width * height * 4, 255);
   for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      for (let c = 0; c < 3; c++)
-        pixels[(y * width + x) * 4 + c] = 128 + 100 * Math.sin((x * 3 + c) / 90) * Math.cos(y / 40);
+    for (let x = 0; x < width; x++) {
+      const from = Math.hypot(x - width / 2, y - height / 2);
+      const colour = from < 130 ? food : from < 200 ? [244, 238, 228] : table;
+      const grain = 14 * Math.sin(x / 9 + Math.sin(y / 23) * 3) * Math.cos(y / 11);
+      for (let c = 0; c < 3; c++) pixels[(y * width + x) * 4 + c] = colour[c] + grain - 14;
+    }
   return png({ width, height, pixels });
 }
+const DISHES = [
+  [
+    [120, 82, 60],
+    [214, 120, 48],
+  ],
+  [
+    [70, 92, 88],
+    [196, 70, 46],
+  ],
+  [
+    [172, 134, 92],
+    [118, 146, 62],
+  ],
+];
 
-/** The photos of a folder, or a drawn one. */
+/** The photos of a folder, or drawn ones. */
 const photosOf = (folder) =>
   folder && existsSync(folder)
     ? readdirSync(folder).map((name) => readFileSync(path.join(folder, name)))
-    : [drawnPhoto()];
+    : DISHES.map(drawnPhoto);
 
 /**
  * The same server in a thread of its own, without [onward]: it goes on answering
@@ -47,16 +64,22 @@ export async function answerApart(options) {
     else if (missing) unanswered.add(missing);
     else taken();
   });
+  const tell = (rules) =>
+    new Promise((done) => {
+      taken = done;
+      thread.postMessage(rules);
+    });
   return {
     port,
     asked,
     unanswered,
     /** Done once the thread answers by them. */
-    answer: (rules) =>
-      new Promise((done) => {
-        taken = done;
-        thread.postMessage(rules);
-      }),
+    answer: tell,
+    /** How many requests came until now: those still on their way from the thread too. */
+    count: async () => {
+      await tell(null);
+      return asked.length;
+    },
     close: () => thread.terminate(),
   };
 }
@@ -138,7 +161,7 @@ if (workerData?.apart) {
     tell: (message) => parentPort.postMessage(message),
   });
   parentPort.on('message', (rules) => {
-    server.answer(rules);
+    if (rules) server.answer(rules);
     parentPort.postMessage({});
   });
   parentPort.postMessage({ port: server.port });

@@ -7,6 +7,7 @@ import { answers, session } from '../smoothness/answers.mjs';
 import { answerApart, answerServer } from '../smoothness/server.mjs';
 import { changed, png, settle } from './pictures.mjs';
 import { chosen, waitFor } from './run.mjs';
+import { asks } from './steps.mjs';
 
 async function served(rules, use, options) {
   const server = await answerServer(options);
@@ -75,6 +76,27 @@ test('in its thread the server answers while this one waits for a program', asyn
     assert.equal((await fetch(`http://127.0.0.1:${server.port}/b`)).status, 404);
     assert.deepEqual(server.asked, ['GET /a', 'GET /b']);
     assert.deepEqual([...server.unanswered], ['GET /b']);
+  } finally {
+    await server.close();
+  }
+});
+
+test('a step is not taken to have asked what was asked before it', async () => {
+  const server = await answerApart({});
+  try {
+    await server.answer([{ path: /\/a$/, body: 1 }]);
+    const phone = {
+      asked: server.count,
+      askedFor: (wanted, since) =>
+        waitFor(wanted, () => server.asked.slice(since).map((text) => ({ text })), 0.3),
+    };
+    const ask = `await fetch('http://127.0.0.1:${server.port}/a')`;
+    // The thread has it, and this one has not heard of it yet.
+    const before = () =>
+      execFileSync(process.execPath, ['--input-type=module', '-e', ask], { timeout: 20_000 });
+    before();
+    await assert.rejects(asks(/\/a$/, () => {})(phone), /did not come/);
+    await asks(/\/a$/, before)(phone);
   } finally {
     await server.close();
   }

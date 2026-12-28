@@ -590,8 +590,11 @@ async function openEmulator(args) {
 function appFiles() {
   const list = ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--'];
   const from = ['apps/customer', 'packages', 'pubspec.yaml', 'pubspec.lock', '.fvmrc'];
+  // The licensed fonts are built in, and Git ignores them.
+  const fonts = 'packages/core_ui/fonts';
   return run('git', [...list, ...from], { maxBuffer: 1 << 26 })
     .split('\0')
+    .concat(readdirSync(path.join(root, fonts)).map((file) => `${fonts}/${file}`))
     .filter((file) => file && !/\/test\/|\.md$/.test(file))
     .map((file) => {
       const { mtimeMs, size } = statSync(path.join(root, file), { throwIfNoEntry: false }) ?? {};
@@ -677,6 +680,8 @@ async function phone(args) {
   const port = PORTS.API_PORT[1];
   adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
   inAzaz(serial);
+  // A `screens` run that was killed leaves its night and its small size.
+  adb(serial, ['shell', (await import('./screens/run.mjs')).LOOKS_AS_USUAL]);
   adb(serial, ['shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
   say(`the customer app is open on ${lastAvd()}, in Azaz`);
   say('sign in with any mobile, then: node scripts/local-run.mjs codes');

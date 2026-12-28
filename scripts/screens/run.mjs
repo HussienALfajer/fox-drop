@@ -12,6 +12,7 @@
 //     answers,  rules before the usual answers (smoothness/server.mjs)
 //     running,  the orders on their way
 //     guest,    true: signed out
+//     empty,    true: comes only while the app keeps nothing (each state of an emulator starts so)
 //     kept,     true: the app was open before, with the usual answers
 //   } }
 //   moves: { name: { …the same, does } }, where `does` is the step recorded
@@ -123,6 +124,9 @@ const size = (small) =>
     ? 'wm size 720x1280; wm density 320; settings put system font_scale 1.3'
     : 'wm size reset; wm density reset; settings put system font_scale 1.0';
 const night = (on) => `cmd uimode night ${on ? 'yes' : 'no'}`;
+/** An emulator's day, size and text, which a run that was killed leaves changed. */
+export const LOOKS_AS_USUAL = `${night(false)}; ${size(false)}`;
+const SIGNALS = ['SIGINT', 'SIGTERM'];
 
 /** What the app keeps on the phone, but for the session: put back before each state. */
 const START = 'files/fox-start';
@@ -143,8 +147,31 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   mkdirSync(out, { recursive: true });
 
   const server = await answerApart({ photos });
-  adb('reverse', 'tcp:13000', `tcp:${server.port}`);
-  phone.asked = () => server.asked;
+  // A debug build reads its photos from port 8088 (apps/customer/lib/src/media.dart).
+  for (const port of [13000, 8088]) adb('reverse', `tcp:${port}`, `tcp:${server.port}`);
+  /** Leaves the phone as it was, whatever of it fails. */
+  const leave = () => {
+    for (const step of [
+      () => emulator && shell(LOOKS_AS_USUAL),
+      () => adb('reverse', '--remove', 'tcp:8088'),
+      // The emulator's port as `phone` leaves it.
+      () => adb('reverse', ...(emulator ? ['tcp:13000', 'tcp:13000'] : ['--remove', 'tcp:13000'])),
+    ])
+      try {
+        step();
+      } catch (error) {
+        say(`  not put back: ${error.message.split('\n')[0]}`);
+      }
+  };
+  const stopped = () => {
+    leave();
+    shell('pkill -INT screenrecord || true');
+    process.exit(130);
+  };
+  for (const signal of SIGNALS) process.on(signal, stopped);
+  // A real phone keeps its own session: a made-up token saved over it would sign it out.
+  const signedIn = emulator ? session : [{ path: /\/auth\//, status: 503 }, ...session];
+  phone.asked = server.count;
   phone.askedFor = (request, since) =>
     waitFor(request, () => server.asked.slice(since).map((text) => ({ text })));
   const began = Date.now();
@@ -155,13 +182,13 @@ export async function screens({ name, serial, emulator, args, out, say }) {
     stop();
     if (emulator) startOver();
     if (kept) {
-      await server.answer([...session, ...answers()]);
+      await server.answer([...signedIn, ...answers()]);
       open();
       await phone.seen(screen.opened);
       await phone.still();
       stop();
     }
-    await server.answer([...extra, ...session, ...answers({ running })]);
+    await server.answer([...extra, ...signedIn, ...answers({ running })]);
     open();
     if (steps.length > 0) {
       await phone.seen(screen.opened);
@@ -177,13 +204,17 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   /** Signed in, with a place to deliver to and nothing read yet: where each state starts. */
   async function signIn() {
     const failed = { path: /\/restaurants\?/, status: 503 };
-    await server.answer([...(emulator ? [failed] : []), ...session, ...answers()]);
+    await server.answer([...(emulator ? [failed] : []), ...signedIn, ...answers()]);
     stop();
     if (emulator) shell(`run-as ${APP} rm -rf files/datastore ${START}`);
     open();
     await phone.seen(OPENED, 60);
     await phone.still();
     const entry = look().find(({ text }) => text === 'تسجيل الدخول');
+    if (!emulator) {
+      if (entry) throw new Error('sign in on the phone first, by hand');
+      return;
+    }
     if (entry) {
       phone.tap(entry.x, entry.y);
       await phone.seen('إرسال الرمز');
@@ -193,11 +224,9 @@ export async function screens({ name, serial, emulator, args, out, say }) {
       await phone.seen(/^أرسلنا الرمز/);
       await phone.still();
       phone.type('123456');
-      // Then the home, or its panel of places over it.
-      await phone.seen(emulator ? 'استخدم موقعي الحالي' : OPENED, 40);
+      await phone.seen('استخدم موقعي الحالي', 40); // the panel of places, over the home
       await phone.still();
     }
-    if (!emulator) return;
     await press('استخدم موقعي الحالي')(phone);
     await phone.seen('تعذّر تحميل المطاعم');
     stop();
@@ -248,22 +277,26 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   async function record(move) {
     const { does, ...state } = screen.moves[move];
     await bring({ ...state, does });
+    const go = does.aim ? await does.aim(phone) : () => does(phone);
     const film = '/sdcard/fox-move.mp4';
     shell(`rm -f ${film}`);
     const recorder = spawn(ADB, ['shell', `screenrecord --bit-rate 12000000 ${film}`]);
     const ended = new Promise((done) => recorder.once('exit', done));
-    // It records from the moment its file has something in it.
-    for (
-      const end = Date.now() + 10_000;
-      !(Number(shell(`stat -c %s ${film} 2>/dev/null || echo 0`)) > 0);
-    )
-      if (Date.now() > end) throw new Error('the recording did not start');
-    await does(phone);
-    await phone.still();
-    shell('pkill -INT screenrecord');
-    await ended;
+    try {
+      // It records from the moment its file has something in it.
+      for (
+        const end = Date.now() + 10_000;
+        !(Number(shell(`stat -c %s ${film} 2>/dev/null || echo 0`)) > 0);
+      )
+        if (Date.now() > end) throw new Error('the recording did not start');
+      await go();
+      await phone.still();
+    } finally {
+      shell('pkill -INT screenrecord || true');
+      await ended;
+    }
     const file = path.join(out, `move-${move}.mp4`);
-    adb('pull', film, file);
+    adb('pull', '-q', film, file);
     shell(`rm -f ${film}`);
     const picture = file.replace('.mp4', '.png');
     say(`         ${await strip(file, picture)} ms of movement: ${picture}`);
@@ -272,13 +305,16 @@ export async function screens({ name, serial, emulator, args, out, say }) {
   try {
     if (emulator) {
       shell('svc power stayon true; wm dismiss-keyguard');
-      shell(`${night(false)}; ${size(false)}; cmd location set-location-enabled true`);
+      shell(`${LOOKS_AS_USUAL}; cmd location set-location-enabled true`);
       for (const kind of ['FINE', 'COARSE'])
         shell(`pm grant ${APP} android.permission.ACCESS_${kind}_LOCATION`);
     }
     const guests = wanted.states.filter((state) => screen.states[state].guest);
-    const users = wanted.states.filter((state) => !screen.states[state].guest);
-    if (guests.length > 0 && !emulator) say(`skipped, as they would sign the phone out: ${guests}`);
+    const ours = (state) => emulator || !screen.states[state].empty;
+    const users = wanted.states.filter((state) => !screen.states[state].guest && ours(state));
+    const skipped = wanted.states.filter((state) => !users.includes(state));
+    if (!emulator && skipped.length > 0)
+      say(`skipped, as they need an app signed out or with nothing kept: ${skipped.join(', ')}`);
     const wantsSmall = wanted.modes.includes('small');
     if (guests.length > 0 && emulator) {
       shell(`pm clear ${APP}`);
@@ -300,10 +336,8 @@ export async function screens({ name, serial, emulator, args, out, say }) {
       }
     }
   } finally {
-    if (emulator) {
-      shell(`${night(false)}; ${size(false)}`);
-      adb('reverse', 'tcp:13000', 'tcp:13000'); // as `phone` leaves it
-    } else adb('reverse', '--remove', 'tcp:13000');
+    leave();
+    for (const signal of SIGNALS) process.off(signal, stopped);
     await server.close();
   }
   const rows = Object.entries(taken)

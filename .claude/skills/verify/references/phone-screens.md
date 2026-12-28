@@ -24,7 +24,7 @@ After a fix, only the states it changes: a run replaces the pictures of the scre
 - Another emulator that this session did not start belongs to someone: never close it, ask the owner.
 - `phone`, `shot` and `ui` are for looking around by hand, against the real local server. Do not run them while `screens` runs: the phone reads its texts for one program at a time.
 
-A real phone only when the owner names its serial: `--serial=<serial>`. Its settings stay as they are, so there is one mode, and the states that need a signed-out app are skipped.
+A real phone only when the owner names its serial: `--serial=<serial>`. Its settings and its session stay as they are: sign in on it by hand first. There is one mode, and the states that need the app signed out or with nothing kept are skipped. The debug build takes the place of a profile build there: build that again before measuring.
 
 ## Measuring the movements
 

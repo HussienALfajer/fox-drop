@@ -22,8 +22,16 @@ export default {
     top: { shows: NEAREST },
     sections: { steps: [to(/^الأكثر طلباً/)], shows: /^الأكثر طلباً/ },
     end: { steps: [down(7)], shows: /عصائر الربيع/ },
-    loading: { answers: [{ path: restaurants, delay: 120_000 }], shows: 'جارٍ تحميل المطاعم' },
-    failed: { answers: [{ path: restaurants, status: 503 }], shows: 'تعذّر تحميل المطاعم' },
+    loading: {
+      empty: true,
+      answers: [{ path: restaurants, delay: 120_000 }],
+      shows: 'جارٍ تحميل المطاعم',
+    },
+    failed: {
+      empty: true,
+      answers: [{ path: restaurants, status: 503 }],
+      shows: 'تعذّر تحميل المطاعم',
+    },
     offline: { kept: true, answers: [{ path: restaurants, drop: true }], shows: /هذا آخر ما حُفظ/ },
     category: { steps: [press(/^مشاوي/)], shows: /بيت المشاوي/ },
     'no-match': {
