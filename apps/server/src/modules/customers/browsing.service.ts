@@ -89,6 +89,8 @@ export interface StorefrontItem {
   fromPrice: Money | null;
   available: boolean;
   unavailableReason: UnavailableReason | null;
+  // AP §9.6.6: «جديد», «الأكثر طلباً» or «حار»; null without one.
+  badge: MenuItem['badge'];
   optionGroups: MenuItem['optionGroups'];
 }
 
@@ -578,6 +580,7 @@ function storefrontMenu(categories: MenuCategory[]): StorefrontCategory[] {
           fromPrice: fromPrice(item),
           available: item.available,
           unavailableReason: unavailableReason(item, category),
+          badge: item.badge,
           optionGroups: item.optionGroups,
         })),
     }));
@@ -585,15 +588,18 @@ function storefrontMenu(categories: MenuCategory[]): StorefrontCategory[] {
 
 function unavailableReason(item: MenuItem, category: MenuCategory): UnavailableReason | null {
   if (item.available) return null;
-  // Every switch that holds the item back: its own, its category's, and the
-  // options of a required group with none left.
-  const switches = [item.switchedOff, category.switchedOff];
+  // What holds the item back: its own switch, its category's, and each
+  // required group with fewer available options than its minimum, which is
+  // back tomorrow when those off only until then are enough.
+  const off = [item.switchedOff, category.switchedOff].filter((entry) => entry !== null);
   for (const group of item.optionGroups) {
-    if (group.minChoices > 0 && group.options.every((option) => !option.available)) {
-      switches.push(...group.options.map((option) => option.switchedOff));
-    }
+    if (group.options.filter((option) => option.available).length >= group.minChoices) continue;
+    const enough = group.options
+      .map((option) => option.switchedOff)
+      .filter((entry) => entry === null || entry.until !== null);
+    if (enough.length < group.minChoices) return 'unavailable';
+    off.push(...enough.filter((entry) => entry !== null));
   }
-  const off = switches.filter((entry) => entry !== null);
   if (off.some((entry) => entry.until === null)) return 'unavailable';
   if (off.length > 0) return 'tomorrow';
   return category.inWindow ? 'unavailable' : 'window';

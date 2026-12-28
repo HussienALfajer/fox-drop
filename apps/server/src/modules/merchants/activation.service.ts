@@ -242,7 +242,7 @@ export class ActivationService {
     const shown = new Map(visibleCategories.map((category) => [category.id, category]));
     const menuItems = visibleItems.filter((item) => shown.has(item.categoryId));
     // RA §9.3, as menu() reads it: an item is out when a required group of it
-    // has every option switched off.
+    // has fewer options on than its minimum.
     const required =
       menuItems.length === 0
         ? []
@@ -250,6 +250,7 @@ export class ActivationService {
             .select({
               itemId: itemOptionGroups.itemId,
               groupId: optionGroups.id,
+              minChoices: optionGroups.minChoices,
               optionId: options.id,
               available: options.available,
               unavailableUntil: options.unavailableUntil,
@@ -276,17 +277,18 @@ export class ActivationService {
                 isNull(optionGroups.deletedAt),
               ),
             );
-    const groupOut = new Map<string, boolean>();
+    // How many more options each item's group needs on.
+    const missing = new Map<string, number>();
     for (const row of required) {
       const key = `${row.itemId}:${row.groupId}`;
       const on =
         row.optionId !== null &&
         switchedOff({ available: row.available!, unavailableUntil: row.unavailableUntil }, now) ===
           null;
-      groupOut.set(key, (groupOut.get(key) ?? true) && !on);
+      missing.set(key, (missing.get(key) ?? row.minChoices) - (on ? 1 : 0));
     }
     const itemOut = new Set(
-      [...groupOut].filter(([, out]) => out).map(([key]) => key.split(':')[0]!),
+      [...missing].filter(([, count]) => count > 0).map(([key]) => key.split(':')[0]!),
     );
     const categoriesWithAvailableItems = visibleCategories.filter(
       (category) =>

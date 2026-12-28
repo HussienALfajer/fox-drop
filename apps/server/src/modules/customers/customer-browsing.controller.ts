@@ -172,6 +172,12 @@ export const storefrontItem = z.object({
     .enum(['tomorrow', 'window', 'unavailable'])
     .nullable()
     .describe('«يتوفر غداً», «متوفر من {الساعة}» (its category window) or «غير متوفر حالياً».'),
+  badge: z
+    .string()
+    .nullable()
+    .describe(
+      '`new` «جديد», `most_ordered` «الأكثر طلباً» or `spicy` «حار» (AP §9.6.6); null without one. Not an enum: the app shows none for a badge it does not know.',
+    ),
   optionGroups: z.array(optionGroup),
 });
 
@@ -390,6 +396,7 @@ export function itemBody(item: StorefrontItem) {
     fromPrice: item.fromPrice === null ? null : moneyBody(item.fromPrice),
     available: item.available,
     unavailableReason: item.unavailableReason,
+    badge: item.badge,
     optionGroups: item.optionGroups.map((group) => ({
       id: group.id,
       name: group.name,

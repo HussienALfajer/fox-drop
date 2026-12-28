@@ -332,6 +332,48 @@ describe('step 8, the checklist and the activation', () => {
     expect(states((await ops('GET', `/${id}/checklist`)).json()).menu).toBe('missing');
   });
 
+  it('counts an item out whose required group has fewer options on than its minimum', async () => {
+    const merchants = app.get(MerchantsService);
+    const ops = await admin('OPS');
+    const id = await draft();
+    const category = await merchants.addCategory(id, { name: 'وجبات' }, change);
+    const group = await merchants.addOptionGroup(
+      id,
+      {
+        name: 'اختر صنفين',
+        minChoices: 2,
+        maxChoices: 2,
+        options: ['كباب', 'شيش', 'كفتة'].map((name) => ({
+          name,
+          priceDelta: { amount: 0n, currency: 'TRY' },
+        })),
+      },
+      change,
+    );
+    await merchants.addItem(
+      id,
+      {
+        categoryId: category,
+        name: 'مشكل',
+        price: { amount: 5000n, currency: 'TRY' },
+        optionGroupIds: [group],
+      },
+      change,
+    );
+    const { options } = (await merchants.menu(id)).categories[0]!.items[0]!.optionGroups[0]!;
+    const switchOff = (option: string) =>
+      merchants.setAvailability(
+        id,
+        { type: 'option', id: option },
+        { available: false, until: 'turned_back_on' },
+        change,
+      );
+    await switchOff(options[0]!.id);
+    expect(states((await ops('GET', `/${id}/checklist`)).json()).menu).toBe('met');
+    await switchOff(options[1]!.id);
+    expect(states((await ops('GET', `/${id}/checklist`)).json()).menu).toBe('missing');
+  });
+
   it('lets DATA read the onboarding only: a draft or test mode, never an active restaurant', async () => {
     const merchants = app.get(MerchantsService);
     const data = await admin('DATA');

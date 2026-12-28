@@ -471,6 +471,103 @@ describe('the restaurant page (CU §9.1–9.4)', () => {
   });
 });
 
+describe('badges and required groups short of options (CU §9.3)', () => {
+  type Item = {
+    name: string;
+    badge: string | null;
+    available: boolean;
+    unavailableReason: string | null;
+  };
+  const badges = { جديدة: 'new', مطلوبة: 'most_ordered', حارة: 'spicy', عادية: null };
+  let place: string;
+
+  // An item that asks for two of three options, with how long each is off.
+  async function pickTwo(
+    category: string,
+    name: string,
+    off: ('tomorrow' | 'turned_back_on' | null)[],
+  ) {
+    const group = await merchants.addOptionGroup(
+      place,
+      {
+        name: `خيارات ${name}`,
+        minChoices: 2,
+        maxChoices: 2,
+        options: off.map((_, index) => ({ name: `خيار ${index + 1}`, priceDelta: tryAmount(0n) })),
+      },
+      change,
+    );
+    await merchants.addItem(
+      place,
+      { categoryId: category, name, price: tryAmount(5_000n), optionGroupIds: [group] },
+      change,
+    );
+    const { rows } = await sql.query<{ id: string }>(
+      'SELECT id FROM merchants.options WHERE group_id = $1 ORDER BY position',
+      [group],
+    );
+    for (const [index, until] of off.entries()) {
+      if (until === null) continue;
+      await merchants.setAvailability(
+        place,
+        { type: 'option', id: rows[index]!.id },
+        { available: false, until },
+        change,
+      );
+    }
+  }
+
+  beforeAll(async () => {
+    place = await restaurant('مطعم الأوسمة');
+    await merchants.setWeeklySchedule(place, allWeek, change);
+    const pies = await merchants.addCategory(place, { name: 'فطائر' }, change);
+    for (const [name, badge] of Object.entries(badges)) {
+      const item = await merchants.addItem(
+        place,
+        { categoryId: pies, name: `فطيرة ${name}`, price: tryAmount(5_000n) },
+        change,
+      );
+      await sql.query('UPDATE merchants.items SET badge = $2 WHERE id = $1', [item, badge]);
+    }
+    const mixed = await merchants.addCategory(place, { name: 'مشكل' }, change);
+    await pickTwo(mixed, 'يكفي', [null, null, 'turned_back_on']);
+    await pickTwo(mixed, 'غداً', [null, 'tomorrow', 'tomorrow']);
+    await pickTwo(mixed, 'حتى يعود', [null, 'turned_back_on', 'turned_back_on']);
+    // One is off until turned back on, but the other two are enough tomorrow.
+    await pickTwo(mixed, 'واحد من كل نوع', [null, 'tomorrow', 'turned_back_on']);
+    // Tomorrow brings back one of the two it needs.
+    await pickTwo(mixed, 'لا يكفي غداً', ['tomorrow', 'turned_back_on', 'turned_back_on']);
+  });
+
+  const menu = async () =>
+    (
+      await app.inject({ method: 'GET', url: `/v1/customer/restaurants/${place}?${query(centre)}` })
+    ).json().menu as { items: Item[] }[];
+
+  it('answers each badge, and null without one, on the page and in the search', async () => {
+    const expected = Object.entries(badges).map(([name, badge]) => [`فطيرة ${name}`, badge]);
+    const pairs = (items: Item[]) => items.map((item) => [item.name, item.badge]);
+    expect(pairs((await menu())[0]!.items)).toEqual(expected);
+    const found = await app.inject({
+      method: 'GET',
+      url: `/v1/customer/search?${query(centre)}&q=${encodeURIComponent('فطيرة')}`,
+    });
+    const items = found.json().items as (Item & { restaurantId: string })[];
+    expect(pairs(items.filter((item) => item.restaurantId === place))).toEqual(expected);
+  });
+
+  it('keeps a short item in its place, with when enough options are back', async () => {
+    const items = (await menu())[1]!.items;
+    expect(items.map((item) => [item.name, item.available, item.unavailableReason])).toEqual([
+      ['يكفي', true, null],
+      ['غداً', false, 'tomorrow'],
+      ['حتى يعود', false, 'unavailable'],
+      ['واحد من كل نوع', false, 'tomorrow'],
+      ['لا يكفي غداً', false, 'unavailable'],
+    ]);
+  });
+});
+
 describe('the browsing queries', () => {
   it.each([
     ['an empty latitude', 'latitude=&longitude=37.046'],

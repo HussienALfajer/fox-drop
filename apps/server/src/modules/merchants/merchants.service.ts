@@ -1777,9 +1777,10 @@ export class MerchantsService implements OnModuleInit {
             (link) => groupsById.get(link.groupId) ?? [],
           );
           // RA §9.3: an unavailable category makes its items unavailable,
-          // and so does a required group whose options are all unavailable.
+          // and so does a required group with fewer available options than its
+          // minimum.
           const requiredGroupOut = groups.some(
-            (group) => group.minChoices > 0 && group.options.every((option) => !option.available),
+            (group) => group.options.filter((option) => option.available).length < group.minChoices,
           );
           return {
             id: item.id,
