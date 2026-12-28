@@ -96,7 +96,10 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The choice (`ItemChoice`)** holds what is picked and counts the price, in minor units. `on` moves it to an item read anew and releases what can no longer be chosen; `whole` says nothing required is missing; `isFrom` that the price is still the least it can be. No sum over two currencies, as on the server.
 - **A new read:** the page keeps the last read that had the item (`_page`). When the menu loses it, or it cannot be ordered, the page stays for reading with the reason in the footer: `itemBlock`, then `restaurantBlock`.
 - **The way in (`item_route.dart`):** `ItemFrom` around a row gives its `open` and holds its photo; `ItemRoute` flies the photo over the page and back. The ground's colour fades, never the page. Without a photo, after a scroll, with the row out of sight, from the cart or with reduced motion it only fades. The page leaves its own photo's place empty while `flying`.
-- **The footer** does not count the line as it is added (`_adding`), or its maximum would flash as the page leaves. A label too long for one line stands on two, without the dash (`FoxButton.shown`); a screen reader hears the whole one.
+- **The footer** does not count the line as it is added (`_adding`), or its maximum would flash as the page leaves. A label too long for one line loses its dash, then stands on two (`FoxButton.shown`); a screen reader hears the whole one. How many are asked for (`_asked`) is kept apart from how many are shown: an equal line of the cart may leave less room only while a note is typed.
+- **The note over the keyboard:** `FoxTextArea.roomBelow` keeps the field's foot and its count in sight, and `_showRefusal` the reason, at every letter: the field's own way to its cursor stops the one before.
+- **A cart the phone cannot keep:** `CartController._save` takes the change back and throws; the page says «تعذّر الحفظ، حاول مجدداً» in its footer.
+- **`PhotoShade`** is the ground behind the phone's bar, over any photo.
 - **The question of a new cart (`cart/new_cart_question.dart`)** is one for this page and the home's «أعد الطلب».
 - **Tests:** `itemApp` of `test/fixtures.dart` opens the page from its row, `bringIn` brings a part to the middle, clear of the bar and the footer. `AndroidTextCurve` is Android's large text.
 

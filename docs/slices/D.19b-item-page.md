@@ -69,13 +69,17 @@ Everything is built and its tests pass: the parts, the choice, the page, its rou
 
 ## Evidence
 
-- **Tests:** `item_choice_test.dart`, `item_screen_test.dart`, `item_route_test.dart` and `item_layout_test.dart` hold the plan's list, seen to fail first and then locked; `item_arrival_test.dart` holds what the emulator showed. The rest of the customer app's tests pass with them.
+- **Tests:** `item_choice_test.dart`, `item_screen_test.dart`, `item_route_test.dart` and `item_layout_test.dart` hold the plan's list, seen to fail first and then locked; `item_arrival_test.dart` holds what the emulator showed, `item_saving_test.dart` and `text_area_length_test.dart` (`core_ui`) what the review found. The rest of the customer app's tests pass with them.
 - **On an Android 16 emulator** (profile build, the brand's fonts, answers of the drawing's content): every state of the plan by day, the main ones by night and at 360×640 with 130% text, and the movements recorded. What it showed, all fixed:
   - the menu vanished in the first frame of the way in and came back in the last one of the way out, in place of fading;
   - the photo was missing for one frame at the start of the way back;
   - an unavailable item's photo was fainter than in the drawing, and travelled in colour;
   - the reason of a refused note stood behind the footer over the keyboard;
-  - the page went 16 too little to a missing choice, and the foot of the price was cut under the bar.
+  - the page went 16 too little to a missing choice, and the foot of the price was cut under the bar;
+  - the reason of a refused note stayed half hidden when typed fast, and the ground behind the phone's bar had no width (after the critic's round).
+- **`critic`**, one round, four findings, all fixed: the button took two lines where the drawing drops its dash; the count of the letters left and the field's own edge stood behind the footer; the phone's icons were hard to read over a photo by day. An amount of four digits with «من» still takes two lines at 360×640 with 130% text: it does not fit.
+- **`reviewer`** (medium), two rounds, nothing blocking: three should-fix and four minor findings, all fixed with tests (how many was lost when the note equalled another line for a moment; the price under the name did not follow the choice; a letter typed in a full note removed its end, and a mark its letter; a failed save would add twice; the way back or another page during the save).
+- **Not seen on a device:** the loading and the failed read, an item that left the menu, and an edited line whose option is off; tests hold them. TalkBack and an iPhone were not tried.
 - **On the owner's phone** (Galaxy A56, profile build, two rounds; `measure.mjs item note`):
 
   | Step             | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result                  |
