@@ -1936,7 +1936,7 @@ abstract class AppLocalizations {
   /// **'أضف {item}، في السلة {count}'**
   String customerRowAddMore(String item, int count);
 
-  /// The same while nothing can be ordered, with the reason (CU §9.5).
+  /// The same while nothing can be ordered, with the reason (CU §9.2).
   ///
   /// In ar, this message translates to:
   /// **'أضف {item}. {reason}'**
