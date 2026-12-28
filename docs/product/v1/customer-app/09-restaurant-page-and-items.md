@@ -27,13 +27,13 @@
 | Holiday close        | «مغلق حتى {التاريخ}», plus the restaurant's message                                                                                                     | No                  |
 | Suspended            | Not shown                                                                                                                                               | —                   |
 
-- In every state except open, the menu stays browsable and the add buttons are disabled with the state message (U6).
+- In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver.
 - **A cart from a restaurant that changed state** stays in the app. Checkout shows the state message until the restaurant can take orders again.
 
 ## 9.3 Menu and availability (U7)
 
 - **Hidden** items and categories never appear (RA §9.2).
-- **Unavailable items** stay in place, faded and not orderable, with:
+- **Unavailable items** stay in place, faded, and open for reading but cannot be ordered (U35), with:
   - «يتوفر غداً» when the restaurant switched them off until tomorrow (RA §9.3, R14)
   - «غير متوفر حالياً» otherwise
 - **A category outside its availability window** (for example breakfast until 12:00) shows its items faded with «متوفر من {الساعة}».
@@ -41,17 +41,21 @@
 - An item whose required option group has fewer available options than its minimum is unavailable (RA §9.3): «يتوفر غداً» when the options off only until tomorrow bring it back to the minimum, «غير متوفر حالياً» otherwise.
 - **Prices:** an item shows its price. If a required group changes the price, it shows «من {أقل سعر}».
 
-## 9.4 Item sheet
+## 9.4 Item page (U35)
 
 - Photo, name, description and price.
 - **Option groups** (RA §9.1), each with its rule:
   - «إجباري» (required)
   - «اختر {العدد}» (choose n), «اختر حتى {العدد}» (up to n), or «اختر من {أ} إلى {ب}» (from a to b)
-  - each option with its price delta
-- **Quantity:** 1 to 20 per line (fixed).
-- **Item note:** up to 100 characters (fixed), with the placeholder «مثلاً: بدون بصل». The restaurant sees it (RA §8.4), so it cannot contain a phone number, also one written with spaces or hyphens (Q25).
-- **The add button** shows the line price live: «أضف — {المبلغ}».
-- **Validation:** if a required group is incomplete, the sheet scrolls to it and highlights it with «اختر {العدد} على الأقل».
+  - with how many are chosen, where more than one can be: «اختر حتى 3، اخترت 2»; «إجباري» becomes «تم» once the choice is made
+  - each option with its price delta; in a required choice of one, what it adds over the cheapest available option (U36)
+  - a press over the maximum changes nothing, and the rule answers it
+- **Price:** «من {أقل سعر}» until the required choices are made: what is chosen, and the cheapest available for the rest. Then the exact price.
+- **Quantity:** 1 to 20 per line (fixed), counting what the cart holds of the same line. At the most, the page says so: «الحد 20 للصنف الواحد», or «في سلتك {العدد} منه، والحد 20 للصنف الواحد».
+- **Item note:** up to 100 characters (fixed), with the placeholder «مثلاً: بدون بصل». The restaurant sees it (RA §8.4), so it cannot contain a phone number, also one written with spaces or hyphens (Q25). What is left is said from 30 characters on.
+- **The add button** shows the line price live: «أضف — {المبلغ}», with «من» while a required choice is missing, and «حفظ — {المبلغ}» on a line of the cart.
+- **Validation:** pressed with a required group incomplete, it adds nothing: every such group is marked with «اختر {العدد} على الأقل» («… بقي {العدد}» when some are chosen), and the page goes to the first.
+- **Without the item:** a read that failed says «تعذّر تحميل الصنف» with «إعادة المحاولة». An item that left the menu says «غير متوفر حالياً» with «عرض القائمة».
 - The same item with different options or notes becomes separate cart lines.
 
 ## 9.5 Price parity (U17, Q18)

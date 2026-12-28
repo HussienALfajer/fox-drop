@@ -4,10 +4,8 @@
 
 ## 10.1 Cart (U8, Q9)
 
-- **One restaurant:** adding an item from another restaurant asks:
-  - «سلتك فيها أصناف من {المطعم}. هل تفرغها وتبدأ سلة جديدة من {المطعم الجديد}؟»
-  - with «سلة جديدة» and «إلغاء»
-- **Each line:** quantity with «−» and «+», «تعديل» (reopens the item sheet), and removal.
+- **One restaurant:** adding an item from another restaurant asks, with how many items the cart holds and from which restaurant, whether to empty it and start a new one from the other, with «سلة جديدة» and «إلغاء». It is the same question as «أعد الطلب» on the home.
+- **Each line:** quantity with «−» and «+», «تعديل», and removal. «تعديل» opens the item's page on that line, with its choices, its note and its quantity, and «حفظ — {المبلغ}» in place of «أضف» (§9.4). A choice that is no longer there is left to choose again. A line saved to be the same as another joins it, up to the most of one line.
 - **Kept on the device:** for 24 hours (fixed) after the last change. After that it empties with «انتهت صلاحية سلتك».
 - **Changes since adding:** the cart and checkout show them before the customer can confirm (§10.6):
   - an unavailable item, with a remove button

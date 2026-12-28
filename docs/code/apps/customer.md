@@ -90,6 +90,16 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   `homeAgainProvider` runs `OrderAgain.run` behind the list, one at a time. It gives the cart the customer agreed to replace: when another one is there by then, nothing is replaced. «في السلة» holds while the order's lines are in the cart.
 - **Tests:** a running order's fox never rests, so `pumpAndSettle` waits for ever: use `homeApp`, `settle`, `runs` and `answers` of `test/fixtures.dart`. `FakeServer.on('POST /path', …)` answers one method of a path that is both read and written.
 
+## The item's page (`item/`, `cart/item_choice.dart`, slice D.19b)
+
+- **What it is:** `/restaurants/<id>/items/<itemId>` (CU §9.4, U35), over the menu the restaurant's page read, so it asks the server for nothing of its own. With `?line=<CartLine.key>` it changes that line of the cart, found by its key: a line that left meanwhile is added again.
+- **The choice (`ItemChoice`)** holds what is picked and counts the price, in minor units. `on` moves it to an item read anew and releases what can no longer be chosen; `whole` says nothing required is missing; `isFrom` that the price is still the least it can be. No sum over two currencies, as on the server.
+- **A new read:** the page keeps the last read that had the item (`_page`). When the menu loses it, or it cannot be ordered, the page stays for reading with the reason in the footer: `itemBlock`, then `restaurantBlock`.
+- **The way in (`item_route.dart`):** `ItemFrom` around a row gives its `open` and holds its photo; `ItemRoute` flies the photo over the page and back. The ground's colour fades, never the page. Without a photo, after a scroll, with the row out of sight, from the cart or with reduced motion it only fades. The page leaves its own photo's place empty while `flying`.
+- **The footer** does not count the line as it is added (`_adding`), or its maximum would flash as the page leaves. A label too long for one line stands on two, without the dash (`FoxButton.shown`); a screen reader hears the whole one.
+- **The question of a new cart (`cart/new_cart_question.dart`)** is one for this page and the home's «أعد الطلب».
+- **Tests:** `itemApp` of `test/fixtures.dart` opens the page from its row, `bringIn` brings a part to the middle, clear of the bar and the footer. `AndroidTextCurve` is Android's large text.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.
@@ -307,7 +317,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **Images (customer, slice 2.5; CU §4.5, architecture §5.8):** the API gives keys in `public-media` (`logoKey`, `coverKey`, `photoKey`, null without an image);
   `MediaImage` (`lib/src/media_image.dart`) shows one at a logical size, asking imgproxy for the smallest preset width that fills it on this screen (`mediaUrl`, `mediaWidth` in `lib/src/media.dart`, `mediaWidths` kept equal to `infra/imgproxy/imgproxy.env` by a test), as WebP, cached on the phone's disk (`cached_network_image`);
   while it loads or if it fails, the space stays empty.
-  The list shows the logo, the restaurant page the cover, the logo and item photos, the item sheet the photo.
+  The list shows the logo, the restaurant page the cover, the logo and item photos, the item's page the photo. `asked` is the width to ask for where a picture is drawn at another, so one that grows stays one picture.
   The images' base is `--dart-define=MEDIA_BASE_URL`, else the API's host under `/media` (nginx), or, in a debug build, the API's host on port 8088 (the development imgproxy).
   Tests answer every image from memory through `mediaLoaderProvider` and record the URLs in `TestApp.mediaUrls`.
 - **Content (slice 2.1; AP §9.13):** each app reads `GET /v1/<app>/content` once into its `contentProvider` (`lib/src/content.dart`, kept for the app's life; a failed read is read again with `ref.invalidate`, and after 30 s by itself in the customer and restaurant apps): the reason lists it picks from, as `{ code, label, needsText }`, and its FAQ set.

@@ -22,6 +22,11 @@ class ItemNote extends StatelessWidget {
   /// What is left is said from here on.
   static const _few = 30;
 
+  /// The field's empty line, its count and a space. On a short phone the
+  /// keyboard leaves less than that beside the line itself.
+  static const _room = 80.0;
+  static const _shortRoom = 50.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -36,6 +41,7 @@ class ItemNote extends StatelessWidget {
           label: l10n.customerItemNote,
           note: '(${l10n.fieldOptional})',
           hint: l10n.customerItemNoteHint,
+          roomBelow: shortPhone(context) ? _shortRoom : _room,
           maxLength: maxItemNote,
           error: refused ? l10n.customerNoPhoneInNote : null,
           count: refused || left > _few

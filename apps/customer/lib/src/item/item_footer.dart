@@ -145,14 +145,17 @@ class ItemFooter extends StatelessWidget {
               FoxSpace.sm
         : 0.0;
     final room = width - stepper - FoxSpace.md * 2;
+    bool fits(String text) => textWidth(context, text, FoxType.name) <= room;
     return FoxButton(
       key: const Key('item-add'),
       tight: true,
       label: label,
-      // On two lines the dash has nothing to join.
-      shown: amount != null && textWidth(context, label, FoxType.name) > room
-          ? '$verb\n$amount'
-          : null,
+      // Without the dash where it is too long, then on two lines.
+      shown: amount == null || fits(label)
+          ? null
+          : fits('$verb $amount')
+          ? '$verb $amount'
+          : '$verb\n$amount',
       onPressed: blocked != null || stuck != null || most == 0 ? null : onAdd,
     );
   }

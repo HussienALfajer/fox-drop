@@ -13,6 +13,7 @@ import '../item/item_route.dart';
 import '../media_image.dart';
 import 'browsing.dart';
 import 'heart_button.dart';
+import 'restaurant_card.dart' show Faded;
 
 /// A restaurant's page (CU §9.1–9.3, §9.5's badge): the header, the state,
 /// «أوقات العمل», and the menu with «ابحث في القائمة». Unstyled until the
@@ -255,15 +256,19 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
     return ItemFrom(
       key: ValueKey(item.id),
       photoKey: item.photoKey,
+      grey: !item.available,
       builder: (context, open, photo) => ListTile(
         key: Key('item-${item.id}'),
         leading: switch (item.photoKey) {
           final key? => photo(
-            MediaImage(
-              imageKey: key,
-              width: rowPhotoSide,
-              height: rowPhotoSide,
-              label: item.name,
+            Faded(
+              closed: !item.available,
+              child: MediaImage(
+                imageKey: key,
+                width: rowPhotoSide,
+                height: rowPhotoSide,
+                label: item.name,
+              ),
             ),
           ),
           null => null,

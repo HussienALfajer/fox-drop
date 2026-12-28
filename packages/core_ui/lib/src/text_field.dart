@@ -164,12 +164,17 @@ class FoxTextArea extends StatelessWidget {
     this.hint,
     this.error,
     this.count,
+    this.roomBelow = FoxSpace.xl,
     this.onChanged,
   });
 
   final TextEditingController controller;
   final FocusNode? focusNode;
   final String label;
+
+  /// How much stays in sight under the line that is written, over the keyboard:
+  /// the rest of the field, and what is said under it.
+  final double roomBelow;
 
   /// Beside the label, lighter, such as «(اختياري)».
   final String? note;
@@ -216,6 +221,12 @@ class FoxTextArea extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
+              scrollPadding: EdgeInsets.fromLTRB(
+                FoxSpace.xl,
+                FoxSpace.xl,
+                FoxSpace.xl,
+                roomBelow,
+              ),
               minLines: _least,
               maxLines: _most,
               // With «تم» in place of a new line.

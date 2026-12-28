@@ -21,6 +21,7 @@ class ItemFrom extends StatefulWidget {
     super.key,
     required this.photoKey,
     this.radius = 0,
+    this.grey = false,
     required this.builder,
   });
 
@@ -29,6 +30,9 @@ class ItemFrom extends StatefulWidget {
 
   /// The corners of the photo in the row.
   final double radius;
+
+  /// The item cannot be ordered: its photo travels without its colours.
+  final bool grey;
   final Widget Function(
     BuildContext context,
     Future<void> Function(String path) open,
@@ -152,6 +156,7 @@ class ItemRoute extends PageRoute<void> {
     if (_from == null) return;
     _photoKey = _origin!.widget.photoKey;
     _radius = _origin.widget.radius;
+    _grey = _origin.widget.grey;
     flying.value = true;
     _origin._left();
   }
@@ -165,6 +170,7 @@ class ItemRoute extends PageRoute<void> {
   Rect? _from;
   String? _photoKey;
   double _radius = 0;
+  bool _grey = false;
 
   /// Whether the photo is on its way: the page leaves its place empty.
   final flying = ValueNotifier(false);
@@ -248,9 +254,11 @@ class ItemRoute extends PageRoute<void> {
     Widget child,
   ) => _Arriving(
     animation: animation,
+    flying: flying,
     still: _still,
     from: _from,
     radius: _radius,
+    grey: _grey,
     photoKey: _photoKey,
     child: child,
   );
@@ -259,21 +267,27 @@ class ItemRoute extends PageRoute<void> {
 /// The page's ground comes over what is under it, then the page out of its
 /// ground, a little from below; the photo travels over both.
 class _Arriving extends StatelessWidget {
-  const _Arriving({
+  _Arriving({
     required this.animation,
+    required this.flying,
     required this.still,
     required this.from,
     required this.radius,
+    required this.grey,
     required this.photoKey,
     required this.child,
   });
 
   final Animation<double> animation;
+  final ValueNotifier<bool> flying;
   final bool still;
   final Rect? from;
   final double radius;
+  final bool grey;
   final String? photoKey;
   final Widget child;
+
+  late final _moves = Listenable.merge([animation, flying]);
 
   static const _rise = 48.0;
 
@@ -283,7 +297,7 @@ class _Arriving extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context);
     final top = Offset.zero & Size(screen.width, itemPhotoHeight(context));
     return AnimatedBuilder(
-      animation: animation,
+      animation: _moves,
       child: child,
       builder: (context, child) {
         final p = animation.value.clamp(0.0, 1.0);
@@ -301,21 +315,27 @@ class _Arriving extends StatelessWidget {
                     offset: Offset(0, still ? 0 : _rise * (1 - shown)),
                     // The ground over the page gives the colours of the page
                     // fading, without a layer of its own.
-                    child: DecoratedBox(
-                      position: DecorationPosition.foreground,
-                      decoration: BoxDecoration(
-                        color: shown < 1
-                            ? canvas.withValues(alpha: 1 - shown)
-                            : null,
+                    // Neither is there before, or it would hide the menu at once.
+                    // smooth: all or nothing, which takes no layer.
+                    child: Opacity(
+                      opacity: shown == 0 ? 0 : 1,
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          color: shown < 1
+                              ? canvas.withValues(alpha: 1 - shown)
+                              : null,
+                        ),
+                        child: child,
                       ),
-                      // smooth: all or nothing, which takes no layer.
-                      child: Opacity(opacity: shown == 0 ? 0 : 1, child: child),
                     ),
                   ),
                 ),
               ),
             ),
-            if (from != null && p < 1)
+            // As long as the page leaves its photo's place empty, also in the
+            // first frame of the way back, where [p] is still 1.
+            if (from != null && flying.value)
               Positioned.fromRect(
                 key: const Key('item-flight'),
                 rect: Rect.lerp(from, top, p)!,
@@ -324,6 +344,7 @@ class _Arriving extends StatelessWidget {
                     size: Rect.lerp(from, top, p)!.size,
                     way: p,
                     radius: lerpDouble(radius, 0, p)!,
+                    grey: grey,
                     photoKey: photoKey!,
                   ),
                 ),
@@ -341,12 +362,14 @@ class _Flight extends StatelessWidget {
     required this.size,
     required this.way,
     required this.radius,
+    required this.grey,
     required this.photoKey,
   });
 
   final Size size;
   final double way;
   final double radius;
+  final bool grey;
   final String photoKey;
 
   @override
@@ -357,9 +380,14 @@ class _Flight extends StatelessWidget {
         clipper: _Notch(radius: radius, notch: photoOverlap * way),
         child: ItemPhoto(
           photoKey: photoKey,
+          grey: grey,
           width: size.width,
           height: size.height,
         ),
+      ),
+      Align(
+        alignment: Alignment.topCenter,
+        child: PhotoShade(shown: share(way, 0.6, 0.4)),
       ),
       PositionedDirectional(
         top: MediaQuery.paddingOf(context).top + itemBarGap,

@@ -65,9 +65,34 @@ Checkpoints: the parts; the choice; the page and its groups; the note and the fo
 
 ## Stopped at
 
-Everything is built and its tests pass: the parts, the choice, the page, its route, the cart's edit. Next: the spec and the code's docs, then the screens, the critic, the phone's measurements, the check and the review.
+Everything is built and its tests pass: the parts, the choice, the page, its route, the cart's edit. The spec, the docs and the screens are done. Next: the critic's findings, the check, the review, and the way in and out measured again on the phone.
 
 ## Evidence
+
+- **Tests:** `item_choice_test.dart`, `item_screen_test.dart`, `item_route_test.dart` and `item_layout_test.dart` hold the plan's list, seen to fail first and then locked; `item_arrival_test.dart` holds what the emulator showed. The rest of the customer app's tests pass with them.
+- **On an Android 16 emulator** (profile build, the brand's fonts, answers of the drawing's content): every state of the plan by day, the main ones by night and at 360×640 with 130% text, and the movements recorded. What it showed, all fixed:
+  - the menu vanished in the first frame of the way in and came back in the last one of the way out, in place of fading;
+  - the photo was missing for one frame at the start of the way back;
+  - an unavailable item's photo was fainter than in the drawing, and travelled in colour;
+  - the reason of a refused note stood behind the footer over the keyboard;
+  - the page went 16 too little to a missing choice, and the foot of the price was cut under the bar.
+- **On the owner's phone** (Galaxy A56, profile build, two rounds; `measure.mjs item note`):
+
+  | Step             | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result                  |
+  | ---------------- | ------ | -------------------- | --------------------- | ----- | ----------------------- |
+  | `item/open`      | 164    | 13.9 / 14.3          | 6.6 / 7.5             | 1.2%  | smooth                  |
+  | `item/miss`      | 230    | 2.4 / 9.9            | 4.7 / 9.5             | 0.9%  | smooth                  |
+  | `item/size`      | 156    | 5.8 / 11.6           | 5.6 / 6.0             | 0.6%  | smooth                  |
+  | `item/scroll`    | 698    | 1.9 / 2.5            | 7.7 / 23.3            | 0.7%  | one slow frame          |
+  | `item/fling`     | 494    | 1.7 / 2.3            | 8.0 / 20.0            | 0.8%  | one slow frame          |
+  | `item/close`     | 163    | 8.5 / 10.7           | 6.5 / 6.5             | 1.2%  | smooth                  |
+  | `item/add`       | 135    | 8.9 / 10.9           | 6.7 / 9.1             | 2.2%  | smooth                  |
+  | `note/write`     | 105    | 4.0 / 5.5            | 9.6 / 11.1            | 1.9%  | smooth                  |
+  | `note/letters`   | 16     | 4.4 / 4.4            | 14.8 / 14.8           | 25.0% | too few frames to judge |
+  | `note/keys-away` | 42     | 4.2 / 4.2            | 8.3 / 8.3             | 0.0%  | smooth                  |
+  | `note/close`     | 157    | 9.7 / 13.0           | 11.0 / 11.4           | 6.4%  | over the target         |
+
+  This was before the fixes above; the way in and out now also draws the menu that fades under it, so `item/open`, `item/close` and `note/close` are to be measured again. The phone was in use, then off the cable, when the last build was ready. `note/close` is the same movement as `item/close`, and two runs of one opening differ by about 5 points.
 
 ## Before deploying
 

@@ -20,7 +20,7 @@
 - **Screens:**
   - First location, coming soon
   - Home, a section's restaurants, a banner's restaurants, search
-  - Restaurant page, item sheet
+  - Restaurant page, item page
   - Cart, checkout, address picker, address form
   - Order status, order detail, rating, report a problem
   - Sign-in, code, account details

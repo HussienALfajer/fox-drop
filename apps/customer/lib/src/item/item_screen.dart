@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../browsing/browsing.dart';
-import '../browsing/restaurant_card.dart';
 import '../cart/cart.dart';
 import '../cart/item_choice.dart';
 import '../cart/new_cart_question.dart';
@@ -176,6 +175,28 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     });
   }
 
+  void _write(String note) {
+    final choice = _choice!;
+    final refused = choice.noteHasPhone;
+    setState(() => choice.note = note);
+    if (!refused && choice.noteHasPhone) unawaited(_showRefusal());
+  }
+
+  /// Brings the reason in sight: it stands under the note, where the footer
+  /// over the keyboard would hide it.
+  Future<void> _showRefusal() async {
+    await WidgetsBinding.instance.endOfFrame;
+    final at = _noteAt.currentContext;
+    if (at == null || !at.mounted) return;
+    await Scrollable.ensureVisible(
+      at,
+      duration: MediaQuery.disableAnimationsOf(at)
+          ? Duration.zero
+          : FoxMotion.swap,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
+
   // Adding.
 
   /// Brings [key] under the top bar, as far as the page goes.
@@ -185,7 +206,8 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final at = _at(key);
     if (!mounted || at == null) return;
     final position = _scroll.position;
-    final to = (position.pixels + at.top - _headHeight - FoxSpace.lg).clamp(
+    // Its own space over it goes under the bar's edge, with nothing cut there.
+    final to = (position.pixels + at.top - _headHeight).clamp(
       position.minScrollExtent,
       position.maxScrollExtent,
     );
@@ -215,7 +237,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final choice = _choice!;
     if (_adding) return;
     if (!choice.whole) return _miss(choice);
-    if (choice.noteHasPhone) return _bring(_noteAt);
+    if (choice.noteHasPhone) return _showRefusal();
     final l10n = AppLocalizations.of(context);
     final view = View.of(context);
     final page = _page!;
@@ -309,7 +331,12 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
                               title: l10n.customerUnavailable,
                               line: l10n.customerItemGoneLine,
                               action: l10n.customerShowMenu,
-                              onAction: _leave,
+                              // Over the cart, the menu is not what is behind.
+                              onAction: widget.lineKey == null
+                                  ? _leave
+                                  : () => context.pushReplacement(
+                                      '/restaurants/${widget.restaurantId}',
+                                    ),
                             ),
                     ),
                   ),
@@ -361,6 +388,11 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
                   gone: gone,
                 ),
               ),
+              if (item.photoKey != null)
+                const Align(
+                  alignment: Alignment.topCenter,
+                  child: PhotoShade(),
+                ),
               Align(
                 alignment: Alignment.topCenter,
                 child: _TopBar(
@@ -441,15 +473,16 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
               FoxSpace.lg,
               FoxSpace.xl,
               FoxSpace.lg,
-              0,
+              FoxSpace.xl,
             ),
             child: ItemNote(
               controller: _note,
               refused: choice.noteHasPhone,
-              onChanged: (note) => setState(() => choice.note = note),
+              onChanged: _write,
             ),
-          ),
-        const SizedBox(height: FoxSpace.xl),
+          )
+        else
+          const SizedBox(height: FoxSpace.xl),
       ],
     );
     if (photo == null) return page;
@@ -465,7 +498,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
             photoKey: photo,
             height: high,
             scroll: _scroll,
-            faded: gone || !item.available,
+            grey: gone || !item.available,
           ),
         ),
         Padding(
@@ -492,26 +525,24 @@ class _TopPhoto extends StatelessWidget {
     required this.photoKey,
     required this.height,
     required this.scroll,
-    required this.faded,
+    required this.grey,
   });
 
   final String photoKey;
   final double height;
   final ScrollController scroll;
-  final bool faded;
+  final bool grey;
 
   static const _lag = 0.35;
 
   @override
   Widget build(BuildContext context) {
-    final picture = Faded(
-      closed: faded,
-      child: ItemPhoto(
-        key: const Key('item-photo'),
-        photoKey: photoKey,
-        width: MediaQuery.sizeOf(context).width,
-        height: height,
-      ),
+    final picture = ItemPhoto(
+      key: const Key('item-photo'),
+      photoKey: photoKey,
+      grey: grey,
+      width: MediaQuery.sizeOf(context).width,
+      height: height,
     );
     final moving = AnimatedBuilder(
       animation: scroll,
