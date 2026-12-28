@@ -1606,6 +1606,156 @@ abstract class AppLocalizations {
   /// **'مثلاً: بدون بصل'**
   String get customerItemNoteHint;
 
+  /// A required group of several left incomplete, with some of it chosen (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر {count} على الأقل، بقي {left}'**
+  String customerChooseAtLeastLeft(int count, int left);
+
+  /// How many are chosen, after the rule of a group of several (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'{rule}، اخترت {count}'**
+  String customerChosenOf(String rule, int count);
+
+  /// A press on an option over the group's maximum (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترت {count}، وهذا أقصى عدد. أزل واحداً لتختار غيره.'**
+  String customerChosenMost(int count);
+
+  /// In place of «إجباري» once a required group is complete (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get customerGroupDone;
+
+  /// The label of the item's note (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة للمطعم'**
+  String get customerItemNote;
+
+  /// What is left of a note's length, from the last 30 on (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بقي حرف واحد} =2{بقي حرفان} few{بقيت {count} أحرف} many{بقي {count} حرفاً} other{بقي {count} حرف}}'**
+  String customerNoteLeft(int count);
+
+  /// A note takes no more (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى {count} حرف'**
+  String customerNoteFull(int count);
+
+  /// «+» is off at the most of one line (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد {count} للصنف الواحد'**
+  String customerItemMost(int count);
+
+  /// The same, when an equal line of the cart holds some of them (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'في سلتك {held} منه، والحد {count} للصنف الواحد'**
+  String customerItemMostHeld(int held, int count);
+
+  /// What a screen reader says for «−».
+  ///
+  /// In ar, this message translates to:
+  /// **'أنقص الكمية'**
+  String get customerLess;
+
+  /// What a screen reader says for «+».
+  ///
+  /// In ar, this message translates to:
+  /// **'زد الكمية'**
+  String get customerMore;
+
+  /// What a screen reader says for the number between them.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية {count}'**
+  String customerQuantity(int count);
+
+  /// An item's badge (CU §9.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get customerTagNew;
+
+  /// An item's badge (CU §9.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلباً'**
+  String get customerTagMostOrdered;
+
+  /// An item's badge (CU §9.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'حار'**
+  String get customerTagSpicy;
+
+  /// What an option adds to the price (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'+{amount}'**
+  String customerOptionExtra(String amount);
+
+  /// «أضف — {amount}» where the price goes on a line of its own (CU §9.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف'**
+  String get customerAdd;
+
+  /// Saves the change of a line of the cart with its live price (CU §10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ — {amount}'**
+  String customerSaveFor(String amount);
+
+  /// What a screen reader says once an item is in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف {item} إلى السلة'**
+  String customerAddedToCart(String item);
+
+  /// The same for a line that was changed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ {item} في السلة'**
+  String customerSavedInCart(String item);
+
+  /// What a screen reader says while the item's page waits.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحمَّل الصنف'**
+  String get customerItemLoading;
+
+  /// The item's page could not be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الصنف'**
+  String get customerItemFailed;
+
+  /// What to do about it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الإنترنت ثم أعد المحاولة.'**
+  String get customerItemFailedLine;
+
+  /// Under «غير متوفر حالياً», for a page whose item is no longer in the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر غيره من القائمة.'**
+  String get customerItemGoneLine;
+
+  /// Leaves the item's page for the restaurant's.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة'**
+  String get customerShowMenu;
+
   /// A note over its limit; the spec gives no wording.
   ///
   /// In ar, this message translates to:
@@ -1623,12 +1773,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أضف — {amount}'**
   String customerAddFor(String amount);
-
-  /// Adding from another restaurant (CU §10.1).
-  ///
-  /// In ar, this message translates to:
-  /// **'سلتك فيها أصناف من {current}. هل تفرغها وتبدأ سلة جديدة من {next}؟'**
-  String customerCartOtherRestaurant(String current, String next);
 
   /// Empties the cart for the new restaurant (CU §10.1).
   ///
@@ -1660,7 +1804,7 @@ abstract class AppLocalizations {
   /// **'انتهت صلاحية سلتك'**
   String get customerCartExpired;
 
-  /// Reopens the item sheet for a cart line (CU §10.1).
+  /// Opens the item's page on a cart line (CU §10.1).
   ///
   /// In ar, this message translates to:
   /// **'تعديل'**
