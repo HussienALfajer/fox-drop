@@ -17,6 +17,7 @@ import '../location/delivery_point.dart';
 import '../location/pin.dart';
 import '../location/position.dart';
 import '../router.dart';
+import '../still_fade.dart';
 import 'parts.dart';
 import 'place.dart';
 
@@ -59,7 +60,8 @@ class PlacePanelOriginState extends State<PlacePanelOrigin> {
       pressed: InheritedTheme.captureAll(
         context,
         MediaQuery(
-          data: MediaQuery.of(context),
+          // As it is now: a copy does not follow the phone.
+          data: context.getInheritedWidgetOfExactType<MediaQuery>()!.data,
           child: widget.builder(context, () {}),
         ),
       ),
@@ -184,16 +186,17 @@ class _Growing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;
-    final media = MediaQuery.of(context);
-    final width = media.size.width - 2 * FoxSpace.md;
-    final top = math.max(media.viewPadding.top, FoxSpace.xl);
-    final most =
-        media.size.height - top - media.viewPadding.bottom - FoxSpace.lg;
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.viewPaddingOf(context);
+    final width = size.width - 2 * FoxSpace.md;
+    final top = math.max(padding.top, FoxSpace.xl);
+    final most = size.height - top - padding.bottom - FoxSpace.lg;
     return AnimatedBuilder(
       animation: animation,
       child: child,
       builder: (context, child) {
         final p = animation.value.clamp(0.0, 1.0);
+        final shown = _share(p, 0.08, 0.42);
         final x = lerpDouble(from.left, FoxSpace.md, p)!;
         final y = lerpDouble(from.top, top, p)!;
         final wide = lerpDouble(from.width, width, p)!;
@@ -210,9 +213,8 @@ class _Growing extends StatelessWidget {
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: Opacity(
-                  opacity: p,
-                  child: ColoredBox(color: colors.scrim),
+                child: ColoredBox(
+                  color: colors.scrim.withValues(alpha: colors.scrim.a * p),
                 ),
               ),
             ),
@@ -231,9 +233,20 @@ class _Growing extends StatelessWidget {
                       painter: _FramePainter(frame, colors),
                       child: ClipRRect(
                         clipper: frame,
-                        child: Opacity(
-                          opacity: _share(p, 0.08, 0.42),
-                          child: child,
+                        // Its ground over it gives the colours of its content
+                        // fading, without a layer of its own.
+                        child: DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(
+                            color: shown < 1
+                                ? colors.surface.withValues(alpha: 1 - shown)
+                                : null,
+                          ),
+                          // smooth: all or nothing, which takes no layer.
+                          child: Opacity(
+                            opacity: shown == 0 ? 0 : 1,
+                            child: child,
+                          ),
                         ),
                       ),
                     ),
@@ -252,8 +265,9 @@ class _Growing extends StatelessWidget {
                     child: Transform.scale(
                       scale: wide / from.width,
                       alignment: Alignment.topLeft,
-                      child: Opacity(
+                      child: StillFade(
                         opacity: 1 - _share(p, 0, 0.25),
+                        floats: true,
                         child: pressed,
                       ),
                     ),

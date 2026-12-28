@@ -61,16 +61,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final place = shownPlace(point);
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
-    final media = MediaQuery.of(context);
+    final above = MediaQuery.paddingOf(context).top;
     final asks = shows is! HomeOpens;
     final named =
         place is PointChecked && !(shows is HomeAsks && !shows.ask.hasPlace);
-    final top = media.padding.top + FoxSpace.xs;
+    final top = above + FoxSpace.xs;
     final pill = place is PointChecked
         ? PlacePill.heightOf(context, place)
         : 0.0;
     final sky = math.max(
-      media.padding.top + (shortPhone(context) ? _shortSky : _sky),
+      above + (shortPhone(context) ? _shortSky : _sky),
       top + pill + FoxSpace.sm,
     );
 
@@ -81,7 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
       final HomeAsks asks => AskView(
         asks: asks,
-        top: named ? top + pill : media.padding.top,
+        top: named ? top + pill : above,
       ),
       HomeOpens() => HomeSections(stage: _stage, sky: sky),
     };
@@ -132,7 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ListenableBuilder(
                   listenable: _stage,
                   builder: (context, child) => Positioned(
-                    top: media.padding.top + _stage.lowered,
+                    top: above + _stage.lowered,
                     left: 0,
                     right: 0,
                     child: child!,

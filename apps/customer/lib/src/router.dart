@@ -22,6 +22,7 @@ import 'cart/cart_screen.dart';
 import 'checkout/checkout_screen.dart';
 import 'codes/my_codes_screen.dart';
 import 'content.dart';
+import 'home/covered.dart';
 import 'home/opening.dart';
 import 'home/shell.dart';
 import 'home_screen.dart';
@@ -173,13 +174,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, tabs) => HomeShell(tabs: tabs),
+        builder: (context, state, tabs) =>
+            Covered(child: HomeShell(tabs: tabs)),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/',
-                builder: (context, state) => const HomeScreen(),
+                builder: (context, state) => const Covered(child: HomeScreen()),
                 routes: [
                   GoRoute(
                     path: 'restaurants/:id',

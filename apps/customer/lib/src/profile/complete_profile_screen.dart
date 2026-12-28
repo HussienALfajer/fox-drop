@@ -175,12 +175,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
-    final media = MediaQuery.of(context);
-    final small = media.size.height < _short;
-    final typing = media.viewInsets.bottom > 0;
+    final above = MediaQuery.paddingOf(context).top;
+    final small = MediaQuery.sizeOf(context).height < _short;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final order = signInForOrder(widget.from);
     final pill = order && !small && !wrong;
-    final bar = media.padding.top + FoxSpace.sm + (pill ? FoxSize.touch : 0);
+    final bar = above + FoxSpace.sm + (pill ? FoxSize.touch : 0);
     return AnnotatedRegion(
       value: sceneryBars(theme),
       child: Scaffold(
@@ -253,7 +253,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               ),
               if (pill)
                 PositionedDirectional(
-                  top: media.padding.top + FoxSpace.sm,
+                  top: above + FoxSpace.sm,
                   start: FoxSpace.lg,
                   end: FoxSpace.lg,
                   child: const Align(
