@@ -1,0 +1,678 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:core_api/core_api.dart';
+import 'package:core_l10n/core_l10n.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../browsing/browsing.dart';
+import '../browsing/restaurant_card.dart';
+import '../cart/cart.dart';
+import '../cart/item_choice.dart';
+import '../cart/new_cart_question.dart';
+import '../device.dart';
+import '../fox/fox_scene.dart';
+import '../home/parts.dart';
+import '../home/spring.dart';
+import 'item_footer.dart';
+import 'item_note.dart';
+import 'item_photo.dart';
+import 'item_route.dart';
+import 'option_group.dart';
+
+/// An item's page (CU §9.4), over the menu it was read with: its photo and
+/// words, its groups, the note, and «أضف» with the exact price. With [lineKey]
+/// it changes that line of the cart («تعديل», CU §10.1).
+class ItemScreen extends ConsumerStatefulWidget {
+  const ItemScreen({
+    super.key,
+    required this.restaurantId,
+    required this.itemId,
+    this.lineKey,
+  });
+
+  final String restaurantId;
+  final String itemId;
+
+  /// The [CartLine.key] of the line it changes, or null to add one.
+  final String? lineKey;
+
+  @override
+  ConsumerState<ItemScreen> createState() => _ItemScreenState();
+}
+
+typedef _Window = CustomerRestaurantPageDtoOutputMenuInnerWindow;
+
+class _ItemScreenState extends ConsumerState<ItemScreen>
+    with SingleTickerProviderStateMixin {
+  final _scroll = ScrollController();
+  final _view = GlobalKey();
+  final _words = GlobalKey();
+  final _name = GlobalKey();
+  final _noteAt = GlobalKey();
+  final _groupAt = <String, GlobalKey>{};
+  final _note = TextEditingController();
+  late final _shake = AnimationController(vsync: this, duration: _shakes);
+
+  /// How much of the top bar's ground and of its name is there, 0 to 1.
+  final _bar = ValueNotifier((ground: 0.0, name: 0.0));
+
+  /// The last read that had the item: it stays when the menu loses it.
+  RestaurantPage? _page;
+  _Window? _window;
+  ItemChoice? _choice;
+
+  /// Whether «أضف» was pressed with a choice missing.
+  bool _tried = false;
+
+  /// The group whose maximum was pressed over, and how many times.
+  (String, int)? _full;
+
+  /// While it is being added, and once it is: the page is leaving.
+  bool _adding = false;
+  int _held = 0;
+
+  static const _shakes = Duration(milliseconds: 420);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_measure);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context) case final ItemRoute route) {
+      route.photoInPlace = () =>
+          !_scroll.hasClients || _scroll.offset <= FoxSpace.xs;
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _note.dispose();
+    _shake.dispose();
+    _bar.dispose();
+    super.dispose();
+  }
+
+  // The top bar.
+
+  double get _headHeight => MediaQuery.paddingOf(context).top + _barHeight;
+
+  static const _barHeight = FoxSize.touch + itemBarGap + FoxSpace.sm;
+
+  /// Where [key] is in the page's view, from its top.
+  Rect? _at(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    final view = _view.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || view == null || !box.attached || !box.hasSize) {
+      return null;
+    }
+    return box.localToGlobal(Offset.zero, ancestor: view) & box.size;
+  }
+
+  /// The bar's ground is there before the words reach it, and its name once
+  /// the page's own is behind it.
+  void _measure() {
+    if (!mounted) return;
+    final words = _at(_words);
+    final name = _at(_name);
+    if (words == null || name == null) return;
+    final head = _headHeight;
+    _bar.value = (
+      ground: share(head + _barNear, words.top, _barNear),
+      name: share(head, name.bottom, _nameWay),
+    );
+  }
+
+  static const _barNear = 6.0;
+  static const _nameWay = 20.0;
+
+  // The choice.
+
+  /// Takes what was read: the choice moves to the item as it is now, without
+  /// what can no longer be chosen.
+  void _take(RestaurantPage? page) {
+    if (page == null || identical(page, _page)) return;
+    for (final category in page.menu) {
+      for (final item in category.items) {
+        if (item.id != widget.itemId) continue;
+        _page = page;
+        _window = category.window;
+        _choice = _choice?.on(item) ?? _first(item);
+        return;
+      }
+    }
+  }
+
+  ItemChoice _first(MenuItem item) {
+    final line = ref
+        .read(cartProvider)
+        .value
+        ?.cart
+        ?.lines
+        .where((line) => line.key == widget.lineKey)
+        .firstOrNull;
+    if (line == null) return ItemChoice(item);
+    final choice = ItemChoice.ofLine(item, line);
+    _note.text = choice.note;
+    return choice;
+  }
+
+  void _toggle(OptionGroup group, String option) {
+    final press = _choice!.toggle(group, option);
+    if (press == OptionPress.kept) return;
+    setState(() {
+      _full = press == OptionPress.full
+          ? (group.id, _full?.$1 == group.id ? _full!.$2 + 1 : 1)
+          : null;
+    });
+  }
+
+  // Adding.
+
+  /// Brings [key] under the top bar, as far as the page goes.
+  Future<void> _bring(GlobalKey key) async {
+    // The marks may have made the page longer.
+    await WidgetsBinding.instance.endOfFrame;
+    final at = _at(key);
+    if (!mounted || at == null) return;
+    final position = _scroll.position;
+    final to = (position.pixels + at.top - _headHeight - FoxSpace.lg).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if ((to - position.pixels).abs() < 1) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      position.jumpTo(to);
+    } else {
+      await position.animateTo(to, duration: _glide.time, curve: _glide);
+    }
+  }
+
+  static final _glide = SpringCurve(FoxMotion.sheet);
+
+  Future<void> _miss(ItemChoice choice) async {
+    // The keyboard would hide what is missing.
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _tried = true;
+      _full = null;
+    });
+    await _bring(_groupAt[choice.incompleteGroups.first.id]!);
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    unawaited(_shake.forward(from: 0));
+  }
+
+  Future<void> _add() async {
+    final choice = _choice!;
+    if (_adding) return;
+    if (!choice.whole) return _miss(choice);
+    if (choice.noteHasPhone) return _bring(_noteAt);
+    final l10n = AppLocalizations.of(context);
+    final view = View.of(context);
+    final page = _page!;
+    final cart = ref.read(cartProvider.notifier);
+    final line = choice.toLine();
+    final key = widget.lineKey;
+    _adding = true;
+    var saved = false;
+    try {
+      saved = key != null && await cart.replace(key, line);
+      if (!saved) {
+        final added = await cart.add(page.id, page.nameAr, line);
+        if (added == CartAdd.otherRestaurant) {
+          final other = ref.read(cartProvider).value!.cart!;
+          if (!mounted ||
+              !await askNewCart(context, other, restaurant: page.nameAr)) {
+            _adding = false;
+            return;
+          }
+          await cart.startNew(page.id, page.nameAr, line);
+        }
+      }
+    } on Object {
+      // The phone's own store failed: the page stays, and can be tried again.
+      _adding = false;
+      rethrow;
+    }
+    if (!mounted) return;
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        view,
+        saved
+            ? l10n.customerSavedInCart(line.name)
+            : l10n.customerAddedToCart(line.name),
+        TextDirection.rtl,
+      ),
+    );
+    _leave();
+  }
+
+  void _leave() => context.canPop()
+      ? context.pop()
+      : context.go('/restaurants/${widget.restaurantId}');
+
+  @override
+  Widget build(BuildContext context) {
+    final read = ref.watch(restaurantPageProvider(widget.restaurantId));
+    final carts = ref.watch(cartProvider);
+    // The line it changes is in the cart, which is read first.
+    if (carts.hasValue || carts.hasError || widget.lineKey == null) {
+      _take(read.value?.body);
+    }
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return Scaffold(
+      backgroundColor: colors.canvas,
+      body: switch (_choice) {
+        final choice? => _item(context, choice, read, carts.value?.cart),
+        null => _without(context, read),
+      },
+    );
+  }
+
+  /// Before the item is read, or when it cannot be.
+  Widget _without(
+    BuildContext context,
+    AsyncValue<Browsed<RestaurantPage>?> read,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PageTop(title: ''),
+          Expanded(
+            child: read.isLoading
+                ? Center(child: FoxLoader(label: l10n.customerItemLoading))
+                : Center(
+                    child: SingleChildScrollView(
+                      child: read.hasError
+                          ? EmptyPart(
+                              scene: FoxScene.offline,
+                              title: l10n.customerItemFailed,
+                              line: l10n.customerItemFailedLine,
+                              action: l10n.customerRetry,
+                              onAction: () => ref.invalidate(
+                                restaurantPageProvider(widget.restaurantId),
+                              ),
+                            )
+                          : EmptyPart(
+                              scene: FoxScene.noResults,
+                              title: l10n.customerUnavailable,
+                              line: l10n.customerItemGoneLine,
+                              action: l10n.customerShowMenu,
+                              onAction: _leave,
+                            ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _item(
+    BuildContext context,
+    ItemChoice choice,
+    AsyncValue<Browsed<RestaurantPage>?> read,
+    Cart? cart,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final item = choice.item;
+    final gone = read.hasValue && !identical(read.value?.body, _page);
+    final blocked = gone
+        ? l10n.customerUnavailable
+        : itemBlock(l10n, item, _window) ??
+              restaurantBlock(l10n, _page!, ref.watch(clockProvider)());
+    // As it leaves, what it just added does not count.
+    if (!_adding) {
+      _held = choice.heldIn(cart, widget.restaurantId, editing: widget.lineKey);
+      final most = math.max(1, maxQuantity - _held);
+      if (choice.quantity > most) choice.quantity = most;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    final sum = choice.linePrice;
+    final amount = sum == null
+        ? null
+        : fromLeft(l10n.formatMoney(sum, item.price!.currency));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Stack(
+            key: _view,
+            fit: StackFit.expand,
+            children: [
+              SingleChildScrollView(
+                key: const Key('item-page'),
+                controller: _scroll,
+                child: _body(
+                  context,
+                  choice,
+                  open: blocked == null,
+                  gone: gone,
+                ),
+              ),
+              Align(
+                alignment: Alignment.topCenter,
+                child: _TopBar(
+                  height: _headHeight,
+                  name: item.name,
+                  shown: _bar,
+                  onBack: _leave,
+                ),
+              ),
+            ],
+          ),
+        ),
+        ItemFooter(
+          quantity: choice.quantity,
+          most: math.max(0, maxQuantity - _held),
+          held: _held,
+          amount: amount == null || !choice.isFrom
+              ? amount
+              : l10n.customerFromPrice(amount),
+          saves: widget.lineKey != null,
+          blocked: blocked,
+          stuck: choice.whole && sum == null ? l10n.customerUnavailable : null,
+          onQuantity: (quantity) => setState(() => choice.quantity = quantity),
+          onAdd: _add,
+        ),
+      ],
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    ItemChoice choice, {
+    required bool open,
+    required bool gone,
+  }) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    final item = choice.item;
+    final photo = item.photoKey;
+    final page = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            FoxSpace.lg,
+            photo == null
+                ? _headHeight + FoxSpace.sm
+                : shortPhone(context)
+                ? FoxSpace.md
+                : FoxSpace.xl,
+            FoxSpace.lg,
+            FoxSpace.xs,
+          ),
+          child: _Words(key: _words, nameKey: _name, choice: choice),
+        ),
+        for (final group in item.optionGroups)
+          Padding(
+            key: _groupAt.putIfAbsent(group.id, GlobalKey.new),
+            padding: const EdgeInsets.fromLTRB(
+              FoxSpace.lg,
+              FoxSpace.lg,
+              FoxSpace.lg,
+              0,
+            ),
+            child: OptionGroupCard(
+              group: group,
+              choice: choice,
+              missed: _tried && choice.incompleteGroups.contains(group),
+              fullPresses: _full?.$1 == group.id ? _full!.$2 : 0,
+              shake: _shake,
+              onPressed: open ? (option) => _toggle(group, option) : null,
+            ),
+          ),
+        // Nothing to say to a restaurant that takes no order of it.
+        if (open)
+          Padding(
+            key: _noteAt,
+            padding: const EdgeInsets.fromLTRB(
+              FoxSpace.lg,
+              FoxSpace.xl,
+              FoxSpace.lg,
+              0,
+            ),
+            child: ItemNote(
+              controller: _note,
+              refused: choice.noteHasPhone,
+              onChanged: (note) => setState(() => choice.note = note),
+            ),
+          ),
+        const SizedBox(height: FoxSpace.xl),
+      ],
+    );
+    if (photo == null) return page;
+    final high = itemPhotoHeight(context);
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: high,
+          child: _TopPhoto(
+            photoKey: photo,
+            height: high,
+            scroll: _scroll,
+            faded: gone || !item.available,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: high - photoOverlap),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.canvas,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FoxRadius.xl),
+              ),
+            ),
+            child: page,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The photo over the page: it goes up slower than the words that cover it,
+/// and leaves its place empty while it travels.
+class _TopPhoto extends StatelessWidget {
+  const _TopPhoto({
+    required this.photoKey,
+    required this.height,
+    required this.scroll,
+    required this.faded,
+  });
+
+  final String photoKey;
+  final double height;
+  final ScrollController scroll;
+  final bool faded;
+
+  static const _lag = 0.35;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = Faded(
+      closed: faded,
+      child: ItemPhoto(
+        key: const Key('item-photo'),
+        photoKey: photoKey,
+        width: MediaQuery.sizeOf(context).width,
+        height: height,
+      ),
+    );
+    final moving = AnimatedBuilder(
+      animation: scroll,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          0,
+          scroll.hasClients ? math.max(0, scroll.offset) * _lag : 0,
+        ),
+        child: child,
+      ),
+      child: picture,
+    );
+    return switch (ModalRoute.of(context)) {
+      final ItemRoute route => ValueListenableBuilder(
+        valueListenable: route.flying,
+        child: moving,
+        builder: (context, flying, child) =>
+            Visibility.maintain(visible: !flying, child: child!),
+      ),
+      _ => moving,
+    };
+  }
+}
+
+/// The badge, the name, the words and the price.
+class _Words extends StatelessWidget {
+  const _Words({super.key, required this.nameKey, required this.choice});
+
+  final GlobalKey nameKey;
+  final ItemChoice choice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    final item = choice.item;
+    final currency = item.price!.currency;
+    String money(String amount, String currency) =>
+        fromLeft(l10n.formatMoney(amount, currency));
+    final exact = choice.whole ? choice.unitPrice : null;
+    final from = choice.whole ? null : item.fromPrice;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: FoxSpace.xs,
+      children: [
+        if (_tag(l10n, colors, item.badge) case (final words, final ground))
+          Container(
+            key: const Key('item-badge'),
+            constraints: const BoxConstraints(minHeight: FoxSize.tag),
+            padding: const EdgeInsets.symmetric(
+              horizontal: FoxSpace.sm,
+              vertical: FoxStroke.thick,
+            ),
+            decoration: BoxDecoration(
+              color: ground,
+              borderRadius: BorderRadius.circular(FoxRadius.full),
+            ),
+            child: Text(
+              words,
+              style: FoxType.caption.copyWith(color: colors.text),
+            ),
+          ),
+        Semantics(
+          header: true,
+          child: Text(
+            item.name,
+            key: nameKey,
+            style: FoxType.heading.copyWith(color: colors.text),
+          ),
+        ),
+        if (item.description case final description?)
+          Text(description, style: FoxType.body.copyWith(color: colors.text2)),
+        Text(
+          from != null
+              ? l10n.customerFromPrice(money(from.amount, from.currency))
+              : money(exact ?? item.price!.amount, currency),
+          style: FoxType.name.copyWith(color: colors.text),
+        ),
+      ],
+    );
+  }
+
+  /// A badge the panel added after this version of the app is left out.
+  static (String, Color)? _tag(
+    AppLocalizations l10n,
+    FoxColors colors,
+    String? badge,
+  ) => switch (badge) {
+    'new' => (l10n.customerTagNew, colors.tintSky),
+    'most_ordered' => (l10n.customerTagMostOrdered, colors.tintButter),
+    'spicy' => (l10n.customerTagSpicy, colors.tintEmber),
+    _ => null,
+  };
+}
+
+/// The way back, over the photo; its ground and the item's name come as the
+/// page goes up behind it.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.height,
+    required this.name,
+    required this.shown,
+    required this.onBack,
+  });
+
+  final double height;
+  final String name;
+  final ValueNotifier<({double ground, double name})> shown;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return ValueListenableBuilder(
+      valueListenable: shown,
+      child: FoxRoundButton(
+        key: const Key('page-back'),
+        glyph: FoxGlyph.chevronRight,
+        label: AppLocalizations.of(context).customerBack,
+        onPressed: onBack,
+      ),
+      builder: (context, shown, back) => Container(
+        height: height,
+        alignment: AlignmentDirectional.bottomStart,
+        padding: const EdgeInsets.fromLTRB(
+          FoxSpace.lg,
+          0,
+          FoxSpace.lg,
+          FoxSpace.sm,
+        ),
+        decoration: BoxDecoration(
+          color: colors.canvas.withValues(alpha: shown.ground),
+          border: Border(
+            bottom: BorderSide(
+              color: colors.divider.withValues(alpha: shown.ground),
+              width: FoxStroke.thin,
+            ),
+          ),
+        ),
+        child: Row(
+          spacing: FoxSpace.md,
+          children: [
+            back!,
+            Expanded(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Text(
+                    name,
+                    key: const Key('item-top-name'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FoxType.name.copyWith(
+                      color: colors.text.withValues(alpha: shown.name),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

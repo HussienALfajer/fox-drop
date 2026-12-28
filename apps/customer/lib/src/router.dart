@@ -26,6 +26,8 @@ import 'home/covered.dart';
 import 'home/opening.dart';
 import 'home/shell.dart';
 import 'home_screen.dart';
+import 'item/item_route.dart';
+import 'item/item_screen.dart';
 import 'location/pin.dart';
 import 'location/pin_screen.dart';
 import 'not_found_screen.dart';
@@ -189,10 +191,28 @@ final routerProvider = Provider<GoRouter>((ref) {
                     // It grows out of the card that opened it.
                     pageBuilder: (context, state) => openedPage(
                       state,
-                      RestaurantScreen(
-                        restaurantId: state.pathParameters['id']!,
+                      Covered(
+                        child: RestaurantScreen(
+                          restaurantId: state.pathParameters['id']!,
+                        ),
                       ),
                     ),
+                    routes: [
+                      // CU §9.4: the item's page. «تعديل» in the cart opens it
+                      // on a line, by its key (`?line=`, CU §10.1).
+                      GoRoute(
+                        path: 'items/:itemId',
+                        parentNavigatorKey: root,
+                        pageBuilder: (context, state) => itemPage(
+                          state,
+                          ItemScreen(
+                            restaurantId: state.pathParameters['id']!,
+                            itemId: state.pathParameters['itemId']!,
+                            lineKey: state.uri.queryParameters['line'],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   // CU §12.4 «أكوادي»: the account's, so a guest signs in
                   // first. A banner's code opens it on that code (`?code=`,
@@ -353,7 +373,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/cart',
-        pageBuilder: (context, state) => openedPage(state, const CartScreen()),
+        pageBuilder: (context, state) =>
+            openedPage(state, const Covered(child: CartScreen())),
       ),
       // CU §7.1, §7.4 «اختر على الخريطة»: answers the confirmed point.
       GoRoute(

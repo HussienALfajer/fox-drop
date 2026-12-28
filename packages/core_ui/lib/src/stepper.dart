@@ -27,6 +27,12 @@ class FoxStepper extends StatelessWidget {
 
   static const _number = 40.0;
 
+  /// How wide it is when its number is [number] wide, for what stands beside it.
+  static double widthOf(double number) =>
+      FoxSize.touch * 2 +
+      FoxStroke.thick * 2 +
+      (number > _number ? number : _number);
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;

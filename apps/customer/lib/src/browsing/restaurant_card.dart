@@ -108,8 +108,8 @@ class _Stand {
 }
 
 /// [child] without its colours, and faint: the restaurant is closed.
-class _Faded extends StatelessWidget {
-  const _Faded({required this.closed, required this.child});
+class Faded extends StatelessWidget {
+  const Faded({super.key, required this.closed, required this.child});
 
   final bool closed;
   final Widget child;
@@ -162,7 +162,7 @@ class RestaurantLogo extends ConsumerWidget {
       ),
       null => other,
     };
-    return _Faded(
+    return Faded(
       closed: closed && !groundStays,
       child: Container(
         width: side,
@@ -172,7 +172,7 @@ class RestaurantLogo extends ConsumerWidget {
           color: stand.tint,
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: _Faded(closed: closed && groundStays, child: picture),
+        child: Faded(closed: closed && groundStays, child: picture),
       ),
     );
   }
@@ -414,7 +414,7 @@ class _Cover extends ConsumerWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              _Faded(
+              Faded(
                 closed: facts.closed,
                 child: ColoredBox(
                   color: stand.tint,

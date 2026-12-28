@@ -331,6 +331,42 @@ String? restaurantStateText(
   };
 }
 
+/// Why nothing can be ordered from the restaurant's page now, or null (CU
+/// §9.2): it takes no orders, or does not deliver here. Its menu stays open for
+/// reading.
+String? restaurantBlock(
+  AppLocalizations l10n,
+  RestaurantPage page,
+  DateTime now,
+) {
+  final state = RestaurantState(
+    state: page.state.state.name,
+    busyMode: page.state.busyMode,
+    until: page.state.until,
+    opensAt: page.state.opensAt,
+    // The team's own words stand on the restaurant's page.
+    message: null,
+  );
+  if (!state.takesOrders) return restaurantStateText(l10n, state, now);
+  return page.deliversHere ? null : l10n.customerNotCovered;
+}
+
+/// Why [item] cannot be ordered now, or null (CU §9.3); [window] is its
+/// category's.
+String? itemBlock(
+  AppLocalizations l10n,
+  CustomerRestaurantPageDtoOutputMenuInnerItemsInner item,
+  CustomerRestaurantPageDtoOutputMenuInnerWindow? window,
+) => item.available
+    ? null
+    : switch (item.unavailableReason?.name) {
+        'tomorrow' => l10n.customerAvailableTomorrow,
+        'window' when window != null => l10n.customerAvailableFrom(
+          l10n.formatMinuteOfDay(window.startsAt),
+        ),
+        _ => l10n.customerUnavailable,
+      };
+
 /// A card's badge (CU §8.2), or null while open.
 String? restaurantBadge(
   AppLocalizations l10n,

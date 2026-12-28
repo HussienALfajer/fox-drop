@@ -32,6 +32,7 @@ class FoxButton extends StatelessWidget {
     this.wide = true,
     this.low = false,
     this.tight = false,
+    this.shown,
     this.spoken,
   });
 
@@ -51,6 +52,10 @@ class FoxButton extends StatelessWidget {
 
   /// A button beside another control: its text gets more of the width.
   final bool tight;
+
+  /// What stands on it in place of [label], where the caller knows that does
+  /// not fit: the same words on two lines.
+  final String? shown;
 
   /// What a screen reader says in place of [label], where many buttons have the
   /// same one.
@@ -87,7 +92,7 @@ class FoxButton extends StatelessWidget {
       spacing: FoxSpace.sm,
       children: [
         if (glyph case final glyph?) FoxIcon(glyph, size: FoxSize.iconSm),
-        Flexible(child: Text(label, textAlign: TextAlign.center)),
+        Flexible(child: Text(shown ?? label, textAlign: TextAlign.center)),
       ],
     );
     return FoxPress(

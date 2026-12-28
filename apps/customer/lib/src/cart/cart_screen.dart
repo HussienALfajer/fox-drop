@@ -10,7 +10,6 @@ import '../checkout/quote_widgets.dart';
 import '../device.dart';
 import '../emergency_stop.dart';
 import 'cart.dart';
-import 'item_sheet.dart';
 
 /// The cart (CU §10.1, §10.2): each line with «−» and «+», «تعديل» and
 /// «حذف», the changes since adding and the thresholds from the quote, then
@@ -128,15 +127,17 @@ class _LineTile extends ConsumerWidget {
               icon: const Icon(Icons.add),
             ),
             TextButton(
+              key: Key('cart-edit-$index'),
+              // By the line's key: another line may leave while it is open.
               onPressed: item == null || !item.available
                   ? null
-                  : () => showItemSheet(
-                      context,
-                      restaurantId: cart.restaurantId,
-                      restaurantName: cart.restaurantName,
-                      item: item,
-                      line: line,
-                      lineIndex: index,
+                  : () => context.push(
+                      Uri(
+                        path:
+                            '/restaurants/${cart.restaurantId}'
+                            '/items/${line.itemId}',
+                        queryParameters: {'line': line.key},
+                      ).toString(),
                     ),
               child: Text(l10n.customerEdit),
             ),

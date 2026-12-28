@@ -65,7 +65,7 @@ Checkpoints: the parts; the choice; the page and its groups; the note and the fo
 
 ## Stopped at
 
-The parts are built (`core_ui`, with their workshop pages and goldens), and every test of the slice is written and locked. Next: the choice and its price (`cart/item_choice.dart`), then the page.
+Everything is built and its tests pass: the parts, the choice, the page, its route, the cart's edit. Next: the spec and the code's docs, then the screens, the critic, the phone's measurements, the check and the review.
 
 ## Evidence
 

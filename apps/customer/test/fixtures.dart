@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:core_auth/testing.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/cart/cart.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,7 +112,8 @@ Map<String, Object?> card(
   'favourite': favourite,
 };
 
-Map<String, Object?> _option(
+/// An option of an item, [delta] over its price.
+Map<String, Object?> menuOption(
   String id,
   String name,
   int delta, {
@@ -121,20 +125,40 @@ Map<String, Object?> _option(
   'available': available,
 };
 
-Map<String, Object?> _item(
+Map<String, Object?> menuGroup(
+  String id,
+  String name,
+  int min,
+  int max,
+  List<Map<String, Object?>> options,
+) => {
+  'id': id,
+  'name': name,
+  'minChoices': min,
+  'maxChoices': max,
+  'options': options,
+};
+
+/// An item of the menu.
+Map<String, Object?> menuItem(
   String id,
   String name,
   int price, {
   bool available = true,
   String? reason,
+  String? description,
+  String? photoKey,
+  String? badge,
+  Map<String, Object?>? fromPrice,
   List<Map<String, Object?>> groups = const [],
 }) => {
   'id': id,
   'name': name,
-  'description': null,
-  'photoKey': null,
+  'description': description,
+  'photoKey': photoKey,
+  'badge': ?badge,
   'price': try_(price),
-  'fromPrice': null,
+  'fromPrice': fromPrice,
   'available': available,
   'unavailableReason': reason,
   'optionGroups': groups,
@@ -142,12 +166,14 @@ Map<String, Object?> _item(
 
 /// «مطعم الشام»'s page: a shawarma with a required size and optional
 /// extras, a falafel off until tomorrow, and a breakfast item outside its
-/// window.
+/// window. With [items], those alone.
 Map<String, Object?> shamPage({
   String state = 'open',
+  String? opensAt,
   bool deliversHere = true,
+  List<Map<String, Object?>>? items,
 }) => {
-  ...card(shamId, 'مطعم الشام', state: state),
+  ...card(shamId, 'مطعم الشام', state: state, opensAt: opensAt),
   'description': null,
   'minimumOrder': try_(10000),
   'freeDeliveryFrom': try_(30000),
@@ -160,45 +186,104 @@ Map<String, Object?> shamPage({
       'id': '00000000-0000-4000-8000-0000000000f1',
       'name': 'شاورما',
       'window': null,
-      'items': [
-        _item(
-          shawarmaId,
-          'شاورما دجاج',
-          5000,
-          groups: [
-            {
-              'id': sizeGroupId,
-              'name': 'الحجم',
-              'minChoices': 1,
-              'maxChoices': 1,
-              'options': [
-                _option(normalId, 'عادي', 0),
-                _option(largeId, 'كبير', 1000),
+      'items':
+          items ??
+          [
+            menuItem(
+              shawarmaId,
+              'شاورما دجاج',
+              5000,
+              groups: [
+                menuGroup(sizeGroupId, 'الحجم', 1, 1, [
+                  menuOption(normalId, 'عادي', 0),
+                  menuOption(largeId, 'كبير', 1000),
+                ]),
+                menuGroup(extrasGroupId, 'إضافات', 0, 2, [
+                  menuOption(cheeseId, 'جبنة', 500),
+                  menuOption(garlicId, 'ثوم', 0, available: false),
+                ]),
               ],
-            },
-            {
-              'id': extrasGroupId,
-              'name': 'إضافات',
-              'minChoices': 0,
-              'maxChoices': 2,
-              'options': [
-                _option(cheeseId, 'جبنة', 500),
-                _option(garlicId, 'ثوم', 0, available: false),
-              ],
-            },
+            ),
+            menuItem(
+              falafelId,
+              'فلافل',
+              3000,
+              available: false,
+              reason: 'tomorrow',
+            ),
           ],
-        ),
-        _item(falafelId, 'فلافل', 3000, available: false, reason: 'tomorrow'),
-      ],
     },
-    {
-      'id': '00000000-0000-4000-8000-0000000000f2',
-      'name': 'فطور',
-      'window': {'startsAt': 360, 'endsAt': 720},
-      'items': [_item(fulId, 'فول', 4000, available: false, reason: 'window')],
-    },
+    if (items == null)
+      {
+        'id': '00000000-0000-4000-8000-0000000000f2',
+        'name': 'فطور',
+        'window': {'startsAt': 360, 'endsAt': 720},
+        'items': [
+          menuItem(fulId, 'فول', 4000, available: false, reason: 'window'),
+        ],
+      },
   ],
 };
+
+/// The phone's own row of [id] on a restaurant's page.
+Finder itemRow(String id) => find.byKey(Key('item-$id'));
+
+/// An option on the item's page.
+Finder itemOption(String id) => find.byKey(Key('option-$id'));
+
+/// Brings [what] to the middle of its page, clear of what floats over the top
+/// and the bottom.
+Future<void> bringIn(WidgetTester tester, Finder what) async {
+  await Scrollable.ensureVisible(tester.element(what), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
+final itemAdd = find.byKey(const Key('item-add'));
+final itemMore = find.byKey(const Key('stepper-more'));
+final itemLess = find.byKey(const Key('stepper-less'));
+
+/// A phone on the page of «مطعم الشام» with [page], and with [open] on that
+/// item's page.
+Future<TestApp> itemApp(
+  WidgetTester tester, {
+  Map<String, Object?>? page,
+  String? open = shawarmaId,
+  Size size = homePhone,
+  double textScale = 1,
+  TextScaler? textScaler,
+  bool still = false,
+  Future<void> Function(TestApp app)? cart,
+  void Function(TestApp app)? before,
+}) async {
+  final platform = tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: still,
+    );
+  addTearDown(platform.clearAllTestValues);
+  final app = TestApp()..keepPlace();
+  app.server.on('/v1/customer/restaurants/$shamId', [
+    FakeAnswer(200, page ?? shamPage()),
+  ]);
+  before?.call(app);
+  await app.pump(tester, size: size, textScaler: textScaler);
+  await cart?.call(app);
+  unawaited(app.container.read(routerProvider).push('/restaurants/$shamId'));
+  await tester.pumpAndSettle();
+  if (open != null) {
+    // On a short phone with a large text the row is not built yet.
+    await tester.scrollUntilVisible(
+      itemRow(open),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(itemRow(open));
+    await tester.pumpAndSettle();
+    await tester.tap(itemRow(open));
+    await tester.pumpAndSettle();
+  }
+  return app;
+}
 
 /// A customer in Azaz with the restaurants answered, on home.
 Future<TestApp> browsingApp(
@@ -262,11 +347,11 @@ Future<void> openSham(WidgetTester tester) async {
 Future<void> addShawarma(WidgetTester tester) async {
   await tester.tap(find.text('شاورما دجاج'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('option-$largeId')));
-  await tester.tap(find.byKey(const Key('option-$cheeseId')));
-  await tester.tap(find.byKey(const Key('item-more')));
+  await tester.tap(itemOption(largeId));
+  await tester.tap(itemOption(cheeseId));
+  await tester.tap(itemMore);
   await tester.pump();
-  await tester.tap(find.byKey(const Key('item-add')));
+  await tester.tap(itemAdd);
   await tester.pumpAndSettle();
 }
 

@@ -26,6 +26,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 
+/// Android's own table for text at 130% since version 14: the larger a text, the
+/// less it grows.
+class AndroidTextCurve extends TextScaler {
+  const AndroidTextCurve();
+
+  static const _from = [0.0, 8.0, 10.0, 12.0, 14.0, 18.0, 20.0, 24.0, 30.0];
+  static const _to = [0.0, 10.4, 13.0, 15.6, 18.8, 21.6, 23.6, 26.4, 30.0];
+
+  @override
+  double scale(double fontSize) {
+    final after = _from.indexWhere((size) => size >= fontSize);
+    if (after < 0) return fontSize;
+    if (after == 0) return 0;
+    final part =
+        (fontSize - _from[after - 1]) / (_from[after] - _from[after - 1]);
+    return _to[after - 1] + part * (_to[after] - _to[after - 1]);
+  }
+
+  @override
+  double get textScaleFactor => 1.3;
+}
+
 const accountId = '00000000-0000-4000-8000-000000000001';
 
 /// A 1×1 transparent PNG, every image's answer in the tests.

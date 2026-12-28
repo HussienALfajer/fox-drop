@@ -1,5 +1,6 @@
 import 'package:core_auth/testing.dart';
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/home_section.dart';
 import 'package:customer/src/media.dart';
@@ -358,8 +359,18 @@ void main() {
 
     await tester.tap(find.text('شاورما دجاج'));
     await tester.pumpAndSettle();
-    final add = tester.widget<FilledButton>(find.byKey(const Key('item-add')));
-    expect(add.onPressed, isNull);
+    expect(tester.widget<FoxButton>(itemAdd).onPressed, isNull);
+  });
+
+  testWidgets('an unavailable item opens for reading (CU §9.3)', (
+    tester,
+  ) async {
+    await browsingApp(tester);
+    await openSham(tester);
+    await tester.tap(find.text('فلافل'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FoxButton>(itemAdd).onPressed, isNull);
+    expect(find.text('يتوفر غداً').hitTestable(), findsOneWidget);
   });
 
   // CU §4.7, §6.2 item 2: browsing goes on with the stop's message.

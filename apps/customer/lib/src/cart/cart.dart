@@ -223,21 +223,28 @@ class CartController extends AsyncNotifier<CartState> {
     if (index < lines.length) lines.removeAt(index);
   });
 
-  /// «تعديل»: the item sheet's new choice for the line. A choice that
-  /// matches another line joins it (CU §9.4).
-  Future<void> replace(int index, CartLine line) => _change((lines) {
-    if (index >= lines.length) return;
-    final other = lines.indexWhere((l) => l.key == line.key);
-    if (other == -1 || other == index) {
-      lines[index] = line;
-      return;
-    }
-    final quantity = lines[other].quantity + line.quantity;
-    lines[other] = lines[other].copyWith(
-      quantity: quantity > maxQuantity ? maxQuantity : quantity,
-    );
-    lines.removeAt(index);
-  });
+  /// «تعديل»: the item page's new choice for the line with [key]. A choice
+  /// that matches another line joins it (CU §9.4). False when the line is no
+  /// longer in the cart, which is left as it is.
+  Future<bool> replace(String key, CartLine line) async {
+    var found = false;
+    await _change((lines) {
+      final index = lines.indexWhere((l) => l.key == key);
+      if (index == -1) return;
+      found = true;
+      final other = lines.indexWhere((l) => l.key == line.key);
+      if (other == -1 || other == index) {
+        lines[index] = line;
+        return;
+      }
+      final quantity = lines[other].quantity + line.quantity;
+      lines[other] = line.copyWith(
+        quantity: quantity > maxQuantity ? maxQuantity : quantity,
+      );
+      lines.removeAt(index);
+    });
+    return found;
+  }
 
   /// «حذف» on a problem: the line with [key], if it is still in the cart.
   Future<void> removeKey(String key) =>

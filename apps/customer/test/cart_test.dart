@@ -1,143 +1,14 @@
 import 'dart:convert';
 
 import 'package:core_auth/testing.dart';
-import 'package:core_api/core_api.dart';
 import 'package:customer/src/cart/cart.dart';
-import 'package:customer/src/cart/item_choice.dart';
-import 'package:customer/src/cart/item_sheet.dart';
 import 'package:customer/src/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
 
-MenuItem _shawarma() {
-  final api = CoreApi();
-  final page = api.serializers.deserializeWith(
-    CustomerRestaurantPageDtoOutput.serializer,
-    shamPage(),
-  )!;
-  return page.menu.first.items.first;
-}
-
 void main() {
-  test('the item sheet\'s choice and price (CU §9.4)', () {
-    final group = _shawarma().optionGroups;
-    final choice = ItemChoice(_shawarma());
-    expect(choice.incompleteGroups.map((g) => g.id), [sizeGroupId]);
-
-    choice.toggle(group[0], normalId);
-    choice.toggle(group[0], largeId);
-    expect(choice.chosen[sizeGroupId], {largeId});
-    choice.toggle(group[1], cheeseId);
-    choice.toggle(group[1], garlicId);
-    expect(choice.chosen[extrasGroupId], {cheeseId});
-    expect(choice.incompleteGroups, isEmpty);
-
-    choice.quantity = 2;
-    expect(choice.unitPrice, '6500');
-    expect(choice.linePrice, '13000');
-    expect(choice.toLine().optionNames, ['كبير', 'جبنة']);
-  });
-
-  test('a note cannot carry a phone number (Q25)', () {
-    expect(hasPhoneNumber('بدون بصل'), isFalse);
-    expect(hasPhoneNumber('اتصل 0944123'), isTrue);
-    expect(hasPhoneNumber('رقمي ٠٩٤٤١٢٣٤'), isTrue);
-    expect(hasPhoneNumber('طابق 123456'), isFalse);
-  });
-
-  testWidgets('a required group must be chosen before adding', (tester) async {
-    await browsingApp(tester);
-    await openSham(tester);
-    await tester.tap(find.text('شاورما دجاج'));
-    await tester.pumpAndSettle();
-    expect(find.text('إجباري · اختر 1'), findsOneWidget);
-    expect(find.text('اختر حتى 2'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('item-add')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('اختر 1 على الأقل'), findsOneWidget);
-    expect(find.byKey(const Key('open-cart')), findsNothing);
-  });
-
-  // CU §9.x, CU-10: «أضف» with a required group missing scrolls to the first
-  // such group, even when it is far above the button.
-  testWidgets('adding with a required group missing scrolls to that group', (
-    tester,
-  ) async {
-    final page = shamPage();
-    final items = ((page['menu']! as List).first as Map)['items'] as List;
-    (items.first as Map)['optionGroups'] = [
-      {
-        'id': sizeGroupId,
-        'name': 'الحجم',
-        'minChoices': 1,
-        'maxChoices': 1,
-        'options': [
-          {
-            'id': normalId,
-            'name': 'عادي',
-            'priceDelta': try_(0),
-            'available': true,
-          },
-        ],
-      },
-      {
-        'id': extrasGroupId,
-        'name': 'إضافات كثيرة',
-        'minChoices': 0,
-        'maxChoices': 2,
-        'options': [
-          for (var i = 0; i < 20; i += 1)
-            {
-              'id':
-                  '00000000-0000-4000-8000-00000000e0${i.toString().padLeft(2, '0')}',
-              'name': 'إضافة $i',
-              'priceDelta': try_(0),
-              'available': true,
-            },
-        ],
-      },
-    ];
-    await browsingApp(tester, page: page);
-    // A short screen, so the sheet scrolls.
-    tester.view.physicalSize = const Size(800, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpAndSettle();
-    await openSham(tester);
-    await tester.tap(find.text('شاورما دجاج'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('item-add')),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(ItemSheet),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    final height =
-        tester.view.physicalSize.height / tester.view.devicePixelRatio;
-    final group = find.text('الحجم');
-    expect(
-      group.evaluate().isEmpty ||
-          tester.getTopLeft(group).dy < 0 ||
-          tester.getTopLeft(group).dy > height,
-      isTrue,
-      reason: 'the group starts off screen',
-    );
-
-    await tester.tap(find.byKey(const Key('item-add')));
-    await tester.pumpAndSettle();
-    expect(find.text('اختر 1 على الأقل'), findsOneWidget);
-    final top = tester.getTopLeft(find.text('الحجم')).dy;
-    expect(top, inInclusiveRange(0, height));
-  });
-
   testWidgets('adds a line with its live price and keeps the cart', (
     tester,
   ) async {
@@ -145,12 +16,12 @@ void main() {
     await openSham(tester);
     await tester.tap(find.text('شاورما دجاج'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('option-$largeId')));
-    await tester.tap(find.byKey(const Key('option-$cheeseId')));
-    await tester.tap(find.byKey(const Key('item-more')));
+    await tester.tap(itemOption(largeId));
+    await tester.tap(itemOption(cheeseId));
+    await tester.tap(itemMore);
     await tester.pump();
-    expect(find.text('أضف — 130 ₺'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('item-add')));
+    expect(find.text('أضف — \u2066130 ₺\u2069'), findsOneWidget);
+    await tester.tap(itemAdd);
     await tester.pumpAndSettle();
 
     final stored = jsonDecode(app.device.values['cart']!) as Map;
@@ -198,13 +69,12 @@ void main() {
     await tester.pumpAndSettle();
     await addShawarma(tester);
 
+    expect(find.text('سلتك فيها صنفان من مطعم الشام'), findsOneWidget);
     expect(
-      find.text(
-        'سلتك فيها أصناف من مطعم الشام. هل تفرغها وتبدأ سلة جديدة من مطعم النور؟',
-      ),
+      find.text('هل تفرغها وتبدأ سلة جديدة من مطعم النور؟'),
       findsOneWidget,
     );
-    await tester.tap(find.text('سلة جديدة'));
+    await tester.tap(find.byKey(const Key('replace-cart')));
     await tester.pumpAndSettle();
     final stored = jsonDecode(app.device.values['cart']!) as Map;
     expect(stored['restaurantId'], nourId);

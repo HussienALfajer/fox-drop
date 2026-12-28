@@ -106,13 +106,16 @@ ItemChoice? _choice(MenuItem item, OrderedLine line) {
     if (chosen[group.id]!.length > group.maxChoices) return null;
   }
   if (found != line.optionIds.toSet().length) return null;
+  final note = line.note ?? '';
   final choice = ItemChoice(
     item,
     chosen: chosen,
     quantity: line.quantity > maxQuantity ? maxQuantity : line.quantity,
-    note: line.note ?? '',
+    // An older order may hold a note that is refused today (Q25): its line
+    // comes without it.
+    note: hasPhoneNumber(note) ? '' : note,
   );
-  return choice.incompleteGroups.isEmpty ? choice : null;
+  return choice.whole && choice.unitPrice != null ? choice : null;
 }
 
 /// The order's lines as [rebuildLines] takes them.

@@ -61,6 +61,15 @@ void main() {
       l10n.customerDaysAgo(20),
       l10n.customerCartHolds(3, 'برغر الساحة'),
       l10n.customerCartHolds(12, 'برغر الساحة'),
+      l10n.customerChooseAtLeastLeft(3, 2),
+      l10n.customerChosenOf('اختر حتى 3', 2),
+      l10n.customerChosenMost(3),
+      l10n.customerNoteLeft(5),
+      l10n.customerNoteLeft(30),
+      l10n.customerNoteFull(100),
+      l10n.customerItemMost(20),
+      l10n.customerItemMostHeld(15, 20),
+      l10n.customerQuantity(2),
     ]) {
       expect(text, isNot(matches(_easternDigits)));
       expect(text, matches(RegExp(r'\d')));
