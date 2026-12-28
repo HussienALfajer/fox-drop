@@ -1,6 +1,6 @@
 # D.19b The item's page
 
-Status: Planned · Tier: T1 (effort high for the choice and its price) · Branch: `feat/item-page`
+Status: Done · Tier: T1 (effort high for the choice and its price) · Branch: `feat/item-page`
 Spec: CU §9.2, §9.3, §9.4, §10.1, Q25, Appendix B; [design method](../process/design-method.md) §4, §5 · Definition of done: CU §19 items 10 and 13 (the item's note)
 
 ## Goal
@@ -65,9 +65,60 @@ Checkpoints: the parts; the choice; the page and its groups; the note and the fo
 
 ## Stopped at
 
-Not started.
+Done. Left for later, in `docs/backlog.md`: the way in and out measured on a phone, and two rare cases of the review.
 
 ## Evidence
+
+- **Tests:** `item_choice_test.dart`, `item_screen_test.dart`, `item_route_test.dart` and `item_layout_test.dart` hold the plan's list, seen to fail first and then locked; `item_arrival_test.dart` holds what the emulator showed, `item_saving_test.dart` and `text_area_length_test.dart` (`core_ui`) what the review found. The rest of the customer app's tests pass with them.
+- **On an Android 16 emulator** (profile build, the brand's fonts, answers of the drawing's content): every state of the plan by day, the main ones by night and at 360×640 with 130% text, and the movements recorded. What it showed, all fixed:
+  - the menu vanished in the first frame of the way in and came back in the last one of the way out, in place of fading;
+  - the photo was missing for one frame at the start of the way back;
+  - an unavailable item's photo was fainter than in the drawing, and travelled in colour;
+  - the reason of a refused note stood behind the footer over the keyboard;
+  - the page went 16 too little to a missing choice, and the foot of the price was cut under the bar;
+  - the reason of a refused note stayed half hidden when typed fast, and the ground behind the phone's bar had no width (after the critic's round).
+- **`critic`**, one round, four findings, all fixed: the button took two lines where the drawing drops its dash; the count of the letters left and the field's own edge stood behind the footer; the phone's icons were hard to read over a photo by day. An amount of four digits with «من» still takes two lines at 360×640 with 130% text: it does not fit.
+- **`reviewer`** (medium), two rounds, nothing blocking: three should-fix and four minor findings, all fixed with tests (how many was lost when the note equalled another line for a moment; the price under the name did not follow the choice; a letter typed in a full note removed its end, and a mark its letter; a failed save would add twice; the way back or another page during the save).
+- **Not seen on a device:** the loading and the failed read, an item that left the menu, and an edited line whose option is off; tests hold them. TalkBack and an iPhone were not tried.
+- **On the owner's phone** (Galaxy A56, profile build, two rounds; `measure.mjs item note`):
+
+  | Step             | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result                  |
+  | ---------------- | ------ | -------------------- | --------------------- | ----- | ----------------------- |
+  | `item/open`      | 164    | 13.9 / 14.3          | 6.6 / 7.5             | 1.2%  | smooth                  |
+  | `item/miss`      | 230    | 2.4 / 9.9            | 4.7 / 9.5             | 0.9%  | smooth                  |
+  | `item/size`      | 156    | 5.8 / 11.6           | 5.6 / 6.0             | 0.6%  | smooth                  |
+  | `item/scroll`    | 698    | 1.9 / 2.5            | 7.7 / 23.3            | 0.7%  | one slow frame          |
+  | `item/fling`     | 494    | 1.7 / 2.3            | 8.0 / 20.0            | 0.8%  | one slow frame          |
+  | `item/close`     | 163    | 8.5 / 10.7           | 6.5 / 6.5             | 1.2%  | smooth                  |
+  | `item/add`       | 135    | 8.9 / 10.9           | 6.7 / 9.1             | 2.2%  | smooth                  |
+  | `note/write`     | 105    | 4.0 / 5.5            | 9.6 / 11.1            | 1.9%  | smooth                  |
+  | `note/letters`   | 16     | 4.4 / 4.4            | 14.8 / 14.8           | 25.0% | too few frames to judge |
+  | `note/keys-away` | 42     | 4.2 / 4.2            | 8.3 / 8.3             | 0.0%  | smooth                  |
+  | `note/close`     | 157    | 9.7 / 13.0           | 11.0 / 11.4           | 6.4%  | over the target         |
+
+  This was before the fixes above; the way in and out now also draws the menu that fades under it. The phone was in use, then off the cable, when the last build was ready.
+
+- **On the emulator, the last build** (the owner's choice in place of the phone, 2026-12-28; three rounds, 60 Hz, with the accepted restaurant's page beside it):
+
+  | Step             | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  |
+  | ---------------- | ------ | -------------------- | --------------------- | ----- |
+  | `item/open`      | 126    | 13.8 / 16.4          | 19.0 / 19.5           | 63.5% |
+  | `item/miss`      | 177    | 2.6 / 2.7            | 8.2 / 11.0            | 0.6%  |
+  | `item/size`      | 119    | 2.9 / 3.1            | 8.0 / 10.7            | 0.8%  |
+  | `item/scroll`    | 549    | 2.4 / 4.5            | 18.7 / 21.8           | 55.6% |
+  | `item/fling`     | 375    | 2.1 / 2.4            | 17.9 / 18.1           | 7.2%  |
+  | `item/close`     | 129    | 6.6 / 8.2            | 19.4 / 20.2           | 62.8% |
+  | `item/add`       | 99     | 3.9 / 3.9            | 7.6 / 7.6             | 0.0%  |
+  | `note/write`     | 85     | 9.6 / 9.6            | 46.9 / 46.9           | 28.2% |
+  | `note/letters`   | 20     | 7.7 / 7.7            | 7.1 / 7.1             | 0.0%  |
+  | `note/keys-away` | 58     | 2.5 / 2.5            | 5.2 / 5.2             | 0.0%  |
+  | `note/close`     | 132    | 5.0 / 5.0            | 16.7 / 16.8           | 6.8%  |
+  | `restaurant/*`   | 1414   | 11.2 / 11.5          | 56.2 / 56.2           | 9–98% |
+
+  The build times hold: no frame over 16.7 ms. The raster times are the emulator's own drawing and decide nothing: one round before these gave `item/open` 2.4% late with 11.5 ms at most, and the restaurant's page, unchanged here, gives up to 98%. So the raster of the last build on a phone is not known.
+
+- **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed" (the customer app's 956 tests among them). A first run stopped at the format step: Windows could not list a path of the profile build under `apps/customer/build/`, longer than 260; the code itself was formatted. The build's folders were set aside for the second run.
+- **What it took:** about 2 h 25 min from 18:48 to 21:13, waits for four profile builds included, and three compactions. Over the 130 minutes of the size rule: look at the rule with the owner before D.19c is built.
 
 ## Before deploying
 

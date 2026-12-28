@@ -13,7 +13,7 @@ The customer app is complete when all of the following can be demonstrated on a 
 7. Home sections follow the panel's order and show only restaurants that deliver to the point. Lists put closed restaurants last, faded, with their opening time.
 8. Search finds restaurants and items, keeps 10 recent searches, and «لم تجده؟ أخبرنا» reaches the lost-demand report.
 9. The restaurant page shows every element in §9.1, every state in §9.2 with ordering disabled where it should be, and the busy-mode note.
-10. Hidden items never appear. Unavailable items, options and out-of-window categories show as specified. The item sheet enforces option rules with the scroll to the missing group.
+10. Hidden items never appear. Unavailable items, options and out-of-window categories show as specified. The item's page enforces option rules with the scroll to the first missing group.
 11. The cart holds one restaurant, asks before replacing, expires after 24 hours, and shows price and availability changes.
 12. The minimum order blocks with the progress message, and an order above the maximum cannot be sent. The free-delivery progress shows.
 13. Checkout shows the money lines, including rounding when not 0, and the equivalents in every accepted currency, rounded per currency. «سأدفع بـ» reaches the captain app and the panel. Notes with a phone number are refused.

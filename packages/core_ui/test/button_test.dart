@@ -214,6 +214,19 @@ void main() {
     expect(tester.getRect(find.text('إرسال')).width, rest);
   });
 
+  testWidgets('beside another control it leaves its text more of its width', (
+    tester,
+  ) async {
+    Future<double> room({required bool tight}) async {
+      await tester.pumpWidget(
+        stage(FoxButton(label: longArabic, tight: tight, onPressed: () {})),
+      );
+      return tester.getSize(find.text(longArabic)).width;
+    }
+
+    expect(await room(tight: true), greaterThan(await room(tight: false)));
+  });
+
   testWidgets('a keyboard presses it', (tester) async {
     var taps = 0;
     await tester.pumpWidget(

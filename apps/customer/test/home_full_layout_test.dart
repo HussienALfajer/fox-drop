@@ -271,28 +271,6 @@ const _looks = [
   (Size(390, 844), 1.3),
 ];
 
-/// Android's own table for text at 130% since version 14: the larger a text, the
-/// less it grows.
-class _Curve extends TextScaler {
-  const _Curve();
-
-  static const _from = [0.0, 8.0, 10.0, 12.0, 14.0, 18.0, 20.0, 24.0, 30.0];
-  static const _to = [0.0, 10.4, 13.0, 15.6, 18.8, 21.6, 23.6, 26.4, 30.0];
-
-  @override
-  double scale(double fontSize) {
-    final after = _from.indexWhere((size) => size >= fontSize);
-    if (after < 0) return fontSize;
-    if (after == 0) return 0;
-    final part =
-        (fontSize - _from[after - 1]) / (_from[after] - _from[after - 1]);
-    return _to[after - 1] + part * (_to[after] - _to[after - 1]);
-  }
-
-  @override
-  double get textScaleFactor => 1.3;
-}
-
 Future<TestApp> _open(
   WidgetTester tester, {
   required Size size,
@@ -414,7 +392,7 @@ void main() {
         tester,
         size: size,
         textScale: 1.3,
-        textScaler: const _Curve(),
+        textScaler: const AndroidTextCurve(),
       );
       for (var i = 0; i < 8; i++) {
         expect(tester.takeException(), isNull);

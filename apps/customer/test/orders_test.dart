@@ -349,6 +349,32 @@ void main() {
       },
     );
 
+    testWidgets('a note that is refused today is left out, its line stays', (
+      tester,
+    ) async {
+      final app = await open(tester, [
+        FakeAnswer(200, {
+          'order': {
+            ...rejected,
+            'lines': [
+              line(
+                shawarmaId,
+                'شاورما دجاج',
+                options: [largeId],
+                note: 'اتصل 0944 123 456',
+              ),
+            ],
+          },
+        }),
+      ], before: answers);
+      await tester.tap(find.byKey(const Key('order-without-unavailable')));
+      await tester.pumpAndSettle();
+      final kept = app.container.read(cartProvider).value!.cart!.lines.single;
+      expect(kept.optionIds, [largeId]);
+      expect(kept.note, isNull);
+      await app.done(tester);
+    });
+
     testWidgets('asks before it replaces a cart that is not empty', (
       tester,
     ) async {

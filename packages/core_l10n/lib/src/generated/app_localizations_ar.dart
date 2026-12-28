@@ -938,6 +938,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerItemNoteHint => 'مثلاً: بدون بصل';
 
   @override
+  String customerChooseAtLeastLeft(int count, int left) {
+    return 'اختر $count على الأقل، بقي $left';
+  }
+
+  @override
+  String customerChosenOf(String rule, int count) {
+    return '$rule، اخترت $count';
+  }
+
+  @override
+  String customerChosenMost(int count) {
+    return 'اخترت $count، وهذا أقصى عدد. أزل واحداً لتختار غيره.';
+  }
+
+  @override
+  String get customerGroupDone => 'تم';
+
+  @override
+  String get customerItemNote => 'ملاحظة للمطعم';
+
+  @override
+  String customerNoteLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count حرف',
+      many: 'بقي $count حرفاً',
+      few: 'بقيت $count أحرف',
+      two: 'بقي حرفان',
+      one: 'بقي حرف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerNoteFull(int count) {
+    return 'وصلت إلى $count حرف';
+  }
+
+  @override
+  String customerItemMost(int count) {
+    return 'الحد $count للصنف الواحد';
+  }
+
+  @override
+  String customerItemMostHeld(int held, int count) {
+    return 'في سلتك $held منه، والحد $count للصنف الواحد';
+  }
+
+  @override
+  String get customerLess => 'أنقص الكمية';
+
+  @override
+  String get customerMore => 'زد الكمية';
+
+  @override
+  String customerQuantity(int count) {
+    return 'الكمية $count';
+  }
+
+  @override
+  String get customerTagNew => 'جديد';
+
+  @override
+  String get customerTagMostOrdered => 'الأكثر طلباً';
+
+  @override
+  String get customerTagSpicy => 'حار';
+
+  @override
+  String customerOptionExtra(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get customerAdd => 'أضف';
+
+  @override
+  String customerSaveFor(String amount) {
+    return 'حفظ — $amount';
+  }
+
+  @override
+  String customerAddedToCart(String item) {
+    return 'أُضيف $item إلى السلة';
+  }
+
+  @override
+  String customerSavedInCart(String item) {
+    return 'حُفظ $item في السلة';
+  }
+
+  @override
+  String get customerItemLoading => 'يُحمَّل الصنف';
+
+  @override
+  String get customerItemFailed => 'تعذّر تحميل الصنف';
+
+  @override
+  String get customerItemFailedLine => 'تحقق من الإنترنت ثم أعد المحاولة.';
+
+  @override
+  String get customerItemGoneLine => 'اختر غيره من القائمة.';
+
+  @override
+  String get customerShowMenu => 'عرض القائمة';
+
+  @override
   String customerNoteTooLong(int count) {
     return 'الملاحظة أطول من $count حرفاً';
   }
@@ -949,11 +1057,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String customerAddFor(String amount) {
     return 'أضف — $amount';
-  }
-
-  @override
-  String customerCartOtherRestaurant(String current, String next) {
-    return 'سلتك فيها أصناف من $current. هل تفرغها وتبدأ سلة جديدة من $next؟';
   }
 
   @override

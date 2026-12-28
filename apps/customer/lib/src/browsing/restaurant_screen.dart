@@ -7,11 +7,13 @@ import 'package:go_router/go_router.dart';
 import '../cart/cart.dart';
 import '../emergency_stop.dart';
 import '../cart/item_choice.dart';
-import '../cart/item_sheet.dart';
 import '../device.dart';
+import '../item/item_photo.dart';
+import '../item/item_route.dart';
 import '../media_image.dart';
 import 'browsing.dart';
 import 'heart_button.dart';
+import 'restaurant_card.dart' show Faded;
 
 /// A restaurant's page (CU §9.1–9.3, §9.5's badge): the header, the state,
 /// «أوقات العمل», and the menu with «ابحث في القائمة». Unstyled until the
@@ -109,13 +111,6 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
       message: r.state.message,
     );
     final stateText = restaurantStateText(l10n, state, now);
-    // A restaurant that cannot take orders, or does not deliver here, keeps
-    // its menu browsable with the add buttons off (CU §9.2).
-    final blocked = !state.takesOrders
-        ? stateText
-        : !r.deliversHere
-        ? l10n.customerNotCovered
-        : null;
     final fee = r.deliveryFee;
     final free = r.freeDeliveryFrom;
     final search = _search.trim();
@@ -232,8 +227,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
           if (category.items.any((item) => _matches(item, search))) ...[
             ListTile(title: Text(category.name)),
             for (final item in category.items)
-              if (_matches(item, search))
-                _itemTile(context, r, category, item, blocked),
+              if (_matches(item, search)) _itemTile(context, r, category, item),
           ],
       ],
     );
@@ -249,7 +243,6 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
     CustomerRestaurantPageDtoOutput r,
     CustomerRestaurantPageDtoOutputMenuInner category,
     MenuItem item,
-    String? blocked,
   ) {
     final l10n = AppLocalizations.of(context);
     final price = item.fromPrice == null
@@ -257,39 +250,34 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen> {
         : l10n.customerFromPrice(
             l10n.formatMoney(item.fromPrice!.amount, item.fromPrice!.currency),
           );
-    final window = category.window;
-    final unavailable = item.available
-        ? null
-        : switch (item.unavailableReason?.name) {
-            'tomorrow' => l10n.customerAvailableTomorrow,
-            'window' when window != null => l10n.customerAvailableFrom(
-              l10n.formatMinuteOfDay(window.startsAt),
+    final unavailable = itemBlock(l10n, item, category.window);
+    // What cannot be ordered now opens too, for reading (CU §9.2, §9.3).
+    final ink = item.available ? null : Theme.of(context).disabledColor;
+    return ItemFrom(
+      key: ValueKey(item.id),
+      photoKey: item.photoKey,
+      grey: !item.available,
+      builder: (context, open, photo) => ListTile(
+        key: Key('item-${item.id}'),
+        leading: switch (item.photoKey) {
+          final key? => photo(
+            Faded(
+              closed: !item.available,
+              child: MediaImage(
+                imageKey: key,
+                width: rowPhotoSide,
+                height: rowPhotoSide,
+                label: item.name,
+              ),
             ),
-            _ => l10n.customerUnavailable,
-          };
-    return ListTile(
-      key: Key('item-${item.id}'),
-      leading: switch (item.photoKey) {
-        final photo? => MediaImage(
-          imageKey: photo,
-          width: 64,
-          height: 64,
-          label: item.name,
-        ),
-        null => null,
-      },
-      title: Text(item.name),
-      subtitle: Text([?item.description, price, ?unavailable].join('\n')),
-      enabled: item.available,
-      onTap: item.available
-          ? () => showItemSheet(
-              context,
-              restaurantId: r.id,
-              restaurantName: r.nameAr,
-              item: item,
-              blocked: blocked,
-            )
-          : null,
+          ),
+          null => null,
+        },
+        title: Text(item.name),
+        subtitle: Text([?item.description, price, ?unavailable].join('\n')),
+        textColor: ink,
+        onTap: () => open('/restaurants/${r.id}/items/${item.id}'),
+      ),
     );
   }
 

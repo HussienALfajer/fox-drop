@@ -1,4 +1,5 @@
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'generated/tokens.dart';
@@ -144,6 +145,171 @@ class FoxTextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A text of a few lines, such as a note, under its label. It starts two lines
+/// high and grows with what is typed.
+///
+/// As with [FoxTextField], the caller shows [error] under it.
+class FoxTextArea extends StatelessWidget {
+  const FoxTextArea({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.maxLength,
+    this.focusNode,
+    this.note,
+    this.hint,
+    this.error,
+    this.count,
+    this.roomBelow = FoxSpace.xl,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String label;
+
+  /// How much stays in sight under the line that is written, over the keyboard:
+  /// the rest of the field, and what is said under it.
+  final double roomBelow;
+
+  /// Beside the label, lighter, such as «(اختياري)».
+  final String? note;
+
+  /// An example, while nothing is typed.
+  final String? hint;
+
+  /// Why the text was refused, for a screen reader.
+  final String? error;
+
+  /// It takes no more, counted as the server counts, in UTF-16 units.
+  final int maxLength;
+
+  /// How much is left, under the field; the caller says when it matters.
+  final String? count;
+  final ValueChanged<String>? onChanged;
+
+  static const _least = 2;
+  static const _most = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(FoxRadius.lg),
+      borderSide: BorderSide(color: color, width: width),
+      gapPadding: 0,
+    );
+    final bad = error != null;
+    final refused = edge(colors.bad, FoxStroke.thick);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: FoxSpace.xs,
+      children: [
+        FoxFieldLabel(label, note: note),
+        MergeSemantics(
+          child: Semantics(
+            label: _spoken(label, note),
+            hint: error,
+            validationResult: bad
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              scrollPadding: EdgeInsets.fromLTRB(
+                FoxSpace.xl,
+                FoxSpace.xl,
+                FoxSpace.xl,
+                roomBelow,
+              ),
+              minLines: _least,
+              maxLines: _most,
+              // With «تم» in place of a new line.
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.deny('\n', replacementString: ' '),
+                _Length(maxLength),
+              ],
+              onChanged: onChanged,
+              cursorColor: colors.pick,
+              style: FoxType.body.copyWith(color: colors.text),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: colors.surface,
+                hoverColor: colors.surface,
+                hintText: hint,
+                hintStyle: FoxType.body.copyWith(color: colors.text2),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: FoxSpace.lg,
+                  vertical: FoxSpace.md,
+                ),
+                enabledBorder: bad
+                    ? refused
+                    : edge(colors.outline, FoxStroke.thin),
+                focusedBorder: bad
+                    ? refused
+                    : edge(colors.pick, FoxStroke.thick),
+              ),
+            ),
+          ),
+        ),
+        if (count case final count?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              count,
+              textAlign: TextAlign.end,
+              style: FoxType.caption.copyWith(color: colors.text2),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Keeps a text within [most] UTF-16 units, and no character in halves. What is
+/// just written is cut, never what stood after it.
+class _Length extends TextInputFormatter {
+  const _Length(this.most);
+
+  final int most;
+
+  /// Whether [text] is [old] with more at its cursor.
+  static bool _adds(TextEditingValue old, String text) =>
+      old.selection.isValid &&
+      old.selection.isCollapsed &&
+      text.startsWith(old.selection.textBefore(old.text)) &&
+      text.endsWith(old.selection.textAfter(old.text));
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.length <= most) return newValue;
+    final all = newValue.text;
+    final at = newValue.selection.end;
+    final after = at < 0 || all.length - at > most ? '' : all.substring(at);
+    final written = after.isEmpty ? all : all.substring(0, at);
+    final kept = StringBuffer();
+    for (final character in written.characters) {
+      if (kept.length + character.length + after.length > most) break;
+      kept.write(character);
+    }
+    final text = '$kept$after';
+    // A mark that finds no room would take the letter it joins with it.
+    if (text.length < oldValue.text.length && _adds(oldValue, all)) {
+      return oldValue;
+    }
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: kept.length),
     );
   }
 }

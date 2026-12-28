@@ -45,6 +45,23 @@ FoxPickField _pick({
   onPressed: enabled ? onPressed ?? () {} : null,
 );
 
+FoxTextArea _area({
+  String text = '',
+  TextEditingController? controller,
+  FocusNode? focusNode,
+  String? error,
+  String? count,
+}) => FoxTextArea(
+  controller: controller ?? TextEditingController(text: text),
+  focusNode: focusNode,
+  label: 'ملاحظة للمطعم',
+  note: '(اختياري)',
+  hint: 'مثلاً: بدون بصل',
+  maxLength: 100,
+  count: count,
+  error: error,
+);
+
 /// The edge drawn around the field now.
 BorderSide _edge(WidgetTester tester) {
   final decorator = tester.widget<InputDecorator>(find.byType(InputDecorator));
@@ -252,6 +269,78 @@ void main() {
       await tester.pumpWidget(
         stage(_pick(value: longArabic, error: longArabic), textScale: 1.3),
       );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('a field of several lines', () {
+    foxGolden(
+      'text_area',
+      () => [
+        _area(),
+        _area(text: 'بدون بصل'),
+        _area(text: longArabic, count: 'بقي 12 حرفاً'),
+        _area(text: 'اتصل بي 0944123456', error: 'لا تكتب أرقام هواتف'),
+      ],
+    );
+
+    testWidgets('its edge tells the focus and what is refused', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(stage(_area(focusNode: focus)));
+      expect(_edge(tester).color, FoxColors.day.outline);
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(_edge(tester).color, FoxColors.day.pick);
+      expect(_edge(tester).width, FoxStroke.thick);
+
+      await tester.pumpWidget(
+        stage(_area(focusNode: focus, error: 'لا تكتب أرقام هواتف')),
+      );
+      expect(_edge(tester).color, FoxColors.day.bad);
+      final data = tester
+          .getSemantics(find.byType(EditableText))
+          .getSemanticsData();
+      expect(data.hint, contains('لا تكتب أرقام هواتف'));
+      expect(data.validationResult, SemanticsValidationResult.invalid);
+    });
+
+    testWidgets('it is two lines high, and grows with what is typed', (
+      tester,
+    ) async {
+      double height() => tester.getSize(find.byType(TextField)).height;
+      await tester.pumpWidget(stage(_area()));
+      final empty = height();
+      expect(empty, greaterThanOrEqualTo(48 + 24));
+      await tester.pumpWidget(stage(_area(text: 'بدون بصل')));
+      expect(height(), empty);
+      await tester.pumpWidget(stage(_area(text: longArabic)));
+      expect(height(), greaterThan(empty));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('it holds no more than its length, and no new line', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(stage(_area(controller: controller)));
+      await tester.enterText(find.byType(EditableText), 'ب' * 120);
+      expect(controller.text, 'ب' * 100);
+      // Counted as the server counts: a flag is four.
+      await tester.enterText(find.byType(EditableText), '${'ب' * 98}🇸🇾');
+      expect(controller.text, 'ب' * 98);
+      await tester.enterText(find.byType(EditableText), 'بدون\nبصل');
+      expect(controller.text, 'بدون بصل');
+    });
+
+    testWidgets('what is left stands under it', (tester) async {
+      await tester.pumpWidget(stage(_area(count: 'بقي 12 حرفاً')));
+      expect(
+        tester.getTopLeft(find.text('بقي 12 حرفاً')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+      );
+      await tester.pumpWidget(stage(_area(count: longArabic), textScale: 1.3));
       expect(tester.takeException(), isNull);
     });
   });

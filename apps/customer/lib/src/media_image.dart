@@ -26,11 +26,16 @@ class MediaImage extends ConsumerWidget {
     required this.height,
     required this.label,
     this.missing,
+    this.asked,
   });
 
   final String imageKey;
   final double width;
   final double height;
+
+  /// The width it is asked for, where it is drawn at another: a picture that
+  /// grows stays one picture.
+  final double? asked;
 
   /// What the image shows, for screen readers.
   final String label;
@@ -40,7 +45,7 @@ class MediaImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pixels = width * MediaQuery.devicePixelRatioOf(context);
+    final pixels = (asked ?? width) * MediaQuery.devicePixelRatioOf(context);
     final url = mediaUrl(ref.watch(mediaBaseProvider), imageKey, pixels);
     return Image(
       image: ref.watch(mediaLoaderProvider)(url),

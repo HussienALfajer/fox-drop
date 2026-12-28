@@ -107,23 +107,33 @@ class _Stand {
   );
 }
 
-/// [child] without its colours, and faint: the restaurant is closed.
-class _Faded extends StatelessWidget {
-  const _Faded({required this.closed, required this.child});
+/// [child] without its colours, and faint unless [whole]: the restaurant is
+/// closed, or the item cannot be ordered.
+class Faded extends StatelessWidget {
+  const Faded({
+    super.key,
+    required this.closed,
+    this.whole = false,
+    required this.child,
+  });
 
   final bool closed;
+  final bool whole;
   final Widget child;
 
-  static const _grey = ColorFilter.matrix([
+  static ColorFilter _grey(double alpha) => ColorFilter.matrix([
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0, //
-    0, 0, 0, 0.5, 0, //
+    0, 0, 0, alpha, 0, //
   ]);
+  static final _faint = _grey(0.5);
+  static final _whole = _grey(1);
 
   @override
-  Widget build(BuildContext context) =>
-      closed ? ColorFiltered(colorFilter: _grey, child: child) : child;
+  Widget build(BuildContext context) => closed
+      ? ColorFiltered(colorFilter: whole ? _whole : _faint, child: child)
+      : child;
 }
 
 /// The restaurant's logo on its ground, or what stands for it.
@@ -162,7 +172,7 @@ class RestaurantLogo extends ConsumerWidget {
       ),
       null => other,
     };
-    return _Faded(
+    return Faded(
       closed: closed && !groundStays,
       child: Container(
         width: side,
@@ -172,7 +182,7 @@ class RestaurantLogo extends ConsumerWidget {
           color: stand.tint,
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: _Faded(closed: closed && groundStays, child: picture),
+        child: Faded(closed: closed && groundStays, child: picture),
       ),
     );
   }
@@ -414,7 +424,7 @@ class _Cover extends ConsumerWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              _Faded(
+              Faded(
                 closed: facts.closed,
                 child: ColoredBox(
                   color: stand.tint,

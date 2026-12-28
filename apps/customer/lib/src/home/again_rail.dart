@@ -11,10 +11,9 @@ import '../browsing/all_restaurants.dart';
 import '../browsing/browsing.dart';
 import '../browsing/rail.dart';
 import '../browsing/restaurant_card.dart';
-import '../cart/cart.dart';
+import '../cart/new_cart_question.dart';
 import '../orders/my_orders.dart';
 import '../orders/order_again.dart' hide RestaurantCard;
-import 'dock.dart';
 import 'opening.dart';
 import 'parts.dart';
 import 'steady.dart';
@@ -371,50 +370,16 @@ class _Again extends ConsumerWidget {
                     .read(homeAgainProvider.notifier)
                     .run(
                       order.id,
-                      mayReplace: (cart) => _mayReplace(context, cart),
+                      mayReplace: (cart) => askNewCart(
+                        context,
+                        cart,
+                        restaurant: cart.restaurantId == order.restaurant.id
+                            ? null
+                            : order.restaurant.nameAr,
+                      ),
                     ),
               ),
             ),
     );
-  }
-
-  /// CU §10.1's question, before a cart that holds something is emptied.
-  Future<bool> _mayReplace(BuildContext context, Cart cart) async {
-    if (!context.mounted) return false;
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    return await showFoxSheet<bool>(
-          context,
-          title: l10n.customerCartHolds(
-            cartSum(cart).count,
-            cart.restaurantName,
-          ),
-          closeLabel: l10n.signInClose,
-          fill: false,
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: FoxSpace.md,
-            children: [
-              Text(
-                cart.restaurantId == order.restaurant.id
-                    ? l10n.customerCartReplaceSame
-                    : l10n.customerCartStartNew(order.restaurant.nameAr),
-                style: FoxType.body.copyWith(color: colors.text),
-              ),
-              FoxButton(
-                key: const Key('replace-cart'),
-                label: l10n.customerNewCart,
-                onPressed: () => Navigator.of(context).pop(true),
-              ),
-              FoxButton(
-                key: const Key('keep-cart'),
-                kind: FoxButtonKind.outline,
-                label: l10n.customerCancel,
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
-            ],
-          ),
-        ) ??
-        false;
   }
 }

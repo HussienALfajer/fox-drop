@@ -120,3 +120,12 @@ Decided on the approved drawing of the home (slices D.18a to D.18e).
 | U32 | The cart on the home              | The cart button shares the bar's line: as wide as the page alone, narrow beside an order (§6.1).                                                                                                                                                               |
 | U33 | «اطلب مرة أخرى» on the home       | Past orders from the restaurants of this home, one for each, under the running order and before the categories. «أعد الطلب» fills the cart and stays on the home (§8.1, §12.3).                                                                                |
 | U34 | The banners with an order running | They go under the first section while an order runs (§8.1).                                                                                                                                                                                                    |
+
+## 2.7 Owner decisions on the restaurant and item pages (2026-12-28)
+
+Decided on the approved drawing of both pages (slices D.19a to D.19d).
+
+| ID  | Topic                       | Decision                                                                                                                                                                                                                           |
+| --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U35 | An item is a page           | An item opens as a full page of its own, not a sheet over the menu, also from the cart. One that cannot be ordered now opens too, for reading, with its reason (§9.2, §9.3, §9.4).                                                 |
+| U36 | The price over the cheapest | Until the required choices are made the price is «من» with the least it can still be. In a required choice of one, each option shows what it adds over the cheapest available one, because «من» holds the cheapest already (§9.4). |

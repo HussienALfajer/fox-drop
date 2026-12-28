@@ -107,6 +107,101 @@ Widget textFieldPage(BuildContext context) => StatesPage([
   ('قيمة مرفوضة', _date(value: '15/03/1998', error: 'تاريخ غير صحيح')),
 ]);
 
+Widget _area(String text, {String? count, String? error}) => _Typed(
+  text,
+  (controller) => FoxTextArea(
+    controller: controller,
+    label: 'ملاحظة للمطعم',
+    note: '(اختياري)',
+    hint: 'مثلاً: بدون بصل',
+    maxLength: 100,
+    count: count,
+    error: error,
+  ),
+);
+
+Widget textAreaPage(BuildContext context) => StatesPage([
+  ('جرّبه', _area('')),
+  ('مكتوب', _area('بدون بصل', count: 'بقي 12 حرفاً')),
+  ('خطأ', _area('اتصل بي 0944123456', error: 'لا تكتب أرقام هواتف')),
+]);
+
+Widget optionPage(BuildContext context) => const _Options();
+
+class _Options extends StatefulWidget {
+  const _Options();
+
+  @override
+  State<_Options> createState() => _OptionsState();
+}
+
+class _OptionsState extends State<_Options> {
+  static const _names = ['وجبة لشخص', 'نصف كيلو', 'كيلو كامل'];
+
+  int? _one;
+  final _several = <int>{};
+
+  Widget _list({required bool several}) => Column(
+    children: [
+      for (final (i, name) in _names.indexed)
+        FoxOption(
+          label: name,
+          several: several,
+          chosen: several ? _several.contains(i) : _one == i,
+          price: i == 0 ? null : '\u2066+${i * 150} ₺\u2069',
+          reason: i == 2 ? 'غير متوفر حالياً' : null,
+          onPressed: i == 2
+              ? null
+              : () => setState(() {
+                  if (!several) {
+                    _one = i;
+                  } else if (!_several.remove(i)) {
+                    _several.add(i);
+                  }
+                }),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => StatesPage([
+    ('واحد منها', _list(several: false)),
+    ('عدّة منها', _list(several: true)),
+  ]);
+}
+
+Widget stepperPage(BuildContext context) => const _Counted();
+
+class _Counted extends StatefulWidget {
+  const _Counted();
+
+  @override
+  State<_Counted> createState() => _CountedState();
+}
+
+class _CountedState extends State<_Counted> {
+  int _value = 1;
+
+  @override
+  Widget build(BuildContext context) => StatesPage([
+    (
+      'جرّبه، من 1 إلى 5',
+      Row(
+        children: [
+          FoxStepper(
+            value: _value,
+            spoken: 'الكمية $_value',
+            lessLabel: 'أنقص الكمية',
+            moreLabel: 'زد الكمية',
+            onLess: _value > 1 ? () => setState(() => _value--) : null,
+            onMore: _value < 5 ? () => setState(() => _value++) : null,
+          ),
+        ],
+      ),
+    ),
+  ]);
+}
+
 Widget choicePage(BuildContext context) => const _Choices();
 
 class _Choices extends StatefulWidget {
