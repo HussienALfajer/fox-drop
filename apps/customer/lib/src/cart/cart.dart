@@ -317,8 +317,16 @@ class CartController extends AsyncNotifier<CartState> {
       changedAt: _now(),
       code: code,
     );
+    // Shown at once, so that the next change starts from it, and taken back
+    // when the phone could not keep it: a second try would add it twice.
+    final before = state;
     state = AsyncData(CartState(cart));
-    await _store.write(_cartKey, jsonEncode(cart.toJson()));
+    try {
+      await _store.write(_cartKey, jsonEncode(cart.toJson()));
+    } on Object {
+      if (identical(state.value?.cart, cart)) state = before;
+      rethrow;
+    }
   }
 }
 

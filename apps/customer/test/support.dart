@@ -108,7 +108,9 @@ class TestApp {
     bool signedIn = false,
     this.overrides = const [],
     FakeNotificationPermission? permission,
-  }) : permission = permission ?? FakeNotificationPermission(allowed: true) {
+    MemoryDeviceStore? device,
+  }) : permission = permission ?? FakeNotificationPermission(allowed: true),
+       device = device ?? MemoryDeviceStore() {
     server.on('/v1/customer/content', [
       const FakeAnswer(200, {
         'reasons': {
@@ -163,7 +165,7 @@ class TestApp {
 
   final server = FakeServer();
   final secure = MemorySecureStore();
-  final device = MemoryDeviceStore();
+  final MemoryDeviceStore device;
   // The phone allows notifications unless a test says otherwise, so no
   // order asks (CU §4.4).
   final FakeNotificationPermission permission;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_auth/testing.dart';
+import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/router.dart';
@@ -254,6 +255,7 @@ Future<TestApp> itemApp(
   bool still = false,
   Future<void> Function(TestApp app)? cart,
   void Function(TestApp app)? before,
+  MemoryDeviceStore? device,
 }) async {
   final platform = tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -261,7 +263,7 @@ Future<TestApp> itemApp(
       disableAnimations: still,
     );
   addTearDown(platform.clearAllTestValues);
-  final app = TestApp()..keepPlace();
+  final app = TestApp(device: device)..keepPlace();
   app.server.on('/v1/customer/restaurants/$shamId', [
     FakeAnswer(200, page ?? shamPage()),
   ]);

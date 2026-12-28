@@ -73,6 +73,13 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
 
   /// While it is being added, and once it is: the page is leaving.
   bool _adding = false;
+
+  /// Whether the phone could not keep it at the last press.
+  bool _failed = false;
+
+  /// How many are asked for. Fewer are shown while an equal line of the cart
+  /// leaves less room, which another letter of the note may end.
+  int _asked = 1;
   int _held = 0;
 
   static const _shakes = Duration(milliseconds: 420);
@@ -161,6 +168,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
         .firstOrNull;
     if (line == null) return ItemChoice(item);
     final choice = ItemChoice.ofLine(item, line);
+    _asked = choice.quantity;
     _note.text = choice.note;
     return choice;
   }
@@ -245,6 +253,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final line = choice.toLine();
     final key = widget.lineKey;
     _adding = true;
+    if (_failed) setState(() => _failed = false);
     var saved = false;
     try {
       saved = key != null && await cart.replace(key, line);
@@ -263,7 +272,8 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     } on Object {
       // The phone's own store failed: the page stays, and can be tried again.
       _adding = false;
-      rethrow;
+      if (mounted) setState(() => _failed = true);
+      return;
     }
     if (!mounted) return;
     unawaited(
@@ -275,7 +285,8 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
         TextDirection.rtl,
       ),
     );
-    _leave();
+    // The phone's own way back may have closed it meanwhile.
+    if (ModalRoute.of(context)?.isCurrent ?? false) _leave();
   }
 
   void _leave() => context.canPop()
@@ -363,7 +374,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     if (!_adding) {
       _held = choice.heldIn(cart, widget.restaurantId, editing: widget.lineKey);
       final most = math.max(1, maxQuantity - _held);
-      if (choice.quantity > most) choice.quantity = most;
+      choice.quantity = math.min(_asked, most);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final sum = choice.linePrice;
@@ -415,7 +426,8 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
           saves: widget.lineKey != null,
           blocked: blocked,
           stuck: choice.whole && sum == null ? l10n.customerUnavailable : null,
-          onQuantity: (quantity) => setState(() => choice.quantity = quantity),
+          failed: _failed,
+          onQuantity: (quantity) => setState(() => _asked = quantity),
           onAdd: _add,
         ),
       ],
@@ -579,11 +591,12 @@ class _Words extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     final item = choice.item;
-    final currency = item.price!.currency;
-    String money(String amount, String currency) =>
-        fromLeft(l10n.formatMoney(amount, currency));
-    final exact = choice.whole ? choice.unitPrice : null;
-    final from = choice.whole ? null : item.fromPrice;
+    final price = fromLeft(
+      l10n.formatMoney(
+        choice.unitPrice ?? item.price!.amount,
+        item.price!.currency,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FoxSpace.xs,
@@ -616,9 +629,7 @@ class _Words extends StatelessWidget {
         if (item.description case final description?)
           Text(description, style: FoxType.body.copyWith(color: colors.text2)),
         Text(
-          from != null
-              ? l10n.customerFromPrice(money(from.amount, from.currency))
-              : money(exact ?? item.price!.amount, currency),
+          choice.isFrom ? l10n.customerFromPrice(price) : price,
           style: FoxType.name.copyWith(color: colors.text),
         ),
       ],

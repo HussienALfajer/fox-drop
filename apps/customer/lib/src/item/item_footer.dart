@@ -18,6 +18,7 @@ class ItemFooter extends StatelessWidget {
     required this.saves,
     required this.blocked,
     required this.stuck,
+    required this.failed,
     required this.onQuantity,
     required this.onAdd,
   });
@@ -40,6 +41,9 @@ class ItemFooter extends StatelessWidget {
 
   /// Why this choice of it cannot be.
   final String? stuck;
+
+  /// Whether the phone could not keep it at the last press.
+  final bool failed;
   final ValueChanged<int> onQuantity;
   final VoidCallback onAdd;
 
@@ -50,6 +54,8 @@ class ItemFooter extends StatelessWidget {
     final off = blocked ?? stuck;
     final (glyph, why, ink) = off != null
         ? (FoxGlyph.clock, off, colors.text)
+        : failed
+        ? (FoxGlyph.alert, l10n.customerSaveFailed, colors.bad)
         : quantity >= most
         ? (
             FoxGlyph.alert,

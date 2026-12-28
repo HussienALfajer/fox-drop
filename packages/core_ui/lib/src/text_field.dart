@@ -273,7 +273,8 @@ class FoxTextArea extends StatelessWidget {
   }
 }
 
-/// Keeps a text within [most] UTF-16 units, and no character in halves.
+/// Keeps a text within [most] UTF-16 units, and no character in halves. What is
+/// just written is cut, never what stood after it.
 class _Length extends TextInputFormatter {
   const _Length(this.most);
 
@@ -285,18 +286,18 @@ class _Length extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     if (newValue.text.length <= most) return newValue;
+    final all = newValue.text;
+    final at = newValue.selection.end;
+    final after = at < 0 || all.length - at > most ? '' : all.substring(at);
+    final written = after.isEmpty ? all : all.substring(0, at);
     final kept = StringBuffer();
-    for (final character in newValue.text.characters) {
-      if (kept.length + character.length > most) break;
+    for (final character in written.characters) {
+      if (kept.length + character.length + after.length > most) break;
       kept.write(character);
     }
-    final text = kept.toString();
-    final end = newValue.selection.extentOffset;
     return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(
-        offset: end < 0 || end > text.length ? text.length : end,
-      ),
+      text: '$kept$after',
+      selection: TextSelection.collapsed(offset: kept.length),
     );
   }
 }
