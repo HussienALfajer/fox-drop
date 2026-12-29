@@ -87,19 +87,24 @@ class CartFoot extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(_pad),
-                  child: ValueListenableBuilder(
-                    valueListenable: away,
-                    builder: (context, away, _) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // The button stays where the finger is.
-                        Folds(
-                          from: Alignment.bottomCenter,
-                          child: _over(context, away: away),
-                        ),
-                        _next(context),
-                      ],
+                  child: _OnItsWay(
+                    builder: (context, way) => ValueListenableBuilder(
+                      valueListenable: away,
+                      builder: (context, away, _) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // The button stays where the finger is.
+                          Folds(
+                            from: Alignment.bottomCenter,
+                            // The bar brings its own words over it.
+                            child: way == _Way.leaving
+                                ? null
+                                : _over(context, away: away),
+                          ),
+                          _next(context, way),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -182,16 +187,18 @@ class CartFoot extends StatelessWidget {
     );
   }
 
-  Widget _next(BuildContext context) {
+  Widget _next(BuildContext context, _Way way) {
     final act = tells.act;
     // The place's panel grows out of what was pressed.
     if (act == CartAct.place) {
-      return PlacePanelOrigin(builder: _button);
+      return PlacePanelOrigin(
+        builder: (context, open) => _button(context, way, open),
+      );
     }
-    return _button(context, act == null ? null : () => onAct(act));
+    return _button(context, way, act == null ? null : () => onAct(act));
   }
 
-  Widget _button(BuildContext context, VoidCallback? onPressed) {
+  Widget _button(BuildContext context, _Way way, VoidCallback? onPressed) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     final counts = _counts(l10n);
@@ -199,6 +206,18 @@ class CartFoot extends StatelessWidget {
     final amount = total == null || counting
         ? null
         : l10n.formatMoney('$total', sum.currency);
+    // The bar's word and value stay until the total can roll in their place,
+    // or until the page is there: «متابعة» never stands beside the value.
+    final asBar = switch (way) {
+      _Way.begun || _Way.leaving => true,
+      _Way.coming => counts && counting,
+      _Way.there => false,
+    };
+    final off = onPressed == null && !asBar;
+    final bar = cartSum(cart);
+    final style = FoxType.name.copyWith(
+      color: off ? colors.text2 : colors.onAction,
+    );
     return FoxPress(
       key: const Key('cart-continue'),
       label: !counts
@@ -214,53 +233,47 @@ class CartFoot extends StatelessWidget {
               fromLeft(amount),
             ),
       onPressed: onPressed,
-      child: _OnItsWay(
-        builder: (context, way) {
-          final asBar = way == _Way.asBar;
-          final off = onPressed == null && !asBar;
-          final bar = cartSum(cart);
-          final value = l10n.formatMoney(bar.value, bar.currency);
-          final style = FoxType.name.copyWith(
-            color: off ? colors.text2 : colors.onAction,
-          );
-          return Container(
-            height: FoxSize.main,
-            padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xl),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: off ? colors.sunken : colors.action,
-              borderRadius: BorderRadius.circular(FoxRadius.full),
-            ),
-            child: AnimatedSwitcher(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : FoxMotion.swap,
-              child: asBar || counts
-                  ? _counted(
-                      colors,
-                      style,
-                      word: asBar ? l10n.customerCart : tells.word,
-                      pieces: asBar ? bar.count : sum.pieces,
-                      // The bar's stays until the page is there, or until the
-                      // total rolls in its place.
-                      amount: asBar
-                          ? value
-                          : amount ??
-                                (counting && way == _Way.coming ? value : null),
-                      waits: counting ? l10n.customerCartCounting : null,
-                      off: off,
-                    )
-                  : FittedBox(
-                      key: ValueKey(tells.word),
-                      fit: BoxFit.scaleDown,
-                      child: Text(tells.word, maxLines: 1, style: style),
-                    ),
-            ),
-          );
-        },
+      child: Container(
+        height: FoxSize.main,
+        padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xl),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: off ? colors.sunken : colors.action,
+          borderRadius: BorderRadius.circular(FoxRadius.full),
+        ),
+        child: _inTurn(
+          context,
+          asBar || counts
+              ? _counted(
+                  colors,
+                  style,
+                  word: asBar ? l10n.customerCart : tells.word,
+                  pieces: asBar ? bar.count : sum.pieces,
+                  amount: asBar
+                      ? l10n.formatMoney(bar.value, bar.currency)
+                      : amount,
+                  waits: counting ? l10n.customerCartCounting : null,
+                  off: off,
+                )
+              : FittedBox(
+                  key: ValueKey(tells.word),
+                  fit: BoxFit.scaleDown,
+                  child: Text(tells.word, maxLines: 1, style: style),
+                ),
+        ),
       ),
     );
   }
+
+  /// [now] comes once what was there has gone, so the two are never read as one.
+  static Widget _inTurn(BuildContext context, Widget now) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : FoxMotion.swap,
+    switchInCurve: const Interval(0.5, 1),
+    switchOutCurve: const Interval(0.5, 1),
+    child: now,
+  );
 
   static const _circle = 32.0;
 
@@ -309,22 +322,27 @@ class CartFoot extends StatelessWidget {
             child: ChangingText(word, style: style),
           ),
         ),
-        if (amount != null)
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: math.max(0, box.maxWidth - _forWords),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: RollingDigits(
-                key: const Key('cart-next-amount'),
-                amount,
-                style: style,
-              ),
-            ),
-          )
-        else if (waits != null)
-          FoxLoader(label: waits, color: style.color),
+        _inTurn(
+          context,
+          amount != null
+              ? ConstrainedBox(
+                  key: const ValueKey('amount'),
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(0, box.maxWidth - _forWords),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: RollingDigits(
+                      key: const Key('cart-next-amount'),
+                      amount,
+                      style: style,
+                    ),
+                  ),
+                )
+              : waits != null
+              ? FoxLoader(label: waits, color: style.color)
+              : const SizedBox.shrink(),
+        ),
       ],
     ),
   );
@@ -332,11 +350,11 @@ class CartFoot extends StatelessWidget {
 
 /// Where the cart's page is on its way in or out.
 enum _Way {
-  /// It has just begun to come, or it leaves: the button says what the bar it
-  /// goes to does.
-  asBar,
+  /// What was pressed still lies over the button.
+  begun,
   coming,
   there,
+  leaving,
 }
 
 /// Builds again when the page's [_Way] changes, not on each of its frames.
@@ -358,9 +376,9 @@ class _OnItsWayState extends State<_OnItsWay> {
 
   _Way get _now => switch (_page?.status) {
     _ when MediaQuery.disableAnimationsOf(context) => _Way.there,
-    AnimationStatus.reverse => _Way.asBar,
+    AnimationStatus.reverse => _Way.leaving,
     AnimationStatus.forward =>
-      _page!.value < _uncovered ? _Way.asBar : _Way.coming,
+      _page!.value < _uncovered ? _Way.begun : _Way.coming,
     _ => _Way.there,
   };
 

@@ -142,6 +142,7 @@ class CartButton extends StatelessWidget {
     null => OpenFrom(
       radius: FoxRadius.full,
       ground: Theme.of(context).extension<FoxColors>()!.action,
+      filled: true,
       builder: _button,
     ),
   };

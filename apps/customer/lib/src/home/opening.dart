@@ -22,8 +22,13 @@ class OpenFrom extends StatefulWidget {
     required this.radius,
     this.ground,
     this.stands = false,
+    this.filled = false,
     required this.builder,
   });
+
+  /// A button full of [ground]: it grows whole before the page comes in it, or
+  /// it looks like two buttons, one on the other.
+  final bool filled;
 
   /// The corners of what is pressed.
   final double radius;
@@ -418,6 +423,7 @@ class _OpenedRoute extends PageRoute<void> {
 
   /// One tree for the whole way, also when what was pressed is gone.
   late final bool _stands = _origin!.widget.stands;
+  late final bool _filled = _origin!.widget.filled;
 
   Widget? _seenPressed(bool flying) => switch (_pressed) {
     final pressed? when flying => _Without(child: pressed),
@@ -478,6 +484,7 @@ class _OpenedRoute extends PageRoute<void> {
               from: from,
               radius: _radius,
               ground: origin.mounted ? origin.widget.ground : null,
+              filled: _filled,
               pressed: _seenPressed(flying),
               child: page,
             ),
@@ -641,6 +648,7 @@ class _Growing extends StatelessWidget {
     required this.from,
     required this.radius,
     required this.ground,
+    required this.filled,
     required this.pressed,
     required this.child,
   });
@@ -649,6 +657,7 @@ class _Growing extends StatelessWidget {
   final Rect from;
   final double radius;
   final Color? ground;
+  final bool filled;
   final Widget? pressed;
   final Widget child;
 
@@ -674,9 +683,9 @@ class _Growing extends StatelessWidget {
             final under = Color.lerp(
               ground ?? canvas,
               canvas,
-              share(p, 0, 0.4),
+              filled ? share(p, 0.2, 0.5) : share(p, 0, 0.4),
             )!;
-            final shown = share(p, 0.08, 0.42);
+            final shown = filled ? share(p, 0.24, 0.54) : share(p, 0.08, 0.42);
             // One tree for the whole way, so the page keeps its state.
             return Stack(
               children: [
@@ -727,7 +736,7 @@ class _Growing extends StatelessWidget {
                           alignment: Alignment.topLeft,
                           child: StillFade(
                             opacity: 1 - share(p, 0, 0.25),
-                            floats: true,
+                            floats: !filled,
                             child: pressed!,
                           ),
                         ),

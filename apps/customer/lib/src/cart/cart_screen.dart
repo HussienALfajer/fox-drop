@@ -161,8 +161,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
     final position = _scroll.position;
     final seen = at.top >= 0 && at.bottom <= foot.top;
     if (act == CartAct.trim || !seen) {
-      final gap = act == CartAct.trim ? 0 : FoxSpace.md;
-      final to = (position.pixels + at.top - gap).clamp(
+      // The line has its own space over it; more would show what is above.
+      final to = (position.pixels + at.top).clamp(
         position.minScrollExtent,
         position.maxScrollExtent,
       );
