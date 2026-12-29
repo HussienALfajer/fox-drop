@@ -51,30 +51,18 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Built: every layer, with its docs. Next: point 4 of «The rest», the checks and the reviews before the pull request.
-
-## The rest
-
-T0 (the pull request holds the migration), one session, 40 to 60 minutes. No pull request is open yet.
-
-1. **The app's tests** are written and seen failing, and wait in `docs/slices/D.20a-app-tests.patch` because nothing known to fail is pushed: `git apply` it, delete it, and list `apps/customer/test/checkout_test.dart` in `.claude/state/locked-tests.txt` with the slice's other test files ("Files" above).
-2. **The customer app** (point 7 of the plan):
-   - `checkout/problems.dart`: a case for `above_maximum_order` with a new `ProblemAction` for «تعديل السلة»; one tile for a line with several problems of its choices.
-   - `checkout/quote_widgets.dart`: `ProblemTile` takes the way to the cart as it takes «تغيير العنوان»; without one the text stands alone.
-   - `checkout/checkout_screen.dart`: `context.go('/cart')`. `cart/cart_screen.dart`: «متابعة» off above the maximum too.
-   - `app_ar.arb`, then `flutter gen-l10n` in `packages/core_l10n`; `test/fixtures.dart`; the quotes in `scripts/smoothness/answers.mjs` and in the app's other tests get the new fields (`maximumOrder`, `money.fullDeliveryFee`, `problems[].optionIds`).
-3. **Docs:** CU Appendix C (the text is no longer "proposed"), CU-12 in `docs/launch/dod-checklist.md`, `docs/code/apps/customer.md`, the roadmap's line.
-4. **Before the pull request:** pictures of the panel's «الحالة والحساب», «الإعدادات الافتراضية» and «الإعدادات» and of the app's checkout and cart, with the `critic`; the check; `reviewer` (high) and `security-reviewer`; the evidence below completed.
+Built, reviewed; the pull request is next.
 
 ## Evidence
 
-First session (2026-12-29, 13:41 to about 14:30 UTC, in the cloud, three compactions):
+2026-12-29, in the cloud, two sittings of one session: 13:41 to 14:29 UTC (three compactions; stopped there by workflow §3.1) and from 14:36.
 
-- Server: the setting and the migration 514 tests, `merchants` with the team's routes and fx 272 (two more failed on a wrong locked test and passed after its correction), the quote, placing, order edits and geo 216; types clean.
-- Panel: 399 unit tests, types and lint clean; 140 of 141 browser tests in one run in Chromium's headless shell, the last after its correction, run directly because `verify` cannot start them in the cloud (backlog).
-- The check (`node scripts/verify.mjs --changed`) ran on the server's and the contract's tree and failed. Server: 2949 passed, 4 failed in `emergency-stop`, `order-edits-outcome` and `promo-code-order`, which compare a problem's whole shape: `optionIds` added there, 29 of 29 pass. The browser step cannot start in the cloud (backlog), and `core_auth`'s `session_test.dart` failed under load (backlog; 16 of 16 alone). What these two stopped was run directly: the portal 60 unit and 6 browser tests, `core_platform` 18, captain 156, merchant 176, customer 1184 with only the three waiting tests failing.
-- **The check has not passed as a whole yet**, and has not run on the panel's tree: "The rest" runs it on the finished one.
-- Two locked tests were wrong and changed with the owner's yes: `admin-restaurant-status.test.ts` read columns that `audit.events` does not have, and `defaults.spec.ts` clicked a menu link that is folded away on that page. No expectation changed.
+- **Tests first:** each layer's failed for its reason, then passed: the setting and the migration 514, `merchants` with the team's routes and fx, the quote, placing, order edits and geo 216; the panel 399 unit tests; `checkout_test.dart` 53.
+- **The check** (`node scripts/verify.mjs --changed`): still running on the finished tree; its result is written here before the pull request.
+- **Used for real** (`node scripts/local-run.mjs up`): `cycle` passed whole, with 18 ledger checks. In the panel a platform maximum of 50 under the restaurant's minimum warned; an own value of 90 and a word were refused, 7,500 held, the log showed it, and the way back returned to 50; 0 read «بلا حد أعلى» on both settings pages. A guest's quote with a maximum of 120: 120 of items passed, 240 answered `above_maximum_order` with an excess of 120.
+- **The critic** (two rounds on the panel's pictures): six findings fixed, two in the backlog. **Not looked at:** the app's checkout and cart, since the cloud's machine has no emulator; the widget tests cover the text, its button and «متابعة». No movement of the app changed, so nothing was measured on a phone.
+- **Reviews:** `reviewer` (high) and `security-reviewer`, two rounds, nothing blocking. Fixed, each with a test that failed first: «تعديل السلة» left the customer in a cart whose back closed the app; a platform maximum of 16 digits made every restaurant's status answer 500.
+- Two locked tests were wrong and changed with the owner's yes: `admin-restaurant-status.test.ts` read columns that `audit.events` does not have, and `defaults.spec.ts` clicked a menu link that is folded away on that page. No expectation changed. Three older tests that compare a problem's whole shape got `optionIds`.
 
 ## Before deploying
 
@@ -87,6 +75,6 @@ Set a maximum in the panel's settings, then a larger one for one restaurant; in 
 ## Notes for the next session
 
 - **The text of the maximum** (point 7) is final (owner, 2026-12-29).
-- **The plan's critique** (`reviewer`, high, 2026-12-29): one blocking finding, seven to fix and four minor, each checked in the code, all taken into the plan: the value that could not be removed (0 is none now); amounts in two currencies; an own value left behind that would have switched the limit off; «متابعة» in today's cart; the way back to the cart by its path; both problems of a line's choices; the missing files and refusals; the fee outside the quote's version; the amounts in the change log; CU §10.6; the time; the defaults page.
+- **The plan's critique** (`reviewer`, high, 2026-12-29): one blocking finding, seven to fix and four minor, each checked in the code, all taken into the plan: the value that could not be removed (0 is none now); amounts in two currencies; an own value left behind that would have switched the limit off; «متابعة» in today's cart; the way back to the cart; both problems of a line's choices; the missing files and refusals; the fee outside the quote's version; the amounts in the change log; CU §10.6; the time; the defaults page.
 - D.20b needs this contract: it starts after this one is merged.
 - Not in the answer of the restaurant's page: nothing drawn there uses the maximum.

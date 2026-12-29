@@ -12,6 +12,13 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by D.20a (2026-12-29):
+
+- **One name for the maximum order in the panel** (critic; T2): «الإعدادات» calls it «الحد الأعلى لقيمة الطلب» (`settings.name` in `ar.json`) and every other place «الحد الأعلى للطلب». Use the second; `e2e/defaults.spec.ts` names the first.
+- **The currency on «الإعدادات الافتراضية»** (critic; T2): the fields of the minimum and the maximum order do not say which currency is typed; «الإعدادات» does.
+- **Texts of the maximum order without a test** (review; T2): `restaurantStatus.maximumOrder.atLeast`, `platform` and `platformNone`, and `citySettings.unsetMaximum`. Add them to the maximum order's tests in `e2e/restaurants.spec.ts` and `e2e/defaults.spec.ts`.
+- **`pnpm generate:api` in the cloud** (T2): Maven Central can answer 429 for the generator's jar, and the script then leaves `packages/core_api/lib` deleted. Fetch the jar before deleting anything.
+
 Left by D.19a (2026-12-28):
 
 - **«من {أقل سعر}» on an item short of options** (review; T1): `fromPrice` in `customers/browsing.service.ts` adds up only the options still on, so a required group with fewer than its minimum shows a price lower than any real choice, on a faded row that cannot be ordered. Price such a group from all its options.
