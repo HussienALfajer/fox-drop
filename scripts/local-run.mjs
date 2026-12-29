@@ -11,10 +11,16 @@
 //   node scripts/local-run.mjs on-duty       keep the demo captain online, so checkout is open
 //   node scripts/local-run.mjs phone         the customer app on an Android emulator, in Azaz
 //                              [--avd=<name>] another emulator than the last one it used
-//   node scripts/local-run.mjs screens home  every state of a screen of the customer app, on one
-//                              sheet, and its movements; needs neither Docker nor `up`
+//   node scripts/local-run.mjs pictures home every state and movement of a screen of the customer
+//                              app, drawn by its layout tests in under a minute, on no phone
+//                              [<state or movement>…] [--photos=<folder>]
+//   node scripts/local-run.mjs window        the customer app in a window of this computer, with
+//                              made-up answers; each edit is on it at once [--photos=<folder>]
+//   node scripts/local-run.mjs screens home  the same states on the emulator, for what only
+//                              Android shows; needs neither Docker nor `up`
 //                              [<state or movement>…] [--modes=day,night,small] [--photos=<folder>]
 //                              [--serial=<a real phone>] taken as it is, its settings untouched
+//   node scripts/local-run.mjs profile --serial=<phone>  the build to measure, installed on it
 //   node scripts/local-run.mjs shot          a picture of the emulator's screen
 //   node scripts/local-run.mjs ui            the texts on that screen and where to tap them
 //   node scripts/local-run.mjs down [--wipe] stop; --wipe also deletes this run's own data
@@ -41,7 +47,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { pinnedFlutterBin } from './verify-support.mjs';
+import { inTurn, pinnedFlutterBin } from './verify-support.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = path.join(root, 'apps', 'server');
@@ -586,6 +592,36 @@ async function openEmulator(args) {
   return serial;
 }
 
+/** The pinned Flutter: its folder, and its program. */
+function pinnedFlutter() {
+  const bin = pinnedFlutterBin(root);
+  assert.ok(bin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
+  return { bin, flutter: path.join(bin, process.platform === 'win32' ? 'flutter.bat' : 'flutter') };
+}
+
+/** The pictures of a screen's states and movements from its layout tests, without a phone. */
+async function pictures(args) {
+  const { draw } = await import('./screens/draw.mjs');
+  await draw({ root, flutter: pinnedFlutter().flutter, args, say });
+}
+
+/** Something heavy (a build, an emulator), once no check or build of any project runs here. */
+const heavy = (work) =>
+  inTurn(
+    {
+      command: `fox-drop: local-run.mjs ${process.argv.slice(2).join(' ')}`,
+      onWait: ({ command = '?', started = '?' } = {}) =>
+        say(`waiting for \`${command}\`, started ${started}, to end; up to 30 min`),
+    },
+    work,
+  );
+
+/** The customer app in a window of this computer, reloaded after each edit. */
+async function window(args) {
+  const { openWindow } = await import('./screens/window.mjs');
+  await openWindow({ root, home, flutter: pinnedFlutter().flutter, args, say, inTurn: heavy });
+}
+
 /** Every file the customer app can be built from, tests apart, with its time and size. */
 function appFiles() {
   const list = ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--'];
@@ -605,25 +641,25 @@ function appFiles() {
 /**
  * Builds the customer app for this one phone and installs it, unless the same
  * file is on it already: an emulator can come back from a snapshot with an old one.
+ * `mode` is Flutter's: `debug`, or `profile` to measure.
  */
-function installApp(serial) {
-  const flutterBin = pinnedFlutterBin(root);
-  assert.ok(flutterBin, 'the pinned Flutter is missing: run `fvm install` in the main checkout');
+function installApp(serial, mode = 'debug') {
+  const { bin: flutterBin, flutter } = pinnedFlutter();
   const app = path.join(root, 'apps', 'customer');
   const port = PORTS.API_PORT[1];
   const arm = adb(serial, ['shell', 'getprop', 'ro.product.cpu.abi']).startsWith('arm64');
   const windows = process.platform === 'win32';
-  const flutter = path.join(flutterBin, windows ? 'flutter.bat' : 'flutter');
   const build = [
     'build',
     'apk',
-    '--debug',
+    `--${mode}`,
     `--target-platform=android-${arm ? 'arm64' : 'x64'}`,
     `--dart-define=API_BASE_URL=http://127.0.0.1:${port}`,
     // Kotlin's incremental build fails when the pub cache is on another drive than the project.
     ...(windows ? ['--android-project-arg=kotlin.incremental=false'] : []),
   ];
-  const apk = path.join(app, 'build', 'app', 'outputs', 'flutter-apk', 'app-development-debug.apk');
+  const apks = path.join(app, 'build', 'app', 'outputs', 'flutter-apk');
+  const apk = path.join(apks, `app-development-${mode}.apk`);
   const hash = (content) => createHash('sha256').update(content).digest('hex');
   // Flutter takes a minute to find out that nothing changed: what the last build was made of
   // is kept beside it, with its own hash, since any other build writes the same file.
@@ -631,7 +667,7 @@ function installApp(serial) {
   const kept = `${apk}.made-of`;
   const same = () => readFileSync(kept, 'utf8') === `${from} ${hash(readFileSync(apk))}`;
   if (!existsSync(kept) || !existsSync(apk) || !same()) {
-    say('building the customer app (minutes the first time)…');
+    say(`building the customer app, ${mode} (minutes the first time)…`);
     // A .bat file runs only through the shell, as one command line.
     if (windows) run(`"${flutter}" ${build.join(' ')}`, [], { cwd: app, shell: true });
     else run(flutter, build, { cwd: app });
@@ -650,33 +686,50 @@ const inAzaz = (serial) =>
 async function screens(args) {
   const files = readdirSync(path.join(root, 'scripts', 'screens'));
   const named = args.find((arg) => !arg.startsWith('--'));
-  const known = files.filter((file) => !/^(run|steps|pictures|.*\.test)\.mjs$/.test(file));
+  const tools = /^(run|steps|pictures|draw|window|.*\.test)\.mjs$/;
+  const known = files.filter((file) => !tools.test(file));
   assert.ok(
     known.includes(`${named}.mjs`),
     `name a screen: ${known.map((file) => file.slice(0, -4)).join(', ')}`,
   );
-  const since = Date.now();
-  // A real phone only by its serial, and never its settings.
-  const real = args.find((arg) => arg.startsWith('--serial='))?.slice(9);
-  const serial = real ?? (await openEmulator(args));
-  installApp(serial);
-  if (!real) inAzaz(serial);
-  say(`built and installed in ${Math.round((Date.now() - since) / 1000)} s`);
-  const { screens: pictures } = await import('./screens/run.mjs');
-  await pictures({
-    name: named,
-    serial,
-    emulator: !real,
-    args: args.filter((arg) => arg !== named && !arg.startsWith('--avd=')),
-    out: path.join(root, '.claude', 'state', 'screens', named),
-    say,
+  await heavy(async () => {
+    const since = Date.now();
+    // A real phone only by its serial, and never its settings.
+    const real = serialOf(args);
+    const serial = real ?? (await openEmulator(args));
+    installApp(serial);
+    if (!real) inAzaz(serial);
+    say(`built and installed in ${Math.round((Date.now() - since) / 1000)} s`);
+    const { screens: pictures } = await import('./screens/run.mjs');
+    await pictures({
+      name: named,
+      serial,
+      emulator: !real,
+      args: args.filter((arg) => arg !== named && !arg.startsWith('--avd=')),
+      out: path.join(root, '.claude', 'state', 'screens', named),
+      say,
+    });
   });
+}
+
+const serialOf = (args) => args.find((arg) => arg.startsWith('--serial='))?.slice(9);
+
+/** The build whose movements are measured (`scripts/smoothness/measure.mjs`), on a phone. */
+async function profile(args) {
+  const serial = serialOf(args);
+  assert.ok(serial, 'name the phone: --serial=<its serial in `adb devices`>');
+  const since = Date.now();
+  await heavy(() => installApp(serial, 'profile'));
+  say(`the profile build is on ${serial}, after ${Math.round((Date.now() - since) / 1000)} s`);
 }
 
 async function phone(args) {
   assertRunning(readState());
-  const serial = await openEmulator(args);
-  installApp(serial);
+  const serial = await heavy(async () => {
+    const opened = await openEmulator(args);
+    installApp(opened);
+    return opened;
+  });
   const port = PORTS.API_PORT[1];
   adb(serial, ['reverse', `tcp:${port}`, `tcp:${port}`]);
   inAzaz(serial);
@@ -923,7 +976,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     codes,
     'on-duty': onDuty,
     phone: () => phone(args),
+    pictures: () => pictures(args),
+    window: () => window(args),
     screens: () => screens(args),
+    profile: () => profile(args),
     shot,
     ui,
     down: () => down(args.includes('--wipe')),

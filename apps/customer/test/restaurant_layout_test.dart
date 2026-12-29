@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/browsing/browse_cache.dart';
 import 'package:customer/src/cart/cart.dart';
+import 'package:customer/src/restaurant/category_tabs.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
+import 'pictures.dart';
 import 'support.dart';
 
 const _path = '/v1/customer/restaurants/$shamId';
@@ -310,6 +315,7 @@ void main() {
           _check(tester, size);
           await each.then?.call(tester);
           _check(tester, size);
+          await picture(tester, each.name);
           final list = find.descendant(
             of: find.byKey(const Key('restaurant-page')),
             matching: find.byType(Scrollable),
@@ -322,10 +328,118 @@ void main() {
               _check(tester, size);
               if (at >= scroll.maxScrollExtent) break;
             }
+            if (['open', 'long'].contains(each.name)) {
+              await picture(tester, '${each.name}, its end');
+            }
           }
           await app.done(tester);
         });
       }
     }
   }
+
+  for (final (size, large) in const [
+    (Size(390, 844), false),
+    (Size(360, 640), true),
+  ]) {
+    testWidgets('loading, ${size.width.round()} × ${size.height.round()}', (
+      tester,
+    ) async {
+      final app = await homeApp(tester, size: size, textScale: large ? 1.3 : 1);
+      final gate = app.server.gate = Completer<void>();
+      unawaited(
+        app.container.read(routerProvider).push('/restaurants/$shamId'),
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('bone-logo')), findsOneWidget);
+      _check(tester, size);
+      await picture(tester, 'loading');
+      gate.complete();
+      app.server.gate = null;
+      await tester.pumpAndSettle();
+      await app.done(tester);
+    });
+  }
+
+  final back = find.byKey(const Key('page-back'));
+  final add = find.byKey(const Key('add-$shawarmaId'));
+  Finder on(String key) =>
+      find.descendant(of: add, matching: find.byKey(Key(key)));
+
+  testWidgets('film: opens, and closes', (tester) async {
+    final app = await homeApp(
+      tester,
+      before: (app) =>
+          app.server.on(_path, [FakeAnswer(200, shamPage(more: _dear))]),
+    );
+    final row = find.text('مطعم الشام');
+    await tester.ensureVisible(row);
+    await settle(tester);
+    await film(tester, 'opens', (_) => tester.tap(row));
+    await settle(tester);
+    await film(tester, 'closes', (_) => tester.tap(back));
+    await app.done(tester);
+  });
+
+  /// A movement on the page itself.
+  void onPage(
+    String name,
+    Future<void> Function(WidgetTester tester) does, {
+    Map<String, Object?>? more,
+    List<CartLine>? lines,
+    Future<void> Function(WidgetTester tester)? first,
+  }) => testWidgets('film: $name', (tester) async {
+    final app = await itemApp(
+      tester,
+      open: null,
+      page: shamPage(more: more ?? _dear),
+      cart: lines == null ? null : (app) => fillCart(app, lines: lines),
+    );
+    await first?.call(tester);
+    await film(tester, name, (_) => does(tester));
+    await app.done(tester);
+  });
+
+  Future<void> toAdd(WidgetTester tester) => bringIn(tester, add);
+  onPage(
+    'a category',
+    more: _long,
+    (tester) => tester.tap(
+      find.descendant(
+        of: find.byType(CategoryTabs),
+        matching: find.text('مقبلات'),
+      ),
+    ),
+  );
+  onPage(
+    'the search opens',
+    (tester) => tester.tap(find.byKey(const Key('menu-search-open'))),
+  );
+  onPage(
+    'the search closes',
+    first: _press('menu-search-open'),
+    (tester) => tester.tap(find.byKey(const Key('menu-search-close'))),
+  );
+  onPage(
+    'the first item',
+    first: _press('item-$shawarmaId'),
+    (tester) => tester.tap(itemAdd),
+  );
+  onPage(
+    'the first plus',
+    first: toAdd,
+    (tester) => tester.tap(on('stepper-more')),
+  );
+  onPage(
+    'reaches the free delivery',
+    lines: [_of(127500)],
+    first: toAdd,
+    (tester) => tester.tap(on('stepper-more')),
+  );
+  onPage(
+    'the last one off',
+    lines: [_of(127500)],
+    first: toAdd,
+    (tester) => tester.tap(on('stepper-less')),
+  );
 }

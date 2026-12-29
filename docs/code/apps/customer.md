@@ -137,6 +137,14 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The tests** play no scene unless `TestApp(ride: true)`.
 - **The launch screen:** the logo is drawn at the size of the scene's first frame on Android up to 11 (`drawable/launch_background.xml`), Android 12 and later (`values-v31`) and iOS (`LaunchScreen.storyboard`). `MainActivity` takes the splash of Android 12 away at once, since its fade would show two logos. The scene's middle is that of the glass, not of the app's part of it.
 
+## Looking at a screen without a phone (`test/pictures.dart`, `test/window.dart`, 2026-12-29)
+
+- **What it is:** the layout tests draw what they show when they run with `--dart-define=PICTURES=<folder>` (`scripts/screens/draw.mjs`, the `pictures` command); in any other run nothing is drawn and a test sees what it always saw. `window.dart` is the real app over the tests' stand-ins for what only a phone has, run by the `window` command in a small app of its own (`scripts/screens/window.mjs`), since this app has no `windows/` folder.
+- **Why:** on the emulator 12 states of the restaurant's page took 7 min 41 s; drawn, its 87 pictures and 9 movements take 38 s and match it to within 1% of the points. A list of states for the tests and another for the emulator were also two lists to keep.
+- **What makes them true:** the brand's fonts in place of the tests' squares, shadows (a test turns them off), two pixels to a point, the bars of a phone with their marks in the colour the app asks for, Android's curve for large text, and a keyboard that rises in 250 ms between two frames, since the app looks where its field went once the next one is laid out.
+- **A flash:** a frame is marked when the points that are unlike both its neighbours are more than four times the change around it. The largest real movement measured 2.3 times, a fault of one frame put in on purpose 7 times. A share of the screen alone gave false alarms.
+- **Firebase is left out of the window's build:** its Windows part first downloads an SDK of hundreds of megabytes, and the app never starts it there.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.

@@ -253,10 +253,10 @@ export async function waitForLock(
 }
 
 /**
- * One heavy check at a time on this computer, across worktrees and the owner's
- * other projects: two at once take longer than one after the other and time
- * tests out. The projects share only this file and takeLock's format, so a
- * change of either goes to all of them.
+ * One heavy thing at a time on this computer (a check, an app's build, an
+ * emulator), across worktrees and the owner's other projects: two at once take
+ * longer than one after the other and time tests out. The projects share only
+ * this file and takeLock's format, so a change of either goes to all of them.
  */
 export const MACHINE_LOCK = path.join(os.homedir(), '.cache', 'heavy-check', 'lock');
 
@@ -284,6 +284,17 @@ export async function waitForMachine({
   // not wait for it, nor a second time for the other one.
   env.HEAVY_CHECK_HELD = String(process.pid);
   return lock.taken ? 'turn' : 'late';
+}
+
+/** Does something heavy in this computer's turn (`waitForMachine`), and ends the turn with it. */
+export async function inTurn({ file = MACHINE_LOCK, env = process.env, ...options }, work) {
+  const turn = await waitForMachine({ file, env, ...options });
+  try {
+    return await work();
+  } finally {
+    if (turn === 'turn') releaseLock(file);
+    if (turn !== 'none') delete env.HEAVY_CHECK_HELD;
+  }
 }
 
 /**
@@ -427,6 +438,20 @@ export function dartInputs(workspace) {
     // The Flutter version goes into the key too (verify.mjs).
     flutter: true,
   };
+}
+
+/**
+ * What `dart format` is given for the packages in `dirs`: the folders right in them that hold
+ * one of `files`, the Dart files Git knows. A whole package also holds `build`, where a
+ * profile build leaves paths longer than Windows lets Dart list, and the step fails.
+ */
+export function dartSources(dirs, files) {
+  const longestFirst = [...dirs].sort((a, b) => b.length - a.length);
+  const sources = files.flatMap((file) => {
+    const dir = longestFirst.find((each) => file.startsWith(`${each}/`));
+    return dir ? [`${dir}/${file.slice(dir.length + 1).split('/')[0]}`] : [];
+  });
+  return [...new Set(sources)].sort();
 }
 
 /** The names of the `workspace` packages ({ name, dir }) that a changed file is in. */

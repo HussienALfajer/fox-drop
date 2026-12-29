@@ -44,6 +44,7 @@ import {
   chromiumInstalled,
   cut,
   dartInputs,
+  dartSources,
   endSteps,
   flutterVersionOf,
   gitDir,
@@ -950,7 +951,7 @@ async function dartChanged(files, dartScope) {
     () =>
       scoped.length > 0 && {
         name: `Dart format, ${scopeLabel(scoped, workspace)}`,
-        command: `dart format --output=none --set-exit-if-changed ${scoped.map((each) => each.dir).join(' ')}`,
+        command: formatCommand(scoped),
         inputs,
       },
     () =>
@@ -974,6 +975,18 @@ const scopeLabel = (scoped, workspace) =>
   scoped.length === workspace.length
     ? 'all packages'
     : `${scoped.length} changed or dependent packages`;
+
+/** Dart's formatter over the packages' sources, committed or not. */
+function formatCommand(packages) {
+  const files = read('git ls-files --cached --others --exclude-standard -- "*.dart"')
+    .split(/\r?\n/)
+    .filter((file) => file && existsSync(file));
+  const sources = dartSources(
+    packages.map((each) => each.dir),
+    files,
+  );
+  return `dart format --output=none --set-exit-if-changed ${sources.join(' ')}`;
+}
 
 // One analyzer process over the changed packages and their dependents.
 function analyzeStep(scoped, workspace, inputs) {
@@ -1052,7 +1065,7 @@ async function verifyParts() {
               }),
               () => ({
                 name: 'Dart format',
-                command: 'dart run melos run format:check --no-select',
+                command: formatCommand(workspace),
                 inputs: dartInputs(workspace),
               }),
               () =>

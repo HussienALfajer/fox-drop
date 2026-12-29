@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'pictures.dart';
 
 /// Android's own table for text at 130% since version 14: the larger a text, the
 /// less it grows.
@@ -181,7 +182,7 @@ class TestApp {
 
   /// What each of them answers; a test may give a picture that fails.
   ImageProvider Function(String url) image = (url) =>
-      MemoryImage(transparentPng);
+      drawing ? photo(url) : MemoryImage(transparentPng);
 
   /// The `tel:` and WhatsApp links the app opened.
   final launched = <Uri>[];
@@ -368,15 +369,36 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 
+  /// What a phone gives the app, from memory: `window.dart` runs on it too.
+  List<Override> get phone => [
+    customerAuth.store.overrideWithValue(secure),
+    customerAuth.device.overrideWithValue(device),
+    customerAuth.defaultCountry.overrideWith(cityPhoneCountry),
+    deviceStoreProvider.overrideWithValue(device),
+    realtimeTransportProvider.overrideWithValue(transport),
+    notificationPermissionProvider.overrideWithValue(permission),
+    doorRingerProvider.overrideWithValue(doorRinger),
+    pinMapProvider.overrideWithValue(pinMap.build),
+    routeMapProvider.overrideWithValue(({required view}) {
+      mapViews.add(view);
+      return const SizedBox.shrink(key: Key('route-map'));
+    }),
+    customerAuth.launch.overrideWithValue((uri) async {
+      launched.add(uri);
+      return true;
+    }),
+  ];
+
   Future<void> pump(
     WidgetTester tester, {
     Size size = _tallPhone,
     bool settle = true,
     TextScaler? textScaler,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    showPhone(tester, size);
+    if (drawing && tester.platformDispatcher.textScaleFactor > 1) {
+      textScaler ??= const AndroidTextCurve();
+    }
     container = appContainer(
       overrides: [
         authApiProvider.overrideWithValue(server.client()),
@@ -385,27 +407,12 @@ class TestApp {
           api.dio.interceptors.add(customerAuth.interceptor(ref, api.dio));
           return api;
         }),
-        customerAuth.store.overrideWithValue(secure),
-        customerAuth.device.overrideWithValue(device),
-        customerAuth.defaultCountry.overrideWith(cityPhoneCountry),
-        deviceStoreProvider.overrideWithValue(device),
-        realtimeTransportProvider.overrideWithValue(transport),
-        notificationPermissionProvider.overrideWithValue(permission),
         mediaBaseProvider.overrideWithValue('https://api.test/media'),
         mediaLoaderProvider.overrideWithValue((url) {
           mediaUrls.add(url);
           return image(url);
         }),
-        doorRingerProvider.overrideWithValue(doorRinger),
-        pinMapProvider.overrideWithValue(pinMap.build),
-        routeMapProvider.overrideWithValue(({required view}) {
-          mapViews.add(view);
-          return const SizedBox.shrink(key: Key('route-map'));
-        }),
-        customerAuth.launch.overrideWithValue((uri) async {
-          launched.add(uri);
-          return true;
-        }),
+        ...phone,
         if (!_plays) openingRideProvider.overrideWith((ref) => Ride.over()),
         ...overrides,
       ],
@@ -415,11 +422,11 @@ class TestApp {
         container: container,
         child: textScaler == null
             ? const CustomerApp()
-            : MediaQuery(
-                data: MediaQueryData.fromView(
-                  tester.view,
-                ).copyWith(textScaler: textScaler),
-                child: const CustomerApp(),
+            : Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                  child: const CustomerApp(),
+                ),
               ),
       ),
     );

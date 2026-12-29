@@ -5,6 +5,7 @@ import 'package:customer/src/opening_ride/ride_scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'support.dart';
 
 /// Where everything of the opening scene stands: the logo's first and last
@@ -168,6 +169,22 @@ void main() {
         },
       );
     }
+  }
+
+  for (final placed in [true, false]) {
+    final name = placed ? 'place' : 'pin';
+    testWidgets('film: $name', (tester) async {
+      final app = TestApp(ride: true);
+      if (placed) app.keepPlace();
+      await film(
+        tester,
+        name,
+        (_) => app.pump(tester, size: const Size(390, 844), settle: false),
+        lasts: const Duration(milliseconds: 3600),
+        every: 3,
+      );
+      await app.done(tester);
+    });
   }
 
   testWidgets('the town he rides through is in the home’s own place', (

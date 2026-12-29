@@ -1,39 +1,44 @@
 # Looking at the customer app's screens
 
-`node scripts/local-run.mjs screens <screen> [<state or movement>…]` does the work, in the background with its output in a log: it opens the emulator, builds (a debug build for that one phone, and none when no file of the app changed), signs in to made-up answers, and says for each state how long it took or what was on the screen instead. The home's 22 states in all three looks and its 3 movements took 18 minutes. A profile build is for measuring alone: six of them for pictures cost D.19b 40 minutes.
+From the quickest to the slowest; each shows what the one before cannot. None but `phone` needs Docker or `up`.
 
-## A slice's states
+| Command (`node scripts/local-run.mjs …`) | What it is                                                            | When                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| `pictures <screen>`                      | every state and movement, drawn by the layout tests in 15 to 80 s     | while building, and for the `critic`                  |
+| `window`                                 | the app itself in a window of this computer, each edit on it in 2–3 s | the owner tries it and dictates small changes         |
+| the owner's phone, or `screens <screen>` | what only Android shows                                               | one short walk on the finished slice, never per state |
 
-- A screen is one file, `scripts/screens/<screen>.mjs`; `home.mjs` is the example and the top of `run.mjs` names the fields. List the states from the spec and the code, and what brings each one: an answer (delay, failure, no connection, a changed body) or a step.
-- `shows` is a text that only this state has. A name that is on the screen anyway passes on the wrong moment.
-- New data goes in `scripts/smoothness/answers.mjs`, which the measuring uses too. The command names the requests no answer is written for.
-- Nothing waits for a time: a step waits for a text, for the screen to stand still, or for a request (`steps.mjs`).
+## Pictures
 
-## The order
+`pictures <screen> [<state or movement>…]` runs `apps/customer/test/<screen>*_layout_test.dart` and leaves in `.claude/state/pictures/<screen>/`: `sheet.png` (every state by day and by night at 390×844, and at 360×640 with 130% text), each state alone, and `film-<movement>-<n>.png`, the movement frame by frame with its milliseconds.
 
-1. `--modes=day`, every state, and the movements. Fix what they show.
-2. The whole command once, on the last build. Open the sheet and each movement: a page that jumps, a card that is blank for a moment.
-3. The `critic`, on those pictures.
+- **The layout tests are the one list of a screen's states.** A state is the test «<state>, <size>» that ends with `await picture(tester, '<state>')`; a movement is `film(tester, '<name>', (frame) => …)`; the phone and its keyboard are `showPhone` and `showKeyboard` (`test/pictures.dart`; `restaurant_layout_test.dart` is the example). List the states from the spec and the code before building the screen: each is a test of its layout and a picture at once.
+- A film checks every frame for an error in every run of the tests. While drawing, a frame that is unlike both its neighbours is marked red and named after «LOOK AT»: open that strip.
+- Open the sheet and every strip, fix what they show, and draw again only the states named. Then the `critic`, on those pictures.
+- They match the emulator to within 1% of the points (12 states of the restaurant's page, 2026-12-29). They cannot show: the phone's own keyboard, permission questions and share sheets, the map, the back gesture, the launch screen, vibration, and whether a frame is late.
 
-After a fix, only the states it changes: a run replaces the pictures of the screen, so copy the sheet first when both are needed.
+## The window
 
-## When a state does not come
+`window`, in the background, opens the customer app beside the owner's other windows (Windows only; three minutes the first time, a little over one after that), signed in, with the made-up answers of `scripts/smoothness/answers.mjs`; the mouse is a finger. An edit under `apps/customer/lib` or `packages/*/lib` is on it by itself; a wrong one is named in the output. The owner closes it, and the command ends.
 
-- Read the code that decides it before a second try. The app may be right: D.18d tried the loading state many times, while `browseCacheRadiusMetres` said why (a kept list still serves a place less than 1 km away).
-- Everything fails, «the app is not in front», or the app takes half a minute to start instead of 6 s: an emulator that this session started has tired (after an hour of work, or under about 300 MB available in its `/proc/meminfo`). `adb -s <serial> reboot`, and run the failed states again.
-- Another emulator that this session did not start belongs to someone: never close it, ask the owner.
-- `phone`, `shot` and `ui` are for looking around by hand, against the real local server. Do not run them while `screens` runs: the phone reads its texts for one program at a time.
+## On the phone, once
 
-A real phone only when the owner names its serial: `--serial=<serial>`. Its settings and its session stay as they are: sign in on it by hand first. There is one mode, and the states that need the app signed out or with nothing kept are skipped. The debug build takes the place of a profile build there: build that again before measuring.
+On the finished slice, one walk through the screen for what the pictures cannot show (the list above). The owner's phone, while its movements are measured, is that walk. Without a phone: the few states that need Android, on the emulator, `screens <screen> <state>…`, in the background.
+
+- `scripts/screens/<screen>.mjs` holds the emulator's states (home, restaurant, opening); the top of `run.mjs` names the fields. A new screen gets no file there unless it has a state only Android shows.
+- When a state does not come, read the code that decides it before a second try: the app may be right. D.18d tried the loading state many times, while `browseCacheRadiusMetres` said why.
+- Everything fails, «the app is not in front», or the app takes half a minute to start instead of 6 s: an emulator that this session started has tired. `adb -s <serial> reboot`, and run the failed states again. Another emulator belongs to someone: never close it, ask the owner.
+- `phone`, `shot` and `ui` are for looking around by hand, against the real local server; not while `screens` runs.
+- A real phone only when the owner names its serial: `--serial=<serial>`. Its settings and its session stay as they are: sign in on it by hand first. There is one mode, and the states that need the app signed out are skipped. The debug build takes the place of the profile build there.
 
 ## Measuring the movements
 
-Pictures and recordings do not show a late frame, and an emulator's times say nothing of a phone. The customer app's new or changed screens are measured on the owner's phone, in a profile build:
+Pictures do not show a late frame, and an emulator's times say nothing of a phone. A new or changed screen is measured on the owner's phone, once, on the slice's last build:
 
 1. Add the screen's presses to `scripts/smoothness/flows.mjs`, and its data to `answers.mjs` when the screen needs more. Never a press that leaves the app or asks for a permission.
-2. `node scripts/local-run.mjs up`, then the build and the command at the top of `scripts/smoothness/measure.mjs`. The build is `com.foxdrop.customer.dev`: the staging apps and the phone's settings are left alone. Sign in once by hand, after `adb reverse tcp:13000 tcp:13000`; a measurement ends with that reverse removed.
-3. Put the table in the slice file. Over the target (3% late, or a frame over 16.7 ms after the screen's first) needs a fix or a reason beside its row. Two runs of one build differ by about 5 points on a page's opening: a smaller difference is not a result.
+2. `node scripts/local-run.mjs up`, then `node scripts/local-run.mjs profile --serial=<serial>` (in the background; it builds nothing when no file of the app changed) and the command at the top of `scripts/smoothness/measure.mjs`. The build is `com.foxdrop.customer.dev`: the staging apps and the phone's settings are left alone. Sign in once by hand, after `adb reverse tcp:13000 tcp:13000`; a measurement ends with that reverse removed.
+3. Put the table in the slice file. Over the target (3% late, or a frame over 16.7 ms after the screen's first) needs a fix or a reason beside its row, and one more build for all the fixes together. Two runs of one build differ by about 5 points on a page's opening: a smaller difference is not a result.
 
 ## Large text
 
-Android 14 and later enlarge text on a curve, and the tests' scale is linear: a layout can pass at 130% in the tests and overflow on the phone. A height counted from text goes through `lineHeight` (`docs/code/apps/customer.md`), and its test uses Android's table (`home_full_layout_test.dart`).
+Android 14 and later enlarge text on a curve, and the tests' scale is linear: a layout can pass at 130% in the tests and overflow on the phone. The pictures use Android's curve. A height counted from text goes through `lineHeight` (`docs/code/apps/customer.md`), and its test uses Android's table (`home_full_layout_test.dart`).

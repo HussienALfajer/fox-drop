@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures.dart';
+import 'pictures.dart';
 import 'support.dart';
 
 String _id(int n) => '00000000-0000-4000-8000-0000000000b$n';
@@ -338,6 +339,7 @@ void main() {
           await state.then?.call(tester, app);
           expect(tester.takeException(), isNull);
           _targets(tester);
+          await picture(tester, state.name);
           for (var i = 0; i < 6; i++) {
             await tester.dragFrom(
               Offset(size.width / 2, size.height * 0.7),
@@ -346,6 +348,9 @@ void main() {
             await settle(tester);
             expect(tester.takeException(), isNull);
             _targets(tester);
+            if (state == _states.first) {
+              await picture(tester, '${state.name}, down ${i + 1}');
+            }
           }
           if (find.byKey(const Key('home-page')).evaluate().isNotEmpty) {
             final scroll = tester
@@ -375,6 +380,7 @@ void main() {
       }
       expect(find.byKey(const Key('home-loading')), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await picture(tester, 'loading');
       gate.complete();
       app.server.gate = null;
       await tester.pumpAndSettle();
@@ -406,6 +412,44 @@ void main() {
       await app.done(tester);
     });
   }
+
+  testWidgets('film: a category opens', (tester) async {
+    final app = await _open(tester, size: const Size(390, 844), textScale: 1);
+    await film(
+      tester,
+      'a category opens',
+      (_) => tester.tap(find.byKey(Key('category-${_category(1)}'))),
+    );
+    await app.done(tester);
+  });
+
+  testWidgets('film: a pull', (tester) async {
+    final app = await _open(tester, size: const Size(390, 844), textScale: 1);
+    await film(tester, 'a pull', (frame) async {
+      final finger = await tester.startGesture(const Offset(195, 500));
+      for (var i = 0; i < 12; i++) {
+        await finger.moveBy(const Offset(0, 20));
+        await frame();
+      }
+      await finger.up();
+    }, lasts: const Duration(milliseconds: 1200));
+    await app.done(tester);
+  });
+
+  testWidgets('film: an order opens', (tester) async {
+    final app = await _open(
+      tester,
+      size: const Size(390, 844),
+      textScale: 1,
+      before: (app) => runs(app, [_running.last]),
+    );
+    await film(
+      tester,
+      'an order opens',
+      (_) => tester.tap(find.byKey(const Key('order-card-$otherRunningId'))),
+    );
+    await app.done(tester);
+  });
 
   testWidgets('a pull fills the mark, asks once, and lets the page back', (
     tester,

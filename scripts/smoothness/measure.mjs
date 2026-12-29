@@ -4,12 +4,8 @@
 //   node scripts/smoothness/measure.mjs <flow…> [--rounds=3] [--photos=<folder>]
 //
 // It needs the local server (`node scripts/local-run.mjs up`), one phone on the
-// cable (or its serial in ANDROID_SERIAL) and a profile build on it, signed in:
-//
-//   flutter build apk --profile --target-platform=android-arm64
-//     --android-project-arg=kotlin.incremental=false (Windows, pub cache on another drive)
-//     --dart-define=API_BASE_URL=http://127.0.0.1:13000
-//     --dart-define=MEDIA_BASE_URL=http://127.0.0.1:13000/media
+// cable (or its serial in ANDROID_SERIAL) and a profile build on it, signed in
+// (`node scripts/local-run.mjs profile --serial=<its serial>`).
 //
 // The phone's port 13000 leads here: `answers.mjs` answers for the server, and
 // only the session goes on to it. Each flow starts once to learn where its texts
