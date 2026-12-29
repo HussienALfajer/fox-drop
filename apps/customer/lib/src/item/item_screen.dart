@@ -20,8 +20,10 @@ import '../emergency_stop.dart';
 import '../fox/fox_scene.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
+import '../location/delivery_point.dart';
 import '../restaurant/ember.dart';
 import '../restaurant/item_row.dart' show ItemTag, itemTag;
+import '../restaurant/page_states.dart' show PlaceInstead;
 import '../restaurant/top_bar.dart';
 import 'item_footer.dart';
 import 'item_note.dart';
@@ -175,9 +177,18 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final choice = ItemChoice.ofLine(item, line);
     _asked = choice.quantity;
     _note.text = choice.note;
-    // A choice of the line is gone: the page opens on what it asks for.
-    if (choice.incompleteGroups.firstOrNull case final group?) {
-      _tried = true;
+    // A choice of the line is gone: the page opens on what it asks for, or on
+    // where the choice was.
+    final missing = choice.incompleteGroups.firstOrNull;
+    final lost = item.optionGroups
+        .where(
+          (group) => group.options.any(
+            (each) => !each.available && line.optionIds.contains(each.id),
+          ),
+        )
+        .firstOrNull;
+    if (missing ?? lost case final group?) {
+      _tried = missing != null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_groupAt[group.id] case final at? when mounted) {
           unawaited(_bring(at, atOnce: true));
@@ -360,6 +371,13 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
           Expanded(
             child: read.isLoading
                 ? Center(child: FoxLoader(label: l10n.customerItemLoading))
+                // No menu is read without a place that is served.
+                : !read.hasError && read.value == null
+                ? PlaceInstead(
+                    outside:
+                        shownPlace(ref.watch(deliveryPointProvider))
+                            is PointChecked,
+                  )
                 : Center(
                     child: SingleChildScrollView(
                       child: read.hasError
@@ -411,7 +429,15 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
                   : blockOf(
                       l10n,
                       cart: cart,
-                      quote: ref.watch(cartQuoteProvider).value?.quote,
+                      quote: switch (ref.watch(cartQuoteProvider).value) {
+                        final asked?
+                            when asked.isOf(
+                              cart,
+                              shownPlace(ref.watch(deliveryPointProvider)),
+                            ) =>
+                          asked.quote,
+                        _ => null,
+                      },
                       stop: ref.watch(stopMessageProvider),
                       now: ref.watch(clockProvider)(),
                     )?.card?.text);

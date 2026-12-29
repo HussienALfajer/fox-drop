@@ -136,15 +136,37 @@ class CartReceipt extends StatelessWidget {
                     amount(rounding, body),
                   ),
                 const _Tear(),
-                row(
-                  Text(
-                    code == null
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final label = code == null
                         ? l10n.customerTotal
-                        : l10n.customerCartTotalBeforeCode,
-                    style: total,
-                  ),
-                  amount(sum.total, total),
-                  least: _totalRow,
+                        : l10n.customerCartTotalBeforeCode;
+                    final value = amount(sum.total, total);
+                    final beside = switch (sum.total) {
+                      null => _boneWidth,
+                      final minor => textWidth(
+                        context,
+                        fromLeft(l10n.formatMoney('$minor', sum.currency)),
+                        total,
+                      ),
+                    };
+                    final under =
+                        textWidth(context, label, total) +
+                            FoxSpace.md +
+                            beside >
+                        box.maxWidth;
+                    return row(
+                      Text(label, style: total),
+                      // Under its name, it still closes the column of amounts.
+                      under
+                          ? Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: value,
+                            )
+                          : value,
+                      least: _totalRow,
+                    );
+                  },
                 ),
               ],
               if (sum.waiting)

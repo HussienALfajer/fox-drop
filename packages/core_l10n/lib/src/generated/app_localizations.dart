@@ -2056,12 +2056,6 @@ abstract class AppLocalizations {
   /// **'تعديل {item}'**
   String customerCartEditItem(String item);
 
-  /// The same on a line that opens for reading alone.
-  ///
-  /// In ar, this message translates to:
-  /// **'عرض {item}'**
-  String customerCartShowItem(String item);
-
   /// A choice of a line that is gone or off (CU Appendix C).
   ///
   /// In ar, this message translates to:

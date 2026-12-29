@@ -113,6 +113,15 @@ class Cart {
   /// quote and the order command; null without one. One code per order.
   final String? code;
 
+  /// The same, last changed at [at].
+  Cart changed(DateTime at) => Cart(
+    restaurantId: restaurantId,
+    restaurantName: restaurantName,
+    lines: lines,
+    changedAt: at,
+    code: code,
+  );
+
   Map<String, dynamic> toJson() => {
     'restaurantId': restaurantId,
     'restaurantName': restaurantName,
@@ -273,15 +282,14 @@ class CartController extends AsyncNotifier<CartState> {
   /// «تراجع»: the line that was at [at] of [from], as it was. It goes back to
   /// its place, or joins the same line when that was added again meanwhile; a
   /// cart that was emptied comes back with its restaurant and its code. Nothing
-  /// happens when another restaurant's cart began, and one whose 24 hours have
-  /// passed has expired.
+  /// happens when another restaurant's cart began, and an emptied one whose 24
+  /// hours have passed since [from] last changed has expired.
   Future<void> giveBack(Cart from, int at) async {
     final line = from.lines[at];
     final current = await _fresh();
     if (current != null && current.restaurantId != from.restaurantId) return;
-    if (_now().difference(from.changedAt) > cartLifetime) {
-      if (current == null) await _keep(const CartState(null, expired: true));
-      return;
+    if (current == null && _now().difference(from.changedAt) > cartLifetime) {
+      return _keep(const CartState(null, expired: true));
     }
     final lines = [...?current?.lines];
     final same = lines.indexWhere((l) => l.key == line.key);

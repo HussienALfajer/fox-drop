@@ -657,8 +657,6 @@
   "@customerCartEach": {"description": "The price of one, on a line of several.", "placeholders": {"price": {"type": "String"}}},
   "customerCartEditItem": "تعديل {item}",
   "@customerCartEditItem": {"description": "What a screen reader says on «تعديل» of a line.", "placeholders": {"item": {"type": "String"}}},
-  "customerCartShowItem": "عرض {item}",
-  "@customerCartShowItem": {"description": "The same on a line that opens for reading alone.", "placeholders": {"item": {"type": "String"}}},
   "customerCartOptionGone": "«{option}» لم يعد متوفراً",
   "@customerCartOptionGone": {"description": "A choice of a line that is gone or off (CU Appendix C).", "placeholders": {"option": {"type": "String"}}},
   "customerCartChooseAnother": "اختر غيره",

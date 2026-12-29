@@ -16,13 +16,21 @@ typedef Quote = CustomerQuoteDtoOutput;
 typedef QuoteProblem = CustomerQuoteDtoOutputProblemsInner;
 typedef ProblemCode = CustomerQuoteDtoOutputProblemsInnerCodeEnum;
 
-/// A quote and the cart it was asked for: its problems name the lines of that
-/// cart by their places, and the cart may have changed since.
+/// A quote and what it was asked for: its problems name the lines of that cart
+/// by their places, and the cart or the place may have changed since.
 class CartQuote {
-  const CartQuote(this.cart, this.quote);
+  const CartQuote(this.cart, this.quote, {this.point});
 
   final Cart cart;
   final Quote quote;
+  final GeoPoint? point;
+
+  /// Whether it still says something of [now] at [place]: one about another
+  /// restaurant or another place says nothing of this one.
+  bool isOf(Cart now, DeliveryPointState place) =>
+      cart.restaurantId == now.restaurantId &&
+      place is PointChecked &&
+      place.point == point;
 }
 
 /// The name of the first choice of [line] that [problem] is about, or null.
@@ -154,7 +162,7 @@ Future<CartQuote> _ask(
             ..openedCheckout = openedCheckout,
         ),
       );
-  return CartQuote(cart, response.data!);
+  return CartQuote(cart, response.data!, point: point);
 }
 
 /// Presses on «−» and «+» that come one after another are asked for once, this

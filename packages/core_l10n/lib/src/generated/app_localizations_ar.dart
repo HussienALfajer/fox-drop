@@ -1263,11 +1263,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String customerCartShowItem(String item) {
-    return 'عرض $item';
-  }
-
-  @override
   String customerCartOptionGone(String option) {
     return '«$option» لم يعد متوفراً';
   }

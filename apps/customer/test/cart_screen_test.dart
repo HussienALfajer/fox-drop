@@ -357,6 +357,17 @@ void main() {
       expect(_next(tester), 'راجع صنفين');
       await _press(tester, _key('cart-fix-1'));
       expect(_names(app), ['فول', 'شاورما دجاج']);
+      // What the server says of the two lines that are left.
+      final left = [_ful.copyWith(unitPrice: '5000'), _shawarma];
+      app.server.on(quotePath, [
+        _answer(
+          left,
+          prices: {1: null},
+          problems: [
+            problem('option_unavailable', line: 1, options: [largeId]),
+          ],
+        ),
+      ]);
       expect(_next(tester), 'راجع الصنف');
 
       // The group that lost its choice asks for another, in sight.

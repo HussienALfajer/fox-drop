@@ -10,7 +10,7 @@
 - **Removing (U48)** is at once, with «حذفت {الصنف}» and «تراجع» in its place for 6 seconds. «تراجع» puts it back in its place, or joins the same line when that was added again meanwhile. On a cart just emptied «تراجع عن الحذف» stays until the customer leaves, and brings back the code too.
 - **Changes since adding:** the cart and checkout show them before the customer can confirm (§10.6); in the cart each stands under its own line (U47):
   - an unavailable item, with «حذف»
-  - an unavailable choice, by its name, with «اختر غيره»: the item's page opens with that group marked and in sight
+  - an unavailable choice, by its name, with «اختر غيره»: the item's page opens with that group in sight, and marked when it must be chosen from
   - choices that no longer fit the item's rules, with «تعديل»
   - a new price: «تغيّر سعر {الصنف} من {القديم} إلى {الجديد}», with «موافق»
 - **The amounts (U46):** «قيمة الأصناف» with how many pieces it covers, «رسوم التوصيل» («مجاني» beside the old fee struck through), «تقريب» only when it is not 0, and «المجموع».

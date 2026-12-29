@@ -279,31 +279,46 @@ class RestaurantInstead extends StatelessWidget {
           action: l10n.customerBrowseRestaurants,
           onAction: onBrowse,
         ),
-        // The page comes by itself once there is a place.
-        InsteadOfPage.noPlace => EmptyView(
-          scene: FoxScene.locate,
-          title: l10n.customerWhereToDeliver,
-          line: l10n.customerRestaurantNoPlaceLine,
-          button: _place(l10n.customerSetPlace),
-        ),
-        InsteadOfPage.outside => EmptyView(
-          scene: FoxScene.outsideZone,
-          title: l10n.customerOutsideZoneNow,
-          line: l10n.customerOutsideShort,
-          button: _place(l10n.customerChangeAddress),
-        ),
+        InsteadOfPage.noPlace => const PlaceInstead(outside: false),
+        InsteadOfPage.outside => const PlaceInstead(outside: true),
         InsteadOfPage.noRestaurants => EmptyView(
           scene: FoxScene.noRestaurants,
           title: l10n.customerNoRestaurantsHere,
           line: l10n.customerNoRestaurantsTryPlace,
-          button: _place(l10n.customerChangeAddress),
+          button: _placeButton(l10n.customerChangeAddress),
         ),
       },
     );
   }
+}
 
-  static Widget _place(String label) => PlacePanelOrigin(
-    builder: (context, open) =>
-        FoxButton(glyph: FoxGlyph.pin, label: label, onPressed: open),
-  );
+Widget _placeButton(String label) => PlacePanelOrigin(
+  builder: (context, open) =>
+      FoxButton(glyph: FoxGlyph.pin, label: label, onPressed: open),
+);
+
+/// In place of a menu that cannot be read: no place is chosen, or it is
+/// [outside] every zone. The menu comes by itself once there is one.
+class PlaceInstead extends StatelessWidget {
+  const PlaceInstead({super.key, required this.outside});
+
+  final bool outside;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return outside
+        ? EmptyView(
+            scene: FoxScene.outsideZone,
+            title: l10n.customerOutsideZoneNow,
+            line: l10n.customerOutsideShort,
+            button: _placeButton(l10n.customerChangeAddress),
+          )
+        : EmptyView(
+            scene: FoxScene.locate,
+            title: l10n.customerWhereToDeliver,
+            line: l10n.customerRestaurantNoPlaceLine,
+            button: _placeButton(l10n.customerSetPlace),
+          );
+  }
 }

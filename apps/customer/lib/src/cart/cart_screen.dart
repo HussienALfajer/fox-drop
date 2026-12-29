@@ -141,7 +141,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final l10n = AppLocalizations.of(context);
     final view = View.of(context);
     final before = _lost;
-    final _Lost lost = (from: cart, at: at);
+    // Removing is its last change, from which the 24 hours count.
+    final _Lost lost = (from: cart.changed(ref.read(clockProvider)()), at: at);
     _forget?.cancel();
     setState(() => _lost = lost);
     if (!await _change(() => _carts.removeKey(line.key))) {
@@ -156,8 +157,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         TextDirection.rtl,
       ),
     );
-    if (cart.lines.length == 1) return;
+    _forgetLater(lost);
+  }
+
+  void _forgetLater(_Lost lost) {
     _forget?.cancel();
+    if (lost.from.lines.length == 1) return;
     _forget = Timer(_undoTime, () => setState(() => _lost = null));
   }
 
@@ -166,7 +171,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     if (lost == null) return;
     _forget?.cancel();
     setState(() => _lost = null);
-    await _change(() => _carts.giveBack(lost.from, lost.at));
+    if (await _change(() => _carts.giveBack(lost.from, lost.at))) return;
+    // The phone could not keep it: it can be asked for again.
+    if (!mounted || _lost != null) return;
+    setState(() => _lost = lost);
+    _forgetLater(lost);
   }
 
   // Where it leads.
@@ -289,13 +298,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     String? stop,
   ) {
     final l10n = AppLocalizations.of(context);
-    final menu = ref
-        .watch(restaurantPageProvider(cart.restaurantId))
-        .value
-        ?.body;
-    // An answer about another cart says nothing of this one.
-    final answer = asked?.cart.restaurantId == cart.restaurantId ? asked : null;
+    final page = ref.watch(restaurantPageProvider(cart.restaurantId));
+    // Read again for another place, the last one says nothing of this one.
+    final menu = page.isReloading ? null : page.value?.body;
     final place = shownPlace(ref.watch(deliveryPointProvider));
+    final answer = asked != null && asked.isOf(cart, place) ? asked : null;
     final placed = place is PointChecked || place is PointRestoring;
     final sum = sumOf(cart, asked: answer, page: menu);
     final troubles = troublesOf(cart, answer);

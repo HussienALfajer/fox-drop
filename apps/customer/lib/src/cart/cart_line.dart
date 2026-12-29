@@ -51,6 +51,9 @@ class CartLineRow extends StatelessWidget {
   /// The counter stands over the photo's foot, a little over its side.
   static const _counterTop = 80.0;
   static const _counterOut = FoxSpace.sm;
+
+  /// What the counter has around its orange, to part it from a photo.
+  static const _ring = FoxSpace.xs;
   static const _beside = FoxSpace.sm;
 
   @override
@@ -105,7 +108,12 @@ class CartLineRow extends StatelessWidget {
     final foot = Row(
       children: [
         Expanded(child: _foot(context, amount)),
-        if (photo == null) ?counter,
+        // Its place: the counter's own ring goes over the page's edge.
+        if (photo == null && counter != null)
+          const SizedBox(
+            width: FoxStepper.smallWidth - _ring,
+            height: FoxSize.touch,
+          ),
       ],
     );
     return Padding(
@@ -134,6 +142,11 @@ class CartLineRow extends StatelessWidget {
                           if (!gone)
                             Padding(
                               padding: EdgeInsetsDirectional.only(
+                                // Alone, the amount would read as one more
+                                // line of the words.
+                                top: blocked && line.quantity == 1
+                                    ? FoxSpace.sm
+                                    : 0,
                                 end: photo == null ? 0 : _beside,
                               ),
                               child: foot,
@@ -162,10 +175,11 @@ class CartLineRow extends StatelessWidget {
                     ),
                 ],
               ),
-              if (photo != null && counter != null)
+              if (counter != null)
                 PositionedDirectional(
-                  end: -_counterOut,
-                  top: _counterTop - FoxSpace.lg,
+                  end: photo == null ? -_ring : -_counterOut,
+                  top: photo == null ? null : _counterTop - FoxSpace.lg,
+                  bottom: photo == null ? 0 : null,
                   child: counter,
                 ),
             ],
