@@ -28166,7 +28166,7 @@
         "properties": {
           "amount": {
             "type": "string",
-            "pattern": "^-?\\d{1,15}$",
+            "pattern": "^-?\\d{1,16}$",
             "description": "Integer minor units (AP §8.6)."
           },
           "currency": {
@@ -28646,7 +28646,7 @@
         "properties": {
           "amount": {
             "type": "string",
-            "pattern": "^-?\\d{1,15}$",
+            "pattern": "^-?\\d{1,16}$",
             "description": "Integer minor units (AP §8.6)."
           },
           "currency": {
