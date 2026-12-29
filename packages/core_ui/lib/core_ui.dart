@@ -9,7 +9,7 @@ export 'src/code_field.dart';
 export 'src/country_picker.dart';
 export 'src/fonts.dart';
 export 'src/generated/tokens.dart';
-export 'src/icons.dart' show FoxGlyph, FoxIcon;
+export 'src/icons.dart' show FoxGlyph, FoxIcon, glyphPath;
 export 'src/loader.dart';
 export 'src/nav_bar.dart';
 export 'src/note.dart';

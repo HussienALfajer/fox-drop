@@ -12,6 +12,7 @@ import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
 import '../location/delivery_point.dart';
 import '../location/position.dart';
+import '../opening_ride/ride_spots.dart';
 import '../router.dart';
 import '../scenery/scenery.dart';
 import '../scenery/scenery_card.dart';
@@ -307,7 +308,7 @@ class _AskViewState extends ConsumerState<AskView> {
         !ref.watch(signedInProvider) &&
         ask != Ask.noAnswer &&
         ask != Ask.noHome;
-    return ColoredBox(
+    return UnderRide(
       color: colors.tintSky,
       child: LayoutBuilder(
         builder: (context, box) => Column(

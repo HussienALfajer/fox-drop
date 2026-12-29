@@ -113,6 +113,12 @@ const phone = {
   tap: (x, y) => shell(`input tap ${x} ${y}`),
   type: (text) => shell(`input text ${text}`),
   key: (code) => shell(`input keyevent ${code}`),
+  /** The app started again; [anew], with nothing kept but the session. */
+  reopen: ({ anew = false } = {}) => {
+    stop();
+    if (anew) shell(`run-as ${APP} rm -rf files/datastore`);
+    open();
+  },
   swipe: (from, to, ms) => {
     const { width, height } = last;
     const [x, y1, y2] = [width / 2, from * height, to * height].map(Math.round);

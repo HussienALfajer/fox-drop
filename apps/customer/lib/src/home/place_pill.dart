@@ -5,6 +5,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../location/delivery_point.dart';
+import '../opening_ride/ride_spots.dart';
 import 'place.dart';
 import 'place_panel.dart';
 
@@ -69,15 +70,17 @@ class PlacePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final name = placeName(l10n, place);
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: _width(context)),
-      child: PlacePanelOrigin(
-        builder: (context, open) => FoxPress(
-          key: const Key('place-pill'),
-          label: l10n.customerChangePlace(name),
-          value: checking ? l10n.customerPlaceChecking : null,
-          onPressed: open,
-          child: _Pill(name: name, checking: checking),
+    return RidePill(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: _width(context)),
+        child: PlacePanelOrigin(
+          builder: (context, open) => FoxPress(
+            key: const Key('place-pill'),
+            label: l10n.customerChangePlace(name),
+            value: checking ? l10n.customerPlaceChecking : null,
+            onPressed: open,
+            child: _Pill(name: name, checking: checking),
+          ),
         ),
       ),
     );
@@ -109,10 +112,11 @@ class _Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: FoxSpace.sm,
         children: [
-          if (checking)
-            FoxLoader(label: l10n.customerPlaceChecking)
-          else
-            const FoxMark(),
+          RideMarkPlace(
+            child: checking
+                ? FoxLoader(label: l10n.customerPlaceChecking)
+                : const FoxMark(),
+          ),
           Flexible(
             child: Column(
               mainAxisSize: MainAxisSize.min,

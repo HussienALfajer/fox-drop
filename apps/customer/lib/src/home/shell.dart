@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../browsing/categories.dart';
+import '../opening_ride/ride_spots.dart';
 import '../orders/my_orders.dart';
 import '../orders/order_live.dart';
 import 'dock.dart';
@@ -157,7 +158,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       },
       child: Scaffold(
         extendBody: true,
-        body: tabs,
+        backgroundColor: colors.canvas.withValues(alpha: 0),
+        body: UnderRide(color: colors.canvas, child: tabs),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

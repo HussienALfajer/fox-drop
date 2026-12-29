@@ -37,3 +37,15 @@
 7. No internet
 
 The home shows one of 2 to 5 and 7 at a time, the strongest that holds, in a strip across its top; the next one shows when it ends (U26). 1 covers the app, and 6 takes the home's place.
+
+## 6.3 The opening scene
+
+«الرحلة إلى بابك» (U42 to U44) is over the first screen while the app starts from nothing, and follows the system's launch screen: the logo on orange, at the same size and place.
+
+- **What it shows:** the road comes up, the fox rides in, and the town goes from orange to the home's own sky and town. He leaves, the first screen rises as one piece with its bottom bar, and the logo goes to its place. «FOX DROP» is written under him on the way.
+- **Where the logo lands:** on the mark in the pill of the delivery place; with no place yet, on the pin of the phone the fox holds (§7.1). Any other first screen (an update, maintenance, account details, another question about the place) has no mark: the scene fades from over it.
+- **A slow start:** the scene ends on time and the home shows its own waiting state under the landed logo. Only while the session or the kept place is still being read does he ride on, until it is known.
+- **A touch** anywhere ends it within 200 ms and presses nothing under it.
+- **Not played:** when the app comes back from the background; when a tapped notification started it, which goes straight to its target; with reduced motion, where the logo stays still on the orange until the screen shows.
+- **One fox at a time:** the home's fox comes only once the rider has left. The home's messages (§6.2) come once the scene is over.
+- **A screen reader** hears the first screen, and nothing of the scene.

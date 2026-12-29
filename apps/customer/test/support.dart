@@ -14,6 +14,7 @@ import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/pin.dart';
 import 'package:customer/src/media_image.dart';
 import 'package:customer/src/notifications/permission.dart';
+import 'package:customer/src/opening_ride/ride.dart';
 import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
 import 'package:customer/src/profile/birthday_sheet.dart';
@@ -106,10 +107,12 @@ const _tallPhone = Size(800, 2400);
 class TestApp {
   TestApp({
     bool signedIn = false,
+    bool ride = false,
     this.overrides = const [],
     FakeNotificationPermission? permission,
     MemoryDeviceStore? device,
-  }) : permission = permission ?? FakeNotificationPermission(allowed: true),
+  }) : _plays = ride,
+       permission = permission ?? FakeNotificationPermission(allowed: true),
        device = device ?? MemoryDeviceStore() {
     server.on('/v1/customer/content', [
       const FakeAnswer(200, {
@@ -162,6 +165,9 @@ class TestApp {
       completedProfile();
     }
   }
+
+  /// Whether the opening scene plays, which a test asks for.
+  final bool _plays;
 
   final server = FakeServer();
   final secure = MemorySecureStore();
@@ -400,6 +406,7 @@ class TestApp {
           launched.add(uri);
           return true;
         }),
+        if (!_plays) openingRideProvider.overrideWith((ref) => Ride.over()),
         ...overrides,
       ],
     );

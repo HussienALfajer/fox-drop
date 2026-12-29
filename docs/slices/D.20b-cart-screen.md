@@ -41,7 +41,7 @@ The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner'
 13. **Reduced motion:** every end state at once. The app's rule for what repeats and what fades holds (`docs/performance/customer-app.md`).
 14. **Measured on the owner's phone** (`scripts/smoothness/flows.mjs`, a flow `cart`): opening, going back, scrolling, one more, past free delivery, removing and «تراجع», «راجع».
 15. **Pictures:** `scripts/screens/cart.mjs` (new) for `local-run.mjs screens cart`.
-16. **Spec, in the same pull request:** CU §2.8 with the owner's decisions of 2026-12-29 (U42 on); §9.2, §10.1, §10.2, Appendices B and C as the drawing's README lists them; `design-method.md` (the counter in the cart joins the orange exception); the brand's README (the scene, the heads in the cart); CU-11 and CU-12 in the checklist; `docs/code`.
+16. **Spec, in the same pull request:** CU §2 with the owner's decisions of 2026-12-29 (the next free subsection and U number: D.21 took §2.8 and U42 to U44); §9.2, §10.1, §10.2, Appendices B and C as the drawing's README lists them; `design-method.md` (the counter in the cart joins the orange exception); the brand's README (the scene, the heads in the cart); CU-11 and CU-12 in the checklist; `docs/code`.
 
 Size (workflow §3.1): 200 to 250 minutes and four or more compactions, measured against D.19c (130 minutes, four) and D.19d (145, three). Larger than §3.1 by the owner's choice (2026-12-29): the screen and its movements were planned as two slices, and the owner merged them. So the screen comes first and whole, pushed at its own green checkpoint before the first movement: a session that has to stop leaves a cart that works, and the rest is planned as §3.1 says.
 

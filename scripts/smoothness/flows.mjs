@@ -39,6 +39,12 @@ const fling = step(
 );
 
 export const flows = {
+  /**
+   * How long to look at the start of the app: the opening scene, and the home
+   * after it. It needs no local server, and a refused refresh leaves the phone's
+   * own session as it is.
+   */
+  opening: { opens: 4000, extra: [{ path: /\/auth\//, status: 500 }, ...session] },
   home: { steps: [scroll, fling, step('pull', swipe(700, 1700, 350), 1600)] },
   category: { steps: [down, step('choose', /^برغر/), step('all', /^الكل/)] },
   restaurant: {

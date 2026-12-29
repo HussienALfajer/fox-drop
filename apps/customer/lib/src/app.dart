@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'checkout/place_order.dart';
 import 'notifications/push.dart';
+import 'opening_ride/ride_scene.dart';
 import 'platform.dart';
 import 'router.dart';
 import 'terms.dart';
@@ -40,9 +41,15 @@ class CustomerApp extends ConsumerWidget {
       // By day and by night, as the phone is set (Q26, U20).
       theme: foxTheme(FoxApp.customer, Brightness.light),
       darkTheme: foxTheme(FoxApp.customer, Brightness.dark),
-      // CU §4.2: the suggested update's banner over every screen.
-      builder: (context, child) =>
-          UpdateBannerFrame(check: platform, url: updateUrl(), child: child!),
+      // CU §4.2: the suggested update's banner over every screen, and the
+      // opening scene over all of it (CU §6.3).
+      builder: (context, child) => RideLayer(
+        child: UpdateBannerFrame(
+          check: platform,
+          url: updateUrl(),
+          child: child!,
+        ),
+      ),
       onGenerateTitle: (context) =>
           AppLocalizations.of(context).customerAppName,
       locale: const Locale('ar'),

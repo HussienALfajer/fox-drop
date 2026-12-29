@@ -2,4 +2,7 @@
 <resources>
     <!-- The square of docs/brand/app-icon. -->
     <color name="ic_launcher_background">#FF6E31</color>
+    <!-- The launch screen: the logo's orange and ivory. -->
+    <color name="launch_ground">#FF6E31</color>
+    <color name="launch_light">#FFFAED</color>
 </resources>

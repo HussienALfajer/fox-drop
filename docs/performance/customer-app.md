@@ -41,6 +41,10 @@ The code has the fixes of all the problems but 7: 1 to 3 from [#537](https://git
 - **A cause is proven** only when it was removed or changed in a local build and the same movement was measured again. The rest is under "Suspected, not proven".
 - Repeats of the same build differ by about 5 points on a page's opening and closing. A smaller difference than that is not a result.
 
+## The start of the app (D.21)
+
+`measure.mjs opening` starts the app paused, listens to its frames and lets it go, so the first ones are counted too. On 2026-12-29: 1.9% late of 1118 frames in three openings, worst 47.6 ms. All but one of the late frames are in the first 0.5 s, where the home is built: the opening scene keeps its logo still until then, for at most 0.45 s once the phone has said what started the app.
+
 ## Problems with a proven cause
 
 Late share before → after, and the worst raster or build in ms where that is what changed. Line numbers are those of the commit studied.
