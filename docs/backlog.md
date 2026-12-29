@@ -16,6 +16,7 @@ Left by the drawing of screens without a phone (2026-12-29):
 
 - **The phone's lower bar on the restaurant's page** (T2; seen in a test of `SystemChrome.latestStyle`, not on a phone): when night turns to day while the page is open, the app goes on asking for a black bar with light marks there. The page's `AppBar` sets a style of its own; look on a phone, then give the page the app's.
 - **The sign-in's states are not drawn by `local-run.mjs pictures`** (T2): its layout test has no `picture` yet. Add it with the next change of that screen.
+- **One screen drawn in the cloud** (T0 for the key, owner 2026-12-30; after D.20c): bring the fonts and `fox-drop-drawings` into a cloud session without attaching a second repository, which would leave the hooks out. First try a read-only key for the private repositories, which the owner makes and puts in the environment's settings; Claude Code's docs do not say whether its GitHub proxy lets it through. If not, a protected link with its key in the environment's network secrets. Then draw the restaurant's page there with `pictures` and compare the pictures and the time with this computer's. They match and the time is near: the cloud becomes a choice for screens (workflow §7). Else it stays local, and why is written there.
 
 Left by D.20b (2026-12-30), from the review:
 

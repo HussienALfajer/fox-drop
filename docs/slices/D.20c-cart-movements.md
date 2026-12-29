@@ -19,7 +19,12 @@ The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner'
 6. **Reduced motion:** every end state at once. The app's rule for what repeats and what fades holds (`docs/performance/customer-app.md`).
 7. **Films** (`cart_layout_test.dart`, `film`): each movement of `MOVES`, and going back begun midway. They are drawn by `local-run.mjs pictures cart` and looked at beside the drawing's own frames.
 8. **Measured on the owner's phone,** once, on the slice's last build (`scripts/smoothness/flows.mjs`, a flow `cart`): opening, going back, scrolling, one more, past free delivery, removing and «تراجع», «راجع».
-9. **Docs:** the brand's README (the heads in the cart, how he moves there), `docs/performance/customer-app.md`, `docs/code`.
+9. **The rest of D.20b's walk,** on the same phone and the same build (owner, 2026-12-30; the phone was in use when that slice was walked):
+   - the cart by day;
+   - no connection, with the restaurant open;
+   - removing with «تراجع»;
+   - the mended way round (pull request 552): from the cart «أضف أصنافاً أخرى», then «السلة», then back once, and the page the cart was opened from is there.
+10. **Docs:** the brand's README (the heads in the cart, how he moves there), `docs/performance/customer-app.md`, `docs/code`.
 
 Size (workflow §3.1): 90 to 120 minutes and two compactions, measured against the movements of D.19c and D.19d. Apart from D.20b by the owner's choice (2026-12-29): together they were planned at 200 to 250 minutes and four or more compactions, past §3.1's fourth reason.
 
@@ -28,7 +33,7 @@ Files:
 - `apps/customer/lib/src`: `cart/cart_screen.dart`, `cart/cart_line.dart`, `cart/cart_receipt.dart`, `cart/cart_foot.dart`, `cart/fox_card.dart`, `cart/cart_button.dart`, `home/opening.dart`, `restaurant/cart_dock.dart`.
 - `scripts/smoothness/flows.mjs`, `scripts/smoothness/answers.mjs`, `scripts/smoothness/smoothness.test.mjs`.
 - `apps/customer/test`: `cart_moves_test.dart` (new), `cart_layout_test.dart`, `opening_test.dart`, `cart_dock_test.dart`.
-- Docs: those of point 9.
+- Docs: those of point 10.
 
 Tests written first:
 
@@ -59,5 +64,7 @@ On a phone: open the cart from a restaurant and from the home, and go back; add 
 
 - After D.20b.
 - From D.20b's critic: «تعديل السلة» only scrolls to the first line, so with the counters already in sight a press seems to do nothing. The counters should answer it, as a notice's action stands out after «راجع».
+- The second slice built with `pictures` and `window`, and the harder trial of them, since movements are judged on a phone (owner, 2026-12-30). Note the minutes in the evidence beside D.20b's table, and count the phone's walk and what it leads to: from finished code to the pull request (target 45), emulator, phone and builds (15), waiting loops (3).
+- Built locally, by the owner's decision of 2026-12-30 (workflow §7). The small trial in the cloud comes after it (backlog).
 - The pages that open from a card are late on the phone (backlog, D.19d): the cart's own numbers go beside theirs, and the cause stays that item's.
 - When the owner has accepted the cart on a phone, ask about deleting `.claude/state/cart/`, and `.claude/state/restaurant/` and `.claude/state/home/`, which its drawing reads, if they are still there.
