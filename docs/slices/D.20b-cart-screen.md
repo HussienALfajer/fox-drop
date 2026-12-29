@@ -11,7 +11,7 @@ A customer sees what is in the cart and what it will cost, and one button always
 
 The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner's machine only, so this slice is built **locally**. Its `README.md` holds the decisions, the words and the reasons; its states are the names in `src/data.js`, all of them here, and its movements are `MOVES` in `src/page.js` (`moves.mjs`). `today/today_test.dart` proves six of today's faults: it is where the red phase starts.
 
-**What it needs first:** the scene `expired` («انتهت صلاحية سلتك»): its picture `fox/expired.png` was approved with the drawing and is made a vector with Figma's Vectorize, as D.19c did with `gone`, after the owner's yes for Figma for this drawing only. `empty-cart` is in `docs/brand/` and joins the app's scenes.
+**What it needs first:** the scene `expired` («انتهت صلاحية سلتك»): its picture `fox/expired.png` was approved with the drawing and is made a vector with Figma's Vectorize, as D.19c did with `gone`, with the owner's yes for Figma for this drawing only (2026-12-29). `empty-cart` is in `docs/brand/` and joins the app's scenes.
 
 1. **What the cart says** (`cart/cart_tells.dart`, new, pure): from the cart, the quote and the place, one answer: the fox's face, the sentence, the bar's two marks, the button's word and what it does. The first that holds, in the drawing's order:
    1. the restaurant is gone (404): a page of its own;
@@ -93,7 +93,7 @@ On a phone, by day and by night: fill a cart under the minimum, past it and past
 ## Notes for the next session
 
 - After D.20a.
-- **Shown to the owner with this plan, no explicit answer yet** (2026-12-29); ask before building if it is still so: Figma for the `expired` drawing alone; «تقريب» on the receipt when it is not 0; «تغيّرت خيارات {الصنف}» with «تعديل».
+- **Approved with this plan** (owner, 2026-12-29): Figma for the `expired` drawing alone; «تقريب» on the receipt when it is not 0; «تغيّرت خيارات {الصنف}» with «تعديل».
 - The pages that open from a card are late on the phone (backlog, D.19d): the cart's own numbers go beside theirs, and the cause stays that item's.
 - When the owner has accepted the cart on a phone, ask about deleting `.claude/state/cart/`, and `.claude/state/restaurant/` and `.claude/state/home/`, which its drawing reads, if they are still there.
 - Checkout, still without a drawing, gets only what the shared quote and the texts change in it.

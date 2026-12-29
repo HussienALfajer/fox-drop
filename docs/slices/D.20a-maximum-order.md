@@ -65,6 +65,7 @@ Set a maximum in the panel's settings, then a larger one for one restaurant; in 
 
 ## Notes for the next session
 
+- **The text of the maximum** (point 7) is final (owner, 2026-12-29).
 - **The plan's critique** (`reviewer`, high, 2026-12-29): one blocking finding, seven to fix and four minor, each checked in the code, all taken into the plan: the value that could not be removed (0 is none now); amounts in two currencies; an own value left behind that would have switched the limit off; «متابعة» in today's cart; the way back to the cart by its path; both problems of a line's choices; the missing files and refusals; the fee outside the quote's version; the amounts in the change log; CU §10.6; the time; the defaults page.
 - D.20b needs this contract: it starts after this one is merged.
 - Not in the answer of the restaurant's page: nothing drawn there uses the maximum.
