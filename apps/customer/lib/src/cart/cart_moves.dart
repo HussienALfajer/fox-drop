@@ -68,6 +68,8 @@ class _FoldsState extends State<Folds> {
       ),
     );
     return ClipRect(
+      // Open, what is round it is seen too: a focus ring.
+      clipBehavior: shut ? Clip.hardEdge : Clip.none,
       child: MediaQuery.disableAnimationsOf(context)
           ? held
           : AnimatedSize(

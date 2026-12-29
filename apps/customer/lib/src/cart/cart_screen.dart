@@ -95,6 +95,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   @override
   void initState() {
     super.initState();
+    _under = placeUnder(_router) ?? '';
     _scroll.addListener(_measure);
     _router.routerDelegate.addListener(_seen);
     ref.listenManual(cartProvider, (was, now) {
@@ -119,6 +120,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
   }
 
   late final _router = ref.read(routerProvider);
+
+  /// The page it was opened from: another restaurant's bar names whose cart it
+  /// is.
+  late final String _under;
   bool _covered = false;
 
   /// Back from what was over it, it asks again: the restaurant may have closed
@@ -456,6 +461,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
     final shown = fee == FeeShown.amount ? sum : sum.itemsOnly;
     final foot = CartFoot(
       cart: cart,
+      barWord:
+          _under.startsWith('/restaurants/') &&
+              _under != '/restaurants/${cart.restaurantId}'
+          ? l10n.customerCartOf(cart.restaurantName)
+          : l10n.customerCart,
       tells: tells,
       sum: shown,
       counting: fee == FeeShown.amount && sum.total == null,

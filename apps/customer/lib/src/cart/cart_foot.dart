@@ -24,6 +24,7 @@ class CartFoot extends StatelessWidget {
   const CartFoot({
     super.key,
     required this.cart,
+    required this.barWord,
     required this.tells,
     required this.sum,
     required this.counting,
@@ -32,6 +33,9 @@ class CartFoot extends StatelessWidget {
   });
 
   final Cart cart;
+
+  /// What the bar that the page was opened from says.
+  final String barWord;
   final CartTells tells;
   final CartSum sum;
 
@@ -247,7 +251,7 @@ class CartFoot extends StatelessWidget {
               ? _counted(
                   colors,
                   style,
-                  word: asBar ? l10n.customerCart : tells.word,
+                  word: asBar ? barWord : tells.word,
                   pieces: asBar ? bar.count : sum.pieces,
                   amount: asBar
                       ? l10n.formatMoney(bar.value, bar.currency)
