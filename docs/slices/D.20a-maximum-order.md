@@ -72,6 +72,8 @@ First session (2026-12-29, 13:41 to about 14:30 UTC, in the cloud, three compact
 
 - Server: the setting and the migration 514 tests, `merchants` with the team's routes and fx 272 (two more failed on a wrong locked test and passed after its correction), the quote, placing, order edits and geo 216; types clean.
 - Panel: 399 unit tests, types and lint clean; 140 of 141 browser tests in one run in Chromium's headless shell, the last after its correction, run directly because `verify` cannot start them in the cloud (backlog).
+- The check (`node scripts/verify.mjs --changed`) ran on the server's and the contract's tree and failed. Server: 2949 passed, 4 failed in `emergency-stop`, `order-edits-outcome` and `promo-code-order`, which compare a problem's whole shape: `optionIds` added there, 29 of 29 pass. The browser step cannot start in the cloud (backlog), and `core_auth`'s `session_test.dart` failed under load (backlog; 16 of 16 alone). What these two stopped was run directly: the portal 60 unit and 6 browser tests, `core_platform` 18, captain 156, merchant 176, customer 1184 with only the three waiting tests failing.
+- **The check has not passed as a whole yet**, and has not run on the panel's tree: "The rest" runs it on the finished one.
 - Two locked tests were wrong and changed with the owner's yes: `admin-restaurant-status.test.ts` read columns that `audit.events` does not have, and `defaults.spec.ts` clicked a menu link that is folded away on that page. No expectation changed.
 
 ## Before deploying

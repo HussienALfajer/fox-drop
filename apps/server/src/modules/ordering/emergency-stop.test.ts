@@ -382,6 +382,7 @@ describe('the emergency stop (AP §9.1.6)', () => {
       amount: null,
       refusal: null,
       until: null,
+      optionIds: [],
     });
     expect((await state(ops.cookies)).stop).toMatchObject({ attempts: 0 });
     const checkout = { openedCheckout: true };

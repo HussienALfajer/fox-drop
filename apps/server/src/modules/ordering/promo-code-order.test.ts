@@ -119,6 +119,7 @@ describe('a code in the quote', () => {
         amount: { amount: '6000', currency: 'TRY' },
         refusal: 'below_minimum',
         until: null,
+        optionIds: [],
       },
     ]);
     expect(below.money.discount).toBe('0');
