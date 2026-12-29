@@ -190,13 +190,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     ),
   );
 
-  void _addMore(Cart cart) {
+  Future<void> _addMore(Cart cart) async {
     final menu = '/restaurants/${cart.restaurantId}';
-    if (placeUnder(ref.read(routerProvider)) == menu) {
-      context.pop();
-    } else {
-      unawaited(context.push<void>(menu));
-    }
+    if (placeUnder(ref.read(routerProvider)) == menu) return context.pop();
+    await context.push<void>(menu);
+    // The restaurant may have opened or closed meanwhile.
+    if (mounted) ref.invalidate(cartQuoteProvider);
   }
 
   void _browse() => context.go('/');
@@ -216,7 +215,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       case CartAct.browse:
         _browse();
       case CartAct.add:
-        _addMore(cart);
+        unawaited(_addMore(cart));
       case CartAct.trim:
         _show(_rows[cart.lines.first.key]);
       case CartAct.review:

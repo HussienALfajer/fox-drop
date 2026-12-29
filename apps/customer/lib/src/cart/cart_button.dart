@@ -3,10 +3,12 @@ import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../home/opening.dart';
 import '../home/rolling_digits.dart';
+import '../router.dart';
 import 'cart.dart';
 
 /// How many things the cart holds, and what they cost.
@@ -145,7 +147,13 @@ class CartButton extends StatelessWidget {
           null => l10n.customerCartSpoken(count, value),
           final name => l10n.customerCartOfSpoken(name, count, value),
         },
-        onPressed: () => unawaited(open('/cart')),
+        onPressed: () {
+          // Over the cart, on its restaurant's menu: back to it, not a second.
+          final router = GoRouter.of(context);
+          placeUnder(router) == '/cart'
+              ? router.pop()
+              : unawaited(open('/cart'));
+        },
         child: Container(
           padding: EdgeInsetsDirectional.only(
             start: _side,
