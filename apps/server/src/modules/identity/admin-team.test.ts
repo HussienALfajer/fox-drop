@@ -428,6 +428,7 @@ const routeAccess: Record<string, Access> = {
   'PUT /v1/admin/restaurants/{restaurantId}/holiday-close': 'restaurants.manage',
   'DELETE /v1/admin/restaurants/{restaurantId}/holiday-close': 'restaurants.manage',
   'PUT /v1/admin/restaurants/{restaurantId}/max-active-orders': 'restaurants.manage',
+  'PUT /v1/admin/restaurants/{restaurantId}/maximum-order': 'restaurants.manage',
   'PUT /v1/admin/restaurants/{restaurantId}/pickup-currencies': 'restaurants.manage',
   'GET /v1/admin/restaurants/{restaurantId}/account': 'restaurants.read',
   'POST /v1/admin/restaurants/{restaurantId}/suspend': 'restaurants.manage',

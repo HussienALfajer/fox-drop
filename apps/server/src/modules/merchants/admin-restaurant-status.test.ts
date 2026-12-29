@@ -25,6 +25,7 @@ import {
   type RealtimePublisher,
   RestaurantStateRelay,
 } from '../notifications/index.js';
+import { SettingsService } from '../settings/index.js';
 import { MerchantsService, RestaurantStatusService } from './index.js';
 
 // The panel's restaurant actions on its state (AP §9.6.5): operations pause
@@ -512,5 +513,110 @@ describe('busy mode, holiday close and the maximum (AP §9.6.5)', () => {
     );
     const off = await ops('PUT', `${id}/max-active-orders`, { maxActiveOrders: null });
     expect(off.json()).toMatchObject({ maxActiveOrders: null });
+  });
+});
+
+describe('the maximum order (AP D29, §9.6.4, §9.12.4)', () => {
+  const lira = (amount: string) => ({ amount, currency: 'TRY' });
+  const audits = async (id: string) =>
+    (
+      await sql.query(
+        `SELECT jsonb_build_object('maximumOrder', changes #> '{maximumOrder,before}') AS before,
+                jsonb_build_object('maximumOrder', changes #> '{maximumOrder,after}') AS after,
+                actor_role
+           FROM audit.events
+           WHERE target_id = $1 AND action = 'restaurant.maximum_order' ORDER BY occurred_at, id`,
+        [id],
+      )
+    ).rows;
+
+  it('sets the restaurant’s own value beside the platform’s, and returns to the platform’s', async () => {
+    const id = await restaurant();
+    const ops = await admin('OPS');
+    const owner = await admin('OWN');
+    // The minimum beside it: the panel warns when the maximum is under it.
+    expect((await ops('GET', `${id}/status`)).json()).toMatchObject({
+      minimumOrder: lira('10000'),
+      maximumOrder: { own: null, platform: null },
+    });
+    await app
+      .get(SettingsService)
+      .update(
+        'order.max_items_value',
+        { cityId: azaz },
+        { amountMinor: 200_000, currency: 'TRY' },
+        { editor: 'system', context: change.context, reason: 'test' },
+      );
+    const set = await ops('PUT', `${id}/maximum-order`, { maximumOrder: lira('500000') });
+    expect(set.statusCode).toBe(200);
+    expect(set.json().maximumOrder).toEqual({ own: lira('500000'), platform: lira('200000') });
+    // The same again records nothing.
+    await ops('PUT', `${id}/maximum-order`, { maximumOrder: lira('500000') });
+    const back = await owner('PUT', `${id}/maximum-order`, { maximumOrder: null });
+    expect(back.json().maximumOrder).toEqual({ own: null, platform: lira('200000') });
+    await owner('PUT', `${id}/maximum-order`, { maximumOrder: null });
+    expect(await audits(id)).toEqual([
+      {
+        before: { maximumOrder: null },
+        after: { maximumOrder: lira('500000') },
+        actor_role: 'OPS',
+      },
+      {
+        before: { maximumOrder: lira('500000') },
+        after: { maximumOrder: null },
+        actor_role: 'OWN',
+      },
+    ]);
+    // 0 is no maximum.
+    await app
+      .get(SettingsService)
+      .update(
+        'order.max_items_value',
+        { cityId: azaz },
+        { amountMinor: 0, currency: null },
+        { editor: 'system', context: change.context, reason: 'test' },
+      );
+    expect((await ops('GET', `${id}/status`)).json().maximumOrder).toEqual({
+      own: null,
+      platform: null,
+    });
+  });
+
+  it('refuses 0 or less, another currency and a value under the minimum order, which it may equal', async () => {
+    const id = await restaurant();
+    const ops = await admin('OPS');
+    for (const [maximumOrder, error] of [
+      [lira('0'), 'invalid_maximum_order'],
+      [lira('-5'), 'invalid_maximum_order'],
+      [{ amount: '50000', currency: 'USD' }, 'not_in_base_currency'],
+      [lira('9999'), 'maximum_below_minimum'],
+    ] as const) {
+      const refused = await ops('PUT', `${id}/maximum-order`, { maximumOrder });
+      expect(refused.statusCode, error).toBe(400);
+      expect(refused.json().error).toBe(error);
+    }
+    expect(await audits(id)).toEqual([]);
+    // An amount no bigint column holds is refused as invalid, never a failure.
+    const huge = await ops('PUT', `${id}/maximum-order`, { maximumOrder: lira('9'.repeat(30)) });
+    expect(huge.statusCode).toBe(400);
+    const equal = await ops('PUT', `${id}/maximum-order`, { maximumOrder: lira('10000') });
+    expect(equal.json().maximumOrder.own).toEqual(lira('10000'));
+  });
+
+  it('is changed by OWN and OPS only, on a suspended restaurant too, never a terminated one', async () => {
+    const id = await restaurant();
+    const ops = await admin('OPS');
+    const body = { maximumOrder: lira('500000') };
+    for (const role of ['SUP', 'FIN', 'DATA']) {
+      const forbidden = await (await admin(role))('PUT', `${id}/maximum-order`, body);
+      expect(forbidden.statusCode, role).toBe(403);
+    }
+    expect((await ops('PUT', `${randomUUID()}/maximum-order`, body)).statusCode).toBe(404);
+    await merchants.setAccountStatus(id, 'suspended', change);
+    expect((await ops('PUT', `${id}/maximum-order`, body)).statusCode).toBe(200);
+    await merchants.setAccountStatus(id, 'terminated', change);
+    const refused = await ops('PUT', `${id}/maximum-order`, { maximumOrder: null });
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json().error).toBe('restaurant_terminated');
   });
 });

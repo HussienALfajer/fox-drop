@@ -13,6 +13,7 @@ import {
   MerchantsModule,
   MerchantsService,
   RestaurantDraftsService,
+  RestaurantStatusService,
 } from './index.js';
 
 // The onboarding wizard's draft (AP §9.6.3 steps 1–3; slice 2.30a) on a
@@ -261,6 +262,67 @@ describe('step 3: the operations', () => {
     for (const [wrong, why] of cases) {
       await expect(drafts.saveOperations(id, wrong, change)).rejects.toEqual(refusal(why));
     }
+  });
+
+  it("keeps the minimum order at or under the restaurant's own maximum (AP D29)", async () => {
+    const { cityId } = await city();
+    const id = randomUUID();
+    const status = moduleRef.get(RestaurantStatusService);
+    const lira = (amount: bigint) => ({ amount, currency: 'TRY' });
+    await drafts.saveBasics(id, cityId, basics, change);
+    // Without its operations there is no restaurant to set it on.
+    await expect(status.setMaximumOrder(id, lira(9_000n), change)).rejects.toEqual(
+      refusal('unknown_restaurant'),
+    );
+    await drafts.saveOperations(id, operations, change);
+    await drafts.saveLocation(id, location, change);
+    await status.setMaximumOrder(id, lira(9_000n), change);
+    expect((await merchants.restaurant(id))?.maximumOrder).toEqual(lira(9_000n));
+    await expect(
+      drafts.saveOperations(id, { ...operations, minimumOrder: lira(9_001n) }, change),
+    ).rejects.toEqual(refusal('maximum_below_minimum'));
+    expect((await merchants.restaurant(id))?.minimumOrder).toEqual(lira(5_000n));
+    await drafts.saveOperations(id, { ...operations, minimumOrder: lira(9_000n) }, change);
+
+    // Two amounts in two currencies are not compared, in either command.
+    await sql.query(
+      "UPDATE merchants.restaurants SET maximum_order = 100, maximum_order_currency = 'USD' WHERE id = $1",
+      [id],
+    );
+    await drafts.saveOperations(id, { ...operations, minimumOrder: lira(8_000n) }, change);
+    await sql.query(
+      "UPDATE merchants.restaurants SET minimum_order = 800000, minimum_order_currency = 'USD' WHERE id = $1",
+      [id],
+    );
+    await status.setMaximumOrder(id, lira(1_000n), change);
+    expect((await merchants.restaurant(id))?.maximumOrder).toEqual(lira(1_000n));
+  });
+
+  it('keeps the base currency while an own maximum is in another one (AP §8.6)', async () => {
+    const { cityId } = await city();
+    const id = randomUUID();
+    const status = moduleRef.get(RestaurantStatusService);
+    await fx.setCityCurrency(
+      cityId,
+      { currency: 'USD', displayOrder: 2, enabled: false },
+      fxSystem,
+    );
+    await drafts.saveBasics(id, cityId, basics, change);
+    await drafts.saveOperations(id, operations, change);
+    await drafts.saveLocation(id, location, change);
+    await status.setMaximumOrder(id, { amount: 9_000n, currency: 'TRY' }, change);
+    // The minimum is in USD already; the maximum alone refuses the change.
+    await sql.query(
+      "UPDATE merchants.restaurants SET minimum_order = 500, minimum_order_currency = 'USD' WHERE id = $1",
+      [id],
+    );
+    await expect(fx.setBaseCurrency(cityId, 'USD', fxSystem)).rejects.toMatchObject({
+      refusal: 'amounts_in_other_currency',
+    });
+    await status.setMaximumOrder(id, null, change);
+    await fx.setBaseCurrency(cityId, 'USD', fxSystem);
+    expect(await fx.baseCurrency(cityId)).toBe('USD');
+    await status.setMaximumOrder(id, { amount: 20_000n, currency: 'USD' }, change);
   });
 });
 
