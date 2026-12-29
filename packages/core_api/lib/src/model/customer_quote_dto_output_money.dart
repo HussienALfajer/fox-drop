@@ -14,6 +14,7 @@ part 'customer_quote_dto_output_money.g.dart';
 /// * [itemsValue] - «قيمة الأصناف».
 /// * [deliveryFee] - «رسوم التوصيل».
 /// * [deliveryFree] - «مجاني».
+/// * [fullDeliveryFee] - The fee before the free-delivery threshold, struck through beside «مجاني»; no part of the total.
 /// * [discount] - «الخصم», with the code; 0 without one.
 /// * [rounding] - «تقريب», shown only when not 0.
 /// * [total] - «المجموع».
@@ -32,6 +33,10 @@ abstract class CustomerQuoteDtoOutputMoney
   /// «مجاني».
   @BuiltValueField(wireName: r'deliveryFree')
   bool get deliveryFree;
+
+  /// The fee before the free-delivery threshold, struck through beside «مجاني»; no part of the total.
+  @BuiltValueField(wireName: r'fullDeliveryFee')
+  String get fullDeliveryFee;
 
   /// «الخصم», with the code; 0 without one.
   @BuiltValueField(wireName: r'discount')
@@ -89,6 +94,11 @@ class _$CustomerQuoteDtoOutputMoneySerializer
     yield serializers.serialize(
       object.deliveryFree,
       specifiedType: const FullType(bool),
+    );
+    yield r'fullDeliveryFee';
+    yield serializers.serialize(
+      object.fullDeliveryFee,
+      specifiedType: const FullType(String),
     );
     yield r'discount';
     yield serializers.serialize(
@@ -158,6 +168,15 @@ class _$CustomerQuoteDtoOutputMoneySerializer
                   )
                   as bool;
           result.deliveryFree = valueDes;
+          break;
+        case r'fullDeliveryFee':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )
+                  as String;
+          result.fullDeliveryFee = valueDes;
           break;
         case r'discount':
           final valueDes =

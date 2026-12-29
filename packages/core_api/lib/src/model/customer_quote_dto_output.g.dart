@@ -26,6 +26,8 @@ class _$CustomerQuoteDtoOutput extends CustomerQuoteDtoOutput {
   @override
   final CustomerQuoteDtoOutputMinimumOrder minimumOrder;
   @override
+  final CustomerQuoteDtoOutputMaximumOrder? maximumOrder;
+  @override
   final CustomerQuoteDtoOutputFreeDelivery? freeDelivery;
   @override
   final BuiltList<CustomerQuoteDtoOutputRatesInner> rates;
@@ -52,6 +54,7 @@ class _$CustomerQuoteDtoOutput extends CustomerQuoteDtoOutput {
     this.payIn,
     required this.estimate,
     required this.minimumOrder,
+    this.maximumOrder,
     this.freeDelivery,
     required this.rates,
     this.promoCode,
@@ -81,6 +84,7 @@ class _$CustomerQuoteDtoOutput extends CustomerQuoteDtoOutput {
         payIn == other.payIn &&
         estimate == other.estimate &&
         minimumOrder == other.minimumOrder &&
+        maximumOrder == other.maximumOrder &&
         freeDelivery == other.freeDelivery &&
         rates == other.rates &&
         promoCode == other.promoCode &&
@@ -101,6 +105,7 @@ class _$CustomerQuoteDtoOutput extends CustomerQuoteDtoOutput {
     _$hash = $jc(_$hash, payIn.hashCode);
     _$hash = $jc(_$hash, estimate.hashCode);
     _$hash = $jc(_$hash, minimumOrder.hashCode);
+    _$hash = $jc(_$hash, maximumOrder.hashCode);
     _$hash = $jc(_$hash, freeDelivery.hashCode);
     _$hash = $jc(_$hash, rates.hashCode);
     _$hash = $jc(_$hash, promoCode.hashCode);
@@ -123,6 +128,7 @@ class _$CustomerQuoteDtoOutput extends CustomerQuoteDtoOutput {
           ..add('payIn', payIn)
           ..add('estimate', estimate)
           ..add('minimumOrder', minimumOrder)
+          ..add('maximumOrder', maximumOrder)
           ..add('freeDelivery', freeDelivery)
           ..add('rates', rates)
           ..add('promoCode', promoCode)
@@ -187,6 +193,12 @@ class CustomerQuoteDtoOutputBuilder
   set minimumOrder(CustomerQuoteDtoOutputMinimumOrderBuilder? minimumOrder) =>
       _$this._minimumOrder = minimumOrder;
 
+  CustomerQuoteDtoOutputMaximumOrderBuilder? _maximumOrder;
+  CustomerQuoteDtoOutputMaximumOrderBuilder get maximumOrder =>
+      _$this._maximumOrder ??= CustomerQuoteDtoOutputMaximumOrderBuilder();
+  set maximumOrder(CustomerQuoteDtoOutputMaximumOrderBuilder? maximumOrder) =>
+      _$this._maximumOrder = maximumOrder;
+
   CustomerQuoteDtoOutputFreeDeliveryBuilder? _freeDelivery;
   CustomerQuoteDtoOutputFreeDeliveryBuilder get freeDelivery =>
       _$this._freeDelivery ??= CustomerQuoteDtoOutputFreeDeliveryBuilder();
@@ -242,6 +254,7 @@ class CustomerQuoteDtoOutputBuilder
       _payIn = $v.payIn?.toBuilder();
       _estimate = $v.estimate.toBuilder();
       _minimumOrder = $v.minimumOrder.toBuilder();
+      _maximumOrder = $v.maximumOrder?.toBuilder();
       _freeDelivery = $v.freeDelivery?.toBuilder();
       _rates = $v.rates.toBuilder();
       _promoCode = $v.promoCode?.toBuilder();
@@ -289,6 +302,7 @@ class CustomerQuoteDtoOutputBuilder
             payIn: _payIn?.build(),
             estimate: estimate.build(),
             minimumOrder: minimumOrder.build(),
+            maximumOrder: _maximumOrder?.build(),
             freeDelivery: _freeDelivery?.build(),
             rates: rates.build(),
             promoCode: _promoCode?.build(),
@@ -314,6 +328,8 @@ class CustomerQuoteDtoOutputBuilder
         estimate.build();
         _$failedField = 'minimumOrder';
         minimumOrder.build();
+        _$failedField = 'maximumOrder';
+        _maximumOrder?.build();
         _$failedField = 'freeDelivery';
         _freeDelivery?.build();
         _$failedField = 'rates';

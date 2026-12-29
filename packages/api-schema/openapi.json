@@ -4156,6 +4156,53 @@
         ]
       }
     },
+    "/v1/admin/restaurants/{restaurantId}/maximum-order": {
+      "put": {
+        "operationId": "adminRestaurantStatusSetMaximumOrder",
+        "parameters": [
+          {
+            "name": "restaurantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRestaurantMaximumOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRestaurantStatusDto_Output"
+                }
+              }
+            },
+            "headers": {
+              "Server-Time": {
+                "$ref": "#/components/headers/Server-Time"
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/restaurants/{restaurantId}/pickup-currencies": {
       "put": {
         "operationId": "adminRestaurantStatusSetPickupCurrencies",
@@ -28114,6 +28161,26 @@
         ],
         "additionalProperties": false
       },
+      "AdminStatusMoney_Output": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^-?\\d{1,15}$",
+            "description": "Integer minor units (AP §8.6)."
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
       "AdminRestaurantStatusDto_Output": {
         "type": "object",
         "properties": {
@@ -28397,6 +28464,43 @@
               "additionalProperties": false
             },
             "description": "Every other currency the city has enabled, in its display order."
+          },
+          "minimumOrder": {
+            "description": "A maximum under it stops every order.",
+            "$ref": "#/components/schemas/AdminStatusMoney_Output"
+          },
+          "maximumOrder": {
+            "type": "object",
+            "properties": {
+              "own": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AdminStatusMoney_Output"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The restaurant’s own; null while the platform’s holds."
+              },
+              "platform": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AdminStatusMoney_Output"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "order.max_items_value; null for no maximum."
+              }
+            },
+            "required": [
+              "own",
+              "platform"
+            ],
+            "additionalProperties": false,
+            "description": "The largest items value of one order, before discounts (AP D29)."
           }
         },
         "required": [
@@ -28418,7 +28522,9 @@
           "pauseChoicesMin",
           "pickupBaseCurrency",
           "pickupCurrencies",
-          "pickupCurrencyChoices"
+          "pickupCurrencyChoices",
+          "minimumOrder",
+          "maximumOrder"
         ],
         "additionalProperties": false
       },
@@ -28533,6 +28639,44 @@
         },
         "required": [
           "maxActiveOrders"
+        ]
+      },
+      "AdminStatusMoney": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^-?\\d{1,15}$",
+            "description": "Integer minor units (AP §8.6)."
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ]
+      },
+      "AdminRestaurantMaximumOrderDto": {
+        "type": "object",
+        "properties": {
+          "maximumOrder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminStatusMoney"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Above 0, in the city’s base currency and not under the minimum order; null returns to the platform’s (AP D29)."
+          }
+        },
+        "required": [
+          "maximumOrder"
         ]
       },
       "AdminRestaurantPickupCurrenciesDto": {
@@ -38281,7 +38425,7 @@
               "recorded",
               "already_voted"
             ],
-            "description": "Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك»."
+            "description": "Either way the app shows «شكراً، وصلنا صوتك» (CU U25)."
           }
         },
         "required": [
@@ -47598,6 +47742,11 @@
                 "type": "boolean",
                 "description": "«مجاني»."
               },
+              "fullDeliveryFee": {
+                "type": "string",
+                "pattern": "^-?\\d+$",
+                "description": "The fee before the free-delivery threshold, struck through beside «مجاني»; no part of the total."
+              },
               "discount": {
                 "type": "string",
                 "pattern": "^-?\\d+$",
@@ -47618,6 +47767,7 @@
               "itemsValue",
               "deliveryFee",
               "deliveryFree",
+              "fullDeliveryFee",
               "discount",
               "rounding",
               "total"
@@ -47726,6 +47876,44 @@
               "missing"
             ],
             "additionalProperties": false
+          },
+          "maximumOrder": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?\\d+$",
+                    "description": "Integer minor units (AP §8.6)."
+                  },
+                  "currency": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3
+                  },
+                  "exceeded": {
+                    "type": "boolean"
+                  },
+                  "excess": {
+                    "type": "string",
+                    "pattern": "^-?\\d+$",
+                    "description": "«الحد الأعلى للطلب {الحد}. احذف أصنافاً بقيمة {المبلغ}.»"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "exceeded",
+                  "excess"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The restaurant’s own maximum or else the platform’s (AP D29); null for none."
           },
           "freeDelivery": {
             "anyOf": [
@@ -48016,6 +48204,7 @@
                     "not_covered",
                     "restaurant_closed",
                     "below_minimum_order",
+                    "above_maximum_order",
                     "minimum_not_in_base_currency",
                     "delivery_unpriced",
                     "rates_unavailable",
@@ -48051,6 +48240,15 @@
                     }
                   ],
                   "description": "The cart line, for a line problem."
+                },
+                "optionIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "description": "option_not_found, option_unavailable: the choices of the line that are gone or off; empty for every other problem."
                 },
                 "opensAt": {
                   "anyOf": [
@@ -48138,6 +48336,7 @@
               "required": [
                 "code",
                 "line",
+                "optionIds",
                 "opensAt",
                 "message",
                 "amount",
@@ -48159,6 +48358,7 @@
           "payIn",
           "estimate",
           "minimumOrder",
+          "maximumOrder",
           "freeDelivery",
           "rates",
           "promoCode",

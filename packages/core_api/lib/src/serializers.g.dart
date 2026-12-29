@@ -1071,6 +1071,7 @@ Serializers _$serializers =
           ..add(AdminRestaurantListQueryDto.serializer)
           ..add(AdminRestaurantListQueryDtoStatusEnum.serializer)
           ..add(AdminRestaurantMaxActiveOrdersDto.serializer)
+          ..add(AdminRestaurantMaximumOrderDto.serializer)
           ..add(AdminRestaurantNotesDtoOutput.serializer)
           ..add(AdminRestaurantOrdersDtoOutput.serializer)
           ..add(AdminRestaurantOrdersDtoOutputOrdersInner.serializer)
@@ -1129,6 +1130,7 @@ Serializers _$serializers =
           ..add(AdminRestaurantStatusDtoOutput.serializer)
           ..add(AdminRestaurantStatusDtoOutputAccountStatusEnum.serializer)
           ..add(AdminRestaurantStatusDtoOutputHeldPauseSourceEnum.serializer)
+          ..add(AdminRestaurantStatusDtoOutputMaximumOrder.serializer)
           ..add(AdminRestaurantStatusDtoOutputPauseSourceEnum.serializer)
           ..add(AdminRestaurantStatusDtoOutputPickupBaseCurrency.serializer)
           ..add(AdminRestaurantStatusDtoOutputStateEnum.serializer)
@@ -1206,6 +1208,8 @@ Serializers _$serializers =
           ..add(AdminStartEmergencyStopDto.serializer)
           ..add(AdminStatementDtoOutput.serializer)
           ..add(AdminStatementRestaurantsDtoOutput.serializer)
+          ..add(AdminStatusMoney.serializer)
+          ..add(AdminStatusMoneyOutput.serializer)
           ..add(AdminTermsDtoOutput.serializer)
           ..add(AdminTermsDtoOutputCustomer.serializer)
           ..add(AdminTermsVersionDtoOutput.serializer)
@@ -1716,6 +1720,7 @@ Serializers _$serializers =
           ..add(CustomerQuoteDtoOutputFreeDelivery.serializer)
           ..add(CustomerQuoteDtoOutputLinesInner.serializer)
           ..add(CustomerQuoteDtoOutputLinesInnerOptionsInner.serializer)
+          ..add(CustomerQuoteDtoOutputMaximumOrder.serializer)
           ..add(CustomerQuoteDtoOutputMinimumOrder.serializer)
           ..add(CustomerQuoteDtoOutputMoney.serializer)
           ..add(CustomerQuoteDtoOutputProblemsInner.serializer)
@@ -5452,6 +5457,10 @@ Serializers _$serializers =
               const FullType(SettingListDtoOutputSettingsInnerEditRolesEnum),
             ]),
             () => ListBuilder<SettingListDtoOutputSettingsInnerEditRolesEnum>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(String)]),
+            () => ListBuilder<String>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(String)]),

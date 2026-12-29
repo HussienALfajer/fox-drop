@@ -3,9 +3,11 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:core_api/src/model/admin_restaurant_status_dto_output_maximum_order.dart';
 import 'package:core_api/src/model/admin_restaurant_status_dto_output_pickup_base_currency.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:core_api/src/model/merchant_status_dto_output_busy_mode.dart';
+import 'package:core_api/src/model/admin_status_money_output.dart';
 import 'package:core_api/src/model/merchant_status_dto_output_holiday.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -34,6 +36,8 @@ part 'admin_restaurant_status_dto_output.g.dart';
 /// * [pickupBaseCurrency]
 /// * [pickupCurrencies] - The other currencies switched on, in the city’s display order.
 /// * [pickupCurrencyChoices] - Every other currency the city has enabled, in its display order.
+/// * [minimumOrder] - A maximum under it stops every order.
+/// * [maximumOrder]
 @BuiltValue()
 abstract class AdminRestaurantStatusDtoOutput
     implements
@@ -115,6 +119,13 @@ abstract class AdminRestaurantStatusDtoOutput
   @BuiltValueField(wireName: r'pickupCurrencyChoices')
   BuiltList<AdminRestaurantStatusDtoOutputPickupBaseCurrency?>
   get pickupCurrencyChoices;
+
+  /// A maximum under it stops every order.
+  @BuiltValueField(wireName: r'minimumOrder')
+  AdminStatusMoneyOutput get minimumOrder;
+
+  @BuiltValueField(wireName: r'maximumOrder')
+  AdminRestaurantStatusDtoOutputMaximumOrder get maximumOrder;
 
   AdminRestaurantStatusDtoOutput._();
 
@@ -280,6 +291,16 @@ class _$AdminRestaurantStatusDtoOutputSerializer
       specifiedType: const FullType(BuiltList, [
         FullType.nullable(AdminRestaurantStatusDtoOutputPickupBaseCurrency),
       ]),
+    );
+    yield r'minimumOrder';
+    yield serializers.serialize(
+      object.minimumOrder,
+      specifiedType: const FullType(AdminStatusMoneyOutput),
+    );
+    yield r'maximumOrder';
+    yield serializers.serialize(
+      object.maximumOrder,
+      specifiedType: const FullType(AdminRestaurantStatusDtoOutputMaximumOrder),
     );
   }
 
@@ -513,6 +534,26 @@ class _$AdminRestaurantStatusDtoOutputSerializer
                     AdminRestaurantStatusDtoOutputPickupBaseCurrency?
                   >;
           result.pickupCurrencyChoices.replace(valueDes);
+          break;
+        case r'minimumOrder':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(AdminStatusMoneyOutput),
+                  )
+                  as AdminStatusMoneyOutput;
+          result.minimumOrder.replace(valueDes);
+          break;
+        case r'maximumOrder':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(
+                      AdminRestaurantStatusDtoOutputMaximumOrder,
+                    ),
+                  )
+                  as AdminRestaurantStatusDtoOutputMaximumOrder;
+          result.maximumOrder.replace(valueDes);
           break;
         default:
           unhandled.add(key);

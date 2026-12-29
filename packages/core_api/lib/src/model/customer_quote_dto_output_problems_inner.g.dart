@@ -28,6 +28,9 @@ const CustomerQuoteDtoOutputProblemsInnerCodeEnum
 _$customerQuoteDtoOutputProblemsInnerCodeEnum_belowMinimumOrder =
     const CustomerQuoteDtoOutputProblemsInnerCodeEnum._('belowMinimumOrder');
 const CustomerQuoteDtoOutputProblemsInnerCodeEnum
+_$customerQuoteDtoOutputProblemsInnerCodeEnum_aboveMaximumOrder =
+    const CustomerQuoteDtoOutputProblemsInnerCodeEnum._('aboveMaximumOrder');
+const CustomerQuoteDtoOutputProblemsInnerCodeEnum
 _$customerQuoteDtoOutputProblemsInnerCodeEnum_minimumNotInBaseCurrency =
     const CustomerQuoteDtoOutputProblemsInnerCodeEnum._(
       'minimumNotInBaseCurrency',
@@ -112,6 +115,8 @@ _$customerQuoteDtoOutputProblemsInnerCodeEnumValueOf(String name) {
       return _$customerQuoteDtoOutputProblemsInnerCodeEnum_restaurantClosed;
     case 'belowMinimumOrder':
       return _$customerQuoteDtoOutputProblemsInnerCodeEnum_belowMinimumOrder;
+    case 'aboveMaximumOrder':
+      return _$customerQuoteDtoOutputProblemsInnerCodeEnum_aboveMaximumOrder;
     case 'minimumNotInBaseCurrency':
       return _$customerQuoteDtoOutputProblemsInnerCodeEnum_minimumNotInBaseCurrency;
     case 'deliveryUnpriced':
@@ -170,6 +175,7 @@ _$customerQuoteDtoOutputProblemsInnerCodeEnumValues =
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_notCovered,
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_restaurantClosed,
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_belowMinimumOrder,
+        _$customerQuoteDtoOutputProblemsInnerCodeEnum_aboveMaximumOrder,
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_minimumNotInBaseCurrency,
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_deliveryUnpriced,
         _$customerQuoteDtoOutputProblemsInnerCodeEnum_ratesUnavailable,
@@ -276,6 +282,7 @@ class _$CustomerQuoteDtoOutputProblemsInnerCodeEnumSerializer
     'notCovered': 'not_covered',
     'restaurantClosed': 'restaurant_closed',
     'belowMinimumOrder': 'below_minimum_order',
+    'aboveMaximumOrder': 'above_maximum_order',
     'minimumNotInBaseCurrency': 'minimum_not_in_base_currency',
     'deliveryUnpriced': 'delivery_unpriced',
     'ratesUnavailable': 'rates_unavailable',
@@ -306,6 +313,7 @@ class _$CustomerQuoteDtoOutputProblemsInnerCodeEnumSerializer
     'not_covered': 'notCovered',
     'restaurant_closed': 'restaurantClosed',
     'below_minimum_order': 'belowMinimumOrder',
+    'above_maximum_order': 'aboveMaximumOrder',
     'minimum_not_in_base_currency': 'minimumNotInBaseCurrency',
     'delivery_unpriced': 'deliveryUnpriced',
     'rates_unavailable': 'ratesUnavailable',
@@ -408,6 +416,8 @@ class _$CustomerQuoteDtoOutputProblemsInner
   @override
   final int? line;
   @override
+  final BuiltList<String> optionIds;
+  @override
   final DateTime? opensAt;
   @override
   final String? message;
@@ -426,6 +436,7 @@ class _$CustomerQuoteDtoOutputProblemsInner
   _$CustomerQuoteDtoOutputProblemsInner._({
     required this.code,
     this.line,
+    required this.optionIds,
     this.opensAt,
     this.message,
     this.amount,
@@ -447,6 +458,7 @@ class _$CustomerQuoteDtoOutputProblemsInner
     return other is CustomerQuoteDtoOutputProblemsInner &&
         code == other.code &&
         line == other.line &&
+        optionIds == other.optionIds &&
         opensAt == other.opensAt &&
         message == other.message &&
         amount == other.amount &&
@@ -459,6 +471,7 @@ class _$CustomerQuoteDtoOutputProblemsInner
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, line.hashCode);
+    _$hash = $jc(_$hash, optionIds.hashCode);
     _$hash = $jc(_$hash, opensAt.hashCode);
     _$hash = $jc(_$hash, message.hashCode);
     _$hash = $jc(_$hash, amount.hashCode);
@@ -473,6 +486,7 @@ class _$CustomerQuoteDtoOutputProblemsInner
     return (newBuiltValueToStringHelper(r'CustomerQuoteDtoOutputProblemsInner')
           ..add('code', code)
           ..add('line', line)
+          ..add('optionIds', optionIds)
           ..add('opensAt', opensAt)
           ..add('message', message)
           ..add('amount', amount)
@@ -498,6 +512,12 @@ class CustomerQuoteDtoOutputProblemsInnerBuilder
   int? _line;
   int? get line => _$this._line;
   set line(int? line) => _$this._line = line;
+
+  ListBuilder<String>? _optionIds;
+  ListBuilder<String> get optionIds =>
+      _$this._optionIds ??= ListBuilder<String>();
+  set optionIds(ListBuilder<String>? optionIds) =>
+      _$this._optionIds = optionIds;
 
   DateTime? _opensAt;
   DateTime? get opensAt => _$this._opensAt;
@@ -532,6 +552,7 @@ class CustomerQuoteDtoOutputProblemsInnerBuilder
     if ($v != null) {
       _code = $v.code;
       _line = $v.line;
+      _optionIds = $v.optionIds.toBuilder();
       _opensAt = $v.opensAt;
       _message = $v.message;
       _amount = $v.amount?.toBuilder();
@@ -569,6 +590,7 @@ class CustomerQuoteDtoOutputProblemsInnerBuilder
               'code',
             ),
             line: line,
+            optionIds: optionIds.build(),
             opensAt: opensAt,
             message: message,
             amount: _amount?.build(),
@@ -578,6 +600,9 @@ class CustomerQuoteDtoOutputProblemsInnerBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'optionIds';
+        optionIds.build();
+
         _$failedField = 'amount';
         _amount?.build();
       } catch (e) {

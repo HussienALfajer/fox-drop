@@ -15,6 +15,7 @@ part 'customer_quote_dto_output_problems_inner.g.dart';
 /// Properties:
 /// * [code]
 /// * [line] - The cart line, for a line problem.
+/// * [optionIds] - option_not_found, option_unavailable: the choices of the line that are gone or off; empty for every other problem.
 /// * [opensAt] - platform_closed: «FOX DROP يستقبل الطلبات من الساعة {الساعة}».
 /// * [message] - emergency_stop: the browsing message (AP §9.1.6); account_blocked: the block reason's customer text (CU Appendix C).
 /// * [amount]
@@ -29,11 +30,15 @@ abstract class CustomerQuoteDtoOutputProblemsInner
         > {
   @BuiltValueField(wireName: r'code')
   CustomerQuoteDtoOutputProblemsInnerCodeEnum get code;
-  // enum codeEnum {  update_required,  maintenance,  platform_closed,  outside_zones,  not_covered,  restaurant_closed,  below_minimum_order,  minimum_not_in_base_currency,  delivery_unpriced,  rates_unavailable,  captain_pay_unset,  one_order_at_a_time,  active_order_limit,  no_captain_nearby,  details_missing,  terms_pending,  emergency_stop,  review_stop,  dues_unpaid,  account_blocked,  promo_code,  item_not_found,  item_unavailable,  option_not_found,  option_unavailable,  options_invalid,  price_not_in_base_currency,  price_changed,  };
+  // enum codeEnum {  update_required,  maintenance,  platform_closed,  outside_zones,  not_covered,  restaurant_closed,  below_minimum_order,  above_maximum_order,  minimum_not_in_base_currency,  delivery_unpriced,  rates_unavailable,  captain_pay_unset,  one_order_at_a_time,  active_order_limit,  no_captain_nearby,  details_missing,  terms_pending,  emergency_stop,  review_stop,  dues_unpaid,  account_blocked,  promo_code,  item_not_found,  item_unavailable,  option_not_found,  option_unavailable,  options_invalid,  price_not_in_base_currency,  price_changed,  };
 
   /// The cart line, for a line problem.
   @BuiltValueField(wireName: r'line')
   int? get line;
+
+  /// option_not_found, option_unavailable: the choices of the line that are gone or off; empty for every other problem.
+  @BuiltValueField(wireName: r'optionIds')
+  BuiltList<String> get optionIds;
 
   /// platform_closed: «FOX DROP يستقبل الطلبات من الساعة {الساعة}».
   @BuiltValueField(wireName: r'opensAt')
@@ -99,6 +104,11 @@ class _$CustomerQuoteDtoOutputProblemsInnerSerializer
             object.line,
             specifiedType: const FullType.nullable(int),
           );
+    yield r'optionIds';
+    yield serializers.serialize(
+      object.optionIds,
+      specifiedType: const FullType(BuiltList, [FullType(String)]),
+    );
     yield r'opensAt';
     yield object.opensAt == null
         ? null
@@ -185,6 +195,17 @@ class _$CustomerQuoteDtoOutputProblemsInnerSerializer
                   as int?;
           if (valueDes == null) continue;
           result.line = valueDes;
+          break;
+        case r'optionIds':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(BuiltList, [
+                      FullType(String),
+                    ]),
+                  )
+                  as BuiltList<String>;
+          result.optionIds.replace(valueDes);
           break;
         case r'opensAt':
           final valueDes =
@@ -291,6 +312,9 @@ class CustomerQuoteDtoOutputProblemsInnerCodeEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'below_minimum_order')
   static const CustomerQuoteDtoOutputProblemsInnerCodeEnum belowMinimumOrder =
       _$customerQuoteDtoOutputProblemsInnerCodeEnum_belowMinimumOrder;
+  @BuiltValueEnumConst(wireName: r'above_maximum_order')
+  static const CustomerQuoteDtoOutputProblemsInnerCodeEnum aboveMaximumOrder =
+      _$customerQuoteDtoOutputProblemsInnerCodeEnum_aboveMaximumOrder;
   @BuiltValueEnumConst(wireName: r'minimum_not_in_base_currency')
   static const CustomerQuoteDtoOutputProblemsInnerCodeEnum
   minimumNotInBaseCurrency =
