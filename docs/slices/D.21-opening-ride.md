@@ -1,6 +1,6 @@
 # D.21 The app's opening scene, «الرحلة إلى بابك»
 
-Status: In progress · Tier: T2 · Branch: `feat/opening-ride`
+Status: Done · Tier: T2 · Branch: `feat/opening-ride`
 Spec: owner decision of 2026-12-29, written into CU §2 (the next free U number) and CU §6 by this slice; CU §7.1; [brand](../brand/README.md) «Which drawing a screen uses», «How the fox moves» · Definition of done: [design method](../process/design-method.md) §5
 
 ## Goal
@@ -9,7 +9,7 @@ The customer opens the app and the fox rides through an orange town that becomes
 
 ## Plan
 
-**Changed while building (owner, 2026-12-29):** after seeing the short version on their phone the owner asked for about 3 s. There is one version, the whole one, on every opening: 3 s, or 3.2 s with no place yet. What the plan below says of two versions, their times and the first opening remembered (`ride_store.dart`) no longer holds.
+**Changed while building (owner, 2026-12-29):** after seeing the short version on their phone the owner asked for about 3 s. There is one version, the whole one, on every opening: 3 s, or 3.2 s with no place yet. What the plan below says of two versions, their times and the first opening remembered (`ride_store.dart`) no longer holds. The logo stands still for up to 0.45 s before that, while the first screen is built under it.
 
 The approved drawing is `.claude/state/splash/` (start with its `README.md`; the page is `ride.html`, motion 5, and its movement is the branch `way==='e'` of `ways2.js`), on the owner's machine only, so this slice is built **locally**. Its code never enters the repository.
 
@@ -37,7 +37,7 @@ Files:
 - `apps/customer/lib/src`: `opening_ride/ride.dart`, `opening_ride/ride_scene.dart`, `opening_ride/ride_shapes.dart` (the logo's paths), `opening_ride/ride_spots.dart` (what the home leaves to the scene) (four new), `app.dart`, `starting_screen.dart`, `scenery/scenery.dart`, `home/place_pill.dart`, `home/ask_view.dart`, `home/stage.dart`, `home_screen.dart`, `home/shell.dart`, `router.dart`, `notifications/push.dart`; `packages/core_ui/lib/src/loader.dart` (the mark's shape).
 - `apps/customer/android/app/src/main/res`: `drawable/launch_background.xml`, `drawable-v21/launch_background.xml` (deleted: it said the same), `drawable/launch_mark.xml` (new), `values/colors.xml`, `values/styles.xml`, `values-night/styles.xml`, `values-v31/styles.xml` (new; the night's falls back to it); `MainActivity.kt` (the system's splash leaves at once).
 - `apps/customer/ios/Runner`: `Base.lproj/LaunchScreen.storyboard`, `Assets.xcassets/LaunchImage.imageset/`.
-- `apps/customer/test`: `opening_ride_test.dart`, `opening_ride_layout_test.dart` (two new), `support.dart`.
+- `apps/customer/test`: `opening_ride_test.dart`, `opening_ride_layout_test.dart`, `opening_ride_change_test.dart` (three new), `support.dart`.
 - `scripts/smoothness/` (the flow `opening`), `scripts/screens/opening.mjs` (new) and `run.mjs`.
 - No file of D.20a. With D.20b only `docs/code/apps/customer.md` and `CU §2` meet, so the two are not built side by side: the owner moved this slice before D.20b and beside D.20a (2026-12-29).
 
@@ -56,23 +56,24 @@ Checkpoints: the hand-over on the phone (**the owner looks**); the short version
 
 ## Stopped at
 
-Built whole, seen by the owner on their phone. Left: the final measurement, the pictures and the critic, `verify --changed`, the review, the pull request.
+Finished; nothing is left to build.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`:
+- `node scripts/verify.mjs --changed`: `the checks of the change passed` (2 min 40 s; Flutter tests of 5 packages, analyze, format, lint; the server's tests skipped, no change they read). The Android build output was set aside for the format step, whose paths are too long for it on Windows.
 - Measured on the owner's phone (Galaxy A56, 120 Hz, profile build, `node scripts/smoothness/measure.mjs opening`, 3 rounds, 2026-12-29):
 
   | Step      | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late | Result         |
   | --------- | ------ | -------------------- | --------------------- | ---- | -------------- |
   | `opening` | 1118   | 11.6 / 47.6          | 6.9 / 30.2            | 1.9% | one slow frame |
 
-  The slow frames are the first 0.5 s, where the home is built under the still logo and nothing moves. In the 3 s that move, one frame was late in three openings (13.8 ms).
+  The slow frames are the first 0.5 s, where the home is built under the still logo and nothing moves. In the 3 s that move, one frame was late in three openings (13.8 ms). Measured before the fixes of the review, which only look at the first screen on each frame of the arrival; not measured again.
 
 - Screenshots or recordings (outside the repository): the scene filmed on the owner's phone, seen and its length accepted by the owner; `.claude/state/screens/opening/` (emulator); sheets of the test app by day, by night, small and wide.
 - Critic: two findings. Fixed: the top of the home fox's disc showed for a moment on the ground above the rising page (`RideSkyCut`). Kept: at night the logo's colours pass through a middle tone for 70 ms as it lands, as in the approved drawing.
-- Took:
-- Review:
+- Took: about 1.5 hours (16:41 to 18:10, the wait for the owner included), two compactions.
+- Review: two rounds, nothing blocking. Fixed: the scene landed its logo on another screen that came during the arrival; a touch waited for the phone to say what started the app; two docs lines and a weak test. Left: when that other screen comes, the pill goes at once while the rest fades (180 ms, rare).
+- Not seen: the iOS launch screen (built by CI only), the launch screen on Android 11 and older, reduced motion and a start from a notification on a device (tests cover both).
 
 ## Before deploying
 

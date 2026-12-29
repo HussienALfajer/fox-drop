@@ -10,7 +10,6 @@ import 'package:customer/src/notifications/push.dart';
 import 'package:customer/src/opening_ride/ride.dart';
 import 'package:customer/src/router.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
