@@ -148,11 +148,7 @@ class CartButton extends StatelessWidget {
           final name => l10n.customerCartOfSpoken(name, count, value),
         },
         onPressed: () {
-          // Over the cart, on its restaurant's menu: back to it, not a second.
-          final router = GoRouter.of(context);
-          placeUnder(router) == '/cart'
-              ? router.pop()
-              : unawaited(open('/cart'));
+          if (!uncoverCart(GoRouter.of(context))) unawaited(open('/cart'));
         },
         child: Container(
           padding: EdgeInsetsDirectional.only(

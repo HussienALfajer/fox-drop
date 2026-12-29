@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../media_image.dart';
+import '../router.dart';
 import 'order_again.dart';
 import 'order_live.dart';
 
@@ -143,5 +144,5 @@ Future<void> rebuildCart(
       SnackBar(content: Text(l10n.customerNotAdded(result.skipped.join('، ')))),
     );
   }
-  if (result is CartRebuilt) router.push('/cart');
+  if (result is CartRebuilt && !uncoverCart(router)) router.push('/cart');
 }

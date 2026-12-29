@@ -93,16 +93,26 @@ void main() {
 
   // Seen on the phone (2026-12-30): each way round added a page, and the cart
   // came back with its old answer.
-  testWidgets('from a menu over it, the same cart comes back', (tester) async {
-    final app = await cartApp(tester, [_ful]);
-    final router = app.container.read(routerProvider);
-    unawaited(router.push('/restaurants/$shamId'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-cart')));
-    await tester.pumpAndSettle();
-    expect((placeOnTop(router), placeUnder(router)), ('/cart', '/'));
-    await app.done(tester);
-  });
+  for (final over in [
+    ['/restaurants/$shamId'],
+    ['/checkout', '/restaurants/$shamId'],
+  ]) {
+    testWidgets('from a menu over it, through $over, it comes back', (
+      tester,
+    ) async {
+      final app = await cartApp(tester, [_ful]);
+      final router = app.container.read(routerProvider);
+      for (final place in over) {
+        unawaited(router.push(place));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('open-cart')));
+      await tester.pumpAndSettle();
+      expect((placeOnTop(router), placeUnder(router)), ('/cart', '/'));
+      expect(cartNext.hitTestable(), findsOneWidget);
+      await app.done(tester);
+    });
+  }
 
   testWidgets('back from the menu it led to, it asks again', (tester) async {
     // Under the minimum, its button is «أضف أصنافاً».
