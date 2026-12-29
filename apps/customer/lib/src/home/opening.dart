@@ -596,6 +596,7 @@ class _Opening extends StatelessWidget {
         builder: (context, child) {
           final p = animation.value.clamp(0.0, 1.0);
           final leaves = animation.status == AnimationStatus.reverse;
+          final opacity = leaves ? 1.0 : 0.0;
           return Stack(
             children: [
               Positioned.fill(
@@ -617,7 +618,7 @@ class _Opening extends StatelessWidget {
                   child: IgnorePointer(
                     child: ExcludeSemantics(
                       child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 1, end: leaves ? 1 : 0),
+                        tween: Tween(begin: 1, end: opacity),
                         duration: leaves ? _return : FoxMotion.press,
                         curve: leaves ? const Interval(0.5, 1) : Curves.linear,
                         builder: (context, seen, pressed) => seen == 0

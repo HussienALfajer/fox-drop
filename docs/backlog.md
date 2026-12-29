@@ -22,6 +22,11 @@ Left by D.20b (2026-12-30), from the review:
 
 - **Ordering again over an open cart** (T2): it goes back to that cart (`uncoverCart`), which no test holds; and a sheet that opens while the answer is awaited would take one of its pops, leaving a page over the cart.
 
+Left by D.20c (2026-12-30):
+
+- **A long restaurant's name on the way into the cart** (review; T2): opened from another restaurant's page, the bar says «سلة {المطعم}» on up to two lines and the cart's button on one, made smaller, so the two may differ in size for a moment. Look with a long name on a phone.
+- **The home's dock and a covered cart** (T2): `CartDock` listens to the cart through the container, since Riverpod stops what a covered widget watches; the home's own dock still watches it, so its button may come back with the old amount for a frame.
+
 Left by D.20a (2026-12-29):
 
 - **One name for the maximum order in the panel** (critic; T2): «الإعدادات» calls it «الحد الأعلى لقيمة الطلب» (`settings.name` in `ar.json`) and every other place «الحد الأعلى للطلب». Use the second; `e2e/defaults.spec.ts` names the first.
@@ -50,7 +55,7 @@ Seen in the pictures while the tool was tried on old faults (2026-12-29):
 
 Left by D.19d (2026-12-29), the last three from the critique:
 
-- **Pages that open from a card are late on the phone** (T2; measured on the A56, the table of [D.19d](slices/D.19d-cart-on-the-restaurant-page.md)): the restaurant's page opens with 25 to 31% of its frames late and closes with 16 to 19%, with one build of 20 to 25 ms as it comes or goes; `item/open`, `item/close`, `item/add`, `note/close` and the search's keyboard are a little over the target. First measure the opening without the logo's travel, then find what is built in the long frame (`docs/performance/customer-app.md`, "Suspected, not proven").
+- **Pages that open from a card are late on the phone** (T2; measured on the A56, the table of [D.19d](slices/D.19d-cart-on-the-restaurant-page.md)): the restaurant's page opens with 25 to 31% of its frames late and closes with 16 to 19%, with one build of 20 to 25 ms as it comes or goes; `item/open`, `item/close`, `item/add`, `note/close` and the search's keyboard are a little over the target. The cart from the home's button is the same and the worst of a first opening: 40% late (raster 7 to 9 ms on every frame; [D.20c](slices/D.20c-cart-movements.md)), while from the restaurant's bar, where the page stands still, it is 8%. First measure the opening without the logo's travel, then find what is built in the long frame (`docs/performance/customer-app.md`, "Suspected, not proven").
 - **«+» that is off, at night** (T2, owner): its ground is a little lighter than that of one that is on, as in the approved drawing. Give it the page's ground and only its edge, or let a press on it make the foot's line answer.
 - **No way out at the foot where the restaurant does not deliver** (T2, owner): «هذا المطعم لا يوصل إلى هذا العنوان» stands there without «تغيير العنوان», which is at the top of the page. The drawing has none either.
 - **The close button beside a long title** (T2): `showFoxSheet` centres it on the title, so on the question of a new cart it stands at the middle of three or four lines. Align it with the first line, for every sheet.

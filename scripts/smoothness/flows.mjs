@@ -115,8 +115,8 @@ export const flows = {
     ],
   },
   /**
-   * Over a cart of «شاورما الزاوية», put in it by hand: five lines or more, one
-   * more of the first brings a free delivery. Each round leaves it as it was.
+   * Over a cart of «شاورما الزاوية», put in it by hand: four lines, whose first
+   * brings a free delivery with one more. Each round leaves it as it was.
    */
   cart: {
     steps: [
