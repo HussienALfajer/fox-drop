@@ -111,10 +111,13 @@ class _RideLayerState extends ConsumerState<RideLayer>
   }
 
   Future<void> _begin({required bool still}) async {
-    final tap = await ref
-        .read(initialTapProvider.future)
-        .timeout(_answers, onTimeout: () => null)
-        .onError((_, _) => null);
+    final tap = await Future.any([
+      ref
+          .read(initialTapProvider.future)
+          .timeout(_answers, onTimeout: () => null)
+          .onError((_, _) => null),
+      _touched.future.then((_) => null),
+    ]);
     if (!mounted) return;
     _to = tap == null ? null : pushTargetPath(tap);
     if (still || _to != null) {
@@ -216,7 +219,8 @@ class _RideLayerState extends ConsumerState<RideLayer>
   void _draw() {
     final theme = Theme.of(context);
     final home = _homeBox;
-    if (home != null && home.hasSize) {
+    // As it fades, the places are those of a screen that has gone.
+    if (home != null && home.hasSize && _ride.phase != RidePhase.leaves) {
       _sky = _spots.rectOf(RideSpots.sky, home)?.bottom ?? _sky;
       _mark =
           switch (_ride.aim) {

@@ -64,7 +64,9 @@ class Ride extends ChangeNotifier {
   double ms = 0;
 
   RideAim? aim;
-  double _arrivedAt = 0;
+
+  /// When the arrival began, or null before.
+  double? _arrivedAt;
   double _leftAt = 0;
   bool _hurried = false;
 
@@ -110,7 +112,7 @@ class Ride extends ChangeNotifier {
     if (_hurried) return;
     _hurried = true;
     if (_phase == RidePhase.arrives) {
-      _rate = math.max(1, (_arrival - (ms - _arrivedAt)) / _fades);
+      _rate = math.max(1, (_arrival - _arriving!) / _fades);
     }
   }
 
@@ -132,8 +134,11 @@ class Ride extends ChangeNotifier {
           _phase = RidePhase.arrives;
           _arrivedAt = before < stop ? stop : ms;
         }
-      case RidePhase.arrives when ms - _arrivedAt >= _arrival:
+      case RidePhase.arrives when _arriving! >= _arrival:
         return _end();
+      // Another screen came meanwhile, which has no place for the logo.
+      case RidePhase.arrives when look() != aim:
+        _leave();
       case RidePhase.leaves when ms - _leftAt >= _fades:
         return _end();
       default:
@@ -157,7 +162,10 @@ class Ride extends ChangeNotifier {
   }
 
   /// How long he has been arriving, or null before.
-  double? get _arriving => _phase == RidePhase.arrives ? ms - _arrivedAt : null;
+  double? get _arriving => switch (_arrivedAt) {
+    final at? => ms - at,
+    null => null,
+  };
 
   /// How far the home's own fox is still under his ground, from 1 to 0; null
   /// while the rider is on the screen.
@@ -364,7 +372,7 @@ RideFrame rideFrame(Ride ride, RideStand at) {
   final toPin = ride.aim == RideAim.pin;
   final ms = ride.ms;
   // The ride alone, which goes on as it is for as long as it must.
-  final rode = arriving == null ? ms : ride._arrivedAt;
+  final rode = ride._arrivedAt ?? ms;
   final t = arriving == null ? 0.0 : _part(arriving, 0, rise);
   final u = _inOut(t);
   final land = at.sky ?? height;
@@ -372,9 +380,7 @@ RideFrame rideFrame(Ride ride, RideStand at) {
   // The road comes up from under the screen, then goes up to the home's.
   final comes = 520 * unit * (1 - _out(_part(ms, 0, 420)));
   final road = _mix(toY(_road) + comes, land + townSinks, u);
-  final drop = arriving == null
-      ? (ride.bare.value ? height : 0.0)
-      : (height - land) * (1 - u);
+  final under = arriving == null ? height : (height - land) * (1 - u);
 
   // The town slows down to where the home's own begins; when he had to ride on
   // it is elsewhere, and the home's takes its place on the way.
@@ -455,8 +461,9 @@ RideFrame rideFrame(Ride ride, RideStand at) {
     road: road,
     // The page covers its edge, but not at the corners of a page that has come:
     // the sky is behind those.
-    ground: math.max(road - 2 * unit, land + FoxRadius.xl - drop),
-    drop: drop,
+    ground: math.max(road - 2 * unit, land + FoxRadius.xl - under),
+    // The first screen is in its place at once when the scene fades over it.
+    drop: ride.bare.value ? under : 0,
     mark: mark,
     ping: ping,
     rider: ms < 180 || box.right <= 0 ? null : box,
