@@ -1,6 +1,6 @@
 # D.19d The cart on the restaurant's page
 
-Status: Planned · Tier: T1 · Branch: `feat/restaurant-page-cart`
+Status: Done · Tier: T1 · Branch: `feat/restaurant-page-cart`
 Spec: CU §9.2, §9.4, §10.1, §10.2, U9, Appendix B; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves) · Definition of done: CU §19 items 9 (nothing can be added when it should not), 11 (asking before replacing) and 12 (the progress, on this page)
 
 ## Goal
@@ -50,9 +50,51 @@ Checkpoints: the counter and the heads; what is left; «+» and the counter; the
 
 ## Stopped at
 
-Built: the counter and the heads; what is left; «+» on the rows; the bar; the ember; the logo's way; the spec and the documents. Next: one locked test of the logo waits for the owner's yes to correct it (`opening_test.dart`, «the logo goes from the row into the head»: it counts the page's own `Visibility` too), so that file is not committed yet. The pictures and the critic are done; then the review and `verify`.
+Done: everything of the plan is built, reviewed and measured.
 
 ## Evidence
+
+- **Tests:** the plan's list, seen to fail first and then locked. One locked test was corrected with the owner's yes (2026-12-29): «the logo goes from the row into the head» counted the page's own `Visibility`; it takes the logo's now, and holds too that the row's logo and its copy are hidden, as the owner asked. That part was seen to fail with each hiding taken away. New beside them: `cart_dock_other_test.dart`, `cart_store_test.dart`.
+- **Pictures** (`node scripts/local-run.mjs screens restaurant`): the nine states and what the critic asked for, by day, by night and at 360×640 with 130% text, and the movements. What they showed, fixed: the question of a new cart could not be read when night came while it was open.
+- **`critic`**, one round, six findings. Two fixed: over another restaurant's cart the reason names its restaurant («{restaurant}: {reason}», a wording that is not in the drawing), and the other cart's long name takes two lines. One left as it is; three are in the backlog.
+- **`reviewer`** (medium), two rounds, nothing blocking. Fixed: a quick «+» after the trash was lost, since the cart was emptied on the phone before it was on the screen (`cart.dart` shows each change at once and stores them in their order); two failed saves left one on the screen; a wrong citation; and checkout could say for a moment that the cart is empty while the order was being sent (this last one without a test of its own).
+- **On the owner's phone** (Galaxy A56, profile build, three rounds; `measure.mjs restaurant`, `menu`, `note`, `counter`, `item`), with D.19b's and D.19c's movements:
+
+  | Step                   | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result                  |
+  | ---------------------- | ------ | -------------------- | --------------------- | ----- | ----------------------- |
+  | `restaurant/open`      | 275    | 15.3 / 20.4          | 13.8 / 16.9           | 31.3% | **hitches**             |
+  | `restaurant/scroll`    | 978    | 3.7 / 12.1           | 7.7 / 28.1            | 0.4%  | one slow frame          |
+  | `restaurant/fling`     | 1108   | 3.7 / 5.1            | 7.0 / 26.0            | 0.3%  | one slow frame          |
+  | `restaurant/choose`    | 267    | 4.2 / 4.7            | 6.6 / 7.7             | 0.0%  | smooth                  |
+  | `restaurant/find`      | 160    | 13.9 / 16.7          | 14.5 / 14.8           | 8.1%  | **hitches**             |
+  | `restaurant/keys-away` | 109    | 5.7 / 6.5            | 12.1 / 16.0           | 3.7%  | **hitches**             |
+  | `restaurant/found`     | 185    | 7.6 / 10.0           | 10.8 / 13.1           | 3.8%  | **hitches**             |
+  | `restaurant/close`     | 192    | 21.4 / 22.7          | 20.0 / 20.3           | 16.1% | **hitches**             |
+  | `menu/open`            | 337    | 22.5 / 23.8          | 13.2 / 14.6           | 25.2% | **hitches**             |
+  | `menu/scroll`          | 992    | 3.6 / 6.1            | 7.7 / 28.1            | 0.6%  | one slow frame          |
+  | `menu/fling`           | 1106   | 3.6 / 7.3            | 7.3 / 27.1            | 0.5%  | one slow frame          |
+  | `menu/choose`          | 267    | 4.1 / 4.3            | 7.0 / 8.6             | 0.4%  | smooth                  |
+  | `menu/close`           | 197    | 23.3 / 23.7          | 19.2 / 20.8           | 16.8% | **hitches**             |
+  | `note/write`           | 152    | 4.9 / 5.0            | 9.8 / 10.7            | 2.0%  | smooth                  |
+  | `note/letters`         | 24     | 3.2 / 3.2            | 10.9 / 10.9           | 20.8% | too few frames to judge |
+  | `note/keys-away`       | 63     | 5.1 / 5.1            | 11.3 / 11.3           | 3.2%  | **hitches**             |
+  | `note/close`           | 234    | 23.3 / 28.1          | 10.0 / 14.3           | 6.4%  | **hitches**             |
+  | `counter/first`        | 357    | 3.0 / 8.1            | 5.3 / 7.9             | 0.0%  | smooth                  |
+  | `counter/more`         | 358    | 3.6 / 5.8            | 5.3 / 6.0             | 0.0%  | smooth                  |
+  | `counter/less`         | 188    | 6.2 / 6.8            | 5.3 / 6.1             | 0.0%  | smooth                  |
+  | `counter/last-off`     | 216    | 4.3 / 4.7            | 5.4 / 7.8             | 0.0%  | smooth                  |
+  | `counter/close`        | 195    | 23.2 / 25.2          | 20.3 / 20.5           | 19.0% | **hitches**             |
+  | `item/open`            | 243    | 18.5 / 19.7          | 8.6 / 9.4             | 3.7%  | **hitches**             |
+  | `item/miss`            | 345    | 3.0 / 10.2           | 4.6 / 5.6             | 0.9%  | smooth                  |
+  | `item/size`            | 235    | 10.9 / 13.7          | 4.8 / 8.0             | 1.3%  | smooth                  |
+  | `item/scroll`          | 1080   | 2.2 / 7.4            | 7.5 / 22.9            | 0.6%  | one slow frame          |
+  | `item/fling`           | 747    | 1.8 / 3.2            | 7.8 / 19.1            | 0.8%  | one slow frame          |
+  | `item/close`           | 237    | 16.6 / 20.9          | 8.3 / 8.9             | 2.1%  | one slow frame          |
+  | `item/add`             | 392    | 9.5 / 28.6           | 7.1 / 11.6            | 1.8%  | one slow frame          |
+
+  What this slice adds on the page («+», the counter, the ember, the bar) is smooth: no frame was late. The pages that open from a card and go back into it are over the target, as before the restaurant's page was built (`docs/performance/customer-app.md`, problem 1): closing is better than then (16 to 19% late, it was 43%), opening is worse (25 to 31%, it was 15%), with a build of 20 to 25 ms as the page comes or goes. How much of the opening is the logo's and how much is D.19c's page was not separated. `item/open` (3.7%), the longest builds of `item/close` and `item/add`, `note/close`, and the search's keyboard are a little over too. All of it is one item in the backlog.
+
+- **The check:** see the pull request.
 
 ## Before deploying
 

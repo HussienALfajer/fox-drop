@@ -26,20 +26,15 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 
 Left by D.19d (2026-12-29), the last three from the critique:
 
-- **The movements of D.19b, D.19c and D.19d measured on a phone, in one sitting** (T2): `measure.mjs counter` and `restaurant`, with the two entries below, on the merged build. None of D.19d's was measured.
+- **Pages that open from a card are late on the phone** (T2; measured on the A56, the table of [D.19d](slices/D.19d-cart-on-the-restaurant-page.md)): the restaurant's page opens with 25 to 31% of its frames late and closes with 16 to 19%, with one build of 20 to 25 ms as it comes or goes; `item/open`, `item/close`, `item/add`, `note/close` and the search's keyboard are a little over the target. First measure the opening without the logo's travel, then find what is built in the long frame (`docs/performance/customer-app.md`, "Suspected, not proven").
 - **«+» that is off, at night** (T2, owner): its ground is a little lighter than that of one that is on, as in the approved drawing. Give it the page's ground and only its edge, or let a press on it make the foot's line answer.
 - **No way out at the foot where the restaurant does not deliver** (T2, owner): «هذا المطعم لا يوصل إلى هذا العنوان» stands there without «تغيير العنوان», which is at the top of the page. The drawing has none either.
 - **The close button beside a long title** (T2): `showFoxSheet` centres it on the title, so on the question of a new cart it stands at the middle of three or four lines. Align it with the first line, for every sheet.
-
-Left by D.19c (2026-12-29):
-
-- **The restaurant's page measured on a phone** (T2, with D.19d's movements): `measure.mjs menu restaurant` in a profile build. No phone was at hand, and an emulator's drawing times judge nothing; the app's own work is in the slice's table.
 
 Left by D.19b (2026-12-28):
 
 - **A line saved again after another page covered its save** (review; T2): «تعديل» with a change, and a page opened by a notification in the moment the phone writes: a second «حفظ» no longer finds the line by its old key (`item_screen.dart`, `widget.lineKey`) and adds to it. Keep the key in the state and move it after `replace`.
 - **A long refused note on a short phone** (review; T2): at 360×640 with 130% text the page goes to the reason at each letter, so the first line of a note of four lines may be behind the top bar while it is corrected. Try it, then keep the cursor's line in sight before the reason.
-- **The way in and out measured again on the phone** (T2, with D.19d's movements): `measure.mjs item note` on the merged build; the emulator could not judge the drawing time, and `note/close` was at 6.4% late on the phone before the last fixes.
 
 Left by D.18d (2026-12-28):
 
