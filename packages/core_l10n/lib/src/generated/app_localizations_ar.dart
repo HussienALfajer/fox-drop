@@ -1261,6 +1261,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String customerAboveMaximum(String maximum, String excess) {
+    return 'الحد الأعلى للطلب $maximum. احذف أصنافاً بقيمة $excess.';
+  }
+
+  @override
   String get customerOneOrderAtATime =>
       'يمكنك طلب واحد في كل مرة حتى يكتمل طلبك الحالي';
 
@@ -1285,6 +1290,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerAddItems => 'أضف أصنافاً';
+
+  @override
+  String get customerEditCart => 'تعديل السلة';
 
   @override
   String get customerChangeAddress => 'تغيير العنوان';

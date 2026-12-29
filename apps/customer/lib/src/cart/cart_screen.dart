@@ -13,8 +13,8 @@ import 'cart.dart';
 
 /// The cart (CU §10.1, §10.2): each line with «−» and «+», «تعديل» and
 /// «حذف», the changes since adding and the thresholds from the quote, then
-/// «متابعة» to checkout, off below the minimum order (U9). Unstyled until
-/// the design.
+/// «متابعة» to checkout, off below the minimum order (U9) and above the
+/// maximum (U21). Unstyled until the design.
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
 
@@ -26,7 +26,10 @@ class CartScreen extends ConsumerWidget {
     final read = ref.watch(quoteProvider);
     final quote = read.value;
     final now = ref.watch(clockProvider)();
-    final belowMinimum = quote != null && !quote.minimumOrder.reached;
+    final offLimits =
+        quote != null &&
+        (!quote.minimumOrder.reached ||
+            (quote.maximumOrder?.exceeded ?? false));
     return Scaffold(
       appBar: AppBar(title: Text(cart?.restaurantName ?? l10n.customerCart)),
       body: state == null
@@ -63,7 +66,7 @@ class CartScreen extends ConsumerWidget {
                   padding: const EdgeInsetsDirectional.all(16),
                   child: FilledButton(
                     key: const Key('cart-continue'),
-                    onPressed: belowMinimum
+                    onPressed: offLimits
                         ? null
                         : () => context.push('/checkout'),
                     child: Text(l10n.customerContinue),

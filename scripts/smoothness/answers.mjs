@@ -341,6 +341,7 @@ const quote = {
   money: {
     itemsValue: '48000',
     deliveryFee: '1500',
+    fullDeliveryFee: '1500',
     deliveryFree: false,
     discount: '0',
     rounding: '0',
@@ -350,6 +351,7 @@ const quote = {
   payIn: null,
   estimate: { fromMin: 25, toMin: 35 },
   minimumOrder: { ...lira(10000), reached: true, missing: '0' },
+  maximumOrder: null,
   freeDelivery: { threshold: '60000', reached: false, missing: '12000' },
   rates: [],
   promoCode: null,

@@ -12,6 +12,9 @@ enum ProblemAction {
   remove,
   acceptPrice,
   addItems,
+
+  /// «تعديل السلة» above the maximum order (CU §10.2).
+  editCart,
   changeAddress,
   retry,
   completeDetails,
@@ -49,6 +52,9 @@ List<ProblemView> problemViews(
   DateTime now,
 ) {
   final views = <ProblemView>[];
+  // The lines already said to be gone: one can have a choice that is gone
+  // and another that is off.
+  final gone = <int?>{};
   var unpriced = false;
   for (final problem in quote.problems) {
     final index = problem.line;
@@ -97,6 +103,17 @@ List<ProblemView> problemViews(
               l10n.formatMoney(quote.minimumOrder.missing, quote.currency),
             ),
             ProblemAction.addItems,
+          ),
+        );
+      case ProblemCode.aboveMaximumOrder when quote.maximumOrder != null:
+        final maximum = quote.maximumOrder!;
+        views.add(
+          ProblemView(
+            l10n.customerAboveMaximum(
+              l10n.formatMoney(maximum.amount, maximum.currency),
+              l10n.formatMoney(maximum.excess, maximum.currency),
+            ),
+            ProblemAction.editCart,
           ),
         );
       case ProblemCode.oneOrderAtATime:
@@ -182,6 +199,7 @@ List<ProblemView> problemViews(
           ProblemCode.optionNotFound ||
           ProblemCode.optionUnavailable ||
           ProblemCode.optionsInvalid:
+        if (!gone.add(index)) continue;
         views.add(
           ProblemView(
             l10n.customerItemGone(name),

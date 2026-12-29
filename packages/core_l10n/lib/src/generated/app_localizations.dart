@@ -2056,6 +2056,12 @@ abstract class AppLocalizations {
   /// **'أضف {amount} لتصل إلى الحد الأدنى'**
   String customerBelowMinimum(String amount);
 
+  /// Above the maximum order, with what must go (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأعلى للطلب {maximum}. احذف أصنافاً بقيمة {excess}.'**
+  String customerAboveMaximum(String maximum, String excess);
+
   /// A new account at its active-order limit (CU §5.5).
   ///
   /// In ar, this message translates to:
@@ -2097,6 +2103,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أضف أصنافاً'**
   String get customerAddItems;
+
+  /// From checkout back to the cart, above the maximum order (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل السلة'**
+  String get customerEditCart;
 
   /// Changes the address (CU §7.5, Appendix C).
   ///

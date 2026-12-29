@@ -51,7 +51,7 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Built: the server, the contract and the panel, with their notes in `docs/code`. The session stopped here at its third compaction (workflow §3.1). Next: «The rest», in a new session on this branch, in the same pull request.
+Built: every layer, with its docs. Next: point 4 of «The rest», the checks and the reviews before the pull request.
 
 ## The rest
 
