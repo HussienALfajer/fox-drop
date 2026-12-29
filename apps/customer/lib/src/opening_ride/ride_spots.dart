@@ -142,6 +142,47 @@ class UnderRide extends StatelessWidget {
   };
 }
 
+/// Cuts the home's sky off at its [bottom], a height of the home, and at the
+/// scene's ground while that is higher: the page is still on its way up, and the
+/// fox would show on the ground between the two.
+class RideSkyCut extends StatelessWidget {
+  const RideSkyCut({super.key, required this.bottom, required this.child});
+
+  final double bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    clipper: switch (RideScope.maybeOf(context)) {
+      null => null,
+      final ride => _SkyCut(ride, bottom),
+    },
+    child: child,
+  );
+}
+
+class _SkyCut extends CustomClipper<Rect> {
+  _SkyCut(this.ride, this.bottom) : super(reclip: ride);
+
+  final Ride ride;
+  final double bottom;
+
+  @override
+  Rect getClip(Size size) {
+    final frame = ride.bare.value ? ride.frame : null;
+    final hidden = frame == null ? 0 : bottom - (frame.ground - frame.drop);
+    return Rect.fromLTRB(
+      0,
+      0,
+      size.width,
+      size.height - math.min(size.height, math.max(0, hidden)),
+    );
+  }
+
+  @override
+  bool shouldReclip(_SkyCut old) => old.ride != ride || old.bottom != bottom;
+}
+
 /// The home's own fox: he comes up from behind the page once the rider is out
 /// of the screen.
 class RideFigure extends StatelessWidget {

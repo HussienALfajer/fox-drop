@@ -144,7 +144,8 @@ class _StageSkyState extends ConsumerState<StageSky> {
         alignment: Alignment.bottomCenter,
         maxHeight: double.infinity,
         // A fox who leaves goes under it, not on over the page's ground.
-        child: ClipRect(
+        child: RideSkyCut(
+          bottom: widget.height + FoxRadius.xl,
           // One ground behind all of it: two that meet show a line between
           // them while they move.
           child: UnderRide(

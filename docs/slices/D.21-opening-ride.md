@@ -61,7 +61,16 @@ Built whole, seen by the owner on their phone. Left: the final measurement, the 
 ## Evidence
 
 - `node scripts/verify.mjs --changed`:
-- Screenshots or recordings (outside the repository):
+- Measured on the owner's phone (Galaxy A56, 120 Hz, profile build, `node scripts/smoothness/measure.mjs opening`, 3 rounds, 2026-12-29):
+
+  | Step      | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late | Result         |
+  | --------- | ------ | -------------------- | --------------------- | ---- | -------------- |
+  | `opening` | 1118   | 11.6 / 47.6          | 6.9 / 30.2            | 1.9% | one slow frame |
+
+  The slow frames are the first 0.5 s, where the home is built under the still logo and nothing moves. In the 3 s that move, one frame was late in three openings (13.8 ms).
+
+- Screenshots or recordings (outside the repository): the scene filmed on the owner's phone, seen and its length accepted by the owner; `.claude/state/screens/opening/` (emulator); sheets of the test app by day, by night, small and wide.
+- Critic: two findings. Fixed: the top of the home fox's disc showed for a moment on the ground above the rising page (`RideSkyCut`). Kept: at night the logo's colours pass through a middle tone for 70 ms as it lands, as in the approved drawing.
 - Took:
 - Review:
 
