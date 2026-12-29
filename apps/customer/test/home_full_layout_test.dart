@@ -4,6 +4,7 @@ import 'package:core_auth/testing.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/browsing/categories.dart';
 import 'package:customer/src/home/pull.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -280,11 +281,12 @@ Future<TestApp> _open(
   bool signedIn = true,
   void Function(TestApp app)? before,
   bool comes = true,
+  List<Override> overrides = const [],
 }) async {
   final platform = tester.platformDispatcher
     ..textScaleFactorTestValue = textScale;
   addTearDown(platform.clearAllTestValues);
-  final app = TestApp(signedIn: signedIn)..keepPlace();
+  final app = TestApp(signedIn: signedIn, overrides: overrides)..keepPlace();
   app.server
     ..on('/v1/customer/restaurants', [_home])
     ..on('/v1/customer/categories', [
@@ -420,6 +422,36 @@ void main() {
       'a category opens',
       (_) => tester.tap(find.byKey(Key('category-${_category(1)}'))),
     );
+    await app.done(tester);
+  });
+
+  testWidgets('film: the categories come', (tester) async {
+    final answer = Completer<void>();
+    final app = await _open(
+      tester,
+      size: const Size(390, 844),
+      textScale: 1,
+      comes: false,
+      overrides: [
+        categoriesProvider.overrideWith((ref) async* {
+          await answer.future;
+          yield [
+            for (final (i, name) in _names.indexed)
+              Category(
+                (category) => category
+                  ..id = _category(i)
+                  ..name = name,
+              ),
+          ];
+        }),
+      ],
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('categories')), findsNothing);
+    await film(tester, 'the categories come', (_) async => answer.complete());
+    expect(find.byKey(const Key('categories')), findsOneWidget);
     await app.done(tester);
   });
 

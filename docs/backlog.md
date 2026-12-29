@@ -36,6 +36,13 @@ Left by the Fastify 5.12 update's security review (2026-12-25), all before launc
 - **Per-address limits and IPv6** (T0): nginx listens on `[::]:443` and its limits, like the server's `otp.ip_hourly_max` and the Windows pairing limit, count each IPv6 address alone, while one client commonly holds a whole /64. If the server has a public IPv6 address, drop the `[::]` listeners while the domains have only `A` records, or count by /64.
 - **`real_ip_header` on the shared nginx** (T0): a global `set_real_ip_from` of another site on the server would let clients choose the address nginx forwards. Look for it with `nginx -T` at the next work on the server.
 
+Seen in the pictures while the tool was tried on old faults (2026-12-29):
+
+- **The «+» of a row jumps back** (T2): on the way back from an item's page its photo lies over the «+» for about 0.3 s after it came to rest, until the way ends at 720 ms (`film-closes` of the item). Draw the «+» over the photo, or let it fade in as the photo lands.
+- **An amount without its sign** (T2): at 360×640 with 130% text, the card of one of two running orders shows «12499999.50» without «₺» (`small-two-orders-a-cart-and-past-ones` of the home). Find from which amount on, and keep the sign.
+- **The home goes down when the categories come** (T2): `CategoryRowSkeleton` keeps room for names of one line, and one name of two lines pushes all under it about 20 dp in one frame (`film-the-categories-come` of the home, whose first name has two lines). Keep room for two lines, or ease the height.
+- **«نفس أسعار المحل» at night** (T2, not checked in the app): its text measured 3.2:1 on the sheet's ground. The picture turns to night with the sheet open, which may be the reason.
+
 Left by D.19d (2026-12-29), the last three from the critique:
 
 - **Pages that open from a card are late on the phone** (T2; measured on the A56, the table of [D.19d](slices/D.19d-cart-on-the-restaurant-page.md)): the restaurant's page opens with 25 to 31% of its frames late and closes with 16 to 19%, with one build of 20 to 25 ms as it comes or goes; `item/open`, `item/close`, `item/add`, `note/close` and the search's keyboard are a little over the target. First measure the opening without the logo's travel, then find what is built in the long frame (`docs/performance/customer-app.md`, "Suspected, not proven").
