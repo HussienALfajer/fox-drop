@@ -7,6 +7,7 @@
 // cable (or its serial in ANDROID_SERIAL) and a profile build on it, signed in:
 //
 //   flutter build apk --profile --target-platform=android-arm64
+//     --android-project-arg=kotlin.incremental=false (Windows, pub cache on another drive)
 //     --dart-define=API_BASE_URL=http://127.0.0.1:13000
 //     --dart-define=MEDIA_BASE_URL=http://127.0.0.1:13000/media
 //

@@ -68,6 +68,7 @@ const long = {
         ...row,
         name: 'صحن العائلة الكبير من المشاوي الحلبية المشكّلة مع الأرز والخبز الساخن',
         price: lira(145000000),
+        optionGroups: [],
       })),
     },
     ...menu.slice(1),
@@ -82,7 +83,32 @@ const week = [0, 1, 2, 3, 4, 6].flatMap((weekday) =>
       ]
     : [{ weekday, opensAt: 600, closesAt: 1380 }],
 );
-const adds = [to(/^برغر لحم دبل 2/), press(/^برغر لحم دبل 2/), press(/^أضف/)];
+/** From the item's page. */
+const ADD = /^أضف —/;
+const adds = [to(/^برغر لحم دبل 2/), press(/^برغر لحم دبل 2/), press(ADD)];
+
+/** «+» on its row (12500), and again. */
+const PLUS = /^أضف برغر لحم دبل 2/;
+const AGAIN = 'زد برغر لحم دبل 2';
+const plus = [to(PLUS), press(PLUS)];
+const again = (times) => Array.from({ length: times }, () => press(AGAIN));
+const LONG_PLUS = /^أضف صحن العائلة/;
+const longAgain = Array.from({ length: 2 }, () => press(/^زد صحن العائلة/));
+const IN_CART = 'الكمية 1';
+/** The page's message is over the menu's foot by then, and the bar says it. */
+const away = async (phone) => {
+  await phone.seen(PRICES); // it is there before it can be moved
+  await phone.still();
+  down()(phone);
+};
+
+/** The cart of another restaurant first, then this page. */
+const OTHER = /^برغر الساحة، /;
+const withOther = (more, shows, ...steps) => ({
+  answers: [page(more), pageOf(1, { menu, nameAr: LONG_NAME })],
+  steps: [to(OTHER), press(OTHER), ...plus, press('رجوع'), ...opens, ...steps],
+  shows,
+});
 
 export default {
   opened: /^الأقرب إليك/,
@@ -115,7 +141,35 @@ export default {
     'search-none': at({}, 'عرض كل القائمة', press(SEARCH), types('tuna')),
     hours: at({ schedule: week }, /\(اليوم\)/, press('أوقات العمل')),
     prices: at({}, /أبلغ عن سعر مختلف/, press(PRICES)),
-    cart: at({}, /^السلة/, ...adds),
+    cart: at({ freeDeliveryFrom: null }, /^السلة/, ...adds),
+    below: at({ minimumOrder: lira(20000) }, IN_CART, ...plus),
+    'to-free': at({}, 'الكمية 2', ...plus, ...again(1)),
+    'near-free': at({ freeDeliveryFrom: lira(30000) }, 'الكمية 2', ...plus, ...again(1)),
+    reached: at({ freeDeliveryFrom: lira(20000) }, 'الكمية 2', ...plus, ...again(1)),
+    'long-cart': at(long, 'الكمية 3', to(LONG_PLUS), press(LONG_PLUS), ...longAgain),
+    'with-choices': at(
+      {},
+      /في السلة 1$/,
+      to(/^شاورما دجاج عربي 1/),
+      press(/^شاورما دجاج عربي 1/),
+      press(/وسط$/),
+      press(ADD),
+    ),
+    other: withOther({}, /^سلة مطعم ومشاوي/),
+    ask: withOther({}, 'سلة جديدة', ...plus),
+    'other-shut': withOther(
+      inState('closed', { opensAt: minutesAgo(-900) }),
+      /^سلة مطعم ومشاوي/,
+      away,
+    ),
+    'held-busy': at(inState('busy'), /مشغول حالياً/, away),
+    'held-paused': at(inState('paused', { until: minutesAgo(-25) }), /يعود خلال/, away),
+    'held-closed': at(inState('closed', { opensAt: minutesAgo(-900) }), /^مغلق/, away),
+    'held-not-here': at(
+      { deliversHere: false, deliveryFee: null },
+      /لا يوصل إلى هذا العنوان/,
+      away,
+    ),
     loading: {
       answers: [{ path: pagePath(0), delay: 120_000 }],
       steps: opens,
@@ -149,10 +203,27 @@ export default {
     },
   },
   moves: {
-    opens: { answers: [page({})], steps: [to(NAME)], shows: NAME, does: press(NAME) },
+    // Its card has no logo in the answers: the page has the same one here.
+    opens: {
+      answers: [page({ logoKey: null })],
+      steps: [to(NAME)],
+      shows: NAME,
+      does: press(NAME),
+    },
     category: { ...at({}), does: press(/^الوجبات/) },
     'search-opens': { ...at({}), does: press(SEARCH) },
     'search-closes': { ...at({}, 'إغلاق البحث', press(SEARCH)), does: press('إغلاق البحث') },
-    'first-item': { ...at({}, /^أضف/, ...adds.slice(0, 2)), does: adds[2] },
+    closes: { ...at({ logoKey: null }), does: press('رجوع') },
+    'first-item': { ...at({}, ADD, ...adds.slice(0, 2)), does: adds[2] },
+    'first-plus': { ...at({}, PLUS, to(PLUS)), does: press(PLUS) },
+    'reaches-free': {
+      ...at({ freeDeliveryFrom: lira(20000) }, IN_CART, ...plus),
+      does: again(1)[0],
+      least: 8,
+    },
+    'last-off': {
+      ...at({}, IN_CART, ...plus),
+      does: press('احذف برغر لحم دبل 2'),
+    },
   },
 };

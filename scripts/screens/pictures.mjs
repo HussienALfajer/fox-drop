@@ -102,12 +102,15 @@ export const sheet = (rows, out) =>
     await tab.screenshot({ path: out, fullPage: true });
   });
 
-/** The frames of the part of a recording in which something moves, side by side. */
-export const strip = (video, out) =>
+/**
+ * The frames of the part of a recording in which something moves, side by side:
+ * more than [least] of its 6318 squares, since a fox or a wait mark never stops.
+ */
+export const strip = (video, out, least = 60) =>
   page({ channel: 'chrome' }, async (tab) => {
     await tab.setContent(`${HEAD}<section></section>`);
     const span = await tab.evaluate(
-      async (src) => {
+      async ({ src, least }) => {
         const film = document.createElement('video');
         film.muted = true;
         film.src = src;
@@ -124,7 +127,6 @@ export const strip = (video, out) =>
           small.drawImage(film, 0, 0, 54, 117);
           return small.getImageData(0, 0, 54, 117).data;
         };
-        // Where it moves: more than a fox or a wait mark does.
         let [first, last, before] = [film.duration, 0, null];
         for (let time = 0; time < film.duration; time += 1 / 30) {
           await at(time);
@@ -132,7 +134,7 @@ export const strip = (video, out) =>
           let differ = 0;
           for (let i = 0; before && i < now.length; i += 4)
             if (Math.abs(now[i] - before[i]) + Math.abs(now[i + 1] - before[i + 1]) > 16) differ++;
-          if (differ > 60) [first, last] = [Math.min(first, time), time];
+          if (differ > least) [first, last] = [Math.min(first, time), time];
           before = now;
         }
         if (last === 0) return null;
@@ -154,7 +156,7 @@ export const strip = (video, out) =>
         }
         return Math.round((last - from) * 1000);
       },
-      `data:video/mp4;base64,${readFileSync(video, 'base64')}`,
+      { src: `data:video/mp4;base64,${readFileSync(video, 'base64')}`, least },
     );
     if (span === null) throw new Error('nothing moves in the recording');
     await tab.screenshot({ path: out, fullPage: true });

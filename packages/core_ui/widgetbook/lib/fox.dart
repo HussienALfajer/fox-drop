@@ -57,6 +57,36 @@ Widget foxScenesPage(BuildContext context) {
   );
 }
 
+/// Every face of his head.
+Widget foxHeadsPage(BuildContext context) {
+  final colors = Theme.of(context).extension<FoxColors>()!;
+  return DefaultAssetBundle(
+    bundle: customerAssets,
+    child: Scaffold(
+      backgroundColor: colors.surface,
+      body: GridView.extent(
+        maxCrossAxisExtent: 120,
+        padding: const EdgeInsets.all(FoxSpace.lg),
+        children: [
+          for (final face in FoxFace.values)
+            Column(
+              children: [
+                SizedBox.square(
+                  dimension: FoxSize.touch,
+                  child: FoxHead(face, size: FoxSize.touch),
+                ),
+                Text(
+                  face.name,
+                  style: FoxType.caption.copyWith(color: colors.text),
+                ),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// The running order, each stage at work, with its head for the thin bar.
 Widget orderFoxPage(BuildContext context) {
   final colors = Theme.of(context).extension<FoxColors>()!;

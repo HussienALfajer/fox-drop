@@ -17,6 +17,7 @@ import '../device.dart';
 import '../fox/fox_scene.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
+import '../restaurant/ember.dart';
 import '../restaurant/item_row.dart' show ItemTag, itemTag;
 import '../restaurant/top_bar.dart';
 import 'item_footer.dart';
@@ -55,6 +56,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
   final _words = GlobalKey();
   final _name = GlobalKey();
   final _noteAt = GlobalKey();
+  final _addAt = GlobalKey();
   final _groupAt = <String, GlobalKey>{};
   final _note = TextEditingController();
   late final _shake = AnimationController(vsync: this, duration: _shakes);
@@ -254,19 +256,24 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final key = widget.lineKey;
     _adding = true;
     if (_failed) setState(() => _failed = false);
+    final embers = ref.read(embersProvider);
+    final from = _middle(_addAt);
     var saved = false;
+    CartPut? put;
     try {
       saved = key != null && await cart.replace(key, line);
       if (!saved) {
-        final added = await cart.add(page.id, page.nameAr, line);
-        if (added == CartAdd.otherRestaurant) {
-          final other = ref.read(cartProvider).value!.cart!;
-          if (!mounted ||
-              !await askNewCart(context, other, restaurant: page.nameAr)) {
-            _adding = false;
-            return;
-          }
-          await cart.startNew(page.id, page.nameAr, line);
+        if (!mounted) return;
+        put = await putInCart(
+          context,
+          ref,
+          restaurantId: page.id,
+          restaurantName: page.nameAr,
+          line: line,
+        );
+        if (put == CartPut.left) {
+          _adding = false;
+          return;
         }
       }
     } on Object {
@@ -290,10 +297,20 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final route = ModalRoute.of(context)!;
     if (route.isCurrent) {
       _leave();
+      // Over the menu, which it comes back to.
+      if (put == CartPut.added && from != null) embers.fly(from);
     } else if (route.isActive) {
       setState(() => _adding = false);
     }
   }
+
+  static Offset? _middle(GlobalKey key) =>
+      switch (key.currentContext?.findRenderObject()) {
+        final RenderBox box when box.hasSize => box.localToGlobal(
+          box.size.center(Offset.zero),
+        ),
+        _ => null,
+      };
 
   void _leave() => context.canPop()
       ? context.pop()
@@ -435,6 +452,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
           failed: _failed,
           onQuantity: (quantity) => setState(() => _asked = quantity),
           onAdd: _add,
+          addAt: _addAt,
         ),
       ],
     );

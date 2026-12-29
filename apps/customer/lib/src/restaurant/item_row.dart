@@ -12,6 +12,7 @@ import '../home/parts.dart';
 import '../item/item_photo.dart';
 import '../item/item_route.dart';
 import '../media_image.dart';
+import 'row_counter.dart';
 
 /// An item in the menu (CU §9.3): its words, its photo at the end side, and the
 /// price at the foot. What cannot be ordered now is faded, says why, and opens
@@ -42,6 +43,14 @@ class ItemRow extends StatelessWidget {
   /// Over a finger that presses it, beside the words.
   static const _beside = FoxSpace.sm;
 
+  /// Where the counter is: over the photo's foot, or on the price's line.
+  static const _counterTop = 80.0;
+  static const _counterEnd = FoxSpace.xs;
+  static const _counterBottom = FoxSpace.sm;
+
+  /// What the price leaves for it without a photo.
+  static const _forCounter = FoxStepper.smallWidth + FoxSpace.xs;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -54,88 +63,131 @@ class ItemRow extends StatelessWidget {
     final reason = itemBlock(l10n, item, window);
     final tag = itemTag(l10n, colors, item.badge);
     final ink = item.available ? colors.text : colors.text2;
+    Widget addable(VoidCallback open, Widget row) => !item.available
+        ? row
+        : Stack(
+            children: [
+              row,
+              // Beside the row's own press, not in it.
+              if (item.photoKey == null)
+                PositionedDirectional(
+                  end: _counterEnd,
+                  bottom: _counterBottom,
+                  child: _counter(open),
+                )
+              else
+                PositionedDirectional(
+                  end: 0,
+                  top: _counterTop,
+                  child: _counter(open),
+                ),
+            ],
+          );
     return ItemFrom(
       photoKey: item.photoKey,
       radius: FoxRadius.md,
       grey: !item.available,
-      builder: (context, open, photo) => FoxPress(
-        key: Key('item-${item.id}'),
-        label: [
-          item.name,
-          ?tag?.$1,
-          ?item.description,
-          price,
-          ?reason,
-        ].join(l10n.listSeparator),
-        radius: FoxRadius.md,
-        onPressed: () =>
-            unawaited(open('/restaurants/$restaurantId/items/${item.id}')),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: _beside,
-            vertical: FoxSpace.lg,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: FoxSpace.md,
-            children: [
-              Expanded(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: item.photoKey == null ? _bare : rowPhotoSide,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (tag case (final words, final ground))
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: FoxSpace.xs,
+      builder: (context, open, photo) => addable(
+        () => unawaited(open('/restaurants/$restaurantId/items/${item.id}')),
+        FoxPress(
+          key: Key('item-${item.id}'),
+          label: [
+            item.name,
+            ?tag?.$1,
+            ?item.description,
+            price,
+            ?reason,
+          ].join(l10n.listSeparator),
+          radius: FoxRadius.md,
+          onPressed: () =>
+              unawaited(open('/restaurants/$restaurantId/items/${item.id}')),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _beside,
+              vertical: FoxSpace.lg,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: FoxSpace.md,
+              children: [
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: item.photoKey == null ? _bare : rowPhotoSide,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (tag case (final words, final ground))
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: FoxSpace.xs,
+                                ),
+                                child: ItemTag(words, ground: ground),
                               ),
-                              child: ItemTag(words, ground: ground),
-                            ),
-                          Text(
-                            item.name,
-                            style: FoxType.strong.copyWith(color: ink),
-                          ),
-                          if (item.description case final description?)
                             Text(
-                              description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: FoxType.label.copyWith(
-                                color: colors.text2,
-                                fontWeight: FoxType.book,
-                              ),
+                              item.name,
+                              style: FoxType.strong.copyWith(color: ink),
                             ),
-                        ],
-                      ),
-                      _Foot(price: price, reason: reason, ink: ink),
-                    ],
+                            if (item.description case final description?)
+                              Text(
+                                description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: FoxType.label.copyWith(
+                                  color: colors.text2,
+                                  fontWeight: FoxType.book,
+                                ),
+                              ),
+                          ],
+                        ),
+                        _Foot(
+                          price: price,
+                          reason: reason,
+                          ink: ink,
+                          end: item.available && item.photoKey == null
+                              ? _forCounter
+                              : 0,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (item.photoKey case final key?)
-                photo(_Photo(photoKey: key, grey: !item.available, near: near)),
-            ],
+                if (item.photoKey case final key?)
+                  photo(
+                    _Photo(photoKey: key, grey: !item.available, near: near),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _counter(VoidCallback open) =>
+      RowCounter(key: Key('add-${item.id}'), item: item, onOpen: open);
 }
 
 /// The price, and beside it why the item cannot be ordered.
 class _Foot extends StatelessWidget {
-  const _Foot({required this.price, required this.reason, required this.ink});
+  const _Foot({
+    required this.price,
+    required this.reason,
+    required this.ink,
+    required this.end,
+  });
 
   final String price;
   final String? reason;
   final Color ink;
+
+  /// What it leaves at its end.
+  final double end;
 
   static const _over = 6.0;
   static const _between = 10.0;
@@ -146,7 +198,7 @@ class _Foot extends StatelessWidget {
     final words = Text(price, style: FoxType.strong.copyWith(color: ink));
     return Container(
       constraints: const BoxConstraints(minHeight: ItemRow._foot),
-      padding: const EdgeInsets.only(top: _over),
+      padding: EdgeInsetsDirectional.only(top: _over, end: end),
       alignment: AlignmentDirectional.centerStart,
       child: switch (reason) {
         null => words,

@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../browsing/browsing.dart';
 import '../browsing/restaurant_card.dart';
+import '../home/opening.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
 import '../media_image.dart';
 import 'info_sheets.dart';
+import 'top_bar.dart';
 
 /// How high the cover stands over the page; the words cover [coverOverlap] of
 /// it.
@@ -46,6 +48,7 @@ class RestaurantHeader extends ConsumerWidget {
     required this.now,
     required this.scroll,
     required this.nameKey,
+    required this.messageKey,
   });
 
   final RestaurantPage page;
@@ -58,6 +61,10 @@ class RestaurantHeader extends ConsumerWidget {
 
   /// On the name, for the bar to know when it is out of sight.
   final GlobalKey nameKey;
+
+  /// On its first message, for the cart's bar to say it once it is out of
+  /// sight.
+  final GlobalKey messageKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,7 +139,11 @@ class RestaurantHeader extends ConsumerWidget {
                     ),
                   ],
                 ),
-                ...messages,
+                for (final (i, message) in messages.indexed)
+                  if (i == 0)
+                    KeyedSubtree(key: messageKey, child: message)
+                  else
+                    message,
                 _Facts(page: page),
                 ?_rules(l10n, colors),
                 _Pills(page: page, now: now),
@@ -150,16 +161,19 @@ class RestaurantHeader extends ConsumerWidget {
               color: colors.canvas,
               shape: BoxShape.circle,
             ),
-            child: RestaurantLogo(
-              id: page.id,
-              categoryIds: page.categories.nonNulls.map((each) => each.id),
-              logoKey: page.logoKey,
-              name: page.nameAr,
-              side: logo.side,
-              radius: FoxRadius.full,
-              art: shortPhone(context) ? _shortArt : _art,
-              closed: shut,
-              groundStays: true,
+            child: TravelsTo(
+              under: PageBar.heightOf(context),
+              child: RestaurantLogo(
+                id: page.id,
+                categoryIds: page.categories.nonNulls.map((each) => each.id),
+                logoKey: page.logoKey,
+                name: page.nameAr,
+                side: logo.side,
+                radius: FoxRadius.full,
+                art: shortPhone(context) ? _shortArt : _art,
+                closed: shut,
+                groundStays: true,
+              ),
             ),
           ),
         ),

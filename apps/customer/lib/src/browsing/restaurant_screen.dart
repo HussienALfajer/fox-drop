@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
@@ -8,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
-import '../cart/cart.dart';
 import '../emergency_stop.dart';
 import '../home/glide.dart';
 import '../home/notices.dart';
@@ -22,6 +22,7 @@ import '../restaurant/header.dart';
 import '../restaurant/menu_list.dart';
 import '../restaurant/menu_search.dart';
 import '../restaurant/page_states.dart';
+import '../restaurant/row_counter.dart';
 import '../restaurant/top_bar.dart';
 import 'browsing.dart';
 import 'heart_button.dart';
@@ -49,7 +50,14 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
   final _search = GlobalKey<MenuSearchState>();
   final _view = GlobalKey();
   final _name = GlobalKey();
+  final _message = GlobalKey();
   final _bar = ValueNotifier<BarShown>((ground: 0, name: 0));
+
+  /// Whether the page's own message is out of sight.
+  final _away = ValueNotifier(false);
+
+  /// What the cart's bar takes of the page's foot, 0 without one.
+  final _dock = ValueNotifier<double>(0);
 
   /// Which category the page is at.
   final _at = ValueNotifier(0);
@@ -85,6 +93,8 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
     _glide.dispose();
     _scroll.dispose();
     _bar.dispose();
+    _away.dispose();
+    _dock.dispose();
     _at.dispose();
     super.dispose();
   }
@@ -108,15 +118,27 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
   /// Where the page's own name ends, from the page's top.
   double _nameEnd = double.infinity;
 
+  /// And its message; it never passes when there is none.
+  double _messageEnd = double.infinity;
+
   /// After each layout of the page: its header may have another height.
   void _laidOut() {
     if (!mounted || !_scroll.hasClients) return;
-    final name = _name.currentContext?.findRenderObject() as RenderBox?;
-    if (name == null || !name.hasSize) return;
-    final view = _view.currentContext!.findRenderObject();
-    final end = Offset(0, name.size.height);
-    _nameEnd = name.localToGlobal(end, ancestor: view).dy + _scroll.offset;
+    // Out of the page's reach it is where it was.
+    if (_endOf(_name) case final end?) {
+      _nameEnd = end;
+      _messageEnd = _endOf(_message) ?? double.infinity;
+    }
     _moved();
+  }
+
+  /// Where what [key] is on ends, from the page's top.
+  double? _endOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    final view = _view.currentContext!.findRenderObject();
+    final end = box.localToGlobal(Offset(0, box.size.height), ancestor: view);
+    return end.dy + _scroll.offset;
   }
 
   /// With each scroll, before the page is laid out at its new place: nothing
@@ -138,6 +160,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
       ),
       name: share(head, bottom, _nameWay),
     );
+    _away.value = _searching || _messageEnd - _scroll.offset <= head;
   }
 
   void _follow() {
@@ -301,102 +324,114 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
     final places = last != null && _same(last.menu, menu)
         ? last
         : _places = MenuPlaces(page.id, menu, was: last);
-    final cart = ref.watch(cartProvider.select((it) => it.value?.cart != null));
-    final foot = cart
-        ? CartDock.heightOf(context)
-        : MediaQuery.paddingOf(context).bottom + FoxSpace.lg;
+    final now = ref.watch(serverClockProvider).now();
     WidgetsBinding.instance.addPostFrameCallback((_) => _laidOut());
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Visibility(
-          visible: !_covered,
-          maintainState: true,
-          maintainAnimation: true,
-          maintainSize: true,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Listener(
-                onPointerDown: (_) => _touched(),
-                child: MenuPage(
-                  key: _menuPage,
-                  controller: _scroll,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: RestaurantHeader(
-                        page: page,
-                        now: ref.watch(serverClockProvider).now(),
-                        scroll: _scroll,
-                        nameKey: _name,
+    return MenuOrders(
+      restaurantId: page.id,
+      restaurantName: page.nameAr,
+      blocked: restaurantBlock(l10n, page, now),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Visibility(
+            visible: !_covered,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Listener(
+                  onPointerDown: (_) => _touched(),
+                  child: MenuPage(
+                    key: _menuPage,
+                    controller: _scroll,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: RestaurantHeader(
+                          page: page,
+                          now: now,
+                          scroll: _scroll,
+                          nameKey: _name,
+                          messageKey: _message,
+                        ),
                       ),
-                    ),
-                    if (menu.isNotEmpty)
-                      SliverHeld(
-                        top: PageBar.heightOf(context),
-                        child: ValueListenableBuilder(
-                          valueListenable: _at,
-                          builder: (context, at, _) => CategoryTabs(
-                            categories: menu,
-                            chosen: at.clamp(0, menu.length - 1),
-                            onPressed: _choose,
+                      if (menu.isNotEmpty)
+                        SliverHeld(
+                          top: PageBar.heightOf(context),
+                          child: ValueListenableBuilder(
+                            valueListenable: _at,
+                            builder: (context, at, _) => CategoryTabs(
+                              categories: menu,
+                              chosen: at.clamp(0, menu.length - 1),
+                              onPressed: _choose,
+                            ),
+                          ),
+                        ),
+                      ...places.slivers,
+                      ValueListenableBuilder(
+                        valueListenable: _dock,
+                        builder: (context, dock, _) => MenuTail(
+                          places: places,
+                          held: _heldIn(context),
+                          foot: math.max(
+                            dock,
+                            MediaQuery.paddingOf(context).bottom + FoxSpace.lg,
                           ),
                         ),
                       ),
-                    ...places.slivers,
-                    MenuTail(
-                      places: places,
-                      held: _heldIn(context),
-                      foot: foot,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (!underStrip && page.coverKey != null)
-                const Align(
+                if (!underStrip && page.coverKey != null)
+                  const Align(
+                    alignment: Alignment.topCenter,
+                    child: PhotoShade(),
+                  ),
+                Align(
                   alignment: Alignment.topCenter,
-                  child: PhotoShade(),
-                ),
-              Align(
-                alignment: Alignment.topCenter,
-                child: PageBar(
-                  name: page.nameAr,
-                  nameKey: const Key('restaurant-top-name'),
-                  shown: _bar,
-                  line: menu.isEmpty,
-                  onBack: _leave,
-                  actions: [
-                    if (menu.isNotEmpty)
-                      FoxRoundButton(
-                        key: const Key('menu-search-open'),
-                        glyph: FoxGlyph.search,
-                        label: l10n.customerMenuSearch,
-                        onPressed: () => setState(() => _searching = true),
+                  child: PageBar(
+                    name: page.nameAr,
+                    nameKey: const Key('restaurant-top-name'),
+                    shown: _bar,
+                    line: menu.isEmpty,
+                    onBack: _leave,
+                    actions: [
+                      if (menu.isNotEmpty)
+                        FoxRoundButton(
+                          key: const Key('menu-search-open'),
+                          glyph: FoxGlyph.search,
+                          label: l10n.customerMenuSearch,
+                          onPressed: () => setState(() => _searching = true),
+                        ),
+                      FoxHeart(
+                        key: Key('heart-${page.id}'),
+                        restaurantId: page.id,
+                        restaurantName: page.nameAr,
+                        favourite: page.favourite,
+                        ground: true,
                       ),
-                    FoxHeart(
-                      key: Key('heart-${page.id}'),
-                      restaurantId: page.id,
-                      restaurantName: page.nameAr,
-                      favourite: page.favourite,
-                      ground: true,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (_searching)
-          MenuSearch(
-            key: _search,
-            restaurantId: page.id,
-            menu: menu,
-            foot: foot,
-            onCovers: (covers) => setState(() => _covered = covers),
-            onClosed: () => setState(() => _searching = false),
+          if (_searching)
+            MenuSearch(
+              key: _search,
+              restaurantId: page.id,
+              menu: menu,
+              foot: _dock,
+              onCovers: (covers) => setState(() => _covered = covers),
+              onClosed: () => setState(() => _searching = false),
+            ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: CartDock(page: page, away: _away, height: _dock),
           ),
-        const Align(alignment: Alignment.bottomCenter, child: CartDock()),
-      ],
+        ],
+      ),
     );
   }
 

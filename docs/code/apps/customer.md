@@ -115,6 +115,15 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The cart button and the fade under it** are shared with the home (`cart/cart_button.dart`); `PageBar` with the item's page.
 - **Tests:** a row out of the screen is found with `itemRow(id, anywhere: true)`.
 
+## The cart on the restaurant's page (`restaurant/`, `cart/`, `home/opening.dart`, slice D.19d)
+
+- **«+» on a row (`row_counter.dart`, CU §9.3, U40):** `RowCounter` watches only its own item in the cart, and `MenuOrders` hands it the restaurant and why nothing can be ordered, so a change of the cart builds no row. It lies beside the row's press, not in it. `CartController.add` and `takeOne` read the cart again once it is their turn, so quick presses all count. `_keep` shows a change at once and stores the changes in their order; what the phone cannot keep goes back to the last cart it holds (`cart_store_test.dart`). `putInCart` (`cart/new_cart_question.dart`) is the one way into the cart, with the question, for a row and the item's page.
+- **What is left (`goal.dart`):** `goalOf` is pure, in minor units, and null when it cannot be told: another restaurant's cart, or two currencies. `Goal.face` picks the fox's face; past 75% of free delivery he winks.
+- **The bar (`cart_dock.dart`):** `CartDock` shows the cart, `Goal` over it, or the reason nothing can be ordered once `away` says that the page's own message is out of sight. It writes the height it takes of the page into `height`, which the menu's tail and the search leave free. The bar begins at once at the share of another goal, since the two are not of one length, and moves otherwise.
+- **`FoxHead` (`fox/fox_head.dart`)** is a still head by `FoxFace`, used here and by the order's thin bar.
+- **The ember (`ember.dart`):** `embersProvider` sends it from a place on the screen to the `EmberEnd` in front, over every page, and the number answers. The first item brings the bar up with it, so the end is where the number will stand, not where it is.
+- **The logo's way (`home/opening.dart`):** `TravelsFrom` in a card's or a row's `OpenFrom`, `TravelsTo` in the page's head and in its bones. While `_OpenedRoute._flying`, both places are empty and a copy goes over the page. The way back is only between two places in sight, with the page's own clear of its top bar; with reduced motion there is none.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.

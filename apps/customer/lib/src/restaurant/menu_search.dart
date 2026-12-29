@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../browsing/browsing.dart';
@@ -50,7 +51,7 @@ class MenuSearch extends StatefulWidget {
   final List<MenuCategory> menu;
 
   /// What floats over the end of the list.
-  final double foot;
+  final ValueListenable<double> foot;
 
   /// Whether it hides the whole page now.
   final ValueChanged<bool> onCovers;
@@ -110,13 +111,13 @@ class MenuSearchState extends State<MenuSearch>
   @override
   Widget build(BuildContext context) {
     final canvas = Theme.of(context).extension<FoxColors>()!.canvas;
-    final results = ValueListenableBuilder(
-      valueListenable: _query,
-      builder: (context, typed, _) => _Results(
+    final results = ListenableBuilder(
+      listenable: Listenable.merge([_query, widget.foot]),
+      builder: (context, _) => _Results(
         restaurantId: widget.restaurantId,
         menu: widget.menu,
-        query: typed.text.trim(),
-        foot: widget.foot,
+        query: _query.text.trim(),
+        foot: widget.foot.value,
         onAll: () => unawaited(close()),
       ),
     );
@@ -331,7 +332,11 @@ class _Results extends StatelessWidget {
     final padding = EdgeInsets.only(
       top: PageBar.heightOf(context) + FoxSpace.xs,
       // The cart is under the keyboard while that is there.
-      bottom: math.max(foot, MediaQuery.viewInsetsOf(context).bottom),
+      bottom: [
+        foot,
+        MediaQuery.viewInsetsOf(context).bottom,
+        MediaQuery.paddingOf(context).bottom + FoxSpace.lg,
+      ].reduce(math.max),
     );
     if (found.isEmpty) {
       return SingleChildScrollView(

@@ -2,6 +2,7 @@ import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/browsing/browse_cache.dart';
+import 'package:customer/src/cart/cart.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,8 @@ typedef _Case = ({
   bool kept,
   bool stop,
   bool cart,
+  List<CartLine>? lines,
+  String? from,
   Future<void> Function(WidgetTester tester)? then,
 });
 
@@ -90,6 +93,10 @@ _Case _case(
   bool kept = false,
   bool stop = false,
   bool cart = false,
+  List<CartLine>? lines,
+
+  /// Whose cart it is, when it is another restaurant's.
+  String? from,
   Future<void> Function(WidgetTester tester)? then,
 }) => (
   name: name,
@@ -99,6 +106,8 @@ _Case _case(
   kept: kept,
   stop: stop,
   cart: cart,
+  lines: lines,
+  from: from,
   then: then,
 );
 
@@ -118,8 +127,93 @@ Future<void> Function(WidgetTester tester) _search(String text) =>
       await tester.pumpAndSettle();
     };
 
+/// Down the page by [distance], as far as its message is away.
+Future<void> Function(WidgetTester tester) _down(double distance) =>
+    (tester) async {
+      await tester.drag(
+        find.byKey(const Key('restaurant-page')),
+        Offset(0, -distance),
+      );
+      await tester.pumpAndSettle();
+    };
+
+/// A menu without a required choice, at four digits.
+final _dear = <String, Object?>{
+  'minimumOrder': try_(120000),
+  'freeDeliveryFrom': try_(250000),
+  'menu': [
+    menuCategory(0, 'مشاوي', [
+      menuItem(shawarmaId, _longWords, 127500, photoKey: 'menu/items/one.png'),
+      menuItem(falafelId, _longWords, 145000, badge: 'spicy'),
+      menuItem(fulId, 'حمص', 4000),
+    ]),
+  ],
+};
+
+CartLine _of(int value, {String item = shawarmaId, int quantity = 1}) =>
+    CartLine(
+      itemId: item,
+      name: _longWords,
+      optionIds: const [],
+      optionNames: const [],
+      quantity: quantity,
+      note: null,
+      unitPrice: '$value',
+      currency: 'TRY',
+    );
+
 /// The drawing's states, by its own names.
 final _cases = [
+  _case('below', more: _dear, lines: [_of(1000, quantity: 20)]),
+  _case(
+    'belowBare',
+    more: _dear,
+    lines: [_of(1000, item: falafelId, quantity: 20)],
+  ),
+  _case('toFree', more: _dear, lines: [_of(127500)]),
+  _case(
+    'nearFree',
+    more: _dear,
+    lines: [
+      _of(127500),
+      _of(100000, item: fulId),
+    ],
+  ),
+  _case('reached', more: _dear, lines: [_of(127500, quantity: 20)]),
+  _case('other', more: _dear, from: _longName, lines: [_of(127500)]),
+  _case(
+    'ask',
+    more: _dear,
+    from: _longName,
+    lines: [_of(127500, quantity: 3)],
+    then: (tester) async {
+      await bringIn(tester, itemRow(shawarmaId, anywhere: true));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('add-$shawarmaId')),
+          matching: find.byKey(const Key('stepper-more')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('replace-cart')), findsOneWidget);
+    },
+  ),
+  _case('held', more: {..._dear, ..._state('busy')}, then: _down(400)),
+  _case(
+    'shutCart',
+    more: {..._dear, ..._state('closed')},
+    lines: [_of(127500, quantity: 3)],
+  ),
+  _case(
+    'shutCartHeld',
+    more: {
+      ..._dear,
+      ..._state('holiday', message: _longWords),
+    },
+    from: _longName,
+    lines: [_of(127500, quantity: 3)],
+    then: _down(600),
+  ),
   _case('open'),
   _case('long', more: _long, cart: true),
   _case(
@@ -199,12 +293,19 @@ void main() {
                 app.emergencyStop(active: true, browseMessage: _longWords);
               }
             },
-            cart: each.cart
-                ? (app) => fillCart(
-                    app,
-                    lines: [cartLine(quantity: 20, unitPrice: 145000000)],
-                  )
-                : null,
+            cart: switch (each.lines) {
+              final lines? => (app) => fillCart(
+                app,
+                restaurantId: each.from == null ? shamId : nourId,
+                restaurant: each.from ?? 'مطعم الشام',
+                lines: lines,
+              ),
+              null when each.cart => (app) => fillCart(
+                app,
+                lines: [cartLine(quantity: 20, unitPrice: 145000000)],
+              ),
+              null => null,
+            },
           );
           _check(tester, size);
           await each.then?.call(tester);

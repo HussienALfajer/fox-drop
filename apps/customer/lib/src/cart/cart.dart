@@ -219,6 +219,19 @@ class CartController extends AsyncNotifier<CartState> {
     }
   });
 
+  /// «−» on a row of the menu: one less of the line with [key], whatever the
+  /// row shows; the last one takes the line with it.
+  Future<void> takeOne(String key) => _change((lines) {
+    final index = lines.indexWhere((l) => l.key == key);
+    if (index == -1) return;
+    final quantity = lines[index].quantity - 1;
+    if (quantity == 0) {
+      lines.removeAt(index);
+    } else {
+      lines[index] = lines[index].copyWith(quantity: quantity);
+    }
+  });
+
   Future<void> remove(int index) => _change((lines) {
     if (index < lines.length) lines.removeAt(index);
   });
@@ -275,21 +288,20 @@ class CartController extends AsyncNotifier<CartState> {
   }
 
   /// After the order is placed (CU §10.7).
-  Future<void> clear() async {
-    await _store.delete(_cartKey);
-    state = const AsyncData(CartState(null));
-  }
+  Future<void> clear() => _keep(const CartState(null));
 
   /// The cart, emptied first when it is older than [cartLifetime] (CU
   /// §10.1): checkout and the order command read it through this.
   Future<Cart?> current() => _fresh();
 
   Future<Cart?> _fresh() async {
-    final cart = (await future).cart;
+    await future;
+    // As it is now: another change of the same moment may have come first.
+    final cart = state.requireValue.cart;
     if (cart != null && _now().difference(cart.changedAt) > cartLifetime) {
-      await _store.delete(_cartKey);
-      state = const AsyncData(CartState(null, expired: true));
-      return null;
+      await _keep(const CartState(null, expired: true));
+      // Another change may have begun a new one meanwhile.
+      return state.value?.cart;
     }
     return cart;
   }
@@ -310,21 +322,44 @@ class CartController extends AsyncNotifier<CartState> {
     String? code,
   }) async {
     if (lines.isEmpty) return clear();
-    final cart = Cart(
-      restaurantId: restaurantId,
-      restaurantName: restaurantName,
-      lines: List.unmodifiable(lines),
-      changedAt: _now(),
-      code: code,
+    await _keep(
+      CartState(
+        Cart(
+          restaurantId: restaurantId,
+          restaurantName: restaurantName,
+          lines: List.unmodifiable(lines),
+          changedAt: _now(),
+          code: code,
+        ),
+      ),
     );
-    // Shown at once, so that the next change starts from it, and taken back
-    // when the phone could not keep it: a second try would add it twice.
-    final before = state;
-    state = AsyncData(CartState(cart));
+  }
+
+  /// What the phone holds, while changes are on their way to it.
+  CartState? _kept;
+  Future<void> _writing = Future.value();
+
+  /// Shows [next] at once, so that the next change starts from it, and puts it
+  /// on the phone after the changes before it. When the phone cannot keep it,
+  /// what it holds is shown again: a second try would add it twice.
+  Future<void> _keep(CartState next) async {
+    _kept ??= state.value;
+    state = AsyncData(next);
+    final write = _writing.then((_) async {
+      if (next.cart case final cart?) {
+        await _store.write(_cartKey, jsonEncode(cart.toJson()));
+      } else {
+        await _store.delete(_cartKey);
+      }
+      _kept = next;
+    });
+    _writing = write.catchError((Object _) {});
     try {
-      await _store.write(_cartKey, jsonEncode(cart.toJson()));
+      await write;
     } on Object {
-      if (identical(state.value?.cart, cart)) state = before;
+      if (ref.mounted && identical(state.value, next)) {
+        state = AsyncData(_kept ?? const CartState(null));
+      }
       rethrow;
     }
   }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:customer/src/fox/fox.dart';
+import 'package:customer/src/fox/fox_head.dart';
 import 'package:customer/src/fox/fox_parts.dart';
 import 'package:customer/src/fox/order_fox.dart';
 import 'package:customer/src/fox/order_motion.dart';
@@ -119,8 +120,10 @@ void main() {
     final files = [
       for (final stage in OrderStage.values) ...[
         for (final (name, _) in stage.layers) stage.layer(name),
-        'assets/fox/head-${stage.head}.svg',
+        FoxHead.fileOf(stage.head),
       ],
+      // Those of the cart's bar too.
+      for (final face in FoxFace.values) FoxHead.fileOf(face),
     ];
     for (final file in files) {
       final info = await tester.runAsync(
@@ -140,7 +143,7 @@ void main() {
           .map((file) => 'assets/fox/${file.uri.pathSegments.last}')
           .where((file) => file.contains(RegExp('/(order|head)-')))
           .toSet(),
-      reason: 'a layer that no stage shows',
+      reason: 'a layer or a head that nothing shows',
     );
   });
 

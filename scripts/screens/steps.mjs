@@ -27,7 +27,8 @@ export const down =
 /** Moves the page up until a text is on the screen, clear of the bars at its ends. */
 export const to = (text) => async (phone) => {
   for (let i = 0; i < 15; i++) {
-    if (phone.find(text, 0.15, 0.8)) return;
+    // On a small phone the cart and the tabs take the last quarter.
+    if (phone.find(text, 0.15, 0.7)) return;
     phone.swipe(0.65, 0.4, 700); // slow, so that it stops with the finger
   }
   await phone.seen(text, 0.1);

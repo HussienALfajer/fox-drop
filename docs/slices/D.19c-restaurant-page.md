@@ -75,7 +75,7 @@ Done, but for the movements measured on a phone (`docs/backlog.md`).
   | `restaurant/found`     | 32     | 2.5 / 2.5            | 8.1 / 8.1             | 0.0%  |
   | `restaurant/close`     | 40     | 7.8 / 7.8            | 31.3 / 31.3           | 97.5% |
 
-  **Not measured on a phone**, so the rule of `apps/customer/CLAUDE.md` is still open: in the backlog.
+  Not measured on a phone here; measured with D.19d ([its table](D.19d-cart-on-the-restaurant-page.md#evidence)).
 
 - **The critic** saw the 23 states by day. Fixed: the loading page's logo and heights, which jumped as the page came (`restaurant_bones_test.dart`); the hours' column; the search's cursor over its first letter; «السلة» beside its number, as drawn. Left: a thin line under the bar before the categories hold, which the approved drawing does not have either.
 - **The reviewer** (T1): no blocking finding; fixed, each with a test seen to fail (`restaurant_instead_test.dart`): the phone's back did nothing when the page went away under the open search; a place outside the zones, or one no restaurant serves, was asked for as if none were chosen, and a place the server did not check too; a closed restaurant did not say that it does not deliver here. The drawing has no picture for the two places: they take the home's drawings and approved words.

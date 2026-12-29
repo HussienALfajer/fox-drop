@@ -381,13 +381,16 @@ class RestaurantCardView extends ConsumerWidget {
                           color: colors.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: RestaurantLogo.ofCard(
-                          card,
-                          side: _logo,
-                          radius: FoxRadius.full,
-                          art: 38,
-                          closed: facts.closed,
-                          groundStays: true,
+                        child: TravelsFrom(
+                          radius: _logo / 2,
+                          child: RestaurantLogo.ofCard(
+                            card,
+                            side: _logo,
+                            radius: FoxRadius.full,
+                            art: 38,
+                            closed: facts.closed,
+                            groundStays: true,
+                          ),
                         ),
                       ),
                     ),
@@ -621,12 +624,15 @@ class RestaurantRow extends ConsumerWidget {
                   child: Row(
                     spacing: FoxSpace.md,
                     children: [
-                      RestaurantLogo.ofCard(
-                        card,
-                        side: FoxSize.tileLg,
+                      TravelsFrom(
                         radius: FoxRadius.md,
-                        art: 56,
-                        closed: facts.closed,
+                        child: RestaurantLogo.ofCard(
+                          card,
+                          side: FoxSize.tileLg,
+                          radius: FoxRadius.md,
+                          art: 56,
+                          closed: facts.closed,
+                        ),
                       ),
                       Expanded(
                         child: Column(
