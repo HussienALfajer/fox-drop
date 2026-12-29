@@ -1,6 +1,6 @@
 # D.20a The maximum order, and what the cart needs from the quote
 
-Status: In progress · Tier: T0 (a migration, and a limit on money) · Branch: `claude/sweet-rubin-ak2ld0` (a cloud session)
+Status: Done · Tier: T0 (a migration, and a limit on money) · Branch: `claude/sweet-rubin-ak2ld0` (a cloud session)
 Spec: AP D29, §9.6.4, §9.6.5, §9.12.4, Appendix A; CU U21, Q27, §10.2, §10.6, Appendix C · Definition of done: CU §19 item 12 (an order above the maximum cannot be sent)
 
 ## Goal
@@ -51,14 +51,14 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Built, reviewed; the pull request is next.
+Done.
 
 ## Evidence
 
-2026-12-29, in the cloud, two sittings of one session: 13:41 to 14:29 UTC (three compactions; stopped there by workflow §3.1) and from 14:36.
+2026-12-29, in the cloud, two sittings of one session: 13:41 to 14:29 UTC (three compactions; stopped there by workflow §3.1) and 14:36 to 15:25 (no further compaction).
 
 - **Tests first:** each layer's failed for its reason, then passed: the setting and the migration 514, `merchants` with the team's routes and fx, the quote, placing, order edits and geo 216; the panel 399 unit tests; `checkout_test.dart` 53.
-- **The check** (`node scripts/verify.mjs --changed`): still running on the finished tree; its result is written here before the pull request.
+- **The check** (`node scripts/verify.mjs --changed`): every step passed but two, each on one timing test under the machine's load, in packages this slice does not touch: `captain-offboarding.test.ts` (2953 of 2954 server tests passed) and `core_auth`'s `session_test.dart`; both were in the backlog. The two steps then ran whole, one after the other instead of together, on the same code: `verify.mjs server` passed (7 min) and `verify.mjs flutter` passed (8 min; customer 1189, captain 156, merchant 176). The browser tests ran inside the check for the first time in the cloud, with `TURBO_ENV_MODE=loose`.
 - **Used for real** (`node scripts/local-run.mjs up`): `cycle` passed whole, with 18 ledger checks. In the panel a platform maximum of 50 under the restaurant's minimum warned; an own value of 90 and a word were refused, 7,500 held, the log showed it, and the way back returned to 50; 0 read «بلا حد أعلى» on both settings pages. A guest's quote with a maximum of 120: 120 of items passed, 240 answered `above_maximum_order` with an excess of 120.
 - **The critic** (two rounds on the panel's pictures): six findings fixed, two in the backlog. **Not looked at:** the app's checkout and cart, since the cloud's machine has no emulator; the widget tests cover the text, its button and «متابعة». No movement of the app changed, so nothing was measured on a phone.
 - **Reviews:** `reviewer` (high) and `security-reviewer`, two rounds, nothing blocking. Fixed, each with a test that failed first: «تعديل السلة» left the customer in a cart whose back closed the app; a platform maximum of 16 digits made every restaurant's status answer 500.
