@@ -4,7 +4,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 
 ## Rules
 
-- **Feature folders:** `browsing/`, `restaurant/`, `search/`, `item/`, `cart/`, `checkout/`, `orders/`, `codes/`, `location/`, `notifications/`, `reports/`, `account/`, `profile/`, `sign_in/`, `fox/`, `food/`, `scenery/`, each with its logic in plain files and its screens and sheets beside it.
+- **Feature folders:** `browsing/`, `restaurant/`, `search/`, `item/`, `cart/`, `checkout/`, `orders/`, `codes/`, `location/`, `notifications/`, `reports/`, `account/`, `profile/`, `sign_in/`, `fox/`, `food/`, `scenery/`, `opening_ride/`, each with its logic in plain files and its screens and sheets beside it.
 - **Smooth movements** (why, and what was measured: `docs/performance/customer-app.md`). `scripts/smoothness.mjs` refuses what it can see of the first two:
   1. Never put a page, a sheet's body, a long list or a sliver inside `Opacity`, `FadeTransition`, `SliverOpacity`, `AnimatedOpacity` or `ShaderMask`. Paint the ground's colour over it as it fades (`home/opening.dart`), or fade a still picture (`StillFade`). A small thing may fade: say why it is small or rare right above it, `// smooth: <why>`.
   2. Read `MediaQuery.sizeOf`, `paddingOf`, `viewInsetsOf` or `textScalerOf`, never `MediaQuery.of`. A screen that stays under others is in a `Covered`, so their keyboard does not build it.

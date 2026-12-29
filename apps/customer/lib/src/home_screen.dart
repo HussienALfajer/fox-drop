@@ -15,6 +15,7 @@ import 'home/place_pill.dart';
 import 'home/pull.dart';
 import 'home/stage.dart';
 import 'location/delivery_point.dart';
+import 'opening_ride/ride_spots.dart';
 import 'scenery/scenery.dart';
 
 /// «الرئيسية» (CU §7.1, §7.2, §8.1): what the app needs to know about the
@@ -91,10 +92,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       child: PrimaryScrollController(
         controller: _stage.scroll,
         child: Scaffold(
-          backgroundColor: asks ? colors.surface : colors.canvas,
+          backgroundColor: colors.canvas.withValues(alpha: 0),
           body: Stack(
             fit: StackFit.expand,
             children: [
+              UnderRide(color: asks ? colors.surface : colors.canvas),
               if (!asks)
                 Positioned(
                   top: 0,

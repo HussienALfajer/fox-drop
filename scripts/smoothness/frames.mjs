@@ -5,7 +5,8 @@ import { APP, adb, shell, wait } from './phone.mjs';
 /** The time of one frame at 120 Hz, in ms. */
 export const BUDGET = 1000 / 120;
 
-export async function connect() {
+/** With [paused], after `startPaused`: the app goes on once its frames are listened to. */
+export async function connect({ paused = false } = {}) {
   let url;
   for (let tries = 0; tries < 80 && !url; tries++) {
     const pid = shell(`pidof ${APP} || true`).trim();
@@ -21,20 +22,28 @@ export async function connect() {
     socket.onerror = failed;
   });
   const frames = [];
+  const waiting = new Map();
+  const ask = (method, params = {}) =>
+    new Promise((done, failed) => {
+      const id = String(waiting.size + 1);
+      waiting.set(id, ({ result, error }) =>
+        error ? failed(new Error(`${method}: ${error.message}`)) : done(result),
+      );
+      socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    });
   socket.onmessage = ({ data }) => {
-    const event = JSON.parse(data).params?.event;
+    const { id, params, ...answer } = JSON.parse(data);
+    waiting.get(id)?.(answer);
+    const event = params?.event;
     if (event?.extensionKind !== 'Flutter.Frame') return;
     const { build, raster } = event.extensionData;
     frames.push({ build: build / 1000, raster: raster / 1000 });
   };
-  socket.send(
-    JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'streamListen',
-      params: { streamId: 'Extension' },
-    }),
-  );
+  await ask('streamListen', { streamId: 'Extension' });
+  if (paused) {
+    const { isolates } = await ask('getVM');
+    for (const { id } of isolates) await ask('resume', { isolateId: id });
+  }
   return {
     /** The frames since the last call. */
     take: () => frames.splice(0),

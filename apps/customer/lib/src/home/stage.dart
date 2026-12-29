@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../fox/fox_scene.dart';
+import '../opening_ride/ride_spots.dart';
 import '../scenery/scenery.dart';
 import 'notices.dart';
 import 'parts.dart';
@@ -146,7 +147,7 @@ class _StageSkyState extends ConsumerState<StageSky> {
         child: ClipRect(
           // One ground behind all of it: two that meet show a line between
           // them while they move.
-          child: ColoredBox(
+          child: UnderRide(
             color: colors.tintSky,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -156,7 +157,7 @@ class _StageSkyState extends ConsumerState<StageSky> {
                   height: widget.height,
                   child: HomeSky(scene: scene, small: shortPhone(context)),
                 ),
-                _Ground(height: FoxRadius.xl, color: colors.tintSky),
+                const SizedBox(height: FoxRadius.xl),
               ],
             ),
           ),
@@ -164,20 +165,6 @@ class _StageSkyState extends ConsumerState<StageSky> {
       ),
     );
   }
-}
-
-class _Ground extends StatelessWidget {
-  const _Ground({required this.height, required this.color});
-
-  final double height;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    height: height,
-    child: ColoredBox(color: color),
-  );
 }
 
 /// The one message over the scene, which comes from above it and lowers it.
@@ -198,7 +185,10 @@ class _StageMessageState extends ConsumerState<StageMessage> {
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     final top = MediaQuery.paddingOf(context).top;
-    final notice = ref.watch(homeNoticeProvider);
+    // It comes once the opening scene is over.
+    final notice = ref.watch(rideBareProvider)
+        ? null
+        : ref.watch(homeNoticeProvider);
     if (notice == null) {
       // Not while this frame is built.
       WidgetsBinding.instance.addPostFrameCallback((_) {

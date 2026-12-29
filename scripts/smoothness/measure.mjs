@@ -19,7 +19,7 @@ import { parseArgs } from 'node:util';
 import { answers } from './answers.mjs';
 import { flows } from './flows.mjs';
 import { connect, table } from './frames.mjs';
-import { adb, nodes, restart, shell, wait } from './phone.mjs';
+import { adb, nodes, restart, shell, startPaused, wait } from './phone.mjs';
 import { answerServer } from './server.mjs';
 
 const { values, positionals } = parseArgs({
@@ -56,8 +56,25 @@ async function learn(name, { steps }) {
   return lines;
 }
 
+/** The start of the app itself, from its first frame. */
+async function measureOpening(name, { opens }) {
+  const taken = [];
+  for (let round = 0; round < Number(values.rounds); round++) {
+    startPaused();
+    const app = await connect({ paused: true });
+    try {
+      await wait(opens);
+      taken.push(...app.take());
+    } finally {
+      app.close();
+    }
+  }
+  return [[name, taken]];
+}
+
 async function measure(name, flow) {
   server.answer(answers(flow));
+  if (flow.opens) return measureOpening(name, flow);
   const lines = await learn(name, flow);
   const taken = new Map();
   for (let round = 0; round < Number(values.rounds); round++) {

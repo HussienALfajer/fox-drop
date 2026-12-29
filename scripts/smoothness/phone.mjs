@@ -46,6 +46,13 @@ export async function restart() {
   await wait(5000);
 }
 
+/** A new start that waits, before its first frame, for `connect` to let it go. */
+export function startPaused() {
+  shell(`am force-stop ${APP}`);
+  shell('logcat -c');
+  shell(`am start -n ${APP}/com.foxdrop.customer.MainActivity --ez start-paused true`);
+}
+
 /** What the screen shows, with the middle and the size of each. Reading it costs frames. */
 export function nodes() {
   shell('g');

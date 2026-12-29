@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../drawn_at.dart';
 import '../fox/fox.dart';
 import '../fox/fox_scene.dart';
+import '../opening_ride/ride.dart';
+import '../opening_ride/ride_spots.dart';
 
 /// The system's bars over the sky and the card: their icons go against the
 /// theme's own light.
@@ -112,9 +114,11 @@ class SignInScenery extends StatelessWidget {
             clipBehavior: Clip.none,
             fit: StackFit.expand,
             children: [
-              RepaintBoundary(
+              RideSpot(
+                at: RideSpots.sky,
                 child: CustomPaint(
                   painter: _Land(
+                    ride: RideScope.maybeOf(context),
                     colors: colors,
                     night: night,
                     bare: small,
@@ -134,7 +138,10 @@ class SignInScenery extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: size,
                     // smooth: all or nothing, which takes no layer.
-                    child: Opacity(opacity: size < _least ? 0 : 1, child: fox),
+                    child: Opacity(
+                      opacity: size < _least ? 0 : 1,
+                      child: RidePin(child: fox!),
+                    ),
                   ),
                 ),
               ),
@@ -165,7 +172,7 @@ class HomeSky extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.extension<FoxColors>()!;
     final size = small ? _smallFox : _fox;
-    return ColoredBox(
+    return UnderRide(
       color: colors.tintSky,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -176,28 +183,32 @@ class HomeSky extends StatelessWidget {
             clipBehavior: Clip.none,
             fit: StackFit.expand,
             children: [
-              RepaintBoundary(
+              RideSpot(
+                at: RideSpots.sky,
                 child: CustomPaint(
                   painter: _Land(
+                    ride: RideScope.maybeOf(context),
                     colors: colors,
                     night: theme.brightness == Brightness.dark,
                     bare: true,
                     top: 0,
                     sun: size * 0.94,
                     sunAt: left + size / 2,
-                    lift: size * 0.1 - _Land._townSinks,
+                    lift: size * 0.1 - townSinks,
                   ),
                 ),
               ),
               Positioned(
                 left: left,
                 // The page covers the edge of the ground he stands on.
-                bottom: -_Land._townSinks,
+                bottom: -townSinks,
                 width: size,
                 height: size,
-                child: DrawnAt(
-                  part: Fox.partAt(size),
-                  child: Fox(scene: scene),
+                child: RideFigure(
+                  child: DrawnAt(
+                    part: Fox.partAt(size),
+                    child: Fox(scene: scene),
+                  ),
                 ),
               ),
             ],
@@ -226,10 +237,21 @@ Duration untilNextHour(DateTime now) =>
       milliseconds: now.millisecond,
     );
 
+/// The town in one [color], from its own corner.
+void paintTown(Canvas canvas, Color color) => _Land._paintTown(canvas, color);
+
+/// The town is drawn this high, and repeats after this width.
+const townWidth = 780.0;
+const townHeight = 150.0;
+
+/// Its ground is a little under the edge of the card.
+const townSinks = 6.0;
+
 /// All that stands still: a sun behind him by day or a moon by night, clouds
 /// or stars, and a small flat-roofed town in one colour at three strengths.
 class _Land extends CustomPainter {
   _Land({
+    required this.ride,
     required this.colors,
     required this.night,
     required this.bare,
@@ -237,8 +259,11 @@ class _Land extends CustomPainter {
     required this.sun,
     required this.lift,
     this.sunAt,
-  });
+  }) : super(repaint: ride);
 
+  /// While the opening scene is under the home it has the sky and the town, and
+  /// the sun comes up with the fox.
+  final Ride? ride;
   final FoxColors colors;
   final bool night;
   final bool bare;
@@ -248,13 +273,6 @@ class _Land extends CustomPainter {
 
   /// Where the sun's middle is from the left; the middle of the sky when null.
   final double? sunAt;
-
-  /// The town is drawn 150 high, and repeats after this width.
-  static const _townWidth = 780.0;
-  static const _townHeight = 150.0;
-
-  /// Its ground is a little under the edge of the card.
-  static const _townSinks = 6.0;
 
   static const _far = 0.08;
   static const _near = 0.13;
@@ -321,39 +339,51 @@ class _Land extends CustomPainter {
 
   /// Under this height from the ground a cloud or a star would show through
   /// the houses.
-  static const _roofs = _townHeight - 44;
+  static const _roofs = townHeight - 44;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (!bare) night ? _paintStars(canvas, size) : _paintClouds(canvas, size);
+    final under = ride?.figure ?? (ride == null ? 0.0 : null);
+    if (under == null) return;
+    if (!bare) {
+      night
+          ? _paintStars(canvas, size, 1 - under)
+          : _paintClouds(canvas, size, 1 - under);
+    }
     canvas.drawCircle(
-      Offset(sunAt ?? size.width / 2, size.height - lift - sun / 2),
+      Offset(
+        sunAt ?? size.width / 2,
+        size.height - lift - sun / 2 + under * RideFigure.under * sun,
+      ),
       sun / 2,
       Paint()
         ..color = night
             ? Color.lerp(colors.tintSky, colors.text, 0.82)!
             : colors.tintButter,
     );
+    if (ride?.bare.value ?? false) return;
     canvas
       ..save()
-      ..translate(0, size.height + _townSinks - _townHeight);
-    for (var at = 0.0; at < size.width; at += _townWidth) {
-      _paintTown(canvas);
-      canvas.translate(_townWidth, 0);
+      ..translate(0, size.height + townSinks - townHeight);
+    for (var at = 0.0; at < size.width; at += townWidth) {
+      paintTown(canvas, colors.pick);
+      canvas.translate(townWidth, 0);
     }
     canvas.restore();
   }
 
-  void _paintStars(Canvas canvas, Size size) {
-    final paint = Paint()..color = colors.text.withValues(alpha: 0.7);
+  void _paintStars(Canvas canvas, Size size, double strength) {
+    final paint = Paint()
+      ..color = colors.text.withValues(alpha: 0.7 * strength);
     for (final (x, y, radius) in _stars) {
       if (top + y > size.height - _roofs) continue;
       canvas.drawCircle(Offset(x * size.width, top + y), radius, paint);
     }
   }
 
-  void _paintClouds(Canvas canvas, Size size) {
-    final paint = Paint()..color = colors.surface.withValues(alpha: 0.75);
+  void _paintClouds(Canvas canvas, Size size, double strength) {
+    final paint = Paint()
+      ..color = colors.surface.withValues(alpha: 0.75 * strength);
     for (final (x, y, width) in _clouds) {
       if (top + y > size.height - _roofs) continue;
       final long = Offset(x * size.width, top + y) & Size(width, _cloudHeight);
@@ -376,12 +406,12 @@ class _Land extends CustomPainter {
     }
   }
 
-  void _paintTown(Canvas canvas) {
+  static void _paintTown(Canvas canvas, Color color) {
     Paint ink(double strength) =>
-        Paint()..color = colors.pick.withValues(alpha: strength);
+        Paint()..color = color.withValues(alpha: color.a * strength);
     for (final (x, width, roof, strength) in _houses) {
       canvas.drawRect(
-        Rect.fromLTRB(x, roof, x + width, _townHeight),
+        Rect.fromLTRB(x, roof, x + width, townHeight),
         ink(strength),
       );
     }
@@ -414,7 +444,7 @@ class _Land extends CustomPainter {
     }
     for (final (x, y, half) in _trees) {
       canvas
-        ..drawRect(Rect.fromLTRB(x - 2, y, x + 2, _townHeight), ink(_shade))
+        ..drawRect(Rect.fromLTRB(x - 2, y, x + 2, townHeight), ink(_shade))
         ..drawOval(
           Rect.fromCenter(
             center: Offset(x, y),
@@ -428,6 +458,7 @@ class _Land extends CustomPainter {
 
   @override
   bool shouldRepaint(_Land old) =>
+      old.ride != ride ||
       old.colors != colors ||
       old.night != night ||
       old.bare != bare ||

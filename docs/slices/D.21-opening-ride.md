@@ -1,6 +1,6 @@
 # D.21 The app's opening scene, «الرحلة إلى بابك»
 
-Status: Planned · Tier: T2 · Branch: `feat/opening-ride`
+Status: In progress · Tier: T2 · Branch: `feat/opening-ride`
 Spec: owner decision of 2026-12-29, written into CU §2 (the next free U number) and CU §6 by this slice; CU §7.1; [brand](../brand/README.md) «Which drawing a screen uses», «How the fox moves» · Definition of done: [design method](../process/design-method.md) §5
 
 ## Goal
@@ -8,6 +8,8 @@ Spec: owner decision of 2026-12-29, written into CU §2 (the next free U number)
 The customer opens the app and the fox rides through an orange town that becomes the home's own town, while the logo over him goes to its place in the pill of the delivery place.
 
 ## Plan
+
+**Changed while building (owner, 2026-12-29):** after seeing the short version on their phone the owner asked for about 3 s. There is one version, the whole one, on every opening: 3 s, or 3.2 s with no place yet. What the plan below says of two versions, their times and the first opening remembered (`ride_store.dart`) no longer holds.
 
 The approved drawing is `.claude/state/splash/` (start with its `README.md`; the page is `ride.html`, motion 5, and its movement is the branch `way==='e'` of `ways2.js`), on the owner's machine only, so this slice is built **locally**. Its code never enters the repository.
 
@@ -32,11 +34,12 @@ Size (workflow §3.1): 120 to 150 minutes and two or three compactions, measured
 
 Files:
 
-- `apps/customer/lib/src`: `opening_ride/ride.dart`, `opening_ride/ride_scene.dart`, `opening_ride/ride_store.dart` (three new), `app.dart`, `starting_screen.dart`, `scenery/scenery.dart`, `home/place_pill.dart`, `home/ask_view.dart`, `home/stage.dart`; `apps/customer/lib/main.dart`.
-- `apps/customer/android/app/src/main/res`: `drawable/launch_background.xml`, `drawable-v21/launch_background.xml`, `drawable/launch_mark.xml` (new), `values/colors.xml`, `values/styles.xml`, `values-night/styles.xml`, `values-v31/styles.xml` and `values-night-v31/styles.xml` (new).
+- `apps/customer/lib/src`: `opening_ride/ride.dart`, `opening_ride/ride_scene.dart`, `opening_ride/ride_shapes.dart` (the logo's paths), `opening_ride/ride_spots.dart` (what the home leaves to the scene) (four new), `app.dart`, `starting_screen.dart`, `scenery/scenery.dart`, `home/place_pill.dart`, `home/ask_view.dart`, `home/stage.dart`, `home_screen.dart`, `home/shell.dart`, `router.dart`, `notifications/push.dart`; `packages/core_ui/lib/src/loader.dart` (the mark's shape).
+- `apps/customer/android/app/src/main/res`: `drawable/launch_background.xml`, `drawable-v21/launch_background.xml` (deleted: it said the same), `drawable/launch_mark.xml` (new), `values/colors.xml`, `values/styles.xml`, `values-night/styles.xml`, `values-v31/styles.xml` (new; the night's falls back to it); `MainActivity.kt` (the system's splash leaves at once).
 - `apps/customer/ios/Runner`: `Base.lproj/LaunchScreen.storyboard`, `Assets.xcassets/LaunchImage.imageset/`.
-- `apps/customer/test`: `opening_ride_test.dart`, `opening_ride_layout_test.dart` (two new), `support.dart`, `app_test.dart`.
-- No file of D.20a. With D.20b only `docs/code/apps/customer.md` and `CU §2` meet, so it is built after D.20b (owner, 2026-12-29), not beside it.
+- `apps/customer/test`: `opening_ride_test.dart`, `opening_ride_layout_test.dart` (two new), `support.dart`.
+- `scripts/smoothness/` (the flow `opening`), `scripts/screens/opening.mjs` (new) and `run.mjs`.
+- No file of D.20a. With D.20b only `docs/code/apps/customer.md` and `CU §2` meet, so the two are not built side by side: the owner moved this slice before D.20b and beside D.20a (2026-12-29).
 
 Tests written first:
 
@@ -53,7 +56,7 @@ Checkpoints: the hand-over on the phone (**the owner looks**); the short version
 
 ## Stopped at
 
-Not started.
+Built whole, seen by the owner on their phone. Left: the final measurement, the pictures and the critic, `verify --changed`, the review, the pull request.
 
 ## Evidence
 

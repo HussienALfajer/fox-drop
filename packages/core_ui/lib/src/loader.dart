@@ -186,7 +186,12 @@ class _MarkPainter extends CustomPainter {
       old.pulled != pulled || old.still != still || old.color != color;
 }
 
-/// The frame of the mark, which touches the drawing on every side.
+/// The frame of [foxMarkShape], which touches the drawing on every side.
+const foxMarkSize = Size(_width, _height);
+
+/// The fox mark as one shape, for a drawing that moves it.
+Path get foxMarkShape => _shape;
+
 const _width = 1253.0;
 const _height = 1661.0;
 

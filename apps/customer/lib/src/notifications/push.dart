@@ -90,6 +90,12 @@ final pushReceiptsProvider = Provider<void>((ref) {
   ref.onDispose(receipts.cancel);
 });
 
+/// The data of the push whose tap started the app, or null: the phone says it
+/// once, and the opening scene asks too.
+final initialTapProvider = FutureProvider<PushData?>(
+  (ref) => ref.watch(pushProvider).initialTap(),
+);
+
 /// Opens the target of the push the customer tapped: the one that started
 /// the app, and each one tapped while it ran in the background.
 final pushTapsProvider = Provider<void>((ref) {
@@ -102,10 +108,12 @@ final pushTapsProvider = Provider<void>((ref) {
 
   final taps = push.taps.listen(open);
   unawaited(
-    push.initialTap().then(
-      open,
-      onError: (Object error) => debugPrint('No initial push: $error'),
-    ),
+    ref
+        .read(initialTapProvider.future)
+        .then(
+          open,
+          onError: (Object error) => debugPrint('No initial push: $error'),
+        ),
   );
   ref.onDispose(taps.cancel);
 });

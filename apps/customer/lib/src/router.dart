@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:core_auth/core_auth.dart';
 import 'package:core_platform/core_platform.dart';
 import 'package:core_ui/core_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'account/address_form_screen.dart';
 import 'account/addresses_screen.dart';
@@ -26,6 +26,7 @@ import 'home/covered.dart';
 import 'home/opening.dart';
 import 'home/shell.dart';
 import 'home_screen.dart';
+import 'opening_ride/ride.dart';
 import 'item/item_route.dart';
 import 'item/item_screen.dart';
 import 'location/pin.dart';
@@ -107,6 +108,39 @@ Uri _shownPlace(GoRouter router, Uri asked) {
   return asked;
 }
 
+/// The tabs' page: Material's own, which comes with no movement of its own
+/// while the opening scene brings it (`opening_ride/`).
+class _TabsPage extends MaterialPage<void> {
+  const _TabsPage({
+    required super.child,
+    required this.still,
+    super.key,
+    super.name,
+    super.restorationId,
+  });
+
+  final bool Function() still;
+
+  @override
+  Route<void> createRoute(BuildContext context) => _TabsRoute(this);
+}
+
+class _TabsRoute extends PageRoute<void> with MaterialRouteTransitionMixin {
+  _TabsRoute(_TabsPage page) : _still = page.still(), super(settings: page);
+
+  final bool _still;
+
+  @override
+  Widget buildContent(BuildContext context) => (settings as _TabsPage).child;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration =>
+      _still ? Duration.zero : super.transitionDuration;
+}
+
 /// Guests browse (CU §5.1); a signed-in customer leaves the sign-in screen
 /// for where they were once its verified step ends (`SignInHold`), through
 /// «أكمل بياناتك» while the profile is not completed (CU §5.3). A required
@@ -176,8 +210,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, tabs) =>
-            Covered(child: HomeShell(tabs: tabs)),
+        pageBuilder: (context, state, tabs) => _TabsPage(
+          key: state.pageKey,
+          name: state.name ?? state.path,
+          restorationId: state.pageKey.value,
+          still: () => ref.read(openingRideProvider).on,
+          child: Covered(child: HomeShell(tabs: tabs)),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [

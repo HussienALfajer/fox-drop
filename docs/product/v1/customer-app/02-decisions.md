@@ -134,3 +134,13 @@ Decided on the approved drawing of both pages (slices D.19a to D.19d).
 | U39 | No promise that cannot be kept | No time while the restaurant takes no orders; neither the fee nor the time where it does not deliver: there, «تغيير العنوان» chooses another place and the page is read again (§9.1, §9.2).                                                                                   |
 | U40 | «+» on a menu's row            | An item without a required choice goes into the cart at once, and «+» becomes its counter. With a required choice, or when the cart holds it with choices or a note, «+» opens the item's page, and the row says how many are in the cart (§9.3).                             |
 | U41 | What is left, with the fox     | On the restaurant's page the cart says what is left to the minimum order, then to free delivery, with a bar that fills and the fox's face for it. While the restaurant takes no orders it says why instead, once the page's own message is scrolled away (§9.1, §9.2, §10.2). |
+
+## 2.8 Owner decisions on the opening scene (2026-12-29)
+
+Decided on the approved drawing of «الرحلة إلى بابك» (slice D.21).
+
+| ID  | Topic                            | Decision                                                                                                                                                                                                                                                                 |
+| --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| U42 | The opening scene                | Each time the app starts from nothing, the fox rides through an orange town that becomes the home's own, and the logo goes to its place on the home. The same on every opening: 3 s, or 3.2 s with no place yet. Not when the app comes back from the background (§6.3). |
+| U43 | It never makes the customer wait | Everything is read behind it from the first frame, a touch anywhere ends it within 200 ms, and a tapped notification or reduced motion plays none of it (§6.3).                                                                                                          |
+| U44 | The launch screen                | The system's own launch screen is orange with the logo, by day and by night, and the scene begins from exactly that picture (§6.3).                                                                                                                                      |

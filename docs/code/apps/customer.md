@@ -124,6 +124,18 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The ember (`ember.dart`):** `embersProvider` sends it from a place on the screen to the `EmberEnd` in front, over every page, and the number answers. The first item brings the bar up with it, so the end is where the number will stand, not where it is.
 - **The logo's way (`home/opening.dart`):** `TravelsFrom` in a card's or a row's `OpenFrom`, `TravelsTo` in the page's head and in its bones. While `_OpenedRoute._flying`, both places are empty and a copy goes over the page. The way back is only between two places in sight, with the page's own clear of its top bar; with reduced motion there is none.
 
+## The opening scene (`opening_ride/`, slice D.21)
+
+- **`RideLayer`** is in the `builder` of `MaterialApp.router`, around the app: the sky and the town are painted under it, the rider and the logo over it, and the app between them is moved down and comes up as one piece. Nothing of the home is copied, and it is built and reads from the first frame.
+- **`ride.dart`** holds the times and curves as pure functions (`Ride`, `rideFrame`): one clock, no widget. It is one scene, the same on every opening: the ride (`Ride.stop`) was made longer than the drawing's, at the same speed, so that the whole takes 3 s (owner, 2026-12-29).
+- **The home gives and leaves** through `ride_spots.dart`: `RideSpot` marks a place that is measured from the real widget, never a fixed number; `UnderRide` is a ground that is clear while the scene is under the home. Without a scene each is its child as it is, so a screen's own test needs nothing.
+- **The first screen is built under the still logo**, for at most 0.45 s: its slow frames would cut the start of the ride. A touch does not wait for it.
+- **The pill is a picture while the page rises** (`toImageSync`, once): each navigator cuts its page off at its top edge, and the pill opens above that edge.
+- **The town keeps the home's phase:** its scroll slows into the place where the home draws the same town, so nothing jumps when the home takes over. When he had to ride on longer, one town fades into the other early in the arrival.
+- **`initialTapProvider`** (`notifications/push.dart`) is read by the scene and by the push both: the phone says only once which notification started the app.
+- **The tests** play no scene unless `TestApp(ride: true)`.
+- **The launch screen:** the logo is drawn at the size of the scene's first frame on Android up to 11 (`drawable/launch_background.xml`), Android 12 and later (`values-v31`) and iOS (`LaunchScreen.storyboard`). `MainActivity` takes the splash of Android 12 away at once, since its fade would show two logos. The scene's middle is that of the glass, not of the app's part of it.
+
 ## Layout
 
 - `lib/main.dart`: starts App Check (`startAppCheck`, `packages/core_auth/CLAUDE.md`) and push (`startPush`, `packages/core_push/CLAUDE.md`), then runs the app inside a Riverpod `ProviderScope` that gives the scope its token source.
