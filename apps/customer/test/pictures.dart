@@ -246,9 +246,10 @@ void _label(Canvas canvas, String text, Offset at, Color ink, double size) {
 
 /// A movement, one frame of 60 a second after the other: [does] starts it and
 /// may ask for frames of its own (a finger that moves), then it goes on for
-/// [lasts]. Every run looks at each frame for a fault; one that draws leaves the
-/// frames beside each other, `film-<name>-<n>.png`, or one in [every] of a long
-/// movement.
+/// [lasts], and until the app rests: a spring's end is where something jumps to
+/// its place. Every run looks at each frame for a fault; one that draws leaves
+/// the frames beside each other, `film-<name>-<n>.png`, or one in [every] of a
+/// long movement.
 Future<void> film(
   WidgetTester tester,
   String name,
@@ -267,6 +268,10 @@ Future<void> film(
   Future<void> run() async {
     await does(frame);
     for (var i = 0; i < lasts.inMilliseconds ~/ 16; i++) {
+      await frame();
+    }
+    // The fox and a wait mark never rest.
+    for (var i = 0; i < 60 && tester.binding.hasScheduledFrame; i++) {
       await frame();
     }
   }
@@ -334,9 +339,10 @@ class _Frame {
   }
 }
 
-/// The frames from the first change to the last, twelve in a row, three rows a
-/// picture. Over each: when, and how much of it changed; in red one that shows
-/// something else than the frames around it, which `flashes.txt` names too.
+/// The frames from the first change to the one that is as the last, twelve in a
+/// row, three rows a picture. Over each: when, and how much of it changed; in red
+/// one that shows something else than the frames around it, which `flashes.txt`
+/// names too.
 Future<void> _strip(String name, List<_Frame> frames, int apart) async {
   final change = [
     0.0,
@@ -352,12 +358,13 @@ Future<void> _strip(String name, List<_Frame> frames, int apart) async {
   // them, a part gone for one frame 7 times (measured, 2026-12-29).
   bool flashes(int i) =>
       alone[i] > 0 &&
-      alone[i] > 4 * max(0.005, max(alone[i - 1], alone[i + 1]));
-  // The fox and a wait mark never rest.
+      alone[i] > 4 * max(0.002, max(alone[i - 1], alone[i + 1]));
   final from = max(0, change.indexWhere((share) => share > 0.005) - 1);
+  // Against the end and not against the frame before: what comes to rest
+  // slowly, or a small thing that jumps at the end, changes little each time.
   final to = min(
     frames.length,
-    change.lastIndexWhere((share) => share > 0.005) + 2,
+    frames.lastIndexWhere((each) => each.differs(frames.last) > 0.001) + 2,
   );
   if (to <= from + 1) fail('nothing moves in «$name»');
   String when(int i) => '${(i - from) * apart} ms';
