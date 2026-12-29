@@ -14,6 +14,7 @@ import '../device.dart';
 import '../emergency_stop.dart';
 import '../home/notices.dart';
 import '../home/parts.dart';
+import '../home/spring.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
 import '../location/delivery_point.dart';
 import '../router.dart';
@@ -22,6 +23,7 @@ import 'cart_bare.dart';
 import 'cart_expiry.dart';
 import 'cart_foot.dart';
 import 'cart_line.dart';
+import 'cart_moves.dart';
 import 'cart_receipt.dart';
 import 'cart_sum.dart';
 import 'cart_tells.dart';
@@ -40,11 +42,42 @@ class CartScreen extends ConsumerStatefulWidget {
 /// A line that was removed: the cart it was in, and its place there.
 typedef _Lost = ({Cart from, int at});
 
-class _CartScreenState extends ConsumerState<CartScreen> {
+/// A place of the list, and what stands in it: a line, or since [lost] «تراجع»
+/// for it. It closes when neither is there any more.
+class _Place {
+  _Place(this.line, {this.lost = false});
+
+  String? line;
+  bool lost;
+
+  /// Whether the last build had its line.
+  bool shown = false;
+  final key = UniqueKey();
+  final row = GlobalKey();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen>
+    with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
   final _page = GlobalKey();
   final _card = GlobalKey();
-  final _rows = <String, GlobalKey>{};
+  final _foot = GlobalKey();
+
+  /// The places of the list from its top: the lines, the one that was removed,
+  /// and those that still close.
+  final _places = <_Place>[];
+  String? _placesOf;
+
+  /// What waits, or the counters, answer the button that led to them.
+  late final _answer = AnimationController(
+    vsync: this,
+    duration: Shakes.time,
+    value: 1,
+  );
+  CartAct? _answers;
+
+  /// Whether the last build had lines; null before the first.
+  bool? _hadLines;
 
   /// Whether the page has left its top, and whether its card is out of sight.
   final _left = ValueNotifier(false);
@@ -78,6 +111,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   void dispose() {
     _router.routerDelegate.removeListener(_seen);
     _forget?.cancel();
+    _answer.dispose();
     _scroll.dispose();
     _left.dispose();
     _away.dispose();
@@ -114,17 +148,40 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     _away.value = card != null && card.center.dy < 0;
   }
 
-  void _show(GlobalKey? key) {
-    final at = key == null ? null : _at(key);
-    if (at == null) return;
+  static final _glide = SpringCurve(FoxMotion.sheet);
+
+  /// Glides to [line], which then answers once; one that is whole in
+  /// sight answers where it is, but the counters begin with the first of them.
+  Future<void> _lead(CartAct act, CartLine line) async {
+    final row = _places.where((place) => !place.lost && place.line == line.key);
+    final at = row.isEmpty ? null : _at(row.first.row);
+    final (page, foot) = (_at(_page), _at(_foot));
+    if (at == null || page == null || foot == null) return;
+    final still = MediaQuery.disableAnimationsOf(context);
     final position = _scroll.position;
-    position.jumpTo(
-      (position.pixels + at.top).clamp(
+    final seen = at.top >= 0 && at.bottom <= foot.top;
+    if (act == CartAct.trim || !seen) {
+      final gap = act == CartAct.trim ? 0 : FoxSpace.md;
+      final to = (position.pixels + at.top - gap).clamp(
         position.minScrollExtent,
         position.maxScrollExtent,
-      ),
-    );
+      );
+      if (still) {
+        position.jumpTo(to);
+      } else if ((to - position.pixels).abs() > 1) {
+        await position.animateTo(to, duration: _glide.time, curve: _glide);
+        // A finger took the page meanwhile.
+        if (!mounted || (position.pixels - to).abs() > 1) return;
+      }
+    }
+    if (still) return;
+    setState(() => _answers = act);
+    unawaited(_answer.forward(from: 0));
   }
+
+  Animation<double> _answerOf(CartAct? act) => act != null && _answers == act
+      ? _answer
+      : const AlwaysStoppedAnimation(1);
 
   // What changes the cart.
 
@@ -225,13 +282,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       case CartAct.add:
         _addMore(cart);
       case CartAct.trim:
-        _show(_rows[cart.lines.first.key]);
+        unawaited(_lead(act, cart.lines.first));
       case CartAct.review:
         final first = cart.lines.firstWhere(
           (line) => troubles.containsKey(line.key),
         );
         setState(() => _hot = first.key);
-        _show(_rows[first.key]);
+        unawaited(_lead(act, first));
       // The place's panel opens from the button itself.
       case CartAct.place:
     }
@@ -249,6 +306,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final stop = ref.watch(stopMessageProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final bare = cart == null || gone;
+    final hadLines = _hadLines;
+    if (carts.hasValue) _hadLines = !bare;
+    if (bare) _places.clear();
     return CartExpiry(
       child: Scaffold(
         backgroundColor: colors.canvas,
@@ -273,15 +333,74 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 removeTop: true,
                 child: carts.isLoading && !carts.hasValue
                     ? Center(child: FoxLoader(label: l10n.customerCartLoading))
-                    : bare
-                    ? _bare(carts.value, gone: gone)
-                    : _lines(context, cart, read.value, error, stop),
+                    : _OutOfGround(
+                        key: ValueKey(bare),
+                        moves: hadLines == bare,
+                        child: bare
+                            ? _bare(carts.value, gone: gone)
+                            : _lines(context, cart, read.value, error, stop),
+                      ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Gives each line of [cart], and the one that was removed, its place. A place
+  /// goes on with what it had, so the list moves from where it was.
+  void _settle(Cart cart) {
+    if (_placesOf != cart.restaurantId) _places.clear();
+    _placesOf = cart.restaurantId;
+    final keys = {for (final line in cart.lines) line.key};
+    final lost = _lost;
+    final gone = lost?.from.lines[lost.at].key;
+    for (final place in _places) {
+      // Given back, or gone for good.
+      if (place.lost && place.line != gone) {
+        // Added again meanwhile, it has another place already.
+        if (_places.any(
+          (other) => other != place && other.line == place.line,
+        )) {
+          place.line = null;
+        }
+        place.lost = false;
+      }
+      if (place.line == gone && !keys.contains(gone)) place.lost = true;
+    }
+    bool stands(_Place place) => !place.lost && keys.contains(place.line);
+    var at = 0;
+    for (final line in cart.lines) {
+      var found = _places.indexWhere(
+        (place) => !place.lost && place.line == line.key,
+      );
+      if (found < at) {
+        // It is further down now: where it was closes.
+        if (found != -1) _places[found].line = null;
+        while (at < _places.length &&
+            !stands(_places[at]) &&
+            !_places[at].shown) {
+          at++;
+        }
+        if (at < _places.length && !stands(_places[at])) {
+          // The same line after «تعديل»: another choice is another key.
+          _places[at].line = line.key;
+        } else {
+          _places.insert(at, _Place(line.key));
+        }
+        found = at;
+      }
+      at = found + 1;
+    }
+    if (lost != null &&
+        !keys.contains(gone) &&
+        !_places.any((place) => place.lost)) {
+      _places.insert(
+        lost.at.clamp(0, _places.length),
+        _Place(gone, lost: true),
+      );
+    }
   }
 
   Widget _bare(CartState? state, {required bool gone}) {
@@ -336,9 +455,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     // Amounts without the delivery are no total.
     final shown = fee == FeeShown.amount ? sum : sum.itemsOnly;
     final foot = CartFoot(
+      cart: cart,
       tells: tells,
       sum: shown,
-      code: cart.code,
       counting: fee == FeeShown.amount && sum.total == null,
       away: _away,
       onAct: (act) => _act(act, cart, troubles),
@@ -347,34 +466,54 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       for (final category in menu?.menu ?? const <MenuCategory>[])
         for (final item in category.items) item.id: item.photoKey,
     };
-    _rows.removeWhere((key, _) => !cart.lines.any((line) => line.key == key));
-    final rows = <Widget>[
-      for (final (at, line) in cart.lines.indexed)
-        KeyedSubtree(
-          key: _rows.putIfAbsent(line.key, GlobalKey.new),
-          child: CartLineRow(
-            index: at,
-            line: line,
-            photoKey: photos[line.itemId],
-            trouble: troubles[line.key],
-            blocked: tells.blocked,
-            hot: _hot == line.key,
-            onOpen: () => _open(cart, line),
-            onLess: () => unawaited(_less(cart, line)),
-            onMore: () => unawaited(_change(() => _carts.addOne(line.key))),
-            onRemove: () => unawaited(_remove(cart, line)),
-            onAccept: (price) =>
-                unawaited(_change(() => _carts.acceptPrice(line.key, price))),
-          ),
-        ),
-    ];
-    if (_lost case final lost?) {
-      rows.insert(
-        lost.at.clamp(0, rows.length),
-        _inset(
+    _settle(cart);
+    final rows = <Widget>[];
+    var first = true;
+    for (final place in _places) {
+      final at = place.lost
+          ? -1
+          : cart.lines.indexWhere((line) => line.key == place.line);
+      final Widget? inside;
+      if (_lost case final lost? when place.lost) {
+        inside = _inset(
           _RemovedLine(name: lost.from.lines[lost.at].name, onUndo: _undo),
+        );
+      } else if (at != -1) {
+        final line = cart.lines[at];
+        inside = CartLineRow(
+          key: place.row,
+          index: at,
+          line: line,
+          photoKey: photos[line.itemId],
+          trouble: troubles[line.key],
+          blocked: tells.blocked,
+          hot: _hot == line.key,
+          noticeAnswer: _answerOf(_hot == line.key ? CartAct.review : null),
+          counterAnswer: _answerOf(CartAct.trim),
+          onOpen: () => _open(cart, line),
+          onLess: () => unawaited(_less(cart, line)),
+          onMore: () => unawaited(_change(() => _carts.addOne(line.key))),
+          onRemove: () => unawaited(_remove(cart, line)),
+          onAccept: (price) =>
+              unawaited(_change(() => _carts.acceptPrice(line.key, price))),
+        );
+      } else {
+        inside = null;
+      }
+      rows.add(
+        Folds(
+          key: place.key,
+          onClosed: () => setState(() => _places.remove(place)),
+          child: inside == null
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [if (!first) _inset(const _Rule()), inside],
+                ),
         ),
       );
+      place.shown = at != -1;
+      if (inside != null) first = false;
     }
     return Stack(
       key: _page,
@@ -391,51 +530,63 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (tells.card case final card?)
-                      KeyedSubtree(
-                        key: _card,
-                        child: _inset(
-                          FoxCard(
-                            key: const Key('cart-card'),
-                            card: card,
-                            onAdd: () => _addMore(cart),
+                    Folds(
+                      child: switch (tells.card) {
+                        null => null,
+                        final card => KeyedSubtree(
+                          key: _card,
+                          child: _inset(
+                            FoxCard(
+                              key: const Key('cart-card'),
+                              card: card,
+                              onAdd: () => _addMore(cart),
+                            ),
                           ),
                         ),
-                      ),
+                      },
+                    ),
                     Column(
                       key: const Key('cart-lines'),
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (at, row) in rows.indexed) ...[
-                          if (at > 0) _inset(const _Rule()),
-                          row,
-                        ],
-                        if (!tells.blocked && tells.act != CartAct.add) ...[
-                          _inset(const _Rule()),
-                          _inset(
-                            _AddMore(
-                              restaurant: cart.restaurantName,
-                              onPressed: () => _addMore(cart),
-                            ),
-                          ),
-                        ],
+                        ...rows,
+                        Folds(
+                          child: tells.blocked || tells.act == CartAct.add
+                              ? null
+                              : _inset(
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const _Rule(),
+                                      _AddMore(
+                                        restaurant: cart.restaurantName,
+                                        onPressed: () => _addMore(cart),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                        ),
                       ],
                     ),
-                    if (sum.value != BigInt.zero)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          FoxSpace.lg,
-                          FoxSpace.xs,
-                          FoxSpace.lg,
-                          0,
-                        ),
-                        child: CartReceipt(
-                          key: const Key('cart-receipt'),
-                          sum: sum,
-                          fee: fee,
-                          code: cart.code,
-                        ),
-                      ),
+                    Folds(
+                      child: sum.value == BigInt.zero
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                FoxSpace.lg,
+                                FoxSpace.xs,
+                                FoxSpace.lg,
+                                0,
+                              ),
+                              child: CartReceipt(
+                                key: const Key('cart-receipt'),
+                                sum: sum,
+                                fee: fee,
+                                code: cart.code,
+                              ),
+                            ),
+                    ),
                   ],
                 ),
               ),
@@ -443,7 +594,66 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             ],
           ),
         ),
-        Align(alignment: Alignment.bottomCenter, child: foot),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: KeyedSubtree(key: _foot, child: foot),
+        ),
+      ],
+    );
+  }
+}
+
+/// [child] comes out of the ground, which is painted over it and fades.
+class _OutOfGround extends StatefulWidget {
+  const _OutOfGround({super.key, required this.moves, required this.child});
+
+  /// Whether another page was here before it.
+  final bool moves;
+  final Widget child;
+
+  @override
+  State<_OutOfGround> createState() => _OutOfGroundState();
+}
+
+class _OutOfGroundState extends State<_OutOfGround>
+    with SingleTickerProviderStateMixin {
+  late final _over = AnimationController(
+    vsync: this,
+    duration: FoxMotion.swap,
+    value: widget.moves ? 1 : 0,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _over.value = 0;
+    } else if (_over.value > 0) {
+      unawaited(_over.reverse());
+    }
+  }
+
+  @override
+  void dispose() {
+    _over.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ground = Theme.of(context).extension<FoxColors>()!.canvas;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _over,
+            builder: (context, _) => _over.value == 0
+                ? const SizedBox.shrink()
+                : ColoredBox(color: ground.withValues(alpha: _over.value)),
+          ),
+        ),
       ],
     );
   }

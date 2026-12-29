@@ -12,6 +12,7 @@ import '../browsing/browsing.dart';
 import '../cart/cart.dart';
 import '../cart/cart_button.dart';
 import '../fox/fox_head.dart';
+import '../home/opening.dart';
 import '../home/parts.dart';
 import 'ember.dart';
 import 'goal.dart';
@@ -79,14 +80,23 @@ class _CartDockState extends ConsumerState<CartDock>
   late bool _shows = ref.read(cartProvider).value?.cart != null;
   _Shown? _last;
 
+  /// The cart also while the cart's page is over it, when Riverpod stops what a
+  /// widget watches: that page goes back into the bar as it is then.
+  late final ProviderSubscription<Object?> _follows;
+
   @override
   void initState() {
     super.initState();
     _embers.add(this);
+    _follows = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).listen(cartProvider, (_, _) => setState(() {}));
   }
 
   @override
   void dispose() {
+    _follows.close();
     _embers.remove(this);
     _up.dispose();
     _answer.dispose();
@@ -127,7 +137,7 @@ class _CartDockState extends ConsumerState<CartDock>
     if (!mounted) return;
     if (shows != _shows) {
       _shows = shows;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (MediaQuery.disableAnimationsOf(context) || _covered(context)) {
         _up.value = shows ? 1 : 0;
         if (!shows) setState(() => _last = null);
       } else {
@@ -176,7 +186,7 @@ class _CartDockState extends ConsumerState<CartDock>
 
   @override
   Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider).value?.cart;
+    final cart = ref.read(cartProvider).value?.cart;
     final block = _blockOf(AppLocalizations.of(context), cart);
     // As over the tabs' bar: there is no room for more.
     return MediaQuery.withClampedTextScaling(
@@ -245,44 +255,60 @@ class _CartDockState extends ConsumerState<CartDock>
   static double _side(BuildContext context) =>
       shortPhone(context) ? FoxSpace.md : FoxSpace.lg;
 
-  Widget _card(BuildContext context, FoxColors colors, _Shown shown) {
-    final lines = Column(
-      key: _lines,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (shown.block case final block?)
-          Padding(
-            padding: EdgeInsets.only(bottom: shown.cart == null ? 0 : _pad),
-            child: _blockLine(colors, block, alone: shown.cart == null),
-          )
-        else if (shown.goal case final goal?)
-          _FaceLine(
-            key: const Key('goal'),
-            face: goal.face,
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              FoxSpace.md,
-              FoxSpace.xs,
-              _goalEnd,
-              FoxSpace.sm,
+  /// The cart opens out of the whole card, whose foot has the same one.
+  Widget _card(BuildContext context, FoxColors colors, _Shown shown) =>
+      OpenFrom(
+        radius: _radius,
+        stands: true,
+        builder: (context, open) => _opens(context, colors, shown, open),
+      );
+
+  Widget _opens(
+    BuildContext context,
+    FoxColors colors,
+    _Shown shown,
+    Future<void> Function(String path) open,
+  ) {
+    final lines = KeyedOnce(
+      id: _lines,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (shown.block case final block?)
+            Padding(
+              padding: EdgeInsets.only(bottom: shown.cart == null ? 0 : _pad),
+              child: _blockLine(colors, block, alone: shown.cart == null),
+            )
+          else if (shown.goal case final goal?)
+            _FaceLine(
+              key: const Key('goal'),
+              face: goal.face,
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                FoxSpace.md,
+                FoxSpace.xs,
+                _goalEnd,
+                FoxSpace.sm,
+              ),
+              builder: (context, seen) => _GoalWords(goal: goal, seen: seen),
             ),
-            builder: (context, seen) => _GoalWords(goal: goal, seen: seen),
-          ),
-        if (shown.cart case final cart?)
-          SizedBox(
-            height: FoxSize.main,
-            child: CartButton(
-              cart: cart,
-              word: AlignmentDirectional.centerStart,
-              restaurant: cart.restaurantId == widget.page.id
-                  ? null
-                  : cart.restaurantName,
-              floats: false,
-              answer: _answer,
-              numberKey: _number,
+          if (shown.cart case final cart?)
+            SizedBox(
+              height: FoxSize.main,
+              child: CartButton(
+                cart: cart,
+                word: AlignmentDirectional.centerStart,
+                restaurant: cart.restaurantId == widget.page.id
+                    ? null
+                    : cart.restaurantName,
+                floats: false,
+                answer: _answer,
+                numberKey: _number,
+                open: open,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
     return DecoratedBox(
       key: const Key('cart-dock'),
@@ -294,7 +320,7 @@ class _CartDockState extends ConsumerState<CartDock>
       ),
       child: Padding(
         padding: const EdgeInsets.all(_pad),
-        child: MediaQuery.disableAnimationsOf(context)
+        child: MediaQuery.disableAnimationsOf(context) || _covered(context)
             ? lines
             : AnimatedSize(
                 duration: FoxMotion.swap,
@@ -337,6 +363,10 @@ class _CartDockState extends ConsumerState<CartDock>
   }
 }
 
+/// Whether another page is over it: what changes meanwhile is simply there when
+/// it is seen again.
+bool _covered(BuildContext context) => !TickerMode.valuesOf(context).enabled;
+
 /// The fox's head with words beside it. A new face comes with a hop and its
 /// words with a fade; never the first one.
 class _FaceLine extends StatefulWidget {
@@ -371,7 +401,9 @@ class _FaceLineState extends State<_FaceLine> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(_FaceLine old) {
     super.didUpdateWidget(old);
-    if (old.face == widget.face || MediaQuery.disableAnimationsOf(context)) {
+    if (old.face == widget.face ||
+        MediaQuery.disableAnimationsOf(context) ||
+        _covered(context)) {
       return;
     }
     unawaited(
@@ -399,7 +431,10 @@ class _FaceLineState extends State<_FaceLine> with TickerProviderStateMixin {
           dimension: FoxSize.touch,
           child: ScaleTransition(
             scale: _hop,
-            child: FoxHead(widget.face, size: FoxSize.touch),
+            child: TravelsFrom(
+              radius: null,
+              child: FoxHead(widget.face, size: FoxSize.touch),
+            ),
           ),
         ),
         Expanded(child: widget.builder(context, _seen)),
@@ -505,7 +540,9 @@ class _TrackState extends State<_Track> with SingleTickerProviderStateMixin {
     final another =
         (old.goal.kind == GoalKind.minimum) !=
         (widget.goal.kind == GoalKind.minimum);
-    if (another || MediaQuery.disableAnimationsOf(context)) {
+    if (another ||
+        MediaQuery.disableAnimationsOf(context) ||
+        _covered(context)) {
       _share.value = share;
       return;
     }

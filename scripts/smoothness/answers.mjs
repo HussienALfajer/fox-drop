@@ -361,22 +361,30 @@ const quote = {
 };
 
 /** The quote of what was sent, at the prices the app knows: the cart's amounts follow its lines. */
-export const quoteOf = ({ restaurantId, lines }) => {
-  const value = lines.reduce((sum, each) => sum + Number(each.knownUnitPrice) * each.quantity, 0);
+export const quoteOf = ({ restaurantId, lines }, { lastGone = false } = {}) => {
+  const gone = lastGone ? lines.length - 1 : -1;
+  const value = lines.reduce(
+    (sum, each, at) => (at === gone ? sum : sum + Number(each.knownUnitPrice) * each.quantity),
+    0,
+  );
   const [least, free, fee] = [10000, 60000, 1500];
   const paid = value >= free ? 0 : fee;
   return {
     ...quote,
     restaurant: { ...quote.restaurant, id: restaurantId },
-    lines: lines.map(({ itemId, quantity, note = null, knownUnitPrice }) => ({
+    lines: lines.map(({ itemId, quantity, note = null, knownUnitPrice }, at) => ({
       itemId,
       name: null,
       quantity,
       note,
       options: [],
-      unitPrice: knownUnitPrice,
-      lineTotal: `${Number(knownUnitPrice) * quantity}`,
+      unitPrice: at === gone ? null : knownUnitPrice,
+      lineTotal: at === gone ? null : `${Number(knownUnitPrice) * quantity}`,
     })),
+    problems:
+      gone < 0
+        ? []
+        : [{ code: 'item_unavailable', line: gone, optionIds: [], opensAt: null, message: null }],
     money: {
       ...quote.money,
       itemsValue: `${value}`,

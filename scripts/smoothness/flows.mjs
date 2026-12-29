@@ -114,13 +114,37 @@ export const flows = {
       step('close', back, 1300),
     ],
   },
+  /**
+   * Over a cart of «شاورما الزاوية», put in it by hand: five lines or more, one
+   * more of the first brings a free delivery. Each round leaves it as it was.
+   */
   cart: {
     steps: [
-      step('open', cartBar, 1500),
-      step('continue', 'متابعة', 1800),
+      step('open-home', cartBar, 1500),
+      step('close-home', back, 1300),
+      down,
+      way(firstCard, 1600),
+      step('open', /^السلة، العدد/, 1500),
+      step('free', /^زد /, 1500),
+      step('not-free', /^أنقص /, 1500),
+      step('remove', /^احذف /, 1500),
+      step('undo', 'تراجع', 1500),
       scroll,
-      step('close-checkout', back, 1300),
       step('close', back, 1300),
+    ],
+  },
+  /** The same cart, with its last line gone from the menu. */
+  cartwaits: {
+    extra: [{ path: /\/customer\/quote/, method: 'POST', made: 'quote', lastGone: true }],
+    steps: [way(cartBar, 1800), step('review', /^راجع/, 1600), step('close', back, 1300)],
+  },
+  checkout: {
+    steps: [
+      way(cartBar, 1500),
+      step('open', /^متابعة/, 1800),
+      scroll,
+      step('close', back, 1300),
+      step('close-cart', back, 1300),
     ],
   },
   search: {

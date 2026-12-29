@@ -5,6 +5,8 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../home/parts.dart';
+import '../home/rolling_digits.dart';
+import 'cart_moves.dart';
 import 'cart_sum.dart';
 
 /// What the receipt says of the delivery.
@@ -45,6 +47,7 @@ class CartReceipt extends StatelessWidget {
   static const _boneWidth = 64.0;
   static const _boneHeight = 18.0;
   static const _free = 6.0;
+  static const _freeLeast = 0.7;
 
   @override
   Widget build(BuildContext context) {
@@ -56,14 +59,19 @@ class CartReceipt extends StatelessWidget {
       fontWeight: FoxType.book,
     );
     final total = FoxType.heading.copyWith(color: colors.text);
-    Widget amount(BigInt? minor, TextStyle style) => minor == null
+    Widget amount(String key, BigInt? minor, TextStyle style) => minor == null
         ? const FoxSkeleton(
             child: FoxBone(width: _boneWidth, height: _boneHeight),
           )
-        : Text(
-            fromLeft(l10n.formatMoney('$minor', sum.currency)),
+        : RollingAmount(
+            key: Key(key),
+            l10n.formatMoney('$minor', sum.currency),
             style: style,
           );
+    final paid = switch ((fee, sum.fee)) {
+      (FeeShown.amount, final amount?) => amount > BigInt.zero,
+      _ => null,
+    };
     Widget row(Widget label, Widget value, {double least = _row}) =>
         MergeSemantics(
           child: ConstrainedBox(
@@ -100,40 +108,50 @@ class CartReceipt extends StatelessWidget {
                     ],
                   ),
                 ),
-                amount(sum.value, body),
+                amount('cart-value', sum.value, body),
               ),
               if (fee != FeeShown.none)
-                row(Text(l10n.customerDeliveryFee, style: body), switch (fee) {
-                  FeeShown.unknown => Text(
-                    l10n.customerCartFeeUnknown,
-                    style: small,
-                  ),
-                  FeeShown.noPlace => Text(
-                    l10n.customerCartFeeAfterPlace,
-                    style: small,
-                  ),
-                  _ when sum.fee == BigInt.zero => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: _free,
-                    children: [
-                      if (sum.oldFee case final old?)
-                        _Struck(
-                          fromLeft(l10n.formatMoney('$old', sum.currency)),
-                          style: small,
-                        ),
-                      Text(
-                        l10n.customerFree,
-                        style: FoxType.strong.copyWith(color: colors.ok),
+                row(
+                  Text(l10n.customerDeliveryFee, style: body),
+                  Hop(
+                    on: paid,
+                    // Just reached, it answers once.
+                    hops: (before) => (before ?? false) && paid == false,
+                    least: _freeLeast,
+                    child: switch (fee) {
+                      FeeShown.unknown => Text(
+                        l10n.customerCartFeeUnknown,
+                        style: small,
                       ),
-                    ],
+                      FeeShown.noPlace => Text(
+                        l10n.customerCartFeeAfterPlace,
+                        style: small,
+                      ),
+                      _ when sum.fee == BigInt.zero => Row(
+                        key: const Key('cart-free'),
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: _free,
+                        children: [
+                          if (sum.oldFee case final old?)
+                            _Struck(
+                              fromLeft(l10n.formatMoney('$old', sum.currency)),
+                              style: small,
+                            ),
+                          Text(
+                            l10n.customerFree,
+                            style: FoxType.strong.copyWith(color: colors.ok),
+                          ),
+                        ],
+                      ),
+                      _ => amount('cart-fee', sum.fee, body),
+                    },
                   ),
-                  _ => amount(sum.fee, body),
-                }),
+                ),
               if (fee == FeeShown.amount) ...[
                 if (rounding != null && rounding != BigInt.zero)
                   row(
                     Text(l10n.customerRounding, style: body),
-                    amount(rounding, body),
+                    amount('cart-rounding', rounding, body),
                   ),
                 const _Tear(),
                 LayoutBuilder(
@@ -141,12 +159,12 @@ class CartReceipt extends StatelessWidget {
                     final label = code == null
                         ? l10n.customerTotal
                         : l10n.customerCartTotalBeforeCode;
-                    final value = amount(sum.total, total);
+                    final value = amount('cart-total', sum.total, total);
                     final beside = switch (sum.total) {
                       null => _boneWidth,
-                      final minor => textWidth(
+                      final minor => RollingDigits.widthOf(
                         context,
-                        fromLeft(l10n.formatMoney('$minor', sum.currency)),
+                        l10n.formatMoney('$minor', sum.currency),
                         total,
                       ),
                     };

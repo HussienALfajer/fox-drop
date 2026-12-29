@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,11 +21,16 @@ class OpenFrom extends StatefulWidget {
     super.key,
     required this.radius,
     this.ground,
+    this.stands = false,
     required this.builder,
   });
 
   /// The corners of what is pressed.
   final double radius;
+
+  /// The page has the same thing in the same place, as the cart's foot has the
+  /// restaurant's bar: it stands still, and only its frame opens.
+  final bool stands;
 
   /// Its ground, which becomes the page's; the page's own when null.
   final Color? ground;
@@ -69,22 +75,46 @@ class OpenFromState extends State<OpenFrom> {
     _set(false);
   }
 
-  void _set(bool out) => _afterBuild(() {
+  void _set(bool out) => afterBuild(() {
     if (mounted && out != _out) setState(() => _out = out);
   });
 
   /// What of it travels to its place on the page, if something does.
   _TravelsFromState? _traveller;
 
-  Widget _copy() => _copyOf(context, widget.builder(context, (_) async {}));
+  Widget _copy() =>
+      _copyOf(context, _Copied(child: widget.builder(context, (_) async {})));
 
   @override
   Widget build(BuildContext context) =>
       Visibility.maintain(visible: !_out, child: widget.builder(context, open));
 }
 
+/// Over the copy of what was pressed.
+class _Copied extends InheritedWidget {
+  const _Copied({required super.child});
+
+  @override
+  bool updateShouldNotify(_Copied old) => false;
+}
+
+/// Inside an [OpenFrom]: [child] under [id], which its copy leaves out, since a
+/// global key has one place.
+class KeyedOnce extends StatelessWidget {
+  const KeyedOnce({super.key, required this.id, required this.child});
+
+  final GlobalKey? id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      id == null || context.getInheritedWidgetOfExactType<_Copied>() != null
+      ? child
+      : KeyedSubtree(key: id, child: child);
+}
+
 /// The router may add a page, or take one away, while it builds.
-void _afterBuild(VoidCallback set) {
+void afterBuild(VoidCallback set) {
   final scheduler = SchedulerBinding.instance;
   if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
     scheduler.addPostFrameCallback((_) => set());
@@ -117,12 +147,13 @@ Widget _copyOf(BuildContext context, Widget child) => InheritedTheme.captureAll(
 );
 
 /// Inside an [OpenFrom]: what goes from it to a [TravelsTo] on its page, and
-/// comes back, such as the restaurant's logo. It becomes round on its way.
+/// comes back, such as the restaurant's logo, which becomes round on its way,
+/// or the fox.
 class TravelsFrom extends StatefulWidget {
   const TravelsFrom({super.key, required this.radius, required this.child});
 
-  /// The corners of [child].
-  final double radius;
+  /// The corners of [child]; null for a drawing, which is never cut.
+  final double? radius;
   final Widget child;
 
   @override
@@ -165,7 +196,7 @@ class _Without extends InheritedWidget {
 /// The place on the page of what a [TravelsFrom] sends. [child] is not seen
 /// while that is on its way.
 class TravelsTo extends StatefulWidget {
-  const TravelsTo({super.key, required this.under, required this.child});
+  const TravelsTo({super.key, this.under = 0, required this.child});
 
   /// How much of the page's top is under its bar: nothing comes back from
   /// there.
@@ -184,13 +215,13 @@ class _TravelsToState extends State<TravelsTo> {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     if (route == _route || route is! _OpenedRoute) return;
-    _route?._ends.remove(this);
+    _route?._endGone(this);
     _route = route.._ends.add(this);
   }
 
   @override
   void dispose() {
-    _route?._ends.remove(this);
+    _route?._endGone(this);
     super.dispose();
   }
 
@@ -244,9 +275,10 @@ class _OpenedRoute extends PageRoute<void> {
     if (_from != null) _pressed = from._copy();
     if (from._traveller case final traveller? when !_still && _from != null) {
       _travelsFrom = _placeOn(context, traveller.context);
-      _travels = _copyOf(traveller.context, traveller.widget.child);
-      _corner = traveller.widget.radius;
+      _take(traveller);
       _flying.value = _travelsFrom != null;
+      // A page without a place for it: it stays with what was pressed.
+      SchedulerBinding.instance.addPostFrameCallback((_) => _needsEnd());
     }
     from._left();
   }
@@ -254,11 +286,25 @@ class _OpenedRoute extends PageRoute<void> {
   /// What travels between the two, from where, and its corners there.
   Widget? _travels;
   Rect? _travelsFrom;
-  double _corner = 0;
+  double? _corner;
+
+  void _take(_TravelsFromState traveller) {
+    _travels = _copyOf(traveller.context, traveller.widget.child);
+    _corner = traveller.widget.radius;
+  }
 
   /// Where it may end on the page; the last one is what the page shows now.
   final _ends = <_TravelsToState>[];
   final _root = GlobalKey();
+
+  void _endGone(_TravelsToState end) {
+    _ends.remove(end);
+    if (_ends.isEmpty) afterBuild(_needsEnd);
+  }
+
+  void _needsEnd() {
+    if (_ends.isEmpty) _fly(false);
+  }
 
   /// Whether it is on its way: its place on the page is then empty.
   final _flying = ValueNotifier(false);
@@ -273,12 +319,25 @@ class _OpenedRoute extends PageRoute<void> {
   /// is.
   bool _fliesBack(BuildContext over) {
     final traveller = _origin?._traveller;
-    if (_travels == null || traveller == null) return false;
+    if (_still || traveller == null) return false;
     _travelsFrom = _placeOn(over, traveller.context);
+    // As it is now: the fox may have another face.
+    _take(traveller);
     final end = _end;
     return _travelsFrom != null &&
         end != null &&
-        end.center.dy > _ends.last.widget.under;
+        end.center.dy > _ends.last.widget.under &&
+        _inItsList(_ends.last.context, end);
+  }
+
+  /// Whether [end] is not scrolled out of the list it is in.
+  bool _inItsList(BuildContext context, Rect end) {
+    final list = RenderAbstractViewport.maybeOf(context.findRenderObject());
+    final root = _root.currentContext?.findRenderObject();
+    if (list is! RenderBox || root == null) return true;
+    final box = list as RenderBox;
+    final sight = box.localToGlobal(Offset.zero, ancestor: root) & box.size;
+    return sight.contains(end.center);
   }
 
   /// What was pressed. The route keeps it: the router gives the page anew,
@@ -325,7 +384,7 @@ class _OpenedRoute extends PageRoute<void> {
     // page, which is taken away for good only after it.
     controller!.addStatusListener((status) {
       if (status.isDismissed) _origin?._back();
-      if (status.isCompleted) _afterBuild(() => _fly(false));
+      if (status.isCompleted) afterBuild(() => _fly(false));
     });
   }
 
@@ -334,17 +393,36 @@ class _OpenedRoute extends PageRoute<void> {
     final navigator = this.navigator;
     final origin = _origin;
     if (navigator != null && origin != null) {
-      _from = origin.mounted
-          ? _placeOn(navigator.context, origin.context)
-          : null;
-      final flies = _from != null && _fliesBack(navigator.context);
-      _afterBuild(() => _fly(flies));
-      changedInternalState();
+      _aim(navigator, origin);
+      // What was pressed was not laid out under the page: after this frame it
+      // is as it will be found.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_gone && navigator.mounted) _aim(navigator, origin);
+      });
     }
     return super.didPop(result);
   }
 
+  /// Back to what was pressed, as it is now and not as it was then.
+  void _aim(NavigatorState navigator, OpenFromState origin) {
+    _from = origin.mounted ? _placeOn(navigator.context, origin.context) : null;
+    if (_from != null && !_still) _pressed = origin._copy();
+    final flies = _from != null && _fliesBack(navigator.context);
+    afterBuild(() => _fly(flies));
+    changedInternalState();
+  }
+
   bool _gone = false;
+
+  double get _radius => _origin!.mounted ? _origin!.widget.radius : 0;
+
+  /// One tree for the whole way, also when what was pressed is gone.
+  late final bool _stands = _origin!.widget.stands;
+
+  Widget? _seenPressed(bool flying) => switch (_pressed) {
+    final pressed? when flying => _Without(child: pressed),
+    final pressed => pressed,
+  };
 
   void _fly(bool flies) {
     if (!_gone) _flying.value = flies;
@@ -375,27 +453,34 @@ class _OpenedRoute extends PageRoute<void> {
     final origin = _origin;
     if (origin == null) return child;
     final from = _from;
+    // It keeps its state, however it leaves.
+    final page = KeyedSubtree(key: _root, child: child);
     if (_still || from == null) {
       // smooth: short and rare (reduced motion, or what was pressed is gone).
-      return FadeTransition(opacity: animation, child: child);
+      return FadeTransition(opacity: animation, child: page);
     }
-    final page = KeyedSubtree(key: _root, child: child);
     return ValueListenableBuilder(
       valueListenable: _flying,
       builder: (context, flying, _) => Stack(
         fit: StackFit.expand,
         children: [
-          _Growing(
-            animation: animation,
-            from: from,
-            radius: origin.mounted ? origin.widget.radius : 0,
-            ground: origin.mounted ? origin.widget.ground : null,
-            pressed: switch (_pressed) {
-              final pressed? when flying => _Without(child: pressed),
-              final pressed => pressed,
-            },
-            child: page,
-          ),
+          if (_stands)
+            _Opening(
+              animation: animation,
+              from: from,
+              radius: _radius,
+              pressed: _seenPressed(flying),
+              child: page,
+            )
+          else
+            _Growing(
+              animation: animation,
+              from: from,
+              radius: _radius,
+              ground: origin.mounted ? origin.widget.ground : null,
+              pressed: _seenPressed(flying),
+              child: page,
+            ),
           if (flying)
             _Travelling(
               animation: animation,
@@ -426,7 +511,9 @@ class _Travelling extends StatelessWidget {
 
   /// Null before the page's first layout, and on a page without such a place.
   final Rect? Function() end;
-  final double radius;
+
+  /// Null for what is not cut.
+  final double? radius;
   final Widget child;
 
   @override
@@ -448,13 +535,19 @@ class _Travelling extends StatelessWidget {
                 child: Transform.scale(
                   scale: at.width / from.width,
                   alignment: Alignment.topLeft,
-                  child: ClipRRect(
-                    key: const Key('logo-flight'),
-                    borderRadius: BorderRadius.circular(
-                      lerpDouble(radius, from.shortestSide / 2, p)!,
+                  child: switch (radius) {
+                    null => KeyedSubtree(
+                      key: const Key('fox-flight'),
+                      child: child!,
                     ),
-                    child: child,
-                  ),
+                    final radius => ClipRRect(
+                      key: const Key('logo-flight'),
+                      borderRadius: BorderRadius.circular(
+                        lerpDouble(radius, from.shortestSide / 2, p)!,
+                      ),
+                      child: child,
+                    ),
+                  },
                 ),
               ),
             ],
@@ -462,6 +555,81 @@ class _Travelling extends StatelessWidget {
         },
       ),
     ),
+  );
+}
+
+/// A page that stands where it is while its frame opens out of what was pressed.
+/// What was pressed goes from over its own like, and comes back over it once
+/// what that says has become the same.
+class _Opening extends StatelessWidget {
+  const _Opening({
+    required this.animation,
+    required this.from,
+    required this.radius,
+    required this.pressed,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final Rect from;
+  final double radius;
+  final Widget? pressed;
+  final Widget child;
+
+  /// It comes back in the second half of this.
+  static const _return = FoxMotion.swap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final screen = Offset.zero & box.biggest;
+      return AnimatedBuilder(
+        animation: animation,
+        child: child,
+        builder: (context, child) {
+          final p = animation.value.clamp(0.0, 1.0);
+          final leaves = animation.status == AnimationStatus.reverse;
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: p < 0.75,
+                  child: ClipRRect(
+                    clipper: _Frame(
+                      Rect.lerp(from, screen, p)!,
+                      math.min(radius, from.shortestSide / 2) * (1 - p),
+                    ),
+                    clipBehavior: p == 1 ? Clip.none : Clip.antiAlias,
+                    child: child,
+                  ),
+                ),
+              ),
+              if (pressed case final pressed?)
+                Positioned.fromRect(
+                  rect: from,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 1, end: leaves ? 1 : 0),
+                        duration: leaves ? _return : FoxMotion.press,
+                        curve: leaves ? const Interval(0.5, 1) : Curves.linear,
+                        builder: (context, seen, pressed) => seen == 0
+                            ? const SizedBox.shrink()
+                            : StillFade(
+                                opacity: seen,
+                                floats: true,
+                                child: pressed!,
+                              ),
+                        child: pressed,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    },
   );
 }
 

@@ -48,7 +48,7 @@ Checkpoints: opening and going back; the card and the receipt; the lines and Â«Ø
 
 ## Stopped at
 
-Not started.
+Points 1 to 7 are built and their tests pass; the films are with the critic. Left: its findings, the phone (points 8 and 9), the check, the review.
 
 ## Evidence
 

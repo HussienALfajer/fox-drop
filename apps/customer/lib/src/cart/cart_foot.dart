@@ -6,9 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../home/opening.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
-import 'cart_button.dart' show FootFade;
+import '../home/rolling_digits.dart';
+import 'cart.dart';
+import 'cart_button.dart' show FootFade, cartSum;
+import 'cart_moves.dart';
 import 'cart_sum.dart';
 import 'cart_tells.dart';
 import 'fox_card.dart';
@@ -19,17 +23,17 @@ import 'fox_card.dart';
 class CartFoot extends StatelessWidget {
   const CartFoot({
     super.key,
+    required this.cart,
     required this.tells,
     required this.sum,
-    required this.code,
     required this.counting,
     required this.away,
     required this.onAct,
   });
 
+  final Cart cart;
   final CartTells tells;
   final CartSum sum;
-  final String? code;
 
   /// Whether the total is on its way.
   final bool counting;
@@ -89,7 +93,11 @@ class CartFoot extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ..._over(context, away: away),
+                        // The button stays where the finger is.
+                        Folds(
+                          from: Alignment.bottomCenter,
+                          child: _over(context, away: away),
+                        ),
                         _next(context),
                       ],
                     ),
@@ -120,7 +128,7 @@ class CartFoot extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ..._over(context, away: true),
+              ?_over(context, away: true),
               const SizedBox(height: FoxSize.main),
             ],
           ),
@@ -133,45 +141,45 @@ class CartFoot extends StatelessWidget {
   bool _counts(AppLocalizations l10n) =>
       tells.word == l10n.customerContinue && sum.pieces > 0;
 
-  List<Widget> _over(BuildContext context, {required bool away}) {
+  Widget? _over(BuildContext context, {required bool away}) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     if (tells.card case final card? when away) {
-      return [
-        FoxCard(
+      return Padding(
+        key: const ValueKey('card'),
+        padding: EdgeInsets.only(bottom: card.bar == null ? _pad : 0),
+        child: FoxCard(
           key: const Key('cart-foot-card'),
           card: card,
           foot: true,
           onAdd: () => onAct(CartAct.add),
         ),
-        if (card.bar == null) const SizedBox(height: _pad),
-      ];
+      );
     }
     final fee = sum.fee;
     final line = [
-      if (code != null) l10n.customerCartBeforeCode,
+      if (cart.code != null) l10n.customerCartBeforeCode,
       if (fee != null && fee > BigInt.zero)
         l10n.customerCartIncludes(
           fromLeft(l10n.formatMoney('$fee', sum.currency)),
         ),
     ];
     // Without it, the page's own card said another amount a moment before.
-    if (!_counts(l10n) || counting || line.isEmpty) return const [];
-    return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          FoxSpace.md,
-          FoxSpace.xs,
-          FoxSpace.md,
-          FoxSpace.sm,
-        ),
-        child: Text(
-          line.join(l10n.listSeparator),
-          textAlign: TextAlign.center,
-          style: FoxType.label.copyWith(color: colors.text),
-        ),
+    if (!_counts(l10n) || counting || line.isEmpty) return null;
+    return Padding(
+      key: const ValueKey('line'),
+      padding: const EdgeInsets.fromLTRB(
+        FoxSpace.md,
+        FoxSpace.xs,
+        FoxSpace.md,
+        FoxSpace.sm,
       ),
-    ];
+      child: Text(
+        line.join(l10n.listSeparator),
+        textAlign: TextAlign.center,
+        style: FoxType.label.copyWith(color: colors.text),
+      ),
+    );
   }
 
   Widget _next(BuildContext context) {
@@ -190,10 +198,7 @@ class CartFoot extends StatelessWidget {
     final total = sum.total ?? sum.value;
     final amount = total == null || counting
         ? null
-        : fromLeft(l10n.formatMoney('$total', sum.currency));
-    final off = onPressed == null;
-    final ink = off ? colors.text2 : colors.onAction;
-    final style = FoxType.name.copyWith(color: ink);
+        : l10n.formatMoney('$total', sum.currency);
     return FoxPress(
       key: const Key('cart-continue'),
       label: !counts
@@ -203,22 +208,56 @@ class CartFoot extends StatelessWidget {
               l10n.customerCartNextCount(tells.word, sum.pieces),
               if (counting) l10n.customerCartCounting,
             ].join(l10n.listSeparator)
-          : l10n.customerCartNextSpoken(tells.word, sum.pieces, amount),
+          : l10n.customerCartNextSpoken(
+              tells.word,
+              sum.pieces,
+              fromLeft(amount),
+            ),
       onPressed: onPressed,
-      child: Container(
-        height: FoxSize.main,
-        padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xl),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: off ? colors.sunken : colors.action,
-          borderRadius: BorderRadius.circular(FoxRadius.full),
-        ),
-        child: counts
-            ? _counted(colors, style, l10n, amount)
-            : FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(tells.word, maxLines: 1, style: style),
-              ),
+      child: _OnItsWay(
+        builder: (context, way) {
+          final asBar = way == _Way.asBar;
+          final off = onPressed == null && !asBar;
+          final bar = cartSum(cart);
+          final value = l10n.formatMoney(bar.value, bar.currency);
+          final style = FoxType.name.copyWith(
+            color: off ? colors.text2 : colors.onAction,
+          );
+          return Container(
+            height: FoxSize.main,
+            padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xl),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: off ? colors.sunken : colors.action,
+              borderRadius: BorderRadius.circular(FoxRadius.full),
+            ),
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : FoxMotion.swap,
+              child: asBar || counts
+                  ? _counted(
+                      colors,
+                      style,
+                      word: asBar ? l10n.customerCart : tells.word,
+                      pieces: asBar ? bar.count : sum.pieces,
+                      // The bar's stays until the page is there, or until the
+                      // total rolls in its place.
+                      amount: asBar
+                          ? value
+                          : amount ??
+                                (counting && way == _Way.coming ? value : null),
+                      waits: counting ? l10n.customerCartCounting : null,
+                      off: off,
+                    )
+                  : FittedBox(
+                      key: ValueKey(tells.word),
+                      fit: BoxFit.scaleDown,
+                      child: Text(tells.word, maxLines: 1, style: style),
+                    ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -230,10 +269,14 @@ class CartFoot extends StatelessWidget {
 
   Widget _counted(
     FoxColors colors,
-    TextStyle style,
-    AppLocalizations l10n,
-    String? amount,
-  ) => LayoutBuilder(
+    TextStyle style, {
+    required String word,
+    required int pieces,
+    required String? amount,
+    required String? waits,
+    required bool off,
+  }) => LayoutBuilder(
+    key: const ValueKey('counted'),
     builder: (context, box) => Row(
       spacing: FoxSpace.sm,
       children: [
@@ -250,10 +293,11 @@ class CartFoot extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              '${sum.pieces}',
+            child: RollingDigits(
+              key: const Key('cart-next-count'),
+              '$pieces',
               style: FoxType.strong.copyWith(
-                color: tells.act == null ? colors.text2 : colors.text,
+                color: off ? colors.text2 : colors.text,
               ),
             ),
           ),
@@ -262,24 +306,93 @@ class CartFoot extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(tells.word, maxLines: 1, style: style),
+            child: ChangingText(word, style: style),
           ),
         ),
-        if (counting)
-          FoxLoader(label: l10n.customerCartCounting, color: style.color)
-        else if (amount != null)
+        if (amount != null)
           ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: math.max(0, box.maxWidth - _forWords),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(amount, maxLines: 1, style: style),
+              child: RollingDigits(
+                key: const Key('cart-next-amount'),
+                amount,
+                style: style,
+              ),
             ),
-          ),
+          )
+        else if (waits != null)
+          FoxLoader(label: waits, color: style.color),
       ],
     ),
   );
+}
+
+/// Where the cart's page is on its way in or out.
+enum _Way {
+  /// It has just begun to come, or it leaves: the button says what the bar it
+  /// goes to does.
+  asBar,
+  coming,
+  there,
+}
+
+/// Builds again when the page's [_Way] changes, not on each of its frames.
+class _OnItsWay extends StatefulWidget {
+  const _OnItsWay({required this.builder});
+
+  final Widget Function(BuildContext context, _Way way) builder;
+
+  @override
+  State<_OnItsWay> createState() => _OnItsWayState();
+}
+
+class _OnItsWayState extends State<_OnItsWay> {
+  /// By then the bar that was pressed no longer lies over the button.
+  static const _uncovered = 0.4;
+
+  Animation<double>? _page;
+  _Way _way = _Way.there;
+
+  _Way get _now => switch (_page?.status) {
+    _ when MediaQuery.disableAnimationsOf(context) => _Way.there,
+    AnimationStatus.reverse => _Way.asBar,
+    AnimationStatus.forward =>
+      _page!.value < _uncovered ? _Way.asBar : _Way.coming,
+    _ => _Way.there,
+  };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = ModalRoute.of(context)?.animation;
+    if (page != _page) {
+      _page?.removeListener(_look);
+      _page?.removeStatusListener(_turned);
+      _page = page
+        ?..addListener(_look)
+        ..addStatusListener(_turned);
+    }
+    _way = _now;
+  }
+
+  void _turned(AnimationStatus status) => _look();
+
+  void _look() => afterBuild(() {
+    if (mounted && _now != _way) setState(() => _way = _now);
+  });
+
+  @override
+  void dispose() {
+    _page?.removeListener(_look);
+    _page?.removeStatusListener(_turned);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _way);
 }
 
 /// As large as [child], and nothing else of it: it is not seen, read, pressed

@@ -8,7 +8,6 @@ import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/device.dart';
-import 'package:customer/src/home/parts.dart' show fromLeft;
 import 'package:customer/src/router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -172,7 +171,10 @@ void main() {
     testWidgets('the total is there, with the delivery', (tester) async {
       final app = await cartApp(tester, [_shawarma, _ful], page: _menu());
       expect(find.text('المجموع'), findsOneWidget);
-      expect(find.text(fromLeft('245 ₺')), findsWidgets);
+      expect(
+        find.bySemanticsLabel(RegExp('المجموع.*245 ₺', dotAll: true)),
+        findsWidgets,
+      );
       expect(_next(tester), 'متابعة، العدد 2، المجموع 245 ₺');
       await app.done(tester);
     });
@@ -355,9 +357,8 @@ void main() {
       await _press(tester, _key('cart-fix-0'));
       expect(_cart(app)!.lines.first.unitPrice, '5000');
       expect(_next(tester), 'راجع صنفين');
-      await _press(tester, _key('cart-fix-1'));
-      expect(_names(app), ['فول', 'شاورما دجاج']);
-      // What the server says of the two lines that are left.
+      // What the server says of the two lines that are left: it is asked before
+      // the one that is removed has closed.
       final left = [_ful.copyWith(unitPrice: '5000'), _shawarma];
       app.server.on(quotePath, [
         _answer(
@@ -368,6 +369,8 @@ void main() {
           ],
         ),
       ]);
+      await _press(tester, _key('cart-fix-1'));
+      expect(_names(app), ['فول', 'شاورما دجاج']);
       expect(_next(tester), 'راجع الصنف');
 
       // The group that lost its choice asks for another, in sight.
