@@ -10,7 +10,7 @@ import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
 import { CaptainsService } from '../captains/index.js';
 import { FxService } from '../fx/index.js';
 import { GeoService, type Point } from '../geo/index.js';
-import { MerchantsService } from '../merchants/index.js';
+import { MerchantsService, RestaurantStatusService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
 
 // The quote (CU §10.1–10.6, AP §8.4, §8.6), served by the API app as in
@@ -237,6 +237,7 @@ describe('the quote (CU §10.6)', () => {
       money: {
         itemsValue: '20000',
         deliveryFee: '4000',
+        fullDeliveryFee: '4000',
         deliveryFree: false,
         discount: '0',
         rounding: '0',
@@ -248,6 +249,7 @@ describe('the quote (CU §10.6)', () => {
       // 20 prep + 0 trip + 10 buffer.
       estimate: { fromMin: 30, toMin: 40 },
       minimumOrder: { amount: '10000', currency: 'TRY', reached: true, missing: '0' },
+      maximumOrder: null,
       freeDelivery: { threshold: '50000', reached: false, missing: '30000' },
       rates: [
         { currency: 'TRY', rateVersionId: null },
@@ -283,14 +285,15 @@ describe('the quote (CU §10.6)', () => {
     try {
       const small = await quote({ lines: [line(ids.drink!, [])] });
       expect(small.json()).toMatchObject({
-        money: { deliveryFee: '3000', deliveryFree: false },
+        money: { deliveryFee: '3000', fullDeliveryFee: '3000', deliveryFree: false },
         freeDelivery: { threshold: '20000', reached: false },
       });
       const large = await quote({
         lines: [line(ids.shawarma!, [ids.large!]), line(ids.drink!, [], { quantity: 2 })],
       });
       expect(large.json()).toMatchObject({
-        money: { deliveryFee: '0', deliveryFree: true },
+        // The fee the cart strikes through beside «مجاني» (CU §10.2, §10.6).
+        money: { deliveryFee: '0', fullDeliveryFee: '3000', deliveryFree: true, total: '20000' },
         freeDelivery: { threshold: '20000', reached: true },
       });
     } finally {
@@ -332,6 +335,7 @@ describe('the quote (CU §10.6)', () => {
       {
         code: 'options_invalid',
         line: 1,
+        optionIds: [],
         opensAt: null,
         message: null,
         amount: null,
@@ -341,6 +345,7 @@ describe('the quote (CU §10.6)', () => {
       {
         code: 'item_not_found',
         line: 2,
+        optionIds: [],
         opensAt: null,
         message: null,
         amount: null,
@@ -350,6 +355,7 @@ describe('the quote (CU §10.6)', () => {
       {
         code: 'price_changed',
         line: 3,
+        optionIds: [],
         opensAt: null,
         message: null,
         amount: null,
@@ -359,6 +365,7 @@ describe('the quote (CU §10.6)', () => {
       {
         code: 'below_minimum_order',
         line: null,
+        optionIds: [],
         opensAt: null,
         message: null,
         amount: null,
@@ -418,6 +425,7 @@ describe('the quote (CU §10.6)', () => {
         {
           code: 'update_required',
           line: null,
+          optionIds: [],
           opensAt: null,
           message: null,
           amount: null,
@@ -427,6 +435,7 @@ describe('the quote (CU §10.6)', () => {
         {
           code: 'platform_closed',
           line: null,
+          optionIds: [],
           opensAt: expect.any(String),
           message: null,
           amount: null,
@@ -489,6 +498,90 @@ describe('the quote (CU §10.6)', () => {
     );
   });
 
+  it("refuses a cart above the maximum in force, the restaurant's own over the platform's (AP D29)", async () => {
+    const status = app.get(RestaurantStatusService);
+    const platform = (amountMinor: number, currency: string | null = 'TRY') =>
+      settings.update(
+        'order.max_items_value',
+        { cityId: azaz },
+        { amountMinor, currency },
+        bySystem,
+      );
+    // Two large shawarmas: 280 TRY of items.
+    const cart = { lines: [line(ids.shawarma!, [ids.large!], { quantity: 2 })] };
+    const seen = async () => {
+      const body = (await quote(cart)).json();
+      return {
+        maximumOrder: body.maximumOrder,
+        codes: body.problems.map((entry: { code: string }) => entry.code),
+        version: body.version,
+      };
+    };
+    const holds = (amount: string, excess = '0') => ({
+      maximumOrder: { amount, currency: 'TRY', exceeded: excess !== '0', excess },
+      codes: excess === '0' ? [] : ['above_maximum_order'],
+    });
+    const none = { maximumOrder: null, codes: [] };
+    const unset = await seen();
+    expect(unset).toMatchObject(none);
+    try {
+      await platform(28_000);
+      const at = await seen();
+      expect(at).toMatchObject(holds('28000'));
+      // A maximum the cart is under changes no version (CU §10.6).
+      expect(at.version).toBe(unset.version);
+      await platform(27_999);
+      const over = await seen();
+      expect(over).toMatchObject(holds('27999', '1'));
+      expect(over.version).not.toBe(unset.version);
+      await status.setMaximumOrder(restaurant, tryAmount(50_000n), change);
+      expect(await seen()).toMatchObject(holds('50000'));
+      await platform(100_000);
+      await status.setMaximumOrder(restaurant, tryAmount(20_000n), change);
+      expect(await seen()).toMatchObject(holds('20000', '8000'));
+      // The amount of another currency holds nothing: the platform's does.
+      await sql.query(
+        "UPDATE merchants.restaurants SET maximum_order = 100, maximum_order_currency = 'USD' WHERE id = $1",
+        [restaurant],
+      );
+      expect(await seen()).toMatchObject(holds('100000'));
+      await status.setMaximumOrder(restaurant, null, change);
+      expect(await seen()).toMatchObject(holds('100000'));
+      await platform(0, null);
+      expect(await seen()).toMatchObject(none);
+      await platform(0);
+      expect(await seen()).toMatchObject(none);
+    } finally {
+      await status.setMaximumOrder(restaurant, null, change);
+      await platform(0, null);
+    }
+  });
+
+  it('names the choices of a line that are gone and those switched off, and keeps its version (CU §10.6)', async () => {
+    const merchants = app.get(MerchantsService);
+    const gone = randomUUID();
+    const setLarge = (available: boolean) =>
+      merchants.setAvailability(
+        restaurant,
+        { type: 'option', id: ids.large! },
+        available ? { available } : { available, until: 'turned_back_on' },
+        change,
+      );
+    await setLarge(false);
+    try {
+      const { problems } = (
+        await quote({ lines: [line(ids.shawarma!, [ids.large!, gone])] })
+      ).json();
+      expect(problems).toMatchObject([
+        { code: 'option_not_found', line: 0, optionIds: [gone] },
+        { code: 'option_unavailable', line: 0, optionIds: [ids.large] },
+        { code: 'below_minimum_order', line: null, optionIds: [] },
+      ]);
+    } finally {
+      await setLarge(true);
+    }
+  });
+
   it('shows maintenance, and rates_unavailable while a currency has no rounding unit', async () => {
     const cart = { lines: [line(ids.shawarma!, [ids.large!])] };
     const maintenance = { parameter: 'customer' };
@@ -503,6 +596,7 @@ describe('the quote (CU §10.6)', () => {
         {
           code: 'maintenance',
           line: null,
+          optionIds: [],
           opensAt: null,
           message: null,
           amount: null,
@@ -523,6 +617,7 @@ describe('the quote (CU §10.6)', () => {
         {
           code: 'rates_unavailable',
           line: null,
+          optionIds: [],
           opensAt: null,
           message: null,
           amount: null,

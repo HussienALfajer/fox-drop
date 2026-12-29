@@ -112,6 +112,9 @@ class CustomerQuoteDto extends createZodDto(
       itemsValue: minor.describe('«قيمة الأصناف».'),
       deliveryFee: minor.describe('«رسوم التوصيل».'),
       deliveryFree: z.boolean().describe('«مجاني».'),
+      fullDeliveryFee: minor.describe(
+        'The fee before the free-delivery threshold, struck through beside «مجاني»; no part of the total.',
+      ),
       discount: minor.describe('«الخصم», with the code; 0 without one.'),
       rounding: minor.describe('«تقريب», shown only when not 0.'),
       total: minor.describe('«المجموع».'),
@@ -129,6 +132,15 @@ class CustomerQuoteDto extends createZodDto(
       reached: z.boolean(),
       missing: minor.describe('«أضف {المبلغ} لتصل إلى الحد الأدنى ({الحد})».'),
     }),
+    maximumOrder: z
+      .object({
+        amount: minor,
+        currency: z.string().length(3),
+        exceeded: z.boolean(),
+        excess: minor.describe('«الحد الأعلى للطلب {الحد}. احذف أصنافاً بقيمة {المبلغ}.»'),
+      })
+      .nullable()
+      .describe('The restaurant’s own maximum or else the platform’s (AP D29); null for none.'),
     freeDelivery: z
       .object({
         threshold: minor,
@@ -194,6 +206,7 @@ class CustomerQuoteDto extends createZodDto(
             'not_covered',
             'restaurant_closed',
             'below_minimum_order',
+            'above_maximum_order',
             'minimum_not_in_base_currency',
             'delivery_unpriced',
             'rates_unavailable',
@@ -217,6 +230,11 @@ class CustomerQuoteDto extends createZodDto(
             'price_changed',
           ]),
           line: z.int().nullable().describe('The cart line, for a line problem.'),
+          optionIds: z
+            .array(z.uuid())
+            .describe(
+              'option_not_found, option_unavailable: the choices of the line that are gone or off; empty for every other problem.',
+            ),
           opensAt: z.iso
             .datetime()
             .nullable()
@@ -327,6 +345,7 @@ export function quoteBody(quote: Quote) {
       itemsValue: text(quote.money.itemsValue),
       deliveryFee: text(quote.money.deliveryFee),
       deliveryFree: quote.deliveryFree,
+      fullDeliveryFee: text(quote.fullDeliveryFee),
       discount: text(quote.money.discount),
       rounding: text(quote.money.rounding),
       total: text(quote.money.total),
@@ -339,6 +358,12 @@ export function quoteBody(quote: Quote) {
       currency: quote.minimumOrder.currency,
       reached: quote.minimumOrder.reached,
       missing: text(quote.minimumOrder.missing),
+    },
+    maximumOrder: quote.maximumOrder && {
+      amount: text(quote.maximumOrder.amount),
+      currency: quote.maximumOrder.currency,
+      exceeded: quote.maximumOrder.exceeded,
+      excess: text(quote.maximumOrder.excess),
     },
     freeDelivery:
       quote.freeDelivery === null
