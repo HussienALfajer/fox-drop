@@ -51,7 +51,7 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Built: the migration and the setting. Next: the restaurant's own value.
+Built: the server and the contract. Next: the panel, then the customer app's text and the docs.
 
 ## Evidence
 
