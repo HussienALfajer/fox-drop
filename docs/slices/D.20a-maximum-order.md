@@ -1,6 +1,6 @@
 # D.20a The maximum order, and what the cart needs from the quote
 
-Status: Planned · Tier: T0 (a migration, and a limit on money) · Branch: `feat/maximum-order`
+Status: In progress · Tier: T0 (a migration, and a limit on money) · Branch: `claude/sweet-rubin-ak2ld0` (a cloud session)
 Spec: AP D29, §9.6.4, §9.6.5, §9.12.4, Appendix A; CU U21, Q27, §10.2, §10.6, Appendix C · Definition of done: CU §19 item 12 (an order above the maximum cannot be sent)
 
 ## Goal
@@ -51,7 +51,7 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Not started.
+Built: the migration and the setting. Next: the restaurant's own value.
 
 ## Evidence
 

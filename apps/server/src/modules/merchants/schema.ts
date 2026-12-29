@@ -88,6 +88,10 @@ export const restaurants = merchants.table(
     // before discounts (CU §10.2).
     minimumOrder: bigint('minimum_order', { mode: 'bigint' }),
     minimumOrderCurrency: text('minimum_order_currency'),
+    // AP D29 (slice D.20a): the restaurant's own maximum order, compared as
+    // the minimum is; empty while the platform's (order.max_items_value) holds.
+    maximumOrder: bigint('maximum_order', { mode: 'bigint' }),
+    maximumOrderCurrency: text('maximum_order_currency'),
     defaultPrepMin: smallint('default_prep_min'),
     // RA §7.4: off, or 1 to 50.
     maxActiveOrders: smallint('max_active_orders'),
@@ -135,6 +139,11 @@ export const restaurants = merchants.table(
       sql`(${table.coverageKind} = 'radius') = (${table.coverageRadiusMetres} IS NOT NULL) AND ${table.coverageRadiusMetres} > 0`,
     ),
     check('restaurants_minimum_order', sql`${table.minimumOrder} >= 0`),
+    check('restaurants_maximum_order', sql`${table.maximumOrder} > 0`),
+    check(
+      'restaurants_maximum_order_currency',
+      sql`(${table.maximumOrder} IS NULL) = (${table.maximumOrderCurrency} IS NULL)`,
+    ),
     check('restaurants_default_prep_min', sql`${table.defaultPrepMin} > 0`),
     check('restaurants_max_active_orders', sql`${table.maxActiveOrders} BETWEEN 1 AND 50`),
     check(

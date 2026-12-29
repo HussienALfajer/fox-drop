@@ -387,6 +387,19 @@ describe('the merchants tables (AP §9.6, RA §9–10)', () => {
     );
   });
 
+  it("take a restaurant's own maximum order, above 0 and with its currency, or none (AP D29)", async () => {
+    const { rows } = await appQuery(restaurant("'radius', 3000"));
+    const maximum = (amount: string, currency: string) =>
+      appQuery(
+        `UPDATE merchants.restaurants SET maximum_order = ${amount}, maximum_order_currency = ${currency} WHERE id = '${rows[0].id}'`,
+      );
+    await maximum('50000', "'TRY'");
+    await expect(maximum('50000', 'NULL')).rejects.toThrow(/restaurants_maximum_order/);
+    await expect(maximum('NULL', "'TRY'")).rejects.toThrow(/restaurants_maximum_order/);
+    await expect(maximum('0', "'TRY'")).rejects.toThrow(/restaurants_maximum_order/);
+    await maximum('NULL', 'NULL');
+  });
+
   it('refuse a restaurant pause without an end', async () => {
     const { rows } = await appQuery(restaurant("'radius', 3000"));
     await expect(

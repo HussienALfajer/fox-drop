@@ -1079,6 +1079,13 @@
       "when": 1798342867185,
       "tag": "0153_content_category_drawing",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1798552371900,
+      "tag": "0154_merchants_maximum_order",
+      "breakpoints": true
     }
   ]
 }
