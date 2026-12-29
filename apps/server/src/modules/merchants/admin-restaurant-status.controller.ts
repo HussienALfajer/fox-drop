@@ -44,12 +44,13 @@ const message = z
   .describe('To customers, up to 100 characters.');
 
 // Named in the OpenAPI document, so the clients' generator never merges it
-// with another route's alike shape.
+// with another route's alike shape. 16 digits: `order.max_items_value` takes
+// up to the largest safe integer, and the answer shows it.
 const money = z
   .object({
     amount: z
       .string()
-      .regex(/^-?\d{1,15}$/)
+      .regex(/^-?\d{1,16}$/)
       .describe('Integer minor units (AP §8.6).'),
     currency: z.string().length(3),
   })

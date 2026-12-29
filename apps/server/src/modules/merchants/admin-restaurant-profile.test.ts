@@ -15,6 +15,7 @@ import {
   CODE_SENDER,
   type DevelopmentCodeSender,
 } from '../identity/index.js';
+import { SettingsService } from '../settings/index.js';
 import { MerchantsService } from './index.js';
 
 // The restaurant profile (AP §9.6.4, slice 2.30d): the edits past the
@@ -338,6 +339,26 @@ describe('«ملاحظات» and «سجل التغييرات» (AP §9.6.4)', ()
     );
     expect(JSON.parse(hours.after)[0]).toEqual({ weekday: 0, opensAt: 540, closesAt: 1380 });
     expect(entries.at(-1).action).toBe('restaurant.create');
+  });
+});
+
+// The review of slice D.20a: the status answers whatever the setting takes.
+it('shows the largest maximum order the platform’s setting takes (AP D29)', async () => {
+  const id = await restaurant();
+  const largest = Number.MAX_SAFE_INTEGER;
+  await app
+    .get(SettingsService)
+    .update(
+      'order.max_items_value',
+      { cityId: azaz },
+      { amountMinor: largest, currency: 'TRY' },
+      { editor: 'system', context: change.context, reason: 'test' },
+    );
+  const answer = await (await admin('OPS'))('GET', `${id}/status`);
+  expect(answer.statusCode).toBe(200);
+  expect(answer.json().maximumOrder.platform).toEqual({
+    amount: String(largest),
+    currency: 'TRY',
   });
 });
 

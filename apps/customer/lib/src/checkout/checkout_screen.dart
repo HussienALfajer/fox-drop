@@ -245,9 +245,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ProblemTile(
                     problem: problem,
                     onChangeAddress: _useCurrentLocation,
-                    // By its path: after «أكمل بياناتك» no cart is under
-                    // checkout to go back to.
-                    onEditCart: () => context.go('/cart'),
+                    onEditCart: () => backToCart(GoRouter.of(context)),
                     enabled: !quote.isLoading,
                   ),
                 if (place is PlaceFailed)

@@ -234,6 +234,8 @@ function Actions({
           restaurantId={restaurantId}
           base={status.pickupBaseCurrency}
           own={status.maximumOrder.own}
+          platform={status.maximumOrder.platform}
+          minimum={status.minimumOrder}
         />
       )}
       {status.pickupBaseCurrency && (
@@ -371,10 +373,14 @@ function MaximumOrderForm({
   restaurantId,
   base,
   own,
+  platform,
+  minimum,
 }: {
   restaurantId: string;
   base: { currency: string; name: string };
   own: RestaurantStatus['maximumOrder']['own'];
+  platform: RestaurantStatus['maximumOrder']['platform'];
+  minimum: RestaurantStatus['minimumOrder'];
 }) {
   const { t } = useTranslation();
   const set = useSetMaximumOrder(restaurantId, base.currency);
@@ -387,6 +393,17 @@ function MaximumOrderForm({
     <form onSubmit={submit} aria-label={t('restaurantStatus.maximumOrder.title')}>
       <h3>{t('restaurantStatus.maximumOrder.title')}</h3>
       <p>{t('restaurantStatus.maximumOrder.explain')}</p>
+      {/* Compared only in one currency, as the server does. */}
+      {minimum.currency === base.currency && (
+        <p>{t('restaurantStatus.maximumOrder.atLeast', { minimum: formatMoney(minimum) })}</p>
+      )}
+      {own !== null && (
+        <p>
+          {platform === null
+            ? t('restaurantStatus.maximumOrder.platformNone')
+            : t('restaurantStatus.maximumOrder.platform', { amount: formatMoney(platform) })}
+        </p>
+      )}
       <fieldset disabled={set.isPending}>
         <label>
           {t('restaurantStatus.maximumOrder.label', { currency: base.name })}

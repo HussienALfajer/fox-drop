@@ -335,7 +335,11 @@ function SettingInput({
 function useValueText(entry: SettingEntry & { key: CitySettingKey }): string {
   const { t } = useTranslation();
   const value = entry.value as unknown;
-  if (value === null || value === undefined) return t('citySettings.unset');
+  if (value === null || value === undefined) {
+    return t(
+      entry.key === 'order.max_items_value' ? 'citySettings.unsetMaximum' : 'citySettings.unset',
+    );
+  }
   if (isNoMaximum(entry.key, value)) return t('citySettings.noMaximum');
   if (entry.type === 'boolean') return t(value ? 'citySettings.yes' : 'citySettings.no');
   if (entry.type === 'money') {
