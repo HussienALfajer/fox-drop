@@ -58,4 +58,18 @@ describe('the profile', () => {
     expect(changeValue('periods', '[1,2]')).toBeNull();
     expect(changeValue('address', null)).toBeNull();
   });
+
+  it('reads the maximum order’s change with its amounts (AP D29)', () => {
+    expect(changeActionOf('restaurant.maximum_order')).toBe('restaurant.maximum_order');
+    expect(changeFieldOf('maximumOrder')).toBe('maximumOrder');
+    for (const field of ['maximumOrder', 'minimumOrder']) {
+      expect(changeValue(field, '{"amount":"500000","currency":"TRY"}')).toEqual({
+        kind: 'money',
+        money: { amount: '500000', currency: 'TRY' },
+      });
+    }
+    expect(changeValue('maximumOrder', null)).toBeNull();
+    // Another object stays unread.
+    expect(changeValue('coverage', '{"kind":"radius","radiusMetres":3000}')).toBeNull();
+  });
 });

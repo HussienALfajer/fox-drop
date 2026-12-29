@@ -3,11 +3,12 @@ import { getRouteApi } from '@tanstack/react-router';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { City } from './cities.js';
-import { formatDateTime } from './format.js';
+import { decimalOf, formatDateTime, formatMoney } from './format.js';
 import { useOpsChannel } from './live.js';
 import { RestaurantAccountSection } from './restaurant-account-page.js';
 import {
   canChangeRestaurantStatus,
+  maximumNow,
   type PauseLength,
   type RestaurantStatus,
   restaurantStatusQuery,
@@ -19,6 +20,7 @@ import {
   usePauseRestaurant,
   useResumeRestaurant,
   useSetMaxActiveOrders,
+  useSetMaximumOrder,
   useSetPickupCurrencies,
 } from './restaurant-status.js';
 
@@ -108,6 +110,7 @@ function Now({ status, city }: { status: RestaurantStatus; city: City }) {
           })}
         </p>
       )}
+      <MaximumNow status={status} />
       {status.pickupBaseCurrency && (
         <p>
           {t('restaurantStatus.pickupCurrenciesNow', {
@@ -134,6 +137,30 @@ function Now({ status, city }: { status: RestaurantStatus; city: City }) {
         </>
       )}
     </section>
+  );
+}
+
+// AP D29, §9.6.4: the maximum order in force, and what keeps it from working
+// as set.
+function MaximumNow({ status }: { status: RestaurantStatus }) {
+  const { t } = useTranslation();
+  const { source, money, otherCurrency, belowMinimum } = maximumNow(status);
+  return (
+    <>
+      <p>
+        {t(`restaurantStatus.maximumNow.${source}`, { amount: money ? formatMoney(money) : '' })}
+      </p>
+      {otherCurrency && (
+        <p>
+          {t('restaurantStatus.maximumNow.otherCurrency', { amount: formatMoney(otherCurrency) })}
+        </p>
+      )}
+      {belowMinimum && (
+        <p>
+          {t('restaurantStatus.maximumNow.belowMinimum', { minimum: formatMoney(belowMinimum) })}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -202,6 +229,13 @@ function Actions({
         </section>
       )}
       <MaxForm restaurantId={restaurantId} current={status.maxActiveOrders} />
+      {status.pickupBaseCurrency && (
+        <MaximumOrderForm
+          restaurantId={restaurantId}
+          base={status.pickupBaseCurrency}
+          own={status.maximumOrder.own}
+        />
+      )}
       {status.pickupBaseCurrency && (
         <PickupCurrenciesForm
           restaurantId={restaurantId}
@@ -325,6 +359,46 @@ function MaxForm({ restaurantId, current }: { restaurantId: string; current: num
           <input name="max" type="number" min={1} max={50} defaultValue={current ?? ''} />
         </label>
         <button type="submit">{t('restaurantStatus.max.submit')}</button>
+      </fieldset>
+      <Outcome pending={set.isPending} failed={set.isError} result={set.data} />
+    </form>
+  );
+}
+
+// AP D29, §9.6.5 (slice D.20a): the restaurant's own maximum order in the
+// base currency, in place of the platform's, or back to it.
+function MaximumOrderForm({
+  restaurantId,
+  base,
+  own,
+}: {
+  restaurantId: string;
+  base: { currency: string; name: string };
+  own: RestaurantStatus['maximumOrder']['own'];
+}) {
+  const { t } = useTranslation();
+  const set = useSetMaximumOrder(restaurantId, base.currency);
+  const shown = own?.currency === base.currency ? decimalOf(own.amount, own.currency) : '';
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    set.mutate(String(new FormData(event.currentTarget).get('maximum') ?? ''));
+  }
+  return (
+    <form onSubmit={submit} aria-label={t('restaurantStatus.maximumOrder.title')}>
+      <h3>{t('restaurantStatus.maximumOrder.title')}</h3>
+      <p>{t('restaurantStatus.maximumOrder.explain')}</p>
+      <fieldset disabled={set.isPending}>
+        <label>
+          {t('restaurantStatus.maximumOrder.label', { currency: base.name })}
+          {/* The value in force again after each change. */}
+          <input key={shown} name="maximum" dir="ltr" inputMode="decimal" defaultValue={shown} />
+        </label>
+        <button type="submit">{t('restaurantStatus.maximumOrder.submit')}</button>
+        {own !== null && (
+          <button type="button" onClick={() => set.mutate(null)}>
+            {t('restaurantStatus.maximumOrder.back')}
+          </button>
+        )}
       </fieldset>
       <Outcome pending={set.isPending} failed={set.isError} result={set.data} />
     </form>

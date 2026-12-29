@@ -9,6 +9,7 @@ import {
   DEFAULT_KEYS,
   DISPATCH_KEYS,
   entriesOf,
+  isNoMaximum,
   type SettingEntry,
   type SettingForm,
   settingFormOf,
@@ -24,6 +25,7 @@ import { decimalOf } from './format.js';
 const labelKeys = {
   'merchant.default_commission_pct': 'citySettings.label.defaultCommission',
   'merchant.default_min_order': 'citySettings.label.defaultMinOrder',
+  'order.max_items_value': 'citySettings.label.maxItemsValue',
   'merchant.default_prep_min': 'citySettings.label.defaultPrep',
   'captain.custody_limit_suggested.motorbike': 'citySettings.label.custodyMotorbike',
   'captain.custody_limit_suggested.car': 'citySettings.label.custodyCar',
@@ -226,6 +228,12 @@ function SettingRow({
         {entry.isDefault && ` ${t('citySettings.isDefault')}`}
       </p>
       <SettingInput entry={entry} form={form} label={label} onChange={setForm} />
+      {entry.key === 'order.max_items_value' && (
+        <>
+          <p>{t('citySettings.maximumHint')}</p>
+          <p>{t('citySettings.zeroHint')}</p>
+        </>
+      )}
       {entry.type === 'money' && baseCurrency === null && <p>{t('citySettings.noBase')}</p>}
       {entry.reasonRequired && (
         <label>
@@ -328,6 +336,7 @@ function useValueText(entry: SettingEntry & { key: CitySettingKey }): string {
   const { t } = useTranslation();
   const value = entry.value as unknown;
   if (value === null || value === undefined) return t('citySettings.unset');
+  if (isNoMaximum(entry.key, value)) return t('citySettings.noMaximum');
   if (entry.type === 'boolean') return t(value ? 'citySettings.yes' : 'citySettings.no');
   if (entry.type === 'money') {
     const money = value as { amountMinor: number; currency: string | null };

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  DEFAULT_KEYS,
   DISPATCH_KEYS,
   entriesOf,
+  isNoMaximum,
   type SettingEntry,
   settingFormOf,
   settingValueOf,
@@ -76,6 +78,24 @@ describe('settingFormOf and settingValueOf', () => {
       kind: 'text',
       text: '',
     });
+  });
+
+  it('saves the maximum order 0 in no currency, which is no maximum (AP D29)', () => {
+    const maximum = entry('order.max_items_value', 'money', { amountMinor: 0, currency: null });
+    expect(DEFAULT_KEYS).toContain('order.max_items_value');
+    expect(settingFormOf(maximum)).toEqual({ kind: 'text', text: '0' });
+    expect(isNoMaximum('order.max_items_value', maximum.value)).toBe(true);
+    // In no currency, so it never keeps the base currency from changing.
+    expect(settingValueOf(maximum, { kind: 'text', text: '0' }, 'TRY')).toEqual({
+      amountMinor: 0,
+      currency: null,
+    });
+    const set = { amountMinor: 500_000, currency: 'TRY' };
+    expect(settingValueOf(maximum, { kind: 'text', text: '5000' }, 'TRY')).toEqual(set);
+    expect(isNoMaximum('order.max_items_value', set)).toBe(false);
+    expect(isNoMaximum('order.max_items_value', null)).toBe(false);
+    // Another setting's 0 is an amount.
+    expect(isNoMaximum('captain.remit_tolerance', { amountMinor: 0, currency: null })).toBe(false);
   });
 
   it('types the platform hours per weekday, empty as closed', () => {

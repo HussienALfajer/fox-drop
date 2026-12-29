@@ -166,6 +166,10 @@ Restaurants, their account status, hours, operating state, coverage, minimum ord
   it takes the lock that leaves a terminated restaurant alone (`lockAny`), so operations can still reject its orders.
   `pause` and `setBusyMode` run the same parts in their own transaction.
   The item-unavailable report after acceptance (RA §8.12, slice 2.9) switches its items off with the same `switchOffForRejection`, and its withdrawal switches them on again with `switchOnItems(tx, …)`, both in the order's transaction.
+- **The maximum order (AP D29, §9.6.4, §9.6.5; slice D.20a):** `restaurants.maximum_order` with its currency (both null by default) is the restaurant's own value in place of the platform's `order.max_items_value`, where 0 or unset is no maximum (`platformMaximumOrder(cityId)`).
+  `setMaximumOrder` (`PUT /v1/admin/restaurants/{restaurantId}/maximum-order`, `restaurants.manage`, audited as `restaurant.maximum_order`; null returns to the platform's) refuses 0 or less (`invalid_maximum_order`), another currency than the base (`not_in_base_currency`) and a value under the minimum order (`maximum_below_minimum`); `saveOperations` refuses a minimum above the own maximum with the same code.
+  The two are compared only in one currency. The platform's value may be under a restaurant's minimum: nothing refuses it, and the panel warns.
+  The admin's status answer gives `minimumOrder` and `maximumOrder: { own, platform }`; the restaurant's own status does not.
 - **Pickup currencies (RA §12.7, AP §9.6.4; slice 2.14a):** `restaurants.pickup_currencies` (text[], empty by default) holds the other currencies the restaurant accepts from the captain;
   the base is always accepted and never listed.
   `RestaurantStatusService.pickupCurrencies(id)` answers the base, the ones switched on that the city still has enabled and the choices (every other enabled currency, in display order), each with its Arabic name from fx;
@@ -207,7 +211,7 @@ Restaurants, their account status, hours, operating state, coverage, minimum ord
   of two with the same start, the later version.
   A launch commission is two versions: the launch rate now and the standard rate from its end date.
   `commissionSchedule(id, now)` gives the rate in force and the next version after now (the owners' «الحساب», slice 2.19d).
-- **Money:** the minimum order, item prices and option deltas are `bigint` minor units in the city's base currency, checked under `lockCityCurrencies` (until the first order locks the base, another of the city's currencies is allowed, as for the delivery fee).
+- **Money:** the minimum order, the restaurant's own maximum order, item prices and option deltas are `bigint` minor units in the city's base currency, checked under `lockCityCurrencies` (until the first order locks the base, another of the city's currencies is allowed, as for the delivery fee).
   The module registers them with `FxService.useCityAmounts` (terminated restaurants left out), so fx refuses a base change while one is in another currency.
   Each amount keeps its own currency, and `menu` returns item prices and option deltas as `Money`.
   An item price is above 0, a delta 0 or more (RA §9.4).

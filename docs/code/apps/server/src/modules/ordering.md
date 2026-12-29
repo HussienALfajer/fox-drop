@@ -14,7 +14,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
 - **Lines (`priceLines` in `quote.ts`):** each line at the menu's current prices through `MerchantsService.menu(id, now)`.
   Hidden rows are `item_not_found`;
   an unavailable item `item_unavailable`;
-  an option not on the item `option_not_found`;
+  an option not on the item `option_not_found` (with `option_unavailable`, `optionIds` names the choices that are gone, and a line can have both);
   a repeated choice or a group's count outside its minimum and maximum `options_invalid`;
   an unavailable choice `option_unavailable`;
   a price outside the base currency `price_not_in_base_currency` (not checked while the city has no base: the quote shows `rates_unavailable`).
@@ -38,6 +38,9 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   below the minimum is `below_minimum_order` with what is missing.
   The threshold is the one of the fee rule the fee was priced with (`DeliveryFee.freeDeliveryFrom`), so the two never disagree.
   A minimum order in another currency than the base (allowed until the first order locks it) is `minimum_not_in_base_currency`.
+  **The maximum order (CU U21, Q27; slice D.20a):** `maximumOrder` is the restaurant's own value, else the platform's, or null; above it is `above_maximum_order` with the excess, equal to it passes.
+  An own value left in another currency than the base cannot be compared, so the platform's holds. Placing refuses it as any problem of its own quote; an accepted order is never checked again, order edits included.
+  `money.fullDeliveryFee` is the fee before the free-delivery threshold, for the struck-through amount. It is information: it stands on `Quote` outside `QuoteMoney`, so it never changes the quote's version.
 - **Checks (CU §10.6; owner decision 2026-11-06):** built: the app version (`app.customer.min_version` compared part by part, `versionBelow`, `update_required`) and maintenance, the platform hours (`platform.hours` on the city clock, `platform_closed` with the next opening), the zone (`outside_zones`) and the restaurant's coverage (`not_covered`), the restaurant's state (`restaurant_closed`, with the state in the answer, `busy` at its maximum active orders), the lines, the minimum order, a fee rule in the base currency (`delivery_unpriced`), a rate snapshot (`rates_unavailable`) and a captain pay table in force (`captain_pay_unset`, AP §9.12.5: without one no order could be delivered).
   Every problem blocks ordering, a refused code included.
   The route is `@AppSignedInOrGuest()`: a guest gets the quote without a token;

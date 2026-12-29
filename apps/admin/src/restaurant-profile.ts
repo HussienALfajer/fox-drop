@@ -200,6 +200,7 @@ export const changeActions = [
   'restaurant.holiday_close.end',
   'restaurant.prep_time',
   'restaurant.max_active_orders',
+  'restaurant.maximum_order',
   'restaurant.pickup_currencies',
   'restaurant.auto_pause',
   'restaurant.menu_images_waiver',
@@ -228,6 +229,7 @@ export const changeFields = [
   'periods',
   'defaultPrepMin',
   'minimumOrder',
+  'maximumOrder',
   'coverage',
   'rateBp',
   'effectiveFrom',
@@ -255,10 +257,12 @@ const accountStatuses = ['draft', 'test', 'active', 'suspended', 'terminated'] a
 export type AccountStatusValue = (typeof accountStatuses)[number];
 
 // A changed value as the log shows it: a commission in percent, an account
-// status by its label, a moment on the city's clock, a flag as yes or no, a
-// text or a number as written; null for none, or for a list or an object.
+// status by its label, a moment on the city's clock, a flag as yes or no, an
+// amount of money, a text or a number as written; null for none, or for a
+// list or another object.
 export type ChangeValue =
   | { kind: 'text'; text: string }
+  | { kind: 'money'; money: { amount: string; currency: string } }
   | { kind: 'percent'; bp: number }
   | { kind: 'status'; status: AccountStatusValue }
   | { kind: 'time'; at: string }
@@ -276,6 +280,12 @@ export function changeValue(field: string, json: string | null): ChangeValue | n
   if (field === 'effectiveFrom' && value === 'now') return { kind: 'now' };
   if (field === 'effectiveFrom' && typeof value === 'string' && !Number.isNaN(Date.parse(value))) {
     return { kind: 'time', at: value };
+  }
+  if (field === 'minimumOrder' || field === 'maximumOrder') {
+    const { amount, currency } = (value ?? {}) as { amount?: unknown; currency?: unknown };
+    if (typeof amount === 'string' && typeof currency === 'string') {
+      return { kind: 'money', money: { amount, currency } };
+    }
   }
   if (typeof value === 'boolean') return { kind: 'flag', on: value };
   if (typeof value === 'string') return { kind: 'text', text: value };

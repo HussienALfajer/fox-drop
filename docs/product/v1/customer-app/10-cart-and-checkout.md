@@ -80,7 +80,8 @@ From top to bottom:
   - the equivalents in each accepted currency
   - the estimate range
   - the minimum-order, maximum-order and free-delivery status
-  - a list of problems
+  - the full delivery fee, before the free-delivery threshold
+  - a list of problems, each about a line's choices naming the choices that are gone
   - the exchange-rate version
   - a quote version, which changes only when a money line, an equivalent, the exchange rates or a blocking problem changes. A new estimate alone does not change it.
 - **Problems that block ordering** show at the top of checkout with the action to fix each. The texts are in Appendix C.

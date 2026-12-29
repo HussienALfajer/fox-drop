@@ -51,9 +51,28 @@ Checkpoints: the migration and the setting; the restaurant's own value; the quot
 
 ## Stopped at
 
-Built: the server and the contract. Next: the panel, then the customer app's text and the docs.
+Built: the server, the contract and the panel, with their notes in `docs/code`. The session stopped here at its third compaction (workflow §3.1). Next: «The rest», in a new session on this branch, in the same pull request.
+
+## The rest
+
+T0 (the pull request holds the migration), one session, 40 to 60 minutes. No pull request is open yet.
+
+1. **The app's tests** are written and seen failing, and wait in `docs/slices/D.20a-app-tests.patch` because nothing known to fail is pushed: `git apply` it, delete it, and list `apps/customer/test/checkout_test.dart` in `.claude/state/locked-tests.txt` with the slice's other test files ("Files" above).
+2. **The customer app** (point 7 of the plan):
+   - `checkout/problems.dart`: a case for `above_maximum_order` with a new `ProblemAction` for «تعديل السلة»; one tile for a line with several problems of its choices.
+   - `checkout/quote_widgets.dart`: `ProblemTile` takes the way to the cart as it takes «تغيير العنوان»; without one the text stands alone.
+   - `checkout/checkout_screen.dart`: `context.go('/cart')`. `cart/cart_screen.dart`: «متابعة» off above the maximum too.
+   - `app_ar.arb`, then `flutter gen-l10n` in `packages/core_l10n`; `test/fixtures.dart`; the quotes in `scripts/smoothness/answers.mjs` and in the app's other tests get the new fields (`maximumOrder`, `money.fullDeliveryFee`, `problems[].optionIds`).
+3. **Docs:** CU Appendix C (the text is no longer "proposed"), CU-12 in `docs/launch/dod-checklist.md`, `docs/code/apps/customer.md`, the roadmap's line.
+4. **Before the pull request:** pictures of the panel's «الحالة والحساب», «الإعدادات الافتراضية» and «الإعدادات» and of the app's checkout and cart, with the `critic`; the check; `reviewer` (high) and `security-reviewer`; the evidence below completed.
 
 ## Evidence
+
+First session (2026-12-29, 13:41 to about 14:30 UTC, in the cloud, three compactions):
+
+- Server: the setting and the migration 514 tests, `merchants` with the team's routes and fx 272 (two more failed on a wrong locked test and passed after its correction), the quote, placing, order edits and geo 216; types clean.
+- Panel: 399 unit tests, types and lint clean; 140 of 141 browser tests in one run in Chromium's headless shell, the last after its correction, run directly because `verify` cannot start them in the cloud (backlog).
+- Two locked tests were wrong and changed with the owner's yes: `admin-restaurant-status.test.ts` read columns that `audit.events` does not have, and `defaults.spec.ts` clicked a menu link that is folded away on that page. No expectation changed.
 
 ## Before deploying
 

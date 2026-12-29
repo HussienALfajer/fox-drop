@@ -18,6 +18,7 @@ export const SWITCH_DISPATCH_MODE = 'dispatch.switch_mode';
 export const DEFAULT_KEYS = [
   'merchant.default_commission_pct',
   'merchant.default_min_order',
+  'order.max_items_value',
   'merchant.default_prep_min',
   'captain.custody_limit_suggested.motorbike',
   'captain.custody_limit_suggested.car',
@@ -74,6 +75,14 @@ interface Money {
   currency: string | null;
 }
 
+// The maximum order (AP D29), whose 0 is no maximum: a setting entered before
+// launch cannot be reset.
+const MAXIMUM_ORDER = 'order.max_items_value';
+
+export function isNoMaximum(key: string, value: unknown): boolean {
+  return key === MAXIMUM_ORDER && (value as Money | null)?.amountMinor === 0;
+}
+
 // A setting as its field edits it: a text, a flag, or a text per weekday.
 export type SettingForm =
   | { kind: 'text'; text: string }
@@ -100,9 +109,11 @@ export function settingFormOf(entry: SettingEntry): SettingForm {
   }
   if (entry.type === 'money') {
     const money = value as Money | null;
+    if (money === null) return { kind: 'text', text: '' };
+    // Zero needs no currency (`captain.remit_tolerance` by default).
     return {
       kind: 'text',
-      text: money?.currency ? decimalOf(String(money.amountMinor), money.currency) : '',
+      text: money.currency ? decimalOf(String(money.amountMinor), money.currency) : '0',
     };
   }
   return { kind: 'text', text: value === null || value === undefined ? '' : String(value) };
@@ -142,7 +153,11 @@ export function settingValueOf(
     case 'money': {
       if (baseCurrency === null) return null;
       const minor = minorOf(text, baseCurrency);
-      return minor === null ? null : { amountMinor: Number(minor), currency: baseCurrency };
+      if (minor === null) return null;
+      const money = { amountMinor: Number(minor), currency: baseCurrency };
+      // No maximum is in no currency, so it never keeps the city's base from
+      // changing (AP §8.6).
+      return isNoMaximum(entry.key, money) ? { amountMinor: 0, currency: null } : money;
     }
     case 'time_of_day':
       return time.test(text) ? text : null;
