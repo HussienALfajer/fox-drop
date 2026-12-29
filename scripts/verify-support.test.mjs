@@ -39,6 +39,7 @@ import {
   takeLock,
   turboNote,
   waitForLock,
+  waitForMachine,
   windowsProcessTable,
   withDependents,
 } from './verify-support.mjs';
@@ -79,6 +80,43 @@ describe('waiting for the lock', () => {
     let tries = 0;
     await waitForLock('x', { take: () => (tries++, busy()), wait: false, ...clock() });
     assert.equal(tries, 1);
+  });
+});
+
+describe("this computer's turn", () => {
+  const held = (name) => {
+    const file = path.join(scratch, name, 'lock');
+    mkdirSync(path.dirname(file));
+    takeLock(file, { command: 'other: check' }); // held by this test, a live process
+    return file;
+  };
+
+  it('is taken in a folder it makes, and is not waited for by a check inside the check', async () => {
+    const file = path.join(scratch, 'turn', 'new', 'lock');
+    const env = {};
+    assert.equal(await waitForMachine({ file, env, command: 'mine' }), 'turn');
+    const { pid, command, started } = JSON.parse(readFileSync(file, 'utf8'));
+    assert.deepEqual([pid, command], [process.pid, 'mine']);
+    assert.ok(Date.parse(started) <= Date.now());
+    assert.equal(await waitForMachine({ file, env }), 'none');
+  });
+
+  it('says who holds it, and is late after the limit and at once without waiting', async () => {
+    const file = held('late');
+    const told = [];
+    const options = { file, everyMs: 10, onWait: (holder) => told.push(holder.command) };
+    const env = {};
+    assert.equal(await waitForMachine({ ...options, env, limitMs: 50 }), 'late');
+    assert.deepEqual(told, ['other: check']);
+    assert.equal(await waitForMachine({ ...options, env: {}, wait: false }), 'late');
+    // It runs anyway, so a check that it starts does not wait a second time.
+    assert.equal(await waitForMachine({ ...options, env }), 'none');
+  });
+
+  it('is no matter in CI, nor when its folder cannot be written', async () => {
+    const file = held('ci');
+    assert.equal(await waitForMachine({ file, env: { CI: 'true' } }), 'none');
+    assert.equal(await waitForMachine({ file: path.join(file, 'x', 'lock'), env: {} }), 'none');
   });
 });
 
@@ -376,11 +414,19 @@ describe('the lock of one check at a time', () => {
     const start = Date.parse('2026-11-21T08:00:00Z');
     takeLock(file, { pid: 101, isAlive: () => true, now: start });
     const hour = 60 * 60 * 1000;
-    assert.equal(takeLock(file, { pid: 202, isAlive: () => true, now: start + hour }).taken, false);
-    assert.equal(
-      takeLock(file, { pid: 202, isAlive: () => true, now: start + 4 * hour }).taken,
-      true,
-    );
+    const next = { pid: 202, isAlive: () => true, uptimeMs: 24 * hour };
+    assert.equal(takeLock(file, { ...next, now: start + hour }).taken, false);
+    assert.equal(takeLock(file, { ...next, now: start + 4 * hour }).taken, true);
+  });
+
+  it('takes over a lock from before the computer started, whoever has its process id now', () => {
+    const file = path.join(scratch, 'restarted.lock');
+    const start = Date.parse('2026-11-21T08:00:00Z');
+    const minute = 60 * 1000;
+    takeLock(file, { pid: 101, isAlive: () => true, now: start });
+    const next = { pid: 202, isAlive: () => true, now: start + 10 * minute };
+    assert.equal(takeLock(file, { ...next, uptimeMs: 11 * minute }).taken, false);
+    assert.equal(takeLock(file, { ...next, uptimeMs: 5 * minute }).taken, true);
   });
 
   it('is released only by the process that holds it', () => {
