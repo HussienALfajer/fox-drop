@@ -402,6 +402,10 @@ class _$AdminRestaurantStatusDtoOutput extends AdminRestaurantStatusDtoOutput {
   @override
   final BuiltList<AdminRestaurantStatusDtoOutputPickupBaseCurrency?>
   pickupCurrencyChoices;
+  @override
+  final AdminStatusMoneyOutput minimumOrder;
+  @override
+  final AdminRestaurantStatusDtoOutputMaximumOrder maximumOrder;
 
   factory _$AdminRestaurantStatusDtoOutput([
     void Function(AdminRestaurantStatusDtoOutputBuilder)? updates,
@@ -427,6 +431,8 @@ class _$AdminRestaurantStatusDtoOutput extends AdminRestaurantStatusDtoOutput {
     this.pickupBaseCurrency,
     required this.pickupCurrencies,
     required this.pickupCurrencyChoices,
+    required this.minimumOrder,
+    required this.maximumOrder,
   }) : super._();
   @override
   AdminRestaurantStatusDtoOutput rebuild(
@@ -459,7 +465,9 @@ class _$AdminRestaurantStatusDtoOutput extends AdminRestaurantStatusDtoOutput {
         pauseChoicesMin == other.pauseChoicesMin &&
         pickupBaseCurrency == other.pickupBaseCurrency &&
         pickupCurrencies == other.pickupCurrencies &&
-        pickupCurrencyChoices == other.pickupCurrencyChoices;
+        pickupCurrencyChoices == other.pickupCurrencyChoices &&
+        minimumOrder == other.minimumOrder &&
+        maximumOrder == other.maximumOrder;
   }
 
   @override
@@ -484,6 +492,8 @@ class _$AdminRestaurantStatusDtoOutput extends AdminRestaurantStatusDtoOutput {
     _$hash = $jc(_$hash, pickupBaseCurrency.hashCode);
     _$hash = $jc(_$hash, pickupCurrencies.hashCode);
     _$hash = $jc(_$hash, pickupCurrencyChoices.hashCode);
+    _$hash = $jc(_$hash, minimumOrder.hashCode);
+    _$hash = $jc(_$hash, maximumOrder.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -509,7 +519,9 @@ class _$AdminRestaurantStatusDtoOutput extends AdminRestaurantStatusDtoOutput {
           ..add('pauseChoicesMin', pauseChoicesMin)
           ..add('pickupBaseCurrency', pickupBaseCurrency)
           ..add('pickupCurrencies', pickupCurrencies)
-          ..add('pickupCurrencyChoices', pickupCurrencyChoices))
+          ..add('pickupCurrencyChoices', pickupCurrencyChoices)
+          ..add('minimumOrder', minimumOrder)
+          ..add('maximumOrder', maximumOrder))
         .toString();
   }
 }
@@ -627,6 +639,20 @@ class AdminRestaurantStatusDtoOutputBuilder
     pickupCurrencyChoices,
   ) => _$this._pickupCurrencyChoices = pickupCurrencyChoices;
 
+  AdminStatusMoneyOutputBuilder? _minimumOrder;
+  AdminStatusMoneyOutputBuilder get minimumOrder =>
+      _$this._minimumOrder ??= AdminStatusMoneyOutputBuilder();
+  set minimumOrder(AdminStatusMoneyOutputBuilder? minimumOrder) =>
+      _$this._minimumOrder = minimumOrder;
+
+  AdminRestaurantStatusDtoOutputMaximumOrderBuilder? _maximumOrder;
+  AdminRestaurantStatusDtoOutputMaximumOrderBuilder get maximumOrder =>
+      _$this._maximumOrder ??=
+          AdminRestaurantStatusDtoOutputMaximumOrderBuilder();
+  set maximumOrder(
+    AdminRestaurantStatusDtoOutputMaximumOrderBuilder? maximumOrder,
+  ) => _$this._maximumOrder = maximumOrder;
+
   AdminRestaurantStatusDtoOutputBuilder() {
     AdminRestaurantStatusDtoOutput._defaults(this);
   }
@@ -653,6 +679,8 @@ class AdminRestaurantStatusDtoOutputBuilder
       _pickupBaseCurrency = $v.pickupBaseCurrency?.toBuilder();
       _pickupCurrencies = $v.pickupCurrencies.toBuilder();
       _pickupCurrencyChoices = $v.pickupCurrencyChoices.toBuilder();
+      _minimumOrder = $v.minimumOrder.toBuilder();
+      _maximumOrder = $v.maximumOrder.toBuilder();
       _$v = null;
     }
     return this;
@@ -708,6 +736,8 @@ class AdminRestaurantStatusDtoOutputBuilder
             pickupBaseCurrency: _pickupBaseCurrency?.build(),
             pickupCurrencies: pickupCurrencies.build(),
             pickupCurrencyChoices: pickupCurrencyChoices.build(),
+            minimumOrder: minimumOrder.build(),
+            maximumOrder: maximumOrder.build(),
           );
     } catch (_) {
       late String _$failedField;
@@ -726,6 +756,10 @@ class AdminRestaurantStatusDtoOutputBuilder
         pickupCurrencies.build();
         _$failedField = 'pickupCurrencyChoices';
         pickupCurrencyChoices.build();
+        _$failedField = 'minimumOrder';
+        minimumOrder.build();
+        _$failedField = 'maximumOrder';
+        maximumOrder.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
           r'AdminRestaurantStatusDtoOutput',

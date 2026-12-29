@@ -67,6 +67,10 @@ export type MerchantsRefusal =
   | 'invalid_holiday_close'
   | 'invalid_prep_time'
   | 'invalid_max_active_orders'
+  // AP D29 (slice D.20a): 0 or less, or under the minimum order of the same
+  // currency (also a minimum order set above the restaurant's own maximum).
+  | 'invalid_maximum_order'
+  | 'maximum_below_minimum'
   | 'invalid_pickup_currencies'
   | 'restaurant_suspended'
   | 'owner_only'
@@ -249,6 +253,9 @@ export interface Restaurant {
   phone: string | null;
   coverage: Coverage;
   minimumOrder: Money;
+  // AP D29: the restaurant's own maximum order; null while the platform's
+  // (platformMaximumOrder) holds.
+  maximumOrder: Money | null;
   defaultPrepMin: number;
   maxActiveOrders: number | null;
   // RA §12.7: the other currencies switched on for pickup, as stored; the
@@ -458,15 +465,27 @@ export class MerchantsService implements OnModuleInit {
     }
   }
 
-  // The minimum orders and menu prices are in the city's base currency
-  // (AP §8.6), so fx refuses a base change while one is in another. A
-  // terminated restaurant takes no more orders and does not count.
+  // AP D29, `order.max_items_value`: the largest items value the platform
+  // takes in one order; null before it is set and for 0, no maximum.
+  async platformMaximumOrder(cityId: string): Promise<Money | null> {
+    const value = await this.settings.get('order.max_items_value', { cityId });
+    if (value === null || value.currency === null || value.amountMinor === 0) return null;
+    return { amount: BigInt(value.amountMinor), currency: value.currency };
+  }
+
+  // The minimum and maximum orders and menu prices are in the city's base
+  // currency (AP §8.6), so fx refuses a base change while one is in another.
+  // A terminated restaurant takes no more orders and does not count.
   onModuleInit(): void {
     this.fx.useCityAmounts(async (cityId, executor) => {
       const { rows } = await executor.execute<{ currency: string }>(sql`
         SELECT minimum_order_currency AS currency FROM merchants.restaurants
           WHERE city_id = ${cityId} AND account_status <> 'terminated'
             AND minimum_order_currency IS NOT NULL
+        UNION
+        SELECT maximum_order_currency FROM merchants.restaurants
+          WHERE city_id = ${cityId} AND account_status <> 'terminated'
+            AND maximum_order_currency IS NOT NULL
         UNION
         SELECT i.currency FROM merchants.items i
           JOIN merchants.restaurants r ON r.id = i.restaurant_id
@@ -702,6 +721,8 @@ export class MerchantsService implements OnModuleInit {
         coverageRadiusMetres: restaurants.coverageRadiusMetres,
         minimumOrder: restaurants.minimumOrder,
         minimumOrderCurrency: restaurants.minimumOrderCurrency,
+        maximumOrder: restaurants.maximumOrder,
+        maximumOrderCurrency: restaurants.maximumOrderCurrency,
         defaultPrepMin: restaurants.defaultPrepMin,
         maxActiveOrders: restaurants.maxActiveOrders,
         pickupCurrencies: restaurants.pickupCurrencies,
@@ -761,6 +782,7 @@ export class MerchantsService implements OnModuleInit {
             ? { kind: 'radius', radiusMetres: row.coverageRadiusMetres! }
             : { kind: 'zones', zoneIds: zoneIds.get(row.id) ?? [] },
         minimumOrder: { amount: row.minimumOrder, currency: row.minimumOrderCurrency },
+        maximumOrder: maximumOrderOf(row),
         defaultPrepMin: row.defaultPrepMin,
         maxActiveOrders: row.maxActiveOrders,
         pickupCurrencies: row.pickupCurrencies,
@@ -2454,6 +2476,28 @@ export class MerchantsService implements OnModuleInit {
         `amounts are in the city's base currency, ${base ?? 'not chosen yet'}`,
       );
     }
+  }
+}
+
+// Module-internal: a restaurant row's own maximum order.
+export function maximumOrderOf(row: {
+  maximumOrder: bigint | null;
+  maximumOrderCurrency: string | null;
+}): Money | null {
+  return row.maximumOrder === null || row.maximumOrderCurrency === null
+    ? null
+    : { amount: row.maximumOrder, currency: row.maximumOrderCurrency };
+}
+
+// Module-internal, AP D29: a restaurant whose own maximum order is under its
+// minimum takes no order. Until the first order locks the base the two may be
+// in two currencies of the city, which nothing compares.
+export function checkMaximumOverMinimum(minimum: Money, maximum: Money | null): void {
+  if (maximum?.currency === minimum.currency && maximum.amount < minimum.amount) {
+    throw new MerchantsRefusedError(
+      'maximum_below_minimum',
+      'the maximum order is not under the minimum order',
+    );
   }
 }
 

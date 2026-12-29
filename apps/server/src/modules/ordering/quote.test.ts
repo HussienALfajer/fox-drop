@@ -1,6 +1,15 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Menu, MenuItem, MenuOptionGroup } from '../merchants/index.js';
-import { type CartLine, priceLines, quoteMoney, quoteVersion, thresholds } from './quote.js';
+import {
+  type CartLine,
+  maximumInForce,
+  overMaximum,
+  priceLines,
+  quoteMoney,
+  quoteVersion,
+  thresholds,
+} from './quote.js';
 
 // CU §10.1–10.2, §10.6 and AP §8.4: the quote's lines and money, in base
 // minor units (TRY, 1 TRY = 100).
@@ -140,6 +149,34 @@ describe('priceLines', () => {
     expect(problems(['medium'])).toEqual([]);
   });
 
+  it('names the choices that are gone and those that are off, once each (D.20a)', () => {
+    const priced = (itemId: string, optionIds: string[]) =>
+      priceLines(menu, [line(itemId, optionIds)], 'TRY')[0]!;
+    expect(priced('shawarma', ['medium', 'olives'])).toMatchObject({
+      problems: ['option_not_found'],
+      missingOptions: ['olives'],
+      unavailableOptions: [],
+    });
+    expect(priced('shawarma', ['olives', 'medium', 'onions', 'olives'])).toMatchObject({
+      problems: ['option_not_found'],
+      missingOptions: ['olives', 'onions'],
+      unavailableOptions: [],
+    });
+    expect(priced('shawarma', ['medium', 'olives', 'pickles'])).toMatchObject({
+      problems: ['option_not_found', 'option_unavailable'],
+      missingOptions: ['olives'],
+      unavailableOptions: ['pickles'],
+      lineTotal: null,
+    });
+    // A gone item, or one that is off, names no choice.
+    for (const itemId of ['ghost', 'drink']) {
+      expect(priced(itemId, ['olives', 'pickles'])).toMatchObject({
+        missingOptions: [],
+        unavailableOptions: [],
+      });
+    }
+  });
+
   it('flags a price that changed since the customer saw it (CU §10.1)', () => {
     const priced = priceLines(
       menu,
@@ -218,6 +255,43 @@ describe('thresholds (CU §10.2)', () => {
       minimumOrder: { reached: true, missing: 0n },
       freeDelivery: null,
     });
+  });
+});
+
+describe('the maximum order (AP D29, CU §10.2)', () => {
+  const usd = (amount: bigint) => ({ amount, currency: 'USD' });
+
+  it("holds the restaurant's own value over the platform's, each only in the base currency", () => {
+    const own = tryAmount(300n);
+    const platform = tryAmount(200n);
+    expect(maximumInForce('TRY', own, platform)).toBe(300n);
+    expect(maximumInForce('TRY', tryAmount(100n), platform)).toBe(100n);
+    expect(maximumInForce('TRY', null, platform)).toBe(200n);
+    expect(maximumInForce('TRY', own, null)).toBe(300n);
+    expect(maximumInForce('TRY', null, null)).toBeNull();
+    expect(maximumInForce('TRY', usd(5n), platform)).toBe(200n);
+    expect(maximumInForce('TRY', usd(5n), null)).toBeNull();
+    expect(maximumInForce('TRY', null, usd(5n))).toBeNull();
+    expect(maximumInForce(null, own, platform)).toBeNull();
+  });
+
+  it('is exceeded one unit over, not at it nor under it', () => {
+    expect(overMaximum(49_999n, 50_000n)).toEqual({ exceeded: false, excess: 0n });
+    expect(overMaximum(50_000n, 50_000n)).toEqual({ exceeded: false, excess: 0n });
+    expect(overMaximum(50_001n, 50_000n)).toEqual({ exceeded: true, excess: 1n });
+  });
+
+  it('asks to remove exactly what brings the items to the maximum, never less than nothing', () => {
+    const amount = fc.bigInt({ min: 0n, max: 10n ** 12n });
+    fc.assert(
+      fc.property(amount, amount, (itemsValue, maximum) => {
+        const { exceeded, excess } = overMaximum(itemsValue, maximum + 1n);
+        expect(excess >= 0n).toBe(true);
+        expect(exceeded).toBe(excess > 0n);
+        expect(overMaximum(itemsValue - excess, maximum + 1n).exceeded).toBe(false);
+        if (exceeded) expect(itemsValue - excess).toBe(maximum + 1n);
+      }),
+    );
   });
 });
 

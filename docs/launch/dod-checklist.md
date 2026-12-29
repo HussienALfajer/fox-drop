@@ -18,8 +18,8 @@ Rechecked on 2026-11-27 (repository inventory): every test file cited exists and
 | AP    | 56   | 48      | 1         | 7           | 0          |
 | RA    | 36   | 30      | 2         | 4           | 0          |
 | CA    | 32   | 21      | 2         | 9           | 0          |
-| CU    | 28   | 24      | 2         | 2           | 0          |
-| Total | 152  | 123     | 7         | 22          | 0          |
+| CU    | 28   | 25      | 2         | 1           | 0          |
+| Total | 152  | 124     | 7         | 21          | 0          |
 
 A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-11, CA-18).
 
@@ -27,9 +27,9 @@ A row is an item, or one bullet of an item that has bullets (AP-31 to AP-33, RA-
 
 ### Not built (build)
 
-L.1c (`feat/dod-offline-browsing`) built CU-28's cached browsing offline and the address save's `Idempotency-Key`, and D.16c the sign-in at «تأكيد الطلب» (CU-1).
+L.1c (`feat/dod-offline-browsing`) built CU-28's cached browsing offline and the address save's `Idempotency-Key`, and D.16c the sign-in at «تأكيد الطلب» (CU-1). D.20a built the maximum order (CU-12).
 
-The owner's decisions of 2026-12-02 to 2026-12-09 entered the specs on 2026-12-25 and changed 21 rows, whose tests still cover the rest of each item: AP-1, AP-7, AP-8, AP-20, AP-21 (its printing still needs a demonstration), AP-22, RA-9, RA-11b, RA-14, RA-22, CA-9, CA-11, CA-18, CA-18b, CA-20, CA-23, CA-24, CA-27, CA-28, CU-12 and CU-28. AP-6 was found open in the same check: its panel buttons were never built. Each row ends with what is not built; the work waits in [the backlog](../backlog.md), «Product and server work not yet in a slice».
+The owner's decisions of 2026-12-02 to 2026-12-09 entered the specs on 2026-12-25 and changed 21 rows, whose tests still cover the rest of each item: AP-1, AP-7, AP-8, AP-20, AP-21 (its printing still needs a demonstration), AP-22, RA-9, RA-11b, RA-14, RA-22, CA-9, CA-11, CA-18, CA-18b, CA-20, CA-23, CA-24, CA-27, CA-28, CU-12 (closed by D.20a) and CU-28. AP-6 was found open in the same check: its panel buttons were never built. Each row ends with what is not built; the work waits in [the backlog](../backlog.md), «Product and server work not yet in a slice».
 
 ### Built, test missing (test)
 
@@ -195,7 +195,7 @@ Shown on the Android phone and the iPhone.
 - **CU-9** (covered): Restaurant page elements and states, ordering disabled, busy note. `customer/test/browsing_test.dart` › "the state messages of CU §9.2", › "a closed restaurant keeps its menu with the add button off"; `customer/test/row_counter_test.dart` › "«+» is off and says why, in the row, the search and the page" in each state; `customer/test/restaurant_screen_test.dart`, the groups "who it is (CU §9.1)" and "before the page and instead of it (CU §4.5)"; `customer/test/category_tabs_test.dart`; `customer/test/menu_search_test.dart`; `server/customers/browsing.test.ts` › "shows the header, the hours and the menu without hidden rows".
 - **CU-10** (covered): Hidden items never shown; unavailable states; option rules with the scroll. `server/customers/browsing.test.ts` › "shows the header, the hours and the menu without hidden rows", › "keeps a short item in its place, with when enough options are back"; `customer/test/item_screen_test.dart` › "scrolls to the first, marks every one, adds nothing", › "all are marked, and a choice clears its own", › "they shake once at every press", and the group "what cannot be ordered opens for reading"; `customer/test/restaurant_screen_test.dart`, the group "the menu (CU §9.3)".
 - **CU-11** (covered): One restaurant, ask before replacing, 24-hour expiry, price and availability changes. `customer/test/cart_test.dart` › "a cart holds one restaurant", › "a cart older than 24 hours empties"; `customer/test/row_counter_test.dart` › "cancel keeps it", › "a new one holds the new item only"; `customer/test/checkout_test.dart` › "a new price is accepted before ordering".
-- **CU-12** (gap, build): Minimum order with progress; free-delivery progress. `customer/test/checkout_test.dart` › "below the minimum order the order waits", › "the cart shows the minimum and keeps «متابعة» off below it"; on the restaurant's page `customer/test/goal_test.dart` and `customer/test/cart_dock_test.dart`. Not built: the maximum order (CU U21).
+- **CU-12** (covered): Minimum order with progress; free-delivery progress; an order above the maximum cannot be sent. `customer/test/checkout_test.dart` › "below the minimum order the order waits", › "the cart shows the minimum and keeps «متابعة» off below it"; on the restaurant's page `customer/test/goal_test.dart` and `customer/test/cart_dock_test.dart`. The maximum (CU U21, D.20a): `server/ordering/quote-route.test.ts` › "refuses a cart above the maximum in force, …"; `server/ordering/place-order.test.ts` › "refuses an order above the maximum, …"; `customer/test/checkout_test.dart` › "above the maximum order checkout sends back to the cart".
 - **CU-13** (covered): Money lines, rounding, equivalents, «سأدفع بـ», notes without phone numbers. `server/ordering/quote-route.test.ts` › "prices the cart, the fee, the rounding and the equivalents", › "answers the item note «%s» with %i"; `customer/test/checkout_test.dart` › "«سأدفع بـ» is sent and remembered"; `customer/test/item_screen_test.dart` › "a phone number is refused, and nothing is added".
 - **CU-14** (covered): Codes typed or picked, best suggested not applied, refusals, never below 0, use returned. `server/marketing/promo-codes-available.test.ts` › "suggests the largest discount above the applied one, …"; `customer/test/checkout_test.dart` › "the suggestion and «الأكواد المتاحة لك» apply only on «تطبيق»"; `server/ordering/quote.test.ts` › "never takes the total below 0"; `server/ordering/promo-code-money.test.ts` › "returns a code's use when the customer cancels".
 - **CU-15** (covered): Every §10.6 check, capacity, atomic limit, new confirmation, cart empties. `server/ordering/place-order.test.ts` › "refuses a stale quote version with 409 quote_changed and the new quote (Q10)", › "never lets two customers take a restaurant's last place, and shows it busy"; `customer/test/checkout_test.dart` › "a changed quote is shown, then confirmed with a new key".

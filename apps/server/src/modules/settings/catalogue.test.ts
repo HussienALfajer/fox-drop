@@ -94,6 +94,7 @@ describe('the settings catalogue', () => {
       entries.filter(([, definition]) => definition.reasonRequired).map(([key]) => key),
     ).toEqual([
       'order.late_compensation_value',
+      'order.max_items_value',
       'merchant.default_commission_pct',
       'merchant.default_min_order',
       'captain.custody_limit_suggested.<vehicle>',

@@ -103,7 +103,7 @@ class CustomerZoneVotedDto extends createZodDto(
   z.object({
     status: z
       .enum(['recorded', 'already_voted'])
-      .describe('Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك».'),
+      .describe('Either way the app shows «شكراً، وصلنا صوتك» (CU U25).'),
   }),
 ) {}
 

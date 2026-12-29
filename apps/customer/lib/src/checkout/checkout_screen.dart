@@ -245,6 +245,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ProblemTile(
                     problem: problem,
                     onChangeAddress: _useCurrentLocation,
+                    onEditCart: () => backToCart(GoRouter.of(context)),
                     enabled: !quote.isLoading,
                   ),
                 if (place is PlaceFailed)

@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { describe, expect, it } from 'vitest';
 import { MerchantsService } from '../merchants/index.js';
+import { SettingsService } from '../settings/index.js';
 import {
+  bySystem,
   database,
   app,
   sql,
@@ -96,6 +98,29 @@ describe('POST /v1/admin/orders/{orderId}/edit before the pickup (AP §9.3.3)', 
       ['بطاطا', true, null],
     ]);
     expect(seen.removedLines).toEqual([]);
+  });
+
+  it('goes above the maximum order, which is checked at placing only (AP D29, §9.3.3)', async () => {
+    const order = await acceptedOrder();
+    const settings = app.get(SettingsService);
+    const maximum = { cityId: azaz };
+    await settings.update(
+      'order.max_items_value',
+      maximum,
+      { amountMinor: 24_000, currency: 'TRY' },
+      bySystem,
+    );
+    try {
+      expect((await (await admin(['OPS'])).edit(order.id, addFries)).statusCode).toBe(200);
+      expect(await money(order.id)).toMatchObject({ items_value: '43300' });
+    } finally {
+      await settings.update(
+        'order.max_items_value',
+        maximum,
+        { amountMinor: 0, currency: null },
+        bySystem,
+      );
+    }
   });
 
   it('removes a line, changes the delivery fee, and an edit without additions blocks nothing', async () => {

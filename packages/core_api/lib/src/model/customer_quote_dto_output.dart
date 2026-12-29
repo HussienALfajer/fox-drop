@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:core_api/src/model/customer_quote_dto_output_maximum_order.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_problems_inner.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_promo_code.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_estimate.dart';
@@ -33,6 +34,7 @@ part 'customer_quote_dto_output.g.dart';
 /// * [payIn]
 /// * [estimate]
 /// * [minimumOrder]
+/// * [maximumOrder]
 /// * [freeDelivery]
 /// * [rates] - The exchange-rate version: null for the base currency.
 /// * [promoCode]
@@ -71,6 +73,9 @@ abstract class CustomerQuoteDtoOutput
 
   @BuiltValueField(wireName: r'minimumOrder')
   CustomerQuoteDtoOutputMinimumOrder get minimumOrder;
+
+  @BuiltValueField(wireName: r'maximumOrder')
+  CustomerQuoteDtoOutputMaximumOrder? get maximumOrder;
 
   @BuiltValueField(wireName: r'freeDelivery')
   CustomerQuoteDtoOutputFreeDelivery? get freeDelivery;
@@ -176,6 +181,15 @@ class _$CustomerQuoteDtoOutputSerializer
       object.minimumOrder,
       specifiedType: const FullType(CustomerQuoteDtoOutputMinimumOrder),
     );
+    yield r'maximumOrder';
+    yield object.maximumOrder == null
+        ? null
+        : serializers.serialize(
+            object.maximumOrder,
+            specifiedType: const FullType.nullable(
+              CustomerQuoteDtoOutputMaximumOrder,
+            ),
+          );
     yield r'freeDelivery';
     yield object.freeDelivery == null
         ? null
@@ -344,6 +358,18 @@ class _$CustomerQuoteDtoOutputSerializer
                   )
                   as CustomerQuoteDtoOutputMinimumOrder;
           result.minimumOrder.replace(valueDes);
+          break;
+        case r'maximumOrder':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(
+                      CustomerQuoteDtoOutputMaximumOrder,
+                    ),
+                  )
+                  as CustomerQuoteDtoOutputMaximumOrder?;
+          if (valueDes == null) continue;
+          result.maximumOrder.replace(valueDes);
           break;
         case r'freeDelivery':
           final valueDes =

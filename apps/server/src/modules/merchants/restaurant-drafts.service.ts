@@ -11,9 +11,11 @@ import { SettingsService } from '../settings/index.js';
 import {
   changedBy,
   checkCommission,
+  checkMaximumOverMinimum,
   type Coverage,
   type Executor,
   forAudit,
+  maximumOrderOf,
   type MerchantChange,
   MerchantsRefusedError,
   MerchantsService,
@@ -547,6 +549,7 @@ export class RestaurantDraftsService {
     await this.database.db.transaction(async (tx) => {
       const row = await this.lockFor(tx, restaurantId, scope);
       await this.merchants.checkBaseCurrency(tx, row.cityId, operations.minimumOrder.currency);
+      checkMaximumOverMinimum(operations.minimumOrder, maximumOrderOf(row));
       const before = await this.operationsOf(tx, row);
       const after = {
         periods,
@@ -773,6 +776,8 @@ export class RestaurantDraftsService {
         coverageRadiusMetres: restaurants.coverageRadiusMetres,
         minimumOrder: restaurants.minimumOrder,
         minimumOrderCurrency: restaurants.minimumOrderCurrency,
+        maximumOrder: restaurants.maximumOrder,
+        maximumOrderCurrency: restaurants.maximumOrderCurrency,
         defaultPrepMin: restaurants.defaultPrepMin,
         createdAt: restaurants.createdAt,
         updatedAt: restaurants.updatedAt,

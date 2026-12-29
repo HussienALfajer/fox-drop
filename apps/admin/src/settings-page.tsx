@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type City, chosenCity, citiesQuery } from './cities.js';
 import { baseOf, useCityProfile } from './city-profile.js';
-import { type SettingEntry, useCitySettings, weekdays } from './city-settings.js';
+import { isNoMaximum, type SettingEntry, useCitySettings, weekdays } from './city-settings.js';
 import { decimalOf } from './format.js';
 import {
   type GeneralForm,
@@ -421,6 +421,7 @@ function useSettingWords() {
     if (value === null || value === undefined) {
       return isNullable(entry) ? t('settings.none') : t('settings.unset');
     }
+    if (isNoMaximum(entry.key, value)) return t('citySettings.noMaximum');
     const unit = unitWords(entry);
     const withUnit = (text: string) =>
       unit === null

@@ -613,6 +613,7 @@ import 'package:core_api/src/model/admin_restaurant_list_dto_output.dart';
 import 'package:core_api/src/model/admin_restaurant_list_dto_output_restaurants_inner.dart';
 import 'package:core_api/src/model/admin_restaurant_list_query_dto.dart';
 import 'package:core_api/src/model/admin_restaurant_max_active_orders_dto.dart';
+import 'package:core_api/src/model/admin_restaurant_maximum_order_dto.dart';
 import 'package:core_api/src/model/admin_restaurant_notes_dto_output.dart';
 import 'package:core_api/src/model/admin_restaurant_orders_dto_output.dart';
 import 'package:core_api/src/model/admin_restaurant_orders_dto_output_orders_inner.dart';
@@ -638,6 +639,7 @@ import 'package:core_api/src/model/admin_restaurant_settlements_dto_output_resta
 import 'package:core_api/src/model/admin_restaurant_sort_weight_dto.dart';
 import 'package:core_api/src/model/admin_restaurant_statement_export_dto.dart';
 import 'package:core_api/src/model/admin_restaurant_status_dto_output.dart';
+import 'package:core_api/src/model/admin_restaurant_status_dto_output_maximum_order.dart';
 import 'package:core_api/src/model/admin_restaurant_status_dto_output_pickup_base_currency.dart';
 import 'package:core_api/src/model/admin_restaurant_terminated_dto_output.dart';
 import 'package:core_api/src/model/admin_restaurant_termination_dto.dart';
@@ -695,6 +697,8 @@ import 'package:core_api/src/model/admin_shortfalls_dto_output_shortfalls_inner.
 import 'package:core_api/src/model/admin_start_emergency_stop_dto.dart';
 import 'package:core_api/src/model/admin_statement_dto_output.dart';
 import 'package:core_api/src/model/admin_statement_restaurants_dto_output.dart';
+import 'package:core_api/src/model/admin_status_money.dart';
+import 'package:core_api/src/model/admin_status_money_output.dart';
 import 'package:core_api/src/model/admin_terms_dto_output.dart';
 import 'package:core_api/src/model/admin_terms_dto_output_customer.dart';
 import 'package:core_api/src/model/admin_terms_version_dto_output.dart';
@@ -1015,6 +1019,7 @@ import 'package:core_api/src/model/customer_quote_dto_output_estimate.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_free_delivery.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_lines_inner.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_lines_inner_options_inner.dart';
+import 'package:core_api/src/model/customer_quote_dto_output_maximum_order.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_minimum_order.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_money.dart';
 import 'package:core_api/src/model/customer_quote_dto_output_problems_inner.dart';
@@ -1869,6 +1874,7 @@ part 'serializers.g.dart';
   AdminRestaurantListDtoOutputRestaurantsInner,
   AdminRestaurantListQueryDto,
   AdminRestaurantMaxActiveOrdersDto,
+  AdminRestaurantMaximumOrderDto,
   AdminRestaurantNotesDtoOutput,
   AdminRestaurantOrdersDtoOutput,
   AdminRestaurantOrdersDtoOutputOrdersInner,
@@ -1894,6 +1900,7 @@ part 'serializers.g.dart';
   AdminRestaurantSortWeightDto,
   AdminRestaurantStatementExportDto,
   AdminRestaurantStatusDtoOutput,
+  AdminRestaurantStatusDtoOutputMaximumOrder,
   AdminRestaurantStatusDtoOutputPickupBaseCurrency,
   AdminRestaurantTerminatedDtoOutput,
   AdminRestaurantTerminationDto,
@@ -1951,6 +1958,8 @@ part 'serializers.g.dart';
   AdminStartEmergencyStopDto,
   AdminStatementDtoOutput,
   AdminStatementRestaurantsDtoOutput,
+  AdminStatusMoney,
+  AdminStatusMoneyOutput,
   AdminTermsDtoOutput,
   AdminTermsDtoOutputCustomer,
   AdminTermsVersionDtoOutput,
@@ -2271,6 +2280,7 @@ part 'serializers.g.dart';
   CustomerQuoteDtoOutputFreeDelivery,
   CustomerQuoteDtoOutputLinesInner,
   CustomerQuoteDtoOutputLinesInnerOptionsInner,
+  CustomerQuoteDtoOutputMaximumOrder,
   CustomerQuoteDtoOutputMinimumOrder,
   CustomerQuoteDtoOutputMoney,
   CustomerQuoteDtoOutputProblemsInner,

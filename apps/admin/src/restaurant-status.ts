@@ -2,6 +2,7 @@ import type { components } from '@fox-drop/api-schema';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from './api.js';
 import { zonedToUtc } from './emergency-stop.js';
+import { minorOf } from './format.js';
 import { RESTAURANTS_MANAGE, RESTAURANTS_READ } from './restaurant-images.js';
 import { type AdminSession, can } from './session.js';
 
@@ -63,8 +64,14 @@ export interface PauseForm {
 }
 
 // The refusals the page explains: the server's 400 (a reason missing, a time
-// not ahead, a value off its range) and a suspended restaurant's holiday.
-export type StatusRefusal = 'invalid' | 'suspended';
+// not ahead, a value off its range), a suspended restaurant's holiday, and
+// the maximum order's own (AP D29).
+const maximumRefusals = [
+  'invalid_maximum_order',
+  'maximum_below_minimum',
+  'not_in_base_currency',
+] as const;
+export type StatusRefusal = 'invalid' | 'suspended' | (typeof maximumRefusals)[number];
 
 export type StatusResult =
   { status: 'done'; restaurant: RestaurantStatus } | { status: 'refused'; refusal: StatusRefusal };
@@ -84,9 +91,19 @@ export function pauseBody(form: PauseForm, timeZone: string): PauseBody | null {
 }
 
 // A command's answer as the page shows it: the status after it, or why not.
-function outcome(answer: { data?: RestaurantStatus; response: Response }): StatusResult {
+function outcome(answer: {
+  data?: RestaurantStatus;
+  error?: unknown;
+  response: Response;
+}): StatusResult {
   if (answer.data) return { status: 'done', restaurant: answer.data };
-  if (answer.response.status === 400) return { status: 'refused', refusal: 'invalid' };
+  if (answer.response.status === 400) {
+    const code = (answer.error as { error?: unknown } | undefined)?.error;
+    return {
+      status: 'refused',
+      refusal: maximumRefusals.find((each) => each === code) ?? 'invalid',
+    };
+  }
   if (answer.response.status === 409) return { status: 'refused', refusal: 'suspended' };
   throw new Error(`The restaurant status command failed (${answer.response.status}).`);
 }
@@ -191,6 +208,64 @@ export function useSetPickupCurrencies(restaurantId: string) {
       }),
     ),
   );
+}
+
+interface Money {
+  amount: string;
+  currency: string;
+}
+
+export interface MaximumNow {
+  source: 'own' | 'platform' | 'none';
+  money: Money | null;
+  // The restaurant's own value when it is not in the base currency: nothing
+  // compares it, so the platform's holds.
+  otherCurrency: Money | null;
+  // The minimum order when the maximum in force is under it: nobody can
+  // order from the restaurant then.
+  belowMinimum: Money | null;
+}
+
+// AP D29, §9.6.4: the maximum order in force and where it comes from, as the
+// quote reads it.
+export function maximumNow(status: {
+  maximumOrder: { own: Money | null; platform: Money | null };
+  minimumOrder: Money | null;
+  pickupBaseCurrency: { currency: string } | null;
+}): MaximumNow {
+  const { own, platform } = status.maximumOrder;
+  const applies = own !== null && own.currency === status.pickupBaseCurrency?.currency;
+  const money = applies ? own : platform;
+  const minimum = status.minimumOrder;
+  return {
+    source: applies ? 'own' : platform === null ? 'none' : 'platform',
+    money,
+    otherCurrency: applies ? null : own,
+    belowMinimum:
+      money !== null &&
+      minimum !== null &&
+      money.currency === minimum.currency &&
+      BigInt(money.amount) < BigInt(minimum.amount)
+        ? minimum
+        : null,
+  };
+}
+
+// The restaurant's own maximum order as typed in the base currency, or null
+// to return to the platform's.
+export function useSetMaximumOrder(restaurantId: string, currency: string) {
+  return useStatusCommand(restaurantId, async (typed: string | null) => {
+    const amount = typed === null ? null : minorOf(typed, currency);
+    if (typed !== null && (amount === null || amount === '0')) {
+      return { status: 'refused', refusal: 'invalid_maximum_order' };
+    }
+    return outcome(
+      await api.PUT('/v1/admin/restaurants/{restaurantId}/maximum-order', {
+        params: { path: { restaurantId } },
+        body: { maximumOrder: amount === null ? null : { amount, currency } },
+      }),
+    );
+  });
 }
 
 // The maximum active orders (RA §7.4): empty is off, else 1 to 50.

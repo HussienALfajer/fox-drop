@@ -10,7 +10,10 @@ import { FxService } from '../fx/index.js';
 import { SettingsService } from '../settings/index.js';
 import type { OpeningPeriod } from '../geo/index.js';
 import {
+  checkMaximumOverMinimum,
   type Coverage,
+  forAudit,
+  maximumOrderOf,
   type MerchantChange,
   type Money,
   MerchantsRefusedError,
@@ -671,6 +674,56 @@ export class RestaurantStatusService {
         .set({ defaultPrepMin, maxActiveOrders, updatedAt: sql`now()` })
         .where(eq(restaurants.id, restaurantId));
       await this.changed(tx, row.cityId, restaurantId, 'order_settings', now);
+    });
+  }
+
+  // AP D29, §9.6.4 (slice D.20a): the restaurant's own maximum order, set by
+  // operations, on a suspended restaurant too; null returns to the
+  // platform's. The next quote reads it, and a placed order keeps its items.
+  async setMaximumOrder(
+    restaurantId: string,
+    maximum: Money | null,
+    change: MerchantChange,
+  ): Promise<void> {
+    if (maximum !== null && maximum.amount <= 0n) {
+      throw new MerchantsRefusedError('invalid_maximum_order', 'the maximum order is above 0');
+    }
+    await this.database.db.transaction(async (tx) => {
+      const row = await this.lock(tx, restaurantId);
+      const [current] = await tx
+        .select({
+          minimumOrder: restaurants.minimumOrder,
+          minimumOrderCurrency: restaurants.minimumOrderCurrency,
+          maximumOrder: restaurants.maximumOrder,
+          maximumOrderCurrency: restaurants.maximumOrderCurrency,
+        })
+        .from(restaurants)
+        .where(eq(restaurants.id, restaurantId));
+      // A draft before its operations step has no minimum to compare with.
+      if (!current || current.minimumOrder === null || current.minimumOrderCurrency === null) {
+        throw new MerchantsRefusedError('unknown_restaurant', 'the draft has no operations yet');
+      }
+      const before = maximumOrderOf(current);
+      if (before?.amount === maximum?.amount && before?.currency === maximum?.currency) return;
+      if (maximum !== null) {
+        await this.merchants.checkBaseCurrency(tx, row.cityId, maximum.currency);
+        checkMaximumOverMinimum(
+          { amount: current.minimumOrder, currency: current.minimumOrderCurrency },
+          maximum,
+        );
+      }
+      await this.record(tx, change, row.cityId, restaurantId, 'restaurant.maximum_order', {
+        before: forAudit({ maximumOrder: before }),
+        after: forAudit({ maximumOrder: maximum }),
+      });
+      await tx
+        .update(restaurants)
+        .set({
+          maximumOrder: maximum?.amount ?? null,
+          maximumOrderCurrency: maximum?.currency ?? null,
+          updatedAt: sql`now()`,
+        })
+        .where(eq(restaurants.id, restaurantId));
     });
   }
 

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { fakeSession } from './session.js';
 
 const cityId = '01900000-0000-7000-8000-0000000000c1';
@@ -21,11 +21,8 @@ const minimum = {
   isDefault: true,
 };
 
-// AP §9.12.4 «الإعدادات الافتراضية» (slice 2.37c): OWN enters the default
-// minimum order in the city's base currency, with the reason a money
-// setting needs.
-test('sets the default minimum order in the base currency', async ({ page }) => {
-  await fakeSession(page, ['zones.read', 'settings.manage']);
+// The city with TRY as its base, which money is typed in.
+async function fakeCity(page: Page) {
   await page.route('**/v1/admin/cities', (route) => route.fulfill({ json: { cities: [city] } }));
   await page.route(`**/v1/admin/cities/${cityId}`, (route) =>
     route.fulfill({
@@ -46,6 +43,14 @@ test('sets the default minimum order in the base currency', async ({ page }) => 
       },
     }),
   );
+}
+
+// AP §9.12.4 «الإعدادات الافتراضية» (slice 2.37c): OWN enters the default
+// minimum order in the city's base currency, with the reason a money
+// setting needs.
+test('sets the default minimum order in the base currency', async ({ page }) => {
+  await fakeSession(page, ['zones.read', 'settings.manage']);
+  await fakeCity(page);
   await page.route('**/v1/admin/settings?*', (route) =>
     route.fulfill({ json: { settings: [minimum] } }),
   );
@@ -75,4 +80,52 @@ test('sets the default minimum order in the base currency', async ({ page }) => 
     value: { amountMinor: 15000, currency: 'TRY' },
     reason: 'قبل الإطلاق',
   });
+});
+
+// The platform's maximum order (slice D.20a; AP D29, §9.12.4): set, then 0,
+// which is no maximum here and in «الإعدادات».
+test('sets the maximum order, and 0 is no maximum on both settings pages', async ({ page }) => {
+  await fakeSession(page, ['zones.read', 'settings.read', 'settings.manage']);
+  await fakeCity(page);
+  let current: Record<string, unknown> = {
+    ...minimum,
+    key: 'order.max_items_value',
+    template: 'order.max_items_value',
+    group: 'timers_limits',
+  };
+  await page.route('**/v1/admin/settings?*', (route) =>
+    route.fulfill({ json: { settings: [current] } }),
+  );
+  const sent: unknown[] = [];
+  await page.route('**/v1/admin/settings/order.max_items_value', (route) => {
+    const body = route.request().postDataJSON() as { value: unknown };
+    sent.push(body.value);
+    current = { ...current, value: body.value, isDefault: false };
+    return route.fulfill({ json: current });
+  });
+  await page.goto('/');
+
+  await page.getByRole('link', { name: 'الإعدادات الافتراضية' }).click();
+  const form = page.getByRole('form', { name: 'الحد الأعلى للطلب' });
+  await expect(form.getByText('0 يعني بلا حد أعلى.')).toBeVisible();
+  for (const [typed, shown] of [
+    ['5000', 'الحد الأعلى للطلب: 5000.00 TRY'],
+    ['0', 'الحد الأعلى للطلب: بلا حد أعلى'],
+  ] as const) {
+    await form.getByLabel('الحد الأعلى للطلب').fill(typed);
+    await form.getByLabel('السبب').fill('حد جديد');
+    await form.getByRole('button').click();
+    await expect(form.getByText(shown, { exact: true })).toBeVisible();
+  }
+  expect(sent).toEqual([
+    { amountMinor: 500_000, currency: 'TRY' },
+    { amountMinor: 0, currency: null },
+  ]);
+
+  // The menu opens every group on the home page only.
+  await page.goto('/');
+  await page.getByRole('link', { name: 'الإعدادات', exact: true }).click();
+  const general = page.getByRole('form', { name: 'الحد الأعلى لقيمة الطلب' });
+  await expect(general).toContainText('القيمة الحالية: بلا حد أعلى');
+  await expect(general.getByLabel('القيمة')).toHaveValue('0');
 });

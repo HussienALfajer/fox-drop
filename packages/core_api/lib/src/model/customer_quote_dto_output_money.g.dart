@@ -14,6 +14,8 @@ class _$CustomerQuoteDtoOutputMoney extends CustomerQuoteDtoOutputMoney {
   @override
   final bool deliveryFree;
   @override
+  final String fullDeliveryFee;
+  @override
   final String discount;
   @override
   final String rounding;
@@ -28,6 +30,7 @@ class _$CustomerQuoteDtoOutputMoney extends CustomerQuoteDtoOutputMoney {
     required this.itemsValue,
     required this.deliveryFee,
     required this.deliveryFree,
+    required this.fullDeliveryFee,
     required this.discount,
     required this.rounding,
     required this.total,
@@ -48,6 +51,7 @@ class _$CustomerQuoteDtoOutputMoney extends CustomerQuoteDtoOutputMoney {
         itemsValue == other.itemsValue &&
         deliveryFee == other.deliveryFee &&
         deliveryFree == other.deliveryFree &&
+        fullDeliveryFee == other.fullDeliveryFee &&
         discount == other.discount &&
         rounding == other.rounding &&
         total == other.total;
@@ -59,6 +63,7 @@ class _$CustomerQuoteDtoOutputMoney extends CustomerQuoteDtoOutputMoney {
     _$hash = $jc(_$hash, itemsValue.hashCode);
     _$hash = $jc(_$hash, deliveryFee.hashCode);
     _$hash = $jc(_$hash, deliveryFree.hashCode);
+    _$hash = $jc(_$hash, fullDeliveryFee.hashCode);
     _$hash = $jc(_$hash, discount.hashCode);
     _$hash = $jc(_$hash, rounding.hashCode);
     _$hash = $jc(_$hash, total.hashCode);
@@ -72,6 +77,7 @@ class _$CustomerQuoteDtoOutputMoney extends CustomerQuoteDtoOutputMoney {
           ..add('itemsValue', itemsValue)
           ..add('deliveryFee', deliveryFee)
           ..add('deliveryFree', deliveryFree)
+          ..add('fullDeliveryFee', fullDeliveryFee)
           ..add('discount', discount)
           ..add('rounding', rounding)
           ..add('total', total))
@@ -99,6 +105,11 @@ class CustomerQuoteDtoOutputMoneyBuilder
   bool? get deliveryFree => _$this._deliveryFree;
   set deliveryFree(bool? deliveryFree) => _$this._deliveryFree = deliveryFree;
 
+  String? _fullDeliveryFee;
+  String? get fullDeliveryFee => _$this._fullDeliveryFee;
+  set fullDeliveryFee(String? fullDeliveryFee) =>
+      _$this._fullDeliveryFee = fullDeliveryFee;
+
   String? _discount;
   String? get discount => _$this._discount;
   set discount(String? discount) => _$this._discount = discount;
@@ -121,6 +132,7 @@ class CustomerQuoteDtoOutputMoneyBuilder
       _itemsValue = $v.itemsValue;
       _deliveryFee = $v.deliveryFee;
       _deliveryFree = $v.deliveryFree;
+      _fullDeliveryFee = $v.fullDeliveryFee;
       _discount = $v.discount;
       _rounding = $v.rounding;
       _total = $v.total;
@@ -160,6 +172,11 @@ class CustomerQuoteDtoOutputMoneyBuilder
             deliveryFree,
             r'CustomerQuoteDtoOutputMoney',
             'deliveryFree',
+          ),
+          fullDeliveryFee: BuiltValueNullFieldError.checkNotNull(
+            fullDeliveryFee,
+            r'CustomerQuoteDtoOutputMoney',
+            'fullDeliveryFee',
           ),
           discount: BuiltValueNullFieldError.checkNotNull(
             discount,

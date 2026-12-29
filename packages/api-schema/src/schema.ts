@@ -1684,6 +1684,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/restaurants/{restaurantId}/maximum-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["adminRestaurantStatusSetMaximumOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/restaurants/{restaurantId}/pickup-currencies": {
         parameters: {
             query?: never;
@@ -9295,6 +9311,11 @@ export interface components {
         AdminImageSetDto_Output: {
             key: string;
         };
+        AdminStatusMoney_Output: {
+            /** @description Integer minor units (AP §8.6). */
+            amount: string;
+            currency: string;
+        };
         AdminRestaurantStatusDto_Output: {
             /**
              * @description The operating state now (RA §7.1).
@@ -9353,6 +9374,15 @@ export interface components {
                 /** @description Its Arabic name. */
                 name: string;
             }[];
+            /** @description A maximum under it stops every order. */
+            minimumOrder: components["schemas"]["AdminStatusMoney_Output"];
+            /** @description The largest items value of one order, before discounts (AP D29). */
+            maximumOrder: {
+                /** @description The restaurant’s own; null while the platform’s holds. */
+                own: components["schemas"]["AdminStatusMoney_Output"] | null;
+                /** @description order.max_items_value; null for no maximum. */
+                platform: components["schemas"]["AdminStatusMoney_Output"] | null;
+            };
         };
         AdminRestaurantPauseDto: {
             /** @description 15, 30 or 60; null with until, or for «حتى الاستئناف». */
@@ -9377,6 +9407,15 @@ export interface components {
         AdminRestaurantMaxActiveOrdersDto: {
             /** @description Off (null) or 1 to 50 (RA §7.4). */
             maxActiveOrders: number | null;
+        };
+        AdminStatusMoney: {
+            /** @description Integer minor units (AP §8.6). */
+            amount: string;
+            currency: string;
+        };
+        AdminRestaurantMaximumOrderDto: {
+            /** @description Above 0, in the city’s base currency and not under the minimum order; null returns to the platform’s (AP D29). */
+            maximumOrder: components["schemas"]["AdminStatusMoney"] | null;
         };
         AdminRestaurantPickupCurrenciesDto: {
             /** @description The other currencies to accept at pickup; the base is always accepted. */
@@ -11707,7 +11746,7 @@ export interface components {
         };
         CustomerZoneVotedDto_Output: {
             /**
-             * @description Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك».
+             * @description Either way the app shows «شكراً، وصلنا صوتك» (CU U25).
              * @enum {string}
              */
             status: "recorded" | "already_voted";
@@ -13845,6 +13884,8 @@ export interface components {
                 deliveryFee: string;
                 /** @description «مجاني». */
                 deliveryFree: boolean;
+                /** @description The fee before the free-delivery threshold, struck through beside «مجاني»; no part of the total. */
+                fullDeliveryFee: string;
                 /** @description «الخصم», with the code; 0 without one. */
                 discount: string;
                 /** @description «تقريب», shown only when not 0. */
@@ -13877,6 +13918,15 @@ export interface components {
                 /** @description «أضف {المبلغ} لتصل إلى الحد الأدنى ({الحد})». */
                 missing: string;
             };
+            /** @description The restaurant’s own maximum or else the platform’s (AP D29); null for none. */
+            maximumOrder: {
+                /** @description Integer minor units (AP §8.6). */
+                amount: string;
+                currency: string;
+                exceeded: boolean;
+                /** @description «الحد الأعلى للطلب {الحد}. احذف أصنافاً بقيمة {المبلغ}.» */
+                excess: string;
+            } | null;
             freeDelivery: {
                 /** @description Integer minor units (AP §8.6). */
                 threshold: string;
@@ -13937,9 +13987,11 @@ export interface components {
             /** @description CU §10.6: every one blocks ordering; the texts are in Appendix C. */
             problems: {
                 /** @enum {string} */
-                code: "update_required" | "maintenance" | "platform_closed" | "outside_zones" | "not_covered" | "restaurant_closed" | "below_minimum_order" | "minimum_not_in_base_currency" | "delivery_unpriced" | "rates_unavailable" | "captain_pay_unset" | "one_order_at_a_time" | "active_order_limit" | "no_captain_nearby" | "details_missing" | "terms_pending" | "emergency_stop" | "review_stop" | "dues_unpaid" | "account_blocked" | "promo_code" | "item_not_found" | "item_unavailable" | "option_not_found" | "option_unavailable" | "options_invalid" | "price_not_in_base_currency" | "price_changed";
+                code: "update_required" | "maintenance" | "platform_closed" | "outside_zones" | "not_covered" | "restaurant_closed" | "below_minimum_order" | "above_maximum_order" | "minimum_not_in_base_currency" | "delivery_unpriced" | "rates_unavailable" | "captain_pay_unset" | "one_order_at_a_time" | "active_order_limit" | "no_captain_nearby" | "details_missing" | "terms_pending" | "emergency_stop" | "review_stop" | "dues_unpaid" | "account_blocked" | "promo_code" | "item_not_found" | "item_unavailable" | "option_not_found" | "option_unavailable" | "options_invalid" | "price_not_in_base_currency" | "price_changed";
                 /** @description The cart line, for a line problem. */
                 line: number | null;
+                /** @description option_not_found, option_unavailable: the choices of the line that are gone or off; empty for every other problem. */
+                optionIds: string[];
                 /** @description platform_closed: «FOX DROP يستقبل الطلبات من الساعة {الساعة}». */
                 opensAt: string | null;
                 /** @description emergency_stop: the browsing message (AP §9.1.6); account_blocked: the block reason's customer text (CU Appendix C). */
@@ -25745,6 +25797,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AdminRestaurantMaxActiveOrdersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Server-Time": components["headers"]["Server-Time"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRestaurantStatusDto_Output"];
+                };
+            };
+        };
+    };
+    adminRestaurantStatusSetMaximumOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                restaurantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRestaurantMaximumOrderDto"];
             };
         };
         responses: {

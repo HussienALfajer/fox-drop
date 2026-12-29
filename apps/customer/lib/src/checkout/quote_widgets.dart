@@ -16,6 +16,7 @@ class ProblemTile extends ConsumerWidget {
     super.key,
     required this.problem,
     this.onChangeAddress,
+    this.onEditCart,
     this.enabled = true,
   });
 
@@ -23,6 +24,9 @@ class ProblemTile extends ConsumerWidget {
 
   /// «تغيير العنوان»; the cart has none.
   final VoidCallback? onChangeAddress;
+
+  /// «تعديل السلة»; the cart itself has none.
+  final VoidCallback? onEditCart;
 
   /// Off while a new quote is asked for.
   final bool enabled;
@@ -78,6 +82,10 @@ class ProblemTile extends ConsumerWidget {
       ProblemAction.changeAddress when onChangeAddress != null => (
         l10n.customerChangeAddress,
         onChangeAddress,
+      ),
+      ProblemAction.editCart when onEditCart != null => (
+        l10n.customerEditCart,
+        onEditCart,
       ),
       ProblemAction.retry => (
         l10n.customerRetry,

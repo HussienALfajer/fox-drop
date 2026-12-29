@@ -12,12 +12,12 @@ part 'customer_zone_voted_dto_output.g.dart';
 /// CustomerZoneVotedDtoOutput
 ///
 /// Properties:
-/// * [status] - Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك».
+/// * [status] - Either way the app shows «شكراً، وصلنا صوتك» (CU U25).
 @BuiltValue()
 abstract class CustomerZoneVotedDtoOutput
     implements
         Built<CustomerZoneVotedDtoOutput, CustomerZoneVotedDtoOutputBuilder> {
-  /// Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك».
+  /// Either way the app shows «شكراً، وصلنا صوتك» (CU U25).
   @BuiltValueField(wireName: r'status')
   CustomerZoneVotedDtoOutputStatusEnum get status;
   // enum statusEnum {  recorded,  already_voted,  };
@@ -124,7 +124,7 @@ class _$CustomerZoneVotedDtoOutputSerializer
   }
 }
 
-/// Either way the app shows «شكراً، سنخبرك عندما نصل إلى منطقتك».
+/// Either way the app shows «شكراً، وصلنا صوتك» (CU U25).
 class CustomerZoneVotedDtoOutputStatusEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'recorded')
   static const CustomerZoneVotedDtoOutputStatusEnum recorded =

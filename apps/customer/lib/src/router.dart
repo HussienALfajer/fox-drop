@@ -72,6 +72,11 @@ void returnTo(GoRouter router, String from) {
   unawaited(router.push<void>(from));
 }
 
+/// «تعديل السلة» of checkout (CU §10.2): the cart it was opened from, or,
+/// after «أكمل بياناتك», one with home under it.
+void backToCart(GoRouter router) =>
+    placeUnder(router) == '/cart' ? router.pop() : returnTo(router, '/cart');
+
 /// The path of the screen on top, a pushed one included; null before the
 /// first.
 String? placeOnTop(GoRouter router) {

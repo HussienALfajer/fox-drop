@@ -157,6 +157,9 @@ The admin panel «لوحة الإدارة»: a static single-page app (architect
   Each saves through `PUT /v1/admin/settings/{key}` at once (`useSaveCitySetting`, no key);
   `reason_required`, `wrong_currency` and an out-of-range value have their sentences.
   «قواعد التوزيع» also lists AP §9.12.6's eligibility rules in words.
+- **The maximum order (AP D29, §9.6.4, §9.12.4; slice D.20a):** «الإعدادات الافتراضية» and «الإعدادات» both show `order.max_items_value` with 0 as «بلا حد أعلى» (`isNoMaximum`). 0 is sent without a currency, so it never keeps the city's base from changing.
+  «الحالة والحساب» shows the maximum in force with its source (`maximumNow`), says when the own value is not in the base currency (the platform's holds then) and warns when the maximum is under the minimum order, since nobody can order there. Its form sets the restaurant's own value or returns to the platform's.
+  The change log shows the amounts of `maximumOrder` and `minimumOrder` (`changeValue`, kind `money`).
 - **«الصندوق» (AP §9.10.3, slice 2.17a):** `/cash-desk` (`cash_desk.record`: OWN, FIN; the `city` parameter as on the board) shows the user's drawer session: without one, «فتح الصندوق» with the float per city currency (`cashLinesOf`, an empty field left out);
   with one, its float and expected cash per currency and «إقفال الصندوق» with the counted cash of every currency, which needs a note when anything differs.
   With a session open, «تسليم النقد اليومي»: the search by a part of the name or the number (`useCaptainSearch`, a POST so the number stays out of the URL), the chosen captain's custody per currency («من أيام سابقة», «من اليوم», «يسلّم» or «يُصرف له», the base equivalent), the amount received or paid back per currency (`handInLinesOf`: never above the custody, `directionOf`, `maximumOf`), «مراجعة» with what stays open (`remainingOf`), then «تأكيد وإصدار الإيصال» (`useHandIn`, one key per body) and a link to each receipt.

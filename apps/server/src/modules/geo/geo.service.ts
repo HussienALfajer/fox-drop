@@ -104,6 +104,9 @@ export interface VoteCell {
 
 export interface DeliveryFee {
   fee: bigint;
+  // The fee before the free-delivery threshold, which the customer's cart
+  // strikes through beside «مجاني» (CU §10.6); the fee when it is not free.
+  fullFee: bigint;
   currency: string;
   free: boolean;
   // The rule version it was priced with, and that rule's free-delivery
@@ -1173,9 +1176,11 @@ export class GeoService implements OnModuleInit {
       rule.kind === 'distance_bands'
         ? await this.distance(from, to, { vehicle: FEE_VEHICLE })
         : null;
-    const { fee, free } = deliveryFeeFor(rule, { itemsValue, metres: distance?.metres });
+    const order = { itemsValue, metres: distance?.metres };
+    const { fee, free } = deliveryFeeFor(rule, order);
     return {
       fee,
+      fullFee: deliveryFeeFor({ ...rule, freeDeliveryFrom: null }, order).fee,
       currency: rule.currency,
       free,
       ruleId: rule.id,

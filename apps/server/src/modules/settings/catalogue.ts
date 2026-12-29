@@ -187,6 +187,13 @@ export const catalogue = {
     default: 20,
   }),
   'order.eta_change_max_min': minutes(60, 1),
+  // 0 is no maximum (AP D29).
+  'order.max_items_value': beforeLaunch({
+    type: 'money',
+    scope: 'city',
+    schema: money,
+    reasonRequired: true,
+  }),
   'merchant.auto_pause_unanswered_count': count(3),
   'merchant.settlement_weekday': define({
     type: 'enum',

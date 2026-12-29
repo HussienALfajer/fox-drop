@@ -21,6 +21,7 @@ Scope: **G** global, **C** per city. "Before launch" means the owner enters the 
 | `order.eta_buffer_min`                             | 10                                                     | C     | OWN      | Minutes added to prep and trip time in the delivery estimate and the promised time (§8.3)                                                       |
 | `order.eta_speed_kmh`                              | 20                                                     | C     | OWN      | Average speed that turns the trip distance into minutes (§8.3)                                                                                  |
 | `order.eta_change_max_min`                         | 60                                                     | C     | OWN      | Most minutes one «تعديل الوقت» adds to an order (§9.3.2)                                                                                        |
+| `order.max_items_value`                            | Before launch                                          | C     | OWN      | Maximum order: the items value above which the order cannot be sent; 0 for none; a restaurant's own value replaces it (D29, §9.12.4)            |
 | `merchant.auto_pause_unanswered_count`             | 3                                                      | C     | OWN      | Unanswered orders per business day before auto-pause                                                                                            |
 | `merchant.settlement_weekday`                      | Saturday                                               | C     | OWN      | Restaurant account settlement day (D13, D26)                                                                                                    |
 | `merchant.settlement_overdue_days`                 | 2                                                      | C     | OWN      | Days after the settlement day before the overdue alert                                                                                          |
@@ -123,10 +124,9 @@ Scope: **G** global, **C** per city. "Before launch" means the owner enters the 
 | `app.<customer\|merchant\|captain>.update_message` | —                                                      | G     | OWN      | Update screen text                                                                                                                              |
 | `app.<customer\|merchant\|captain>.maintenance`    | false                                                  | G     | OWN      | Maintenance mode, its message and an optional return time                                                                                       |
 
-**Decided, not built yet.** The server's catalogue must match the table above exactly (`settings/catalogue.test.ts`), so each of these joins the table in the slice that builds it. All three are kept per city (scope C) and set by OWN:
+**Decided, not built yet.** The server's catalogue must match the table above exactly (`settings/catalogue.test.ts`), so each of these joins the table in the slice that builds it. Both are kept per city (scope C) and set by OWN:
 
 - `order.pickup_request_max_min`, default 3: minutes after which a pickup request still waiting is confirmed automatically, opened or not (§8.1, restaurant-app R20)
-- `order.max_items_value`, set before launch: the maximum order, above which the order cannot be sent; a restaurant's own value, when set, replaces it (D29, §9.12.4)
 - `captain.ambulance_phone`, set before launch: the ambulance number «اتصل بالإسعاف» calls in the captain app (captain-app C21)
 
 Pricing data (delivery fee rules, captain pay tables, peak bonus windows) and exchange rates are managed in their own screens (§9.12, §9.10.4), not as plain settings.

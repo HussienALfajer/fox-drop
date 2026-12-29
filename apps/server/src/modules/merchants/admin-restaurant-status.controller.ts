@@ -26,6 +26,7 @@ import {
   type MerchantChange,
   MerchantsRefusedError,
   MerchantsService,
+  type Money,
 } from './merchants.service.js';
 import {
   type PickupCurrencies,
@@ -41,6 +42,19 @@ const message = z
   .refine((text) => [...text].length <= 100)
   .nullable()
   .describe('To customers, up to 100 characters.');
+
+// Named in the OpenAPI document, so the clients' generator never merges it
+// with another route's alike shape. 16 digits: `order.max_items_value` takes
+// up to the largest safe integer, and the answer shows it.
+const money = z
+  .object({
+    amount: z
+      .string()
+      .regex(/^-?\d{1,16}$/)
+      .describe('Integer minor units (AP §8.6).'),
+    currency: z.string().length(3),
+  })
+  .meta({ id: 'AdminStatusMoney' });
 
 const currencyName = z.object({
   currency: z.string().length(3),
@@ -74,6 +88,13 @@ const adminRestaurantStatusSchema = merchantStatusSchema
     pickupCurrencyChoices: z
       .array(currencyName)
       .describe('Every other currency the city has enabled, in its display order.'),
+    minimumOrder: money.describe('A maximum under it stops every order.'),
+    maximumOrder: z
+      .object({
+        own: money.nullable().describe('The restaurant’s own; null while the platform’s holds.'),
+        platform: money.nullable().describe('order.max_items_value; null for no maximum.'),
+      })
+      .describe('The largest items value of one order, before discounts (AP D29).'),
   });
 
 class AdminRestaurantStatusDto extends createZodDto(adminRestaurantStatusSchema) {}
@@ -102,12 +123,27 @@ class AdminRestaurantMaxActiveOrdersDto extends createZodDto(
   z.object({ maxActiveOrders: z.int().nullable().describe('Off (null) or 1 to 50 (RA §7.4).') }),
 ) {}
 
+class AdminRestaurantMaximumOrderDto extends createZodDto(
+  z.object({
+    maximumOrder: money
+      .nullable()
+      .describe(
+        'Above 0, in the city’s base currency and not under the minimum order; null returns to the platform’s (AP D29).',
+      ),
+  }),
+) {}
+
 function adminChange(session: AdminSession, request: FastifyRequest): MerchantChange {
   return {
     actor: { type: 'admin', id: session.accountId, role: session.roles.join(',') },
     context: requestContext(request),
   };
 }
+
+const moneyBody = (value: Money) => ({
+  amount: value.amount.toString(),
+  currency: value.currency,
+});
 
 async function answer(run: () => Promise<void>): Promise<void> {
   try {
@@ -127,6 +163,9 @@ async function answer(run: () => Promise<void>): Promise<void> {
       case 'invalid_holiday_close':
       case 'invalid_max_active_orders':
       case 'invalid_pickup_currencies':
+      case 'invalid_maximum_order':
+      case 'maximum_below_minimum':
+      case 'not_in_base_currency':
         throw new BadRequestException({ ...body(HttpStatus.BAD_REQUEST), message: error.message });
       default:
         throw error;
@@ -146,11 +185,12 @@ class AdminRestaurantPickupCurrenciesDto extends createZodDto(
 // AP §9.6.5, the panel's restaurant actions on its state (OWN, OPS:
 // restaurants.manage): «إيقاف مؤقت» with a reason and a message to
 // customers, «استئناف» of any pause (the auto-pause's too, AP §9.1.3),
-// «إنهاء وضع الضغط», the holiday close with a reason, and the maximum active
+// «إنهاء وضع الضغط», the holiday close with a reason, the maximum active
 // orders and the pickup currencies (AP §9.6.4, RA §12.7) on the
-// restaurant's request. None takes an Idempotency-Key: each
-// sets a state to a value, and the same pause again is a repeat that changes
-// nothing (operationsPause); each answers the status after it.
+// restaurant's request, and its own maximum order (AP D29). None takes an
+// Idempotency-Key: each sets a state to a value, and the same pause again is
+// a repeat that changes nothing (operationsPause); each answers the status
+// after it.
 @AdminController('restaurants')
 export class AdminRestaurantStatusController {
   constructor(
@@ -275,6 +315,28 @@ export class AdminRestaurantStatusController {
     return this.body(params.restaurantId);
   }
 
+  @Put(':restaurantId/maximum-order')
+  @RequirePermission('restaurants.manage')
+  @ZodResponse({ status: 200, type: AdminRestaurantStatusDto })
+  async setMaximumOrder(
+    @Param() params: AdminRestaurantStatusParamsDto,
+    @Body() { maximumOrder }: AdminRestaurantMaximumOrderDto,
+    @CurrentAdminSession() session: AdminSession,
+    @Req() request: FastifyRequest,
+  ) {
+    await answer(() =>
+      this.status.setMaximumOrder(
+        params.restaurantId,
+        maximumOrder && {
+          amount: BigInt(maximumOrder.amount),
+          currency: maximumOrder.currency,
+        },
+        adminChange(session, request),
+      ),
+    );
+    return this.body(params.restaurantId);
+  }
+
   @Put(':restaurantId/pickup-currencies')
   @RequirePermission('restaurants.manage')
   @ZodResponse({ status: 200, type: AdminRestaurantStatusDto })
@@ -302,10 +364,12 @@ export class AdminRestaurantStatusController {
         error: 'unknown_restaurant',
       });
     }
-    const [status, pickup]: [RestaurantStatus, PickupCurrencies] = await Promise.all([
-      this.status.status(restaurantId),
-      this.status.pickupCurrencies(restaurantId),
-    ]);
+    const [status, pickup, platformMaximum]: [RestaurantStatus, PickupCurrencies, Money | null] =
+      await Promise.all([
+        this.status.status(restaurantId),
+        this.status.pickupCurrencies(restaurantId),
+        this.merchants.platformMaximumOrder(restaurant.cityId),
+      ]);
     const { pause } = status;
     const ops = pause !== null && pause.source === 'ops' ? pause : null;
     // The restaurant's busy-mode choices are left out by the schema.
@@ -320,6 +384,11 @@ export class AdminRestaurantStatusController {
       pickupBaseCurrency: pickup.base,
       pickupCurrencies: pickup.accepted,
       pickupCurrencyChoices: pickup.choices,
+      minimumOrder: moneyBody(restaurant.minimumOrder),
+      maximumOrder: {
+        own: restaurant.maximumOrder && moneyBody(restaurant.maximumOrder),
+        platform: platformMaximum && moneyBody(platformMaximum),
+      },
     };
   }
 }

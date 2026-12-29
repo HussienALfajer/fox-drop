@@ -15,7 +15,7 @@ import {
   type DevelopmentCodeSender,
   MerchantAccountsService,
 } from '../identity/index.js';
-import { MerchantsService } from '../merchants/index.js';
+import { MerchantsService, RestaurantStatusService } from '../merchants/index.js';
 import { SettingsService } from '../settings/index.js';
 import { completeDetails } from './customer-details.fixture.js';
 
@@ -234,6 +234,9 @@ describe('POST /v1/customer/orders (CU §10.7)', () => {
     const answer = await place(headers);
     expect(answer.statusCode).toBe(201);
     const { order } = answer.json();
+    // The full fee is the quote's alone: the cart strikes it through (CU §10.2).
+    const { fullDeliveryFee, ...orderMoney } = quote.money;
+    expect(fullDeliveryFee).toBe('4000');
     expect(order).toMatchObject({
       status: 'placed',
       number: '10001',
@@ -241,7 +244,7 @@ describe('POST /v1/customer/orders (CU §10.7)', () => {
       restaurant: { id: restaurant, nameAr: 'مطعم الاختبار', nameEn: null },
       cancellation: null,
       currency: 'TRY',
-      money: quote.money,
+      money: orderMoney,
       payIn: 'USD',
       note: 'الرجاء الاتصال عند الوصول',
       estimate: quote.estimate,
@@ -369,6 +372,37 @@ describe('POST /v1/customer/orders (CU §10.7)', () => {
       expect.objectContaining({ code: 'item_not_found', line: 0 }),
     );
     expect(await counts()).toBe(before);
+  });
+
+  it('refuses an order above the maximum, lowered after its quote too, and leaves a placed one alone (AP D29)', async () => {
+    const { id, item } = await restaurantWith('مطعم بحد أعلى');
+    const status = app.get(RestaurantStatusService);
+    const lines = cart(item);
+    await status.setMaximumOrder(id, tryAmount(24_000n), change);
+    const placed = await place(await signedIn(), { restaurantId: id, lines });
+    expect(placed.statusCode).toBe(201);
+
+    // The customer confirms the quote they saw before the maximum went down.
+    const headers = await signedIn();
+    const { version, problems } = await quoteOf(id, lines);
+    expect(problems).toEqual([]);
+    await status.setMaximumOrder(id, tryAmount(23_999n), change);
+    const refused = await place(headers, { restaurantId: id, lines, quoteVersion: version });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({
+      error: 'order_blocked',
+      quote: {
+        maximumOrder: { amount: '23999', currency: 'TRY', exceeded: true, excess: '1' },
+      },
+    });
+    expect(problemCodes(refused)).toEqual(['above_maximum_order']);
+    expect(refused.json().quote.version).not.toBe(version);
+    const { rows } = await sql.query(
+      'SELECT id, status, items_value FROM ordering.orders WHERE restaurant_id = $1',
+      [id],
+    );
+    expect(rows).toEqual([{ id: placed.json().order.id, status: 'placed', items_value: '24000' }]);
+    await end(placed.json().order.id);
   });
 
   it('refuses a note with a phone number (Q25) and a command without its key', async () => {

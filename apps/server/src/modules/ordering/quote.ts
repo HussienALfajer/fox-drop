@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { type RoundingMode, roundToUnit } from '../fx/index.js';
-import type { Menu, MenuItem } from '../merchants/index.js';
+import type { Menu, MenuItem, MenuOption, MenuOptionGroup, Money } from '../merchants/index.js';
 
 // CU §9.4, §10.1: a cart line as the app keeps it. knownUnitPrice is the
 // unit price the customer last saw, so a change shows before confirming.
@@ -33,6 +33,10 @@ export interface PricedLine {
   unitPrice: bigint | null;
   lineTotal: bigint | null;
   problems: LineProblem[];
+  // The chosen options option_not_found and option_unavailable are about,
+  // once each, for the cart to name (CU §10.6).
+  missingOptions: string[];
+  unavailableOptions: string[];
 }
 
 // Each line at the menu's current prices and availability (CU §9.3–9.4,
@@ -54,7 +58,12 @@ export function priceLines(
 }
 
 function priceLine(item: MenuItem | undefined, line: CartLine, base: string | null): PricedLine {
-  const unpriced = (problems: LineProblem[], name: string | null = null): PricedLine => ({
+  const unpriced = (
+    problems: LineProblem[],
+    name: string | null = null,
+    missingOptions: string[] = [],
+    unavailableOptions: string[] = [],
+  ): PricedLine => ({
     itemId: line.itemId,
     name,
     quantity: line.quantity,
@@ -63,31 +72,38 @@ function priceLine(item: MenuItem | undefined, line: CartLine, base: string | nu
     unitPrice: null,
     lineTotal: null,
     problems,
+    missingOptions,
+    unavailableOptions,
   });
   if (item === undefined) return unpriced(['item_not_found']);
   if (!item.available) return unpriced(['item_unavailable'], item.name);
-  const chosen = line.optionIds.map((id) => {
-    for (const group of item.optionGroups) {
-      const option = group.options.find((entry) => entry.id === id);
-      if (option) return { group, option };
-    }
-    return null;
-  });
-  if (chosen.some((entry) => entry === null)) return unpriced(['option_not_found'], item.name);
-  const picks = chosen.filter((entry) => entry !== null);
+  const picks: { group: MenuOptionGroup; option: MenuOption }[] = [];
+  const missing = new Set<string>();
+  for (const id of line.optionIds) {
+    const group = item.optionGroups.find((entry) => entry.options.some((each) => each.id === id));
+    const option = group?.options.find((entry) => entry.id === id);
+    if (group && option) picks.push({ group, option });
+    else missing.add(id);
+  }
   const problems: LineProblem[] = [];
-  const repeated = new Set(line.optionIds).size !== line.optionIds.length;
-  const outOfRule = item.optionGroups.some((group) => {
-    const count = picks.filter((pick) => pick.group.id === group.id).length;
-    return count < group.minChoices || count > group.maxChoices;
-  });
-  if (repeated || outOfRule) problems.push('options_invalid');
-  if (picks.some((pick) => !pick.option.available)) problems.push('option_unavailable');
+  if (missing.size > 0) {
+    // Its group is unknown, so no group's rule is judged on what is left.
+    problems.push('option_not_found');
+  } else {
+    const repeated = new Set(line.optionIds).size !== line.optionIds.length;
+    const outOfRule = item.optionGroups.some((group) => {
+      const count = picks.filter((pick) => pick.group.id === group.id).length;
+      return count < group.minChoices || count > group.maxChoices;
+    });
+    if (repeated || outOfRule) problems.push('options_invalid');
+  }
+  const off = new Set(picks.filter((pick) => !pick.option.available).map((pick) => pick.option.id));
+  if (off.size > 0) problems.push('option_unavailable');
   const currencies = [item.price.currency, ...picks.map((pick) => pick.option.priceDelta.currency)];
   if (base !== null && currencies.some((currency) => currency !== base)) {
     problems.push('price_not_in_base_currency');
   }
-  if (problems.length > 0) return unpriced(problems, item.name);
+  if (problems.length > 0) return unpriced(problems, item.name, [...missing], [...off]);
 
   const unitPrice = picks.reduce(
     (sum, pick) => sum + pick.option.priceDelta.amount,
@@ -106,6 +122,8 @@ function priceLine(item: MenuItem | undefined, line: CartLine, base: string | nu
     unitPrice,
     lineTotal: unitPrice * BigInt(line.quantity),
     problems: line.knownUnitPrice !== unitPrice ? ['price_changed'] : [],
+    missingOptions: [],
+    unavailableOptions: [],
   };
 }
 
@@ -160,6 +178,30 @@ export function thresholds({
     minimumOrder: status(minimumOrder),
     freeDelivery: freeDeliveryFrom === null ? null : status(freeDeliveryFrom),
   };
+}
+
+// AP D29: the restaurant's own maximum order over the platform's, or null for
+// none. Until the first order locks the base an own value may be in another
+// of the city's currencies: it cannot be compared then, and the platform's
+// holds rather than no maximum.
+export function maximumInForce(
+  baseCurrency: string | null,
+  own: Money | null,
+  platform: Money | null,
+): bigint | null {
+  if (baseCurrency === null) return null;
+  return [own, platform].find((entry) => entry?.currency === baseCurrency)?.amount ?? null;
+}
+
+// CU §10.2, Q27: compared with the items value before discounts, as the
+// minimum order is; an order at the maximum passes. The excess is what
+// «احذف أصنافاً بقيمة {المبلغ}» asks to remove.
+export function overMaximum(
+  itemsValue: bigint,
+  maximum: bigint,
+): { exceeded: boolean; excess: bigint } {
+  const exceeded = itemsValue > maximum;
+  return { exceeded, excess: exceeded ? itemsValue - maximum : 0n };
 }
 
 // CU §10.6: the quote version changes only when a money line, an

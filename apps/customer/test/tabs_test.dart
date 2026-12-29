@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_ui/core_ui.dart';
@@ -195,6 +197,32 @@ void main() {
       });
     }
   });
+
+  // «تعديل السلة» (CU §10.2): one cart, with a way back from it, whether
+  // checkout was opened from it or stands alone after «أكمل بياناتك».
+  for (final (from, open) in <(String, void Function(GoRouter))>[
+    ('the cart', (router) => router.push<void>('/cart')),
+    ('nowhere', (router) => router.go('/checkout')),
+  ]) {
+    testWidgets('checkout from $from goes to the cart with home under it', (
+      tester,
+    ) async {
+      final app = await _open(tester, signedIn: true);
+      open(_router(app));
+      await tester.pumpAndSettle();
+      if (_at(app) != '/checkout') {
+        unawaited(_router(app).push<void>('/checkout'));
+        await tester.pumpAndSettle();
+      }
+      expect(_at(app), '/checkout');
+      backToCart(_router(app));
+      await tester.pumpAndSettle();
+      expect(_at(app), '/cart');
+      expect(await _back(tester), isTrue);
+      expect(_at(app), '/');
+      await app.done(tester);
+    });
+  }
 
   group('a link has home, or its tab, under it', () {
     for (final (path, under) in [

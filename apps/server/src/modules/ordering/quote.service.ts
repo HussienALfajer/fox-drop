@@ -37,6 +37,8 @@ import { orders } from './schema.js';
 import {
   type CartLine,
   type LineProblem,
+  maximumInForce,
+  overMaximum,
   type PricedLine,
   priceLines,
   type QuoteMoney,
@@ -55,6 +57,8 @@ export type QuoteProblemCode =
   | 'not_covered'
   | 'restaurant_closed'
   | 'below_minimum_order'
+  // AP D29, CU §10.2: «الحد الأعلى للطلب {الحد}. احذف أصنافاً بقيمة {المبلغ}.»
+  | 'above_maximum_order'
   | 'minimum_not_in_base_currency'
   | 'delivery_unpriced'
   | 'rates_unavailable'
@@ -91,6 +95,9 @@ export interface QuoteProblem {
   code: QuoteProblemCode;
   // The index of the cart line, for a line problem.
   line: number | null;
+  // option_not_found, option_unavailable: the line's choices it is about;
+  // empty for every other problem.
+  optionIds: string[];
   // platform_closed: when the platform opens next.
   opensAt: Date | null;
   // emergency_stop: the browsing message the stop's dialog set.
@@ -130,6 +137,10 @@ export interface Quote {
   currency: string;
   money: QuoteMoney;
   deliveryFree: boolean;
+  // The fee before the free-delivery threshold, struck through beside
+  // «مجاني». Information only: it stands outside `money`, which the version
+  // hashes whole. 0 while the delivery is unpriced.
+  fullDeliveryFee: bigint;
   // The total in every other accepted currency, each by its own rounding
   // (AP §8.6).
   equivalents: { currency: string; amount: bigint }[];
@@ -138,6 +149,8 @@ export interface Quote {
   payIn: { currency: string; amount: bigint } | null;
   estimate: { fromMin: number; toMin: number };
   minimumOrder: { amount: bigint; currency: string; reached: boolean; missing: bigint };
+  // AP D29: the restaurant's own maximum or else the platform's; null for none.
+  maximumOrder: { amount: bigint; currency: string; exceeded: boolean; excess: bigint } | null;
   freeDelivery: { threshold: bigint; reached: boolean; missing: bigint } | null;
   // The exchange-rate version (AP §8.6): each currency's rate version.
   rates: { currency: string; rateVersionId: string | null }[];
@@ -238,7 +251,7 @@ export class QuoteService {
       amount: QuoteProblem['amount'] = null,
       refusal: CodeRefusal | null = null,
       until: Date | null = null,
-    ) => problems.push({ code, line, opensAt, message, amount, refusal, until });
+    ) => problems.push({ code, line, optionIds: [], opensAt, message, amount, refusal, until });
 
     const [
       maintenance,
@@ -251,6 +264,7 @@ export class QuoteService {
       menu,
       snapshot,
       emergencyStop,
+      platformMaximum,
     ] = await Promise.all([
       this.settings.get('app.<app>.maintenance', { parameter: 'customer' }),
       this.settings.get('app.<app>.min_version', { parameter: 'customer' }),
@@ -262,6 +276,7 @@ export class QuoteService {
       this.merchants.menu(restaurant.id, now),
       this.snapshot(cityId),
       this.emergencyStops.active(cityId),
+      this.merchants.platformMaximumOrder(cityId),
     ]);
     if (timeZone === null) throw new Error(`restaurant ${restaurant.id} is in an unknown city`);
     // Suspended since it was read: customers no longer see it.
@@ -323,6 +338,12 @@ export class QuoteService {
     lines.forEach((line, index) => {
       for (const code of line.problems) problem(code, index);
     });
+    for (const entry of problems) {
+      if (entry.line === null) continue;
+      const line = lines[entry.line]!;
+      if (entry.code === 'option_not_found') entry.optionIds = line.missingOptions;
+      if (entry.code === 'option_unavailable') entry.optionIds = line.unavailableOptions;
+    }
     const itemsValue = lines.reduce((sum, line) => sum + (line.lineTotal ?? 0n), 0n);
 
     const fee = await this.deliveryFee(
@@ -346,6 +367,12 @@ export class QuoteService {
     const minimumInBase = restaurant.minimumOrder.currency === baseCurrency;
     if (!minimumInBase) problem('minimum_not_in_base_currency');
     else if (!status.minimumOrder.reached) problem('below_minimum_order');
+    const limit = maximumInForce(baseCurrency, restaurant.maximumOrder, platformMaximum);
+    const maximumOrder =
+      limit === null || baseCurrency === null
+        ? null
+        : { amount: limit, currency: baseCurrency, ...overMaximum(itemsValue, limit) };
+    if (maximumOrder?.exceeded) problem('above_maximum_order');
 
     // CU §10.4: a typed code, checked by every rule of AP §9.11.1 once the
     // items and the fee are priced in the base currency.
@@ -439,6 +466,7 @@ export class QuoteService {
       currency: baseCurrency ?? restaurant.minimumOrder.currency,
       money,
       deliveryFree: fee?.free ?? false,
+      fullDeliveryFee: fee?.fullFee ?? 0n,
       equivalents,
       payIn: payInOf(request.payIn, money.total, baseCurrency, equivalents),
       estimate: estimateRange({
@@ -448,6 +476,7 @@ export class QuoteService {
         bufferMin,
       }),
       minimumOrder: { ...restaurant.minimumOrder, ...status.minimumOrder },
+      maximumOrder,
       freeDelivery:
         status.freeDelivery === null || freeDeliveryFrom === null
           ? null
@@ -526,19 +555,18 @@ export class QuoteService {
     itemsValue: bigint,
   ): Promise<{
     fee: bigint;
+    fullFee: bigint;
     free: boolean;
     freeDeliveryFrom: bigint | null;
     distance: Distance | null;
     ruleId: string;
   } | null> {
     try {
-      const { fee, free, freeDeliveryFrom, distance, ruleId } = await this.geo.deliveryFee(cityId, {
-        restaurantId,
-        from,
-        to,
-        itemsValue,
-      });
-      return { fee, free: free || fee === 0n, freeDeliveryFrom, distance, ruleId };
+      const { fee, fullFee, free, freeDeliveryFrom, distance, ruleId } = await this.geo.deliveryFee(
+        cityId,
+        { restaurantId, from, to, itemsValue },
+      );
+      return { fee, fullFee, free: free || fee === 0n, freeDeliveryFrom, distance, ruleId };
     } catch (error) {
       if (
         error instanceof GeoRefusedError &&

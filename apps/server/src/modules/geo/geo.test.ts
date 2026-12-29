@@ -575,6 +575,7 @@ describe('GeoService.deliveryFee (AP §9.12.3)', () => {
       geo.deliveryFee(cityId, { restaurantId: null, from, to, itemsValue: 20_000n }),
     ).resolves.toEqual({
       fee: 4000n,
+      fullFee: 4000n,
       currency: 'TRY',
       free: false,
       ruleId,
@@ -614,6 +615,43 @@ describe('GeoService.deliveryFee (AP §9.12.3)', () => {
     await expect(
       geo.deliveryFee(cityId, { restaurantId: null, from, to, itemsValue: 50_000n }),
     ).resolves.toMatchObject({ fee: 0n, free: true });
+  });
+
+  it('keeps the full fee beside a free one, whatever the rule (D.20a)', async () => {
+    const cityId = await city();
+    const fees = async (itemsValue: bigint) => {
+      const { fee, fullFee, free } = await geo.deliveryFee(cityId, {
+        restaurantId: null,
+        from,
+        to,
+        itemsValue,
+      });
+      return { fee, fullFee, free };
+    };
+    await geo.setDeliveryFeeRule(cityId, { ...flat, freeDeliveryFrom: 50_000n }, change);
+    expect(await fees(49_999n)).toEqual({ fee: 4000n, fullFee: 4000n, free: false });
+    expect(await fees(50_000n)).toEqual({ fee: 0n, fullFee: 4000n, free: true });
+    await settings.update('pricing.distance_method', {}, 'road', system);
+    const bands = {
+      kind: 'distance_bands',
+      currency: 'TRY',
+      bands: [
+        { upToMetres: 1500, fee: 3000n },
+        { upToMetres: null, fee: 5000n },
+      ],
+      minimumFee: null,
+      freeDeliveryFrom: 50_000n,
+    } as const;
+    await geo.setDeliveryFeeRule(cityId, { ...bands, bands: [...bands.bands] }, change);
+    expect(await fees(50_000n)).toEqual({ fee: 0n, fullFee: 3000n, free: true });
+    // The minimum fee raises the full fee as it raises the fee.
+    await geo.setDeliveryFeeRule(
+      cityId,
+      { ...bands, bands: [...bands.bands], minimumFee: 3500n },
+      change,
+    );
+    expect(await fees(49_999n)).toEqual({ fee: 3500n, fullFee: 3500n, free: false });
+    expect(await fees(50_000n)).toEqual({ fee: 0n, fullFee: 3500n, free: true });
   });
 
   it('uses the newest rule; a change is a new version', async () => {

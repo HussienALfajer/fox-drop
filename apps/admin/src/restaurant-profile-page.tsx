@@ -530,6 +530,8 @@ function ChangeLog({ restaurantId, city }: { restaurantId: string; city: City })
         return value.text;
       case 'percent':
         return percentText(value.bp);
+      case 'money':
+        return formatMoney(value.money);
       case 'status':
         return t(`restaurantList.accountStatus.${value.status}`);
       case 'time':

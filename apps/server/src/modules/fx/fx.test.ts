@@ -332,6 +332,29 @@ describe('the base currency', () => {
     expect(await fx.baseCurrency(cityId)).toBe('TRY');
   });
 
+  it("waits for the platform's maximum order, which goes to none and is set again after (AP D29)", async () => {
+    const cityId = await lira({ usd: true });
+    const maximum = (amountMinor: number, currency: string | null) =>
+      settings.update(
+        'order.max_items_value',
+        { cityId },
+        { amountMinor, currency },
+        { editor: { id: finId, roles: ['OWN'] }, context, reason: 'The base currency moves' },
+      );
+    await maximum(500_000, 'TRY');
+    expect(await refusal(fx.setBaseCurrency(cityId, 'USD', system))).toBe(
+      'amounts_in_other_currency',
+    );
+    // 0 is no maximum, and an amount in no currency.
+    await maximum(0, null);
+    await fx.setBaseCurrency(cityId, 'USD', system);
+    await maximum(12_500, 'USD');
+    expect(await settings.get('order.max_items_value', { cityId })).toEqual({
+      amountMinor: 12_500,
+      currency: 'USD',
+    });
+  });
+
   it('never brings back the rates of an earlier base', async () => {
     const cityId = await lira({ usd: true });
     await fx.setBaseCurrency(cityId, 'USD', system);
