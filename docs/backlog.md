@@ -40,6 +40,7 @@ Seen in the pictures while the tool was tried on old faults (2026-12-29):
 
 - **The «+» of a row jumps back** (T2): on the way back from an item's page its photo lies over the «+» for about 0.3 s after it came to rest, until the way ends at 720 ms (`film-closes` of the item). Draw the «+» over the photo, or let it fade in as the photo lands.
 - **An amount without its sign** (T2): at 360×640 with 130% text, the card of one of two running orders shows «12499999.50» without «₺» (`small-two-orders-a-cart-and-past-ones` of the home). Find from which amount on, and keep the sign.
+- **The home goes down when the categories come** (T2): `CategoryRowSkeleton` keeps room for names of one line, and one name of two lines pushes all under it about 20 dp in one frame (`film-the-categories-come` of the home, whose first name has two lines). Keep room for two lines, or ease the height.
 - **«نفس أسعار المحل» at night** (T2, not checked in the app): its text measured 3.2:1 on the sheet's ground. The picture turns to night with the sheet open, which may be the reason.
 
 Left by D.19d (2026-12-29), the last three from the critique:

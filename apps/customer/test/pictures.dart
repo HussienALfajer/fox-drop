@@ -246,10 +246,10 @@ void _label(Canvas canvas, String text, Offset at, Color ink, double size) {
 
 /// A movement, one frame of 60 a second after the other: [does] starts it and
 /// may ask for frames of its own (a finger that moves), then it goes on for
-/// [lasts], and until the app rests: a spring's end is where something jumps to
-/// its place. Every run looks at each frame for a fault; one that draws leaves
-/// the frames beside each other, `film-<name>-<n>.png`, or one in [every] of a
-/// long movement.
+/// [lasts], and until the app rests, for about a second more at most: a spring's
+/// end is where something jumps to its place. Every run
+/// looks at each frame for a fault; one that draws leaves the frames beside each
+/// other, `film-<name>-<n>.png`, or one in [every] of a long movement.
 Future<void> film(
   WidgetTester tester,
   String name,
@@ -272,6 +272,10 @@ Future<void> film(
     }
     // The fox and a wait mark never rest.
     for (var i = 0; i < 60 && tester.binding.hasScheduledFrame; i++) {
+      await frame();
+    }
+    // The last frame is kept, whichever [every] it falls on.
+    while (count % every != 0) {
       await frame();
     }
   }

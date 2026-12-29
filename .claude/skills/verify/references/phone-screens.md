@@ -14,7 +14,7 @@ From the quickest to the slowest; each shows what the one before cannot. None bu
 
 - **The layout tests are the one list of a screen's states.** A state is the test «<state>, <size>» that ends with `await picture(tester, '<state>')`; a movement is `film(tester, '<name>', (frame) => …)`; the phone and its keyboard are `showPhone` and `showKeyboard` (`test/pictures.dart`; `restaurant_layout_test.dart` is the example). List the states from the spec and the code before building the screen: each is a test of its layout and a picture at once.
 - **What arrives late is a movement too.** Each read of the screen that can answer after the rest is on it (the categories, a quote) has a film of its answer coming, as `the categories come` of the home: a state is drawn at rest, so it never shows a page that jumps.
-- A film goes on until the app rests, and checks every frame for an error in every run of the tests. While drawing, a frame that is unlike both its neighbours is marked red and named after «LOOK AT»: open that strip.
+- A film goes on until the app rests, for one second at most after its `lasts` (give a longer movement its own), and checks every frame for an error in every run of the tests. While drawing, a frame that is unlike both its neighbours is marked red and named after «LOOK AT»: open that strip.
 - Open the sheet and every strip, fix what they show, and draw again only the states named. Then the `critic`, on those pictures.
 - They match the emulator to within 1% of the points (12 states of the restaurant's page, 2026-12-29). They cannot show: the phone's own keyboard, permission questions and share sheets, the map, the back gesture, the launch screen, vibration, and whether a frame is late.
 
