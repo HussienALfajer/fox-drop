@@ -14,13 +14,13 @@ Food delivery platform for Syria, launching in Azaz: a customer app, a restauran
 
 Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes from `packageManager` in `package.json`. `fvm install` installs the pinned Flutter and links it at `.fvm/flutter_sdk` (a worktree uses the main checkout's), used by `pnpm verify`, the hooks and Bash (SessionStart hook), never `C:\flutter`.
 
-- `pnpm install`, then `dart pub get`: the TypeScript and Dart dependencies (replaces `melos bootstrap`).
-- `pnpm verify`: the whole check. It first regenerates the API contract and clients and fails when the committed ones are stale (needs Java 11 or later); then Prettier, ESLint, type checks, tests, the web builds and their Playwright smoke tests through Turborepo, then Dart analyze, format and tests through Melos. The database tests start PostGIS with Testcontainers, so Docker must be running. CI runs its parts as parallel jobs (`node scripts/verify.mjs contract|format|lint|e2e|server|dart|flutter`, one `e2e --package=<name>` job per package (`typescript` is both), `--shard=<i>/<n>` for the server's tests and the Flutter packages), skips what a change cannot break (workflow §5) and runs native release builds only for a native change or the `native-builds` label.
+- `pnpm install`, then `dart pub get`: the TypeScript and Dart dependencies.
+- `pnpm verify`: the whole check. It first regenerates the API contract and clients and fails when the committed ones are stale (needs Java 11 or later); then Prettier, ESLint, type checks, tests, the web builds and their Playwright smoke tests through Turborepo, then Dart analyze, format and tests through Melos. The database tests start PostGIS with Testcontainers, so Docker must be running. CI runs its parts as parallel jobs (`node scripts/verify.mjs contract|format|lint|e2e|server|dart|flutter`), skips what a change cannot break (workflow §5) and runs native release builds only for a native change or the `native-builds` label.
 - `node scripts/verify.mjs --changed`: only what the change since origin/main can break, committed or not. Run it with `run_in_background: true`, output to a log, once per slice (T0: per layer); never poll it or rerun it for docs (workflow §5). CI stays the gate; main runs everything.
+- `node scripts/local-run.mjs pictures <screen>`: a customer-app screen's states and movements, from its layout tests; `window`: the app itself (`verify` skill).
 - `docker compose up --detach`: the local PostGIS, Valkey and Centrifugo, after copying `.env.example` to `.env`; then `pnpm --filter @fox-drop/server db:migrate`.
 - `docker compose run --rm osrm-build`, then `docker compose --profile osrm up --detach`: OSRM over Azaz (else straight line × 1.3).
 - `pnpm generate:api` after a route or schema change: the OpenAPI document and both clients. `pnpm generate:tokens` after a change to the design values (`packages/tokens`).
-- `pnpm format`: Prettier (a hook formats each edit).
 - `dart run melos run <script>`: one Dart step (`analyze`, `format:check`, `test:dart`, `test:flutter`).
 
 ## Non-negotiable rules
@@ -60,7 +60,7 @@ Node and Flutter versions are pinned in `.node-version` and `.fvmrc`; pnpm comes
 - Secret files (`.env*`, keys) are readable and editable; never commit them.
 - Edits are refused for generated files (`packages/core_api/lib/`, the OpenAPI document and its TypeScript types, `generated/` folders, `*.g.dart`, lockfiles, Drizzle's `migrations/meta/`), migrations merged to `main` (add a new one) and the slice's locked tests (`.claude/state/locked-tests.txt`).
 - Shell writes into `apps/`, `packages/`, `scripts/`, `infra/` and `.claude/` are refused: use Edit or Write so the format hook runs. It reads only the command text: no `cd apps && echo > x`, `cp` or `node -e` writes.
-- `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused, and so are commands that cannot be undone (`git reset --hard`, `git clean`, Docker volumes; workflow §10). `ssh`, by its plain name, and an edit outside the project ask the owner.
+- Waits of over 30 s in front of the session (workflow §5), `--no-verify`, force pushes, pushes to `main`, permission bypasses, run-time package fetches (`npx -y`, `dlx`, `bunx`), installs outside pnpm and removing a worktree before its SDK link are refused, and so are commands that cannot be undone (`git reset --hard`, `git clean`, Docker volumes; workflow §10). `ssh`, by its plain name, and an edit outside the project ask the owner.
 - On stop, the files the session edited must pass Prettier, `dart format` and ESLint, unless `.claude/state/red-phase` exists.
 
 ## Language

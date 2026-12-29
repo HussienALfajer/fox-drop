@@ -2,8 +2,9 @@
 // PreToolUse (Bash|PowerShell): refuses shell writes into source folders, skipping git hooks,
 // force pushes, pushes to main, permission bypasses, run-time package fetches, installs outside
 // pnpm, the unpinned Flutter, removing a worktree before its SDK link, `fvm install` in a
-// worktree, a bare dart or flutter in PowerShell and what cannot be undone: uncommitted work
-// thrown away, GitHub's protection skipped, Docker volumes deleted (lib/policy.mjs). Fails
+// worktree, a bare dart or flutter in PowerShell, a wait of more than 30 s in front of the
+// session (lib/waits.mjs) and what cannot be undone: uncommitted work thrown away, GitHub's
+// protection skipped, Docker volumes deleted (lib/policy.mjs). Fails
 // closed: any unexpected error blocks the call, a broken import included (the modules load
 // inside the try).
 try {
@@ -12,7 +13,9 @@ try {
   const event = await readEvent({ failClosed: true });
   const command = event.tool_input?.command;
   if (typeof command !== 'string') process.exit(0);
-  const reason = checkBash(command) ?? checkFvmInWorktree(command, event.cwd);
+  const { checkWait } = await import('./lib/waits.mjs');
+  const reason =
+    checkBash(command) ?? checkFvmInWorktree(command, event.cwd) ?? checkWait(event.tool_input);
   if (reason) block(reason);
   if (event.tool_name === 'PowerShell' && /\b(?:dart|flutter)\b/i.test(command)) {
     // Only then the PATH line is worked out: it costs a git call.

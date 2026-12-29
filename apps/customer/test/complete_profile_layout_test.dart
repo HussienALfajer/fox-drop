@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'support.dart';
 
 const _large = Size(390, 844);
@@ -34,16 +35,13 @@ Future<TestApp> _details(
   return app;
 }
 
-void _keyboard(WidgetTester tester, double height) =>
-    tester.view.viewInsets = FakeViewPadding(bottom: height);
-
 double _fox(WidgetTester tester) => tester.getSize(find.byType(Fox)).height;
 
 void main() {
   for (final size in [_large, _small]) {
     for (final text in [1.0, 1.3]) {
       final short = size == _small;
-      testWidgets('holds every error, with and without the keyboard, on '
+      testWidgets('every error, with and without the keyboard, on '
           '${size.width.round()}×${size.height.round()} at $text', (
         tester,
       ) async {
@@ -63,9 +61,10 @@ void main() {
         // The button stays under the card, and he keeps his place.
         expect(save.hitTestable(), findsOneWidget);
         expect(_fox(tester), greaterThanOrEqualTo(short ? 78 : 92));
+        await picture(tester, 'every error');
 
         await tester.tap(find.byKey(const Key('profile-first-name')));
-        _keyboard(tester, short ? 236 : 290);
+        showKeyboard(tester, short ? 236 : 290);
         await tester.pumpAndSettle();
         expect(save.hitTestable(), findsNothing);
         expect(_fox(tester), greaterThanOrEqualTo(short ? 104 : 150));
@@ -73,6 +72,7 @@ void main() {
           find.byKey(const Key('profile-first-name')).hitTestable(),
           findsOneWidget,
         );
+        await picture(tester, 'every error, typing');
         await app.done(tester);
       });
     }

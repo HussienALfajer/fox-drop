@@ -44,7 +44,7 @@ const DISHES = [
 ];
 
 /** The photos of a folder, or drawn ones. */
-const photosOf = (folder) =>
+export const photosOf = (folder) =>
   folder && existsSync(folder)
     ? readdirSync(folder).map((name) => readFileSync(path.join(folder, name)))
     : DISHES.map(drawnPhoto);
@@ -85,7 +85,7 @@ export async function answerApart(options) {
 }
 
 /** With [onward], the port of the real server, what no rule answers goes on to it. */
-export async function answerServer({ photos: folder, onward, tell = () => {} } = {}) {
+export async function answerServer({ photos: folder, onward, port = 0, tell = () => {} } = {}) {
   const photos = photosOf(folder);
   const asked = [];
   const unanswered = new Set();
@@ -138,7 +138,7 @@ export async function answerServer({ photos: folder, onward, tell = () => {} } =
     passed.on('error', () => request.destroy());
     request.pipe(passed);
   });
-  server.listen(0, '127.0.0.1');
+  server.listen(port, '127.0.0.1');
   await once(server, 'listening');
 
   return {

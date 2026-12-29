@@ -20,12 +20,14 @@ import {
   chromiumInstalled,
   cut,
   dartInputs,
+  dartSources,
   descendants,
   flutterVersionOf,
   formatDuration,
   inputsCover,
   hasPassed,
   inputsFingerprint,
+  inTurn,
   killTree,
   passKey,
   pinnedFlutterBin,
@@ -117,6 +119,35 @@ describe("this computer's turn", () => {
     const file = held('ci');
     assert.equal(await waitForMachine({ file, env: { CI: 'true' } }), 'none');
     assert.equal(await waitForMachine({ file: path.join(file, 'x', 'lock'), env: {} }), 'none');
+  });
+
+  it('ends with the work it was taken for, also when that fails', async () => {
+    const file = path.join(scratch, 'in-turn', 'lock');
+    const env = {};
+    const holder = () => existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).command;
+    for (let turn = 0; turn < 2; turn += 1)
+      assert.equal(await inTurn({ file, env, command: 'mine' }, holder), 'mine');
+    const fails = async () => {
+      throw new Error('broken');
+    };
+    await assert.rejects(inTurn({ file, env, command: 'mine' }, fails), /broken/);
+    assert.equal(holder(), false);
+  });
+
+  it("leaves another's turn alone after its own work was late", async () => {
+    const file = held('late-work');
+    await inTurn({ file, env: {}, limitMs: 20, everyMs: 10 }, () => {});
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).command, 'other: check');
+  });
+
+  it('does not end the turn of the check it runs inside', async () => {
+    const file = path.join(scratch, 'inside', 'lock');
+    const env = {};
+    await inTurn({ file, env, command: 'outer' }, async () => {
+      await inTurn({ file, env, command: 'inner' }, () => {});
+      assert.equal(JSON.parse(readFileSync(file, 'utf8')).command, 'outer');
+    });
+    assert.equal(existsSync(file), false);
   });
 });
 
@@ -354,6 +385,40 @@ describe("the Dart part's inputs", () => {
     assert.ok(inputsCover(inputs, 'packages/core_auth/lib/core_auth.dart'));
     assert.ok(!inputsCover(inputs, 'apps/admin/src/App.tsx'));
     assert.ok(inputsCover(inputs, 'pubspec.lock'));
+  });
+
+  it('are formatted by the folders that hold sources, never what a build leaves', () => {
+    const files = [
+      'apps/customer/lib/main.dart',
+      'apps/customer/lib/src/app.dart',
+      'apps/customer/test/a_test.dart',
+      'apps/customer/tool.dart',
+      'packages/core_ui/lib/core_ui.dart',
+      'packages/core_ui/widgetbook/lib/main.dart',
+      'packages/other/lib/other.dart',
+      'scripts/x.dart',
+    ];
+    const dirs = ['apps/customer', 'packages/core_ui', 'packages/core_ui/widgetbook'];
+    assert.deepEqual(dartSources(dirs, files), [
+      'apps/customer/lib',
+      'apps/customer/test',
+      'apps/customer/tool.dart',
+      'packages/core_ui/lib',
+      'packages/core_ui/widgetbook/lib',
+    ]);
+    // Every Dart file of the workspace is in one of them, and Windows takes the whole line.
+    const all = dartSources(
+      workspace.map((each) => each.dir),
+      tracked.filter((file) => file.endsWith('.dart')),
+    );
+    const left = tracked.filter(
+      (file) =>
+        file.endsWith('.dart') &&
+        workspace.some((each) => file.startsWith(`${each.dir}/`)) &&
+        !all.some((each) => file === each || file.startsWith(`${each}/`)),
+    );
+    assert.deepEqual(left, []);
+    assert.ok(all.join(' ').length < 7000);
   });
 
   it("key a pass on the pinned Flutter's version, read from its own record", () => {

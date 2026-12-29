@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures.dart';
+import 'pictures.dart';
 import 'support.dart';
 
 String _id(int n) => '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
@@ -118,6 +119,8 @@ Future<void> _pick(WidgetTester tester, Iterable<int> options) async {
 
 Future<void> _type(WidgetTester tester, String note) async {
   await bringIn(tester, find.byKey(const Key('item-note')));
+  await tester.tap(find.byKey(const Key('item-note')));
+  await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const Key('item-note')), note);
   await tester.pumpAndSettle();
 }
@@ -194,6 +197,7 @@ void main() {
             textScaler: large ? const AndroidTextCurve() : null,
           );
           await state.then?.call(tester);
+          await picture(tester, state.name);
           final scroll = tester
               .state<ScrollableState>(
                 find
@@ -236,7 +240,7 @@ void main() {
       );
       await bringIn(tester, find.byKey(const Key('item-note')));
       await tester.tap(find.byKey(const Key('item-note')));
-      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      showKeyboard(tester, keyboard);
       await tester.pumpAndSettle();
       final free = size.height - keyboard;
       expect(tester.takeException(), isNull);
@@ -248,4 +252,28 @@ void main() {
       await app.done(tester);
     });
   }
+
+  testWidgets('film: opens, and closes', (tester) async {
+    final app = await itemApp(
+      tester,
+      open: null,
+      page: shamPage(
+        items: [
+          _tawook(),
+          for (var i = 0; i < 4; i++)
+            menuItem(_id(700 + i), 'صنف ${i + 1}', 1000, photoKey: _photo),
+        ],
+      ),
+    );
+    final row = itemRow(_tawook()['id']! as String);
+    await bringIn(tester, row);
+    await film(tester, 'opens', (_) => tester.tap(row));
+    await tester.pumpAndSettle();
+    await film(
+      tester,
+      'closes',
+      (_) => tester.tap(find.byKey(const Key('page-back'))),
+    );
+    await app.done(tester);
+  });
 }

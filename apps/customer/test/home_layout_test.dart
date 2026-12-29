@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
+import 'pictures.dart';
 import 'support.dart';
 
 /// A state of the home, reached as a customer reaches it.
@@ -181,6 +182,7 @@ void main() {
               reason: '${button.widget}',
             );
           }
+          await picture(tester, state.name);
           await app.done(tester);
         },
       );

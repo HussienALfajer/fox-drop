@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { answers, session } from '../smoothness/answers.mjs';
 import { answerApart, answerServer } from '../smoothness/server.mjs';
+import { nameOf, rowsOf, screensOf, testsOf } from './draw.mjs';
 import { changed, png, settle } from './pictures.mjs';
 import { chosen, waitFor } from './run.mjs';
 import { asks } from './steps.mjs';
+import { pubspecOf, withoutWindows } from './window.mjs';
 
 async function served(rules, use, options) {
   const server = await answerServer(options);
@@ -198,7 +200,70 @@ test('states and modes are chosen by name', () => {
   assert.throws(() => chosen(screen, ['--serial=X', '--modes=night']), /never changed/);
 });
 
-const NOT_SCREENS = new Set(['pictures.mjs', 'run.mjs', 'steps.mjs', 'screens.test.mjs']);
+test('a screen is drawn from its layout tests, by its shortest name', () => {
+  const files = [
+    'home_layout_test.dart',
+    'home_full_layout_test.dart',
+    'opening_ride_layout_test.dart',
+  ];
+  assert.deepEqual(screensOf(files), ['home', 'opening_ride']);
+  assert.deepEqual(testsOf(files, 'home'), files.slice(0, 2));
+  assert.deepEqual(testsOf(files, 'opening'), files.slice(2));
+  assert.deepEqual(testsOf(files, 'hom'), []);
+});
+
+test('the states asked for are the tests that start with their names', () => {
+  const runs = (asked, name) => new RegExp(nameOf(asked)).test(name);
+  assert.ok(runs(['open'], 'open, 390 × 844'));
+  assert.ok(runs(['a cart', 'opens'], 'film: opens, and closes'));
+  assert.ok(runs(['place'], 'film: place'));
+  assert.ok(!runs(['open'], 'opens, 390 × 844'));
+  assert.ok(!runs(['a.b'], 'acb, 390 × 844'));
+});
+
+test('the sheet has a row for each look that was drawn', () => {
+  const rows = rowsOf(['x/day-b.png', 'x/day-a.png', 'x/small-a.png', 'x/film-a-1.png']);
+  assert.deepEqual(
+    rows.map(({ title, pictures }) => [title, pictures.map(({ name }) => name)]),
+    [
+      ['Day', ['a', 'b']],
+      ['360 × 640, text at 130%', ['a']],
+    ],
+  );
+});
+
+test("a package's pubspec loses its Windows plugin alone", () => {
+  const plugin = (platforms) => `flutter:\n  plugin:\n    platforms:\n${platforms}`;
+  const [ios, windows, web] = ['ios', 'windows', 'web'].map(
+    (name) => `      ${name}:\n        pluginClass: Some${name}\n`,
+  );
+  assert.equal(withoutWindows(plugin(ios + windows + web)), plugin(ios + web));
+  assert.equal(withoutWindows(plugin(ios + web + windows)), plugin(ios + web));
+  assert.equal(withoutWindows(plugin(ios + web)), plugin(ios + web));
+});
+
+test("the window's app has the workspace's packages, and the customer app's assets", () => {
+  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const pubspec = pubspecOf({
+    workspace: read('pubspec.yaml'),
+    customer: read('apps/customer/pubspec.yaml'),
+    folder: 'D:/x',
+  });
+  assert.match(pubspec, /^ {2}customer:\n {4}path: D:\/x\/apps\/customer$/m);
+  assert.match(pubspec, /^ {2}core_ui:\n {4}path: D:\/x\/packages\/core_ui$/m);
+  assert.match(pubspec, /^ {2}firebase_core:\n {4}path: without_windows\/firebase_core$/m);
+  assert.match(pubspec, /^ {4}- path: assets\/fox\/$/m);
+  assert.doesNotMatch(pubspec, /default-flavor:/);
+});
+
+const NOT_SCREENS = new Set([
+  'draw.mjs',
+  'pictures.mjs',
+  'run.mjs',
+  'steps.mjs',
+  'window.mjs',
+  'screens.test.mjs',
+]);
 for (const file of readdirSync(import.meta.dirname).filter((name) => !NOT_SCREENS.has(name)))
   test(`${file}: every state says what shows it`, async () => {
     const { default: screen } = await import(`./${file}`);

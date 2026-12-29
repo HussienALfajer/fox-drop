@@ -5,11 +5,11 @@ Spec: CU §9.2, §9.4, §10.1, §10.2, §10.6, Appendices B and C; [design metho
 
 ## Goal
 
-A customer sees what is in the cart and what it will cost, and one button always leads to the next thing: on to checkout, or to what stops the order. The cart opens out of its bar with the fox going to his card, and every change moves instead of jumping, smoothly on the owner's phone.
+A customer sees what is in the cart and what it will cost, and one button always leads to the next thing: on to checkout, or to what stops the order. The screen is whole and still: its movements are [D.20c](D.20c-cart-movements.md).
 
 ## Plan
 
-The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner's machine only, so this slice is built **locally**. Its `README.md` holds the decisions, the words and the reasons; its states are the names in `src/data.js`, all of them here, and its movements are `MOVES` in `src/page.js` (`moves.mjs`). `today/today_test.dart` proves six of today's faults: it is where the red phase starts.
+The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner's machine only, so this slice is built **locally**. Its `README.md` holds the decisions, the words and the reasons; its states are the names in `src/data.js`, all of them here. `today/today_test.dart` proves six of today's faults: it is where the red phase starts.
 
 **What it needs first:** the scene `expired` («انتهت صلاحية سلتك»): its picture `fox/expired.png` was approved with the drawing and is made a vector with Figma's Vectorize, as D.19c did with `gone`, with the owner's yes for Figma for this drawing only (2026-12-29). `empty-cart` is in `docs/brand/` and joins the app's scenes.
 
@@ -33,25 +33,21 @@ The approved drawing is `.claude/state/cart/` (owner, 2026-12-29), on the owner'
 6. **The foot** (`cart/cart_foot.dart`, new): the button with its count and amount, or its word alone; what the amount includes over it; the fox's card there once it is scrolled away. The page always keeps room for it.
    - «أضف أصنافاً» goes back to the restaurant's page when it is the one under the cart, else opens it. «تغيير العنوان» and «تحديد المكان» open the place's panel (D.18c). «مطاعم أخرى» is the home.
 7. **Without lines** (`cart/cart_bare.dart`, new): empty, expired, the restaurant gone. The cart also ends by itself when its 24 hours pass while it is open: the timer moves out of `home/dock.dart` to `cart/cart_expiry.dart` (new).
-8. **Opening and going back** (`home/opening.dart`, `cart/cart_button.dart`, `restaurant/cart_dock.dart`): the page grows out of the bar and returns to it. The fox goes from the bar to his card and back (`TravelsFrom` and `TravelsTo`, as the logo does); the amount goes from the items' value to the total and back; the button's word changes under the finger. From the home's button, which has no fox, only the page and the amount move.
-9. **What is left** (`cart/fox_card.dart`, new, for both places): the bar goes on from where it was; a mark just reached answers once, and so does «مجاني» on the receipt; the fox's face changes with a small settle.
-10. **The lines** (`cart/cart_line.dart`): a removed line closes to the height of «تراجع», and opens again; a line that leaves for good closes under it. The amounts roll (`RollingDigits`).
-11. **«راجع» and «تعديل السلة»** (`cart/cart_screen.dart`): the page glides to the first line that waits, or to the counters, which answer once.
-12. **The card over the button:** it comes down as the one at the top leaves the screen, and the page's end stays where it is.
-13. **Reduced motion:** every end state at once. The app's rule for what repeats and what fades holds (`docs/performance/customer-app.md`).
-14. **Measured on the owner's phone** (`scripts/smoothness/flows.mjs`, a flow `cart`): opening, going back, scrolling, one more, past free delivery, removing and «تراجع», «راجع».
-15. **Pictures:** `scripts/screens/cart.mjs` (new) for `local-run.mjs screens cart`.
-16. **Spec, in the same pull request:** CU §2 with the owner's decisions of 2026-12-29 (the next free subsection and U number: D.21 took §2.8 and U42 to U44); §9.2, §10.1, §10.2, Appendices B and C as the drawing's README lists them; `design-method.md` (the counter in the cart joins the orange exception); the brand's README (the scene, the heads in the cart); CU-11 and CU-12 in the checklist; `docs/code`.
+8. **The fox's card** (`cart/fox_card.dart`, new, for the top and over the button): his face, his sentence and the bar's marks, from point 1. «راجع» and «تعديل السلة» bring the first line that waits, or the counters, in sight. Every change here is at once: D.20c moves it.
+9. **Pictures:** each state of the drawing is a test of `cart_layout_test.dart` that ends with `picture`, written first; `local-run.mjs pictures cart` draws them for the session and the `critic`.
+10. **Spec, in the same pull request:** CU §2 with the owner's decisions of 2026-12-29 (the next free subsection and U number: D.21 took §2.8 and U42 to U44); §9.2, §10.1, §10.2, Appendices B and C as the drawing's README lists them; `design-method.md` (the counter in the cart joins the orange exception); the brand's README (the scene); CU-11 and CU-12 in the checklist; `docs/code`.
 
-Size (workflow §3.1): 200 to 250 minutes and four or more compactions, measured against D.19c (130 minutes, four) and D.19d (145, three). Larger than §3.1 by the owner's choice (2026-12-29): the screen and its movements were planned as two slices, and the owner merged them. So the screen comes first and whole, pushed at its own green checkpoint before the first movement: a session that has to stop leaves a cart that works, and the rest is planned as §3.1 says.
+The phone: one short walk on the finished screen, and no measuring, since D.20c changes how it opens and moves and measures it whole.
+
+Size (workflow §3.1): 110 to 140 minutes and two or three compactions, measured against D.19c (130 minutes, four) and D.19d (145, three). The screen and its movements are two slices again (owner, 2026-12-29).
 
 Files:
 
 - The drawing: `docs/brand/character/scenes/fox-scene-expired.svg` (new), `scripts/fox-layers.mjs`, `apps/customer/lib/src/fox/fox_scene.dart`, `packages/core_ui/widgetbook/lib/fox.dart`, `apps/customer/test/fox_test.dart`.
-- `apps/customer/lib/src`: `cart/cart_tells.dart`, `cart/cart_sum.dart`, `cart/cart_line.dart`, `cart/cart_receipt.dart`, `cart/cart_foot.dart`, `cart/cart_bare.dart`, `cart/cart_expiry.dart`, `cart/fox_card.dart` (eight new), `cart/cart_screen.dart`, `cart/cart.dart`, `cart/cart_button.dart`, `checkout/quote.dart`, `checkout/problems.dart`, `checkout/quote_widgets.dart`, `checkout/checkout_screen.dart`, `checkout/place_order.dart`, `scenery/order_pill.dart`, `emergency_stop.dart`, `item/item_screen.dart`, `home/dock.dart`, `home/opening.dart`, `restaurant/cart_dock.dart`, `router.dart`.
-- Strings and checks: `app_ar.arb`; `scripts/raw-values.mjs` (`cart/` joins the designed); `scripts/screens/cart.mjs` (new), `scripts/screens/run.mjs`, `scripts/screens/screens.test.mjs`; `scripts/smoothness/flows.mjs`, `scripts/smoothness/answers.mjs`, `scripts/smoothness/smoothness.test.mjs`.
-- `apps/customer/test`: `cart_tells_test.dart`, `cart_sum_test.dart`, `cart_screen_test.dart`, `cart_layout_test.dart`, `cart_moves_test.dart` (five new), `cart_test.dart`, `cart_store_test.dart`, `checkout_test.dart`, `item_screen_test.dart`, `dock_test.dart`, `opening_test.dart`, `cart_dock_test.dart`, `fixtures.dart`.
-- Docs: those of the spec's point, and `docs/performance/customer-app.md`.
+- `apps/customer/lib/src`: `cart/cart_tells.dart`, `cart/cart_sum.dart`, `cart/cart_line.dart`, `cart/cart_receipt.dart`, `cart/cart_foot.dart`, `cart/cart_bare.dart`, `cart/cart_expiry.dart`, `cart/fox_card.dart` (eight new), `cart/cart_screen.dart`, `cart/cart.dart`, `checkout/quote.dart`, `checkout/problems.dart`, `checkout/quote_widgets.dart`, `checkout/checkout_screen.dart`, `checkout/place_order.dart`, `scenery/order_pill.dart`, `emergency_stop.dart`, `item/item_screen.dart`, `home/dock.dart`, `router.dart`.
+- Strings and checks: `app_ar.arb`; `scripts/raw-values.mjs` (`cart/` joins the designed); `scripts/smoothness/answers.mjs` (the quote, for `local-run.mjs window`), `scripts/smoothness/smoothness.test.mjs`.
+- `apps/customer/test`: `cart_tells_test.dart`, `cart_sum_test.dart`, `cart_screen_test.dart`, `cart_layout_test.dart` (four new), `cart_test.dart`, `cart_store_test.dart`, `checkout_test.dart`, `item_screen_test.dart`, `dock_test.dart`, `fixtures.dart`.
+- Docs: those of the spec's point.
 
 Tests written first:
 
@@ -66,15 +62,8 @@ Tests written first:
 - **CU-9:** in every stopped state nothing can be added from the cart or from an item opened from it.
 - **Layout:** each state of the drawing at 390×844 and 360×640, at 100% and at 130% with Android's own table, with long names and four-digit amounts: nothing overflows or is cut, every target is 48, the total is never covered at the page's end.
 - **A screen reader:** each line, the counter, the button with its whole meaning, and what was removed.
-- **The movements:**
-  - Each movement of `MOVES` at 0, 35, 70 and 100%.
-  - The way back begun midway through the opening, and the page left while the fox is on his way: one fox, never two or none.
-  - The bar gone meanwhile (the last line removed, the cart expired): the page fades.
-  - A second change while the first still moves; «تراجع» while the line still closes.
-  - The digits on the button and the receipt never show an amount that is neither the old nor the new one once they rest.
-  - Everything still with reduced motion.
 
-Checkpoints: the quote and its cart; what the cart says and the amounts; the lines; removing; the receipt and the foot; without lines and the drawing; the item's page; pictures (the screen is whole here, pushed); opening and going back; the card and the receipt's movements; the lines' movements and «راجع»; the phone; spec and evidence.
+Checkpoints: the quote and its cart; what the cart says and the amounts; the lines; removing; the receipt, the card and the foot; without lines and the drawing; the item's page; pictures; the phone; spec and evidence.
 
 ## Stopped at
 
@@ -88,13 +77,13 @@ The server of D.20a first. New staging APKs of the customer app.
 
 ## To check on staging
 
-On a phone, by day and by night: fill a cart under the minimum, past it and past free delivery; make an item unavailable, switch off a choice and change a price from the panel with the cart full; close the restaurant; remove and «تراجع»; airplane mode. Open the cart from a restaurant and from the home, and go back; the same with the phone's reduced motion on.
+On a phone, by day and by night: fill a cart under the minimum, past it and past free delivery; make an item unavailable, switch off a choice and change a price from the panel with the cart full; close the restaurant; remove and «تراجع»; airplane mode. Open the cart from a restaurant and from the home, and go back.
 
 ## Notes for the next session
 
 - After D.20a.
 - **Approved with this plan** (owner, 2026-12-29): Figma for the `expired` drawing alone; «تقريب» on the receipt when it is not 0; «تغيّرت خيارات {الصنف}» with «تعديل».
-- The pages that open from a card are late on the phone (backlog, D.19d): the cart's own numbers go beside theirs, and the cause stays that item's.
-- When the owner has accepted the cart on a phone, ask about deleting `.claude/state/cart/`, and `.claude/state/restaurant/` and `.claude/state/home/`, which its drawing reads, if they are still there.
+- Then D.20c, the cart's movements, which reads `.claude/state/cart/` too: nothing there is deleted before it.
+- This slice is the first built with `pictures` and `window` in place of the emulator (workflow §5): note in the evidence the minutes spent on the emulator, the phone and builds, and from the finished code to the pull request.
 - Checkout, still without a drawing, gets only what the shared quote and the texts change in it.
 - Put off by the owner: suggested cheap items toward free delivery. Not wanted: removing by a swipe.
