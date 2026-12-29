@@ -94,7 +94,8 @@ Done: everything of the plan is built, reviewed and measured.
 
   What this slice adds on the page («+», the counter, the ember, the bar) is smooth: no frame was late. The pages that open from a card and go back into it are over the target, as before the restaurant's page was built (`docs/performance/customer-app.md`, problem 1): closing is better than then (16 to 19% late, it was 43%), opening is worse (25 to 31%, it was 15%), with a build of 20 to 25 ms as the page comes or goes. How much of the opening is the logo's and how much is D.19c's page was not separated. `item/open` (3.7%), the longest builds of `item/close` and `item/add`, `note/close`, and the search's keyboard are a little over too. All of it is one item in the backlog.
 
-- **The check:** see the pull request.
+- **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed", the known `core_auth` session renewal test among them. A run before it stopped at the format step, as in D.19b: Windows could not list a path of the profile build under `apps/customer/build/`, longer than 260; that cache of Gradle was deleted.
+- **What it took:** from 01:10 to 03:35 on 2026-12-29, about 2 h 25 min with the waits for the owner's two answers, against the plan's 60 to 90 minutes, and three compactions where it expected one. The plan's code was finished about 01:40; from there to the pull request about 1 h 55 min (D.19b 1 h 55 min, D.19c 1 h 20 min): the pictures and the two reviews with their fixes, then the phone, whose profile build failed twice for a missing flag (now in `measure.mjs`) and cost about 17 minutes.
 
 ## Before deploying
 
