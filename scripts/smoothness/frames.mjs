@@ -22,19 +22,22 @@ export async function connect({ paused = false } = {}) {
     socket.onerror = failed;
   });
   const frames = [];
-  const waiting = new Map();
+  let asked = 0;
   const ask = (method, params = {}) =>
     new Promise((done, failed) => {
-      const id = String(waiting.size + 1);
-      waiting.set(id, ({ result, error }) =>
-        error ? failed(new Error(`${method}: ${error.message}`)) : done(result),
-      );
+      const id = String(++asked);
+      const hear = ({ data }) => {
+        const answer = JSON.parse(data);
+        if (answer.id !== id) return;
+        socket.removeEventListener('message', hear);
+        if (answer.error) failed(new Error(`${method}: ${answer.error.message}`));
+        else done(answer.result);
+      };
+      socket.addEventListener('message', hear);
       socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
     });
   socket.onmessage = ({ data }) => {
-    const { id, params, ...answer } = JSON.parse(data);
-    waiting.get(id)?.(answer);
-    const event = params?.event;
+    const event = JSON.parse(data).params?.event;
     if (event?.extensionKind !== 'Flutter.Frame') return;
     const { build, raster } = event.extensionData;
     frames.push({ build: build / 1000, raster: raster / 1000 });
