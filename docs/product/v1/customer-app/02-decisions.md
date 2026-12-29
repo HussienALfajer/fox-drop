@@ -144,3 +144,15 @@ Decided on the approved drawing of «الرحلة إلى بابك» (slice D.21)
 | U42 | The opening scene                | Each time the app starts from nothing, the fox rides through an orange town that becomes the home's own, and the logo goes to its place on the home. The same on every opening: 3 s, or 3.2 s with no place yet. Not when the app comes back from the background (§6.3). |
 | U43 | It never makes the customer wait | Everything is read behind it from the first frame, a touch anywhere ends it within 200 ms, and a tapped notification or reduced motion plays none of it (§6.3).                                                                                                          |
 | U44 | The launch screen                | The system's own launch screen is orange with the logo, by day and by night, and the scene begins from exactly that picture (§6.3).                                                                                                                                      |
+
+## 2.9 Owner decisions on the cart (2026-12-29)
+
+Decided on the approved drawing of the cart (slices D.20b and D.20c).
+
+| ID  | Topic                        | Decision                                                                                                                                                                                                           |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| U45 | The button leads on          | «متابعة» stops at every obstacle that concerns the cart, and the button itself leads the customer to it. It is off only when nothing in the cart can help: the restaurant or the platform takes no orders (§10.1). |
+| U46 | What the cart costs          | The cart shows the items' value, the delivery and the total. The discount, the other currencies and what concerns the account (details, terms, dues, a running order) are checkout's (§10.1).                      |
+| U47 | Problems stand on their line | Each item that waits says why under itself, with its own action. A choice that is gone is told apart from an item that is gone (§10.1).                                                                            |
+| U48 | Removing is at once          | With «تراجع» in the line's place for 6 seconds; on a cart just emptied it stays until the customer leaves (§10.1).                                                                                                 |
+| U49 | One card for both aims       | The fox, one sentence and one bar with two marks, the minimum order and the free delivery. It is not shown when it has nothing to say, and stands over the button once it is scrolled away (§10.2).                |

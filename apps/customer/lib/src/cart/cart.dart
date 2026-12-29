@@ -232,6 +232,13 @@ class CartController extends AsyncNotifier<CartState> {
     }
   });
 
+  /// «+» on a line of the cart: one more of the line with [key].
+  Future<void> addOne(String key) => _change((lines) {
+    final index = lines.indexWhere((l) => l.key == key);
+    if (index == -1 || lines[index].quantity >= maxQuantity) return;
+    lines[index] = lines[index].copyWith(quantity: lines[index].quantity + 1);
+  });
+
   Future<void> remove(int index) => _change((lines) {
     if (index < lines.length) lines.removeAt(index);
   });
@@ -262,6 +269,37 @@ class CartController extends AsyncNotifier<CartState> {
   /// «حذف» on a problem: the line with [key], if it is still in the cart.
   Future<void> removeKey(String key) =>
       _change((lines) => lines.removeWhere((l) => l.key == key));
+
+  /// «تراجع»: the line that was at [at] of [from], as it was. It goes back to
+  /// its place, or joins the same line when that was added again meanwhile; a
+  /// cart that was emptied comes back with its restaurant and its code. Nothing
+  /// happens when another restaurant's cart began, and one whose 24 hours have
+  /// passed has expired.
+  Future<void> giveBack(Cart from, int at) async {
+    final line = from.lines[at];
+    final current = await _fresh();
+    if (current != null && current.restaurantId != from.restaurantId) return;
+    if (_now().difference(from.changedAt) > cartLifetime) {
+      if (current == null) await _keep(const CartState(null, expired: true));
+      return;
+    }
+    final lines = [...?current?.lines];
+    final same = lines.indexWhere((l) => l.key == line.key);
+    if (same == -1) {
+      lines.insert(at.clamp(0, lines.length), line);
+    } else {
+      final quantity = lines[same].quantity + line.quantity;
+      lines[same] = lines[same].copyWith(
+        quantity: quantity > maxQuantity ? maxQuantity : quantity,
+      );
+    }
+    await _save(
+      from.restaurantId,
+      from.restaurantName,
+      lines,
+      code: current == null ? from.code : current.code,
+    );
+  }
 
   /// «موافق» on «تغيّر سعر…» (CU Appendix C): the customer saw the new price
   /// of the line with [key], if it is still in the cart.

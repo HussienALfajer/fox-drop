@@ -167,7 +167,9 @@ class PlaceOrderController extends Notifier<PlaceState> {
         // A refused command is done with: the next one takes a new key.
         _key = null;
         _keyFor = null;
-        ref.invalidate(quoteProvider);
+        ref
+          ..invalidate(quoteProvider)
+          ..invalidate(cartQuoteProvider);
       }
       state = PlaceFailed(failure);
     } on Object {

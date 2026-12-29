@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cart/cart.dart';
 import '../cart/cart_button.dart';
+import '../cart/cart_expiry.dart';
 import '../fox/order_fox.dart';
 import '../orders/order_live.dart';
 import 'opening.dart';
@@ -73,44 +74,12 @@ class _HomeDockState extends ConsumerState<HomeDock> {
 
   static final _curve = SpringCurve(FoxMotion.soft);
 
-  /// The cart is kept for a day after its last change (CU §10.1): it goes then,
-  /// though nothing touches it.
-  Timer? _expiry;
-  late final _lifecycle = AppLifecycleListener(
-    onResume: () => unawaited(ref.read(cartProvider.notifier).current()),
-  );
-
   @override
-  void initState() {
-    super.initState();
-    _lifecycle;
-  }
+  Widget build(BuildContext context) => CartExpiry(child: _dock(context));
 
-  @override
-  void dispose() {
-    _expiry?.cancel();
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  void _expire(Cart? cart) {
-    _expiry?.cancel();
-    if (cart == null) return;
-    final controller = ref.read(cartProvider.notifier);
-    _expiry = Timer(
-      controller.left(cart) + const Duration(seconds: 1),
-      () => unawaited(controller.current()),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _dock(BuildContext context) {
     final orders = ref.watch(runningOrdersProvider);
-    ref.listen(cartProvider, (was, now) {
-      if (was?.value?.cart != now.value?.cart) _expire(now.value?.cart);
-    });
     final cart = ref.watch(cartProvider).value?.cart;
-    if (cart != null && _expiry == null) _expire(cart);
     if (orders.isEmpty && cart == null) return const SizedBox.shrink();
     final seen = widget.home && ref.watch(orderCardsSeenProvider);
     final time = MediaQuery.disableAnimationsOf(context)

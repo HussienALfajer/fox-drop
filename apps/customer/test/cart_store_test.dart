@@ -105,4 +105,52 @@ void main() {
     await expectLater(carts.takeOne(line.key), throwsStateError);
     expect((shown(), kept()), (1, 1));
   });
+
+  // CU §10.1: «تراجع».
+  group('a line that was removed', () {
+    final other = cartLine(note: 'بدون ثوم', quantity: 3);
+    List<String> keys() => [
+      for (final each in container.read(cartProvider).value!.cart!.lines)
+        each.key,
+    ];
+
+    test('comes back to its place', () async {
+      await add();
+      await carts.add(shamId, 'مطعم الشام', other);
+      final before = container.read(cartProvider).value!.cart!;
+      await carts.removeKey(line.key);
+      await carts.giveBack(before, 0);
+      expect(keys(), [line.key, other.key]);
+      expect(kept(), 4);
+    });
+
+    test('joins the same line that was added again meanwhile', () async {
+      await add();
+      final before = container.read(cartProvider).value!.cart!;
+      await carts.removeKey(line.key);
+      await add();
+      await carts.giveBack(before, 0);
+      expect(keys(), [line.key]);
+      expect(kept(), 2);
+    });
+
+    test('brings back the cart it emptied, with its code', () async {
+      await add();
+      await carts.setCode('FOX20');
+      final before = container.read(cartProvider).value!.cart!;
+      await carts.removeKey(line.key);
+      expect(container.read(cartProvider).value!.cart, isNull);
+      await carts.giveBack(before, 0);
+      final now = container.read(cartProvider).value!.cart!;
+      expect((now.restaurantId, now.code), (shamId, 'FOX20'));
+    });
+
+    test('stays out of the cart of another restaurant', () async {
+      await add();
+      final before = container.read(cartProvider).value!.cart!;
+      await carts.startNew(nourId, 'مطعم النور', other);
+      await carts.giveBack(before, 0);
+      expect(keys(), [other.key]);
+    });
+  });
 }

@@ -11,9 +11,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../browsing/browsing.dart';
 import '../cart/cart.dart';
+import '../cart/cart_tells.dart';
 import '../cart/item_choice.dart';
 import '../cart/new_cart_question.dart';
+import '../checkout/quote.dart';
 import '../device.dart';
+import '../emergency_stop.dart';
 import '../fox/fox_scene.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
@@ -172,6 +175,15 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final choice = ItemChoice.ofLine(item, line);
     _asked = choice.quantity;
     _note.text = choice.note;
+    // A choice of the line is gone: the page opens on what it asks for.
+    if (choice.incompleteGroups.firstOrNull case final group?) {
+      _tried = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_groupAt[group.id] case final at? when mounted) {
+          unawaited(_bring(at, atOnce: true));
+        }
+      });
+    }
     return choice;
   }
 
@@ -210,7 +222,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
   // Adding.
 
   /// Brings [key] under the top bar, as far as the page goes.
-  Future<void> _bring(GlobalKey key) async {
+  Future<void> _bring(GlobalKey key, {bool atOnce = false}) async {
     // The marks may have made the page longer.
     await WidgetsBinding.instance.endOfFrame;
     final at = _at(key);
@@ -222,7 +234,7 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
       position.maxScrollExtent,
     );
     if ((to - position.pixels).abs() < 1) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (atOnce || MediaQuery.disableAnimationsOf(context)) {
       position.jumpTo(to);
     } else {
       await position.animateTo(to, duration: _glide.time, curve: _glide);
@@ -392,7 +404,17 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     final blocked = gone
         ? l10n.customerUnavailable
         : itemBlock(l10n, item, _window) ??
-              restaurantBlock(l10n, _page!, ref.watch(clockProvider)());
+              restaurantBlock(l10n, _page!, ref.watch(clockProvider)()) ??
+              // CU-9: a line of a stopped order is read only.
+              (widget.lineKey == null || cart == null
+                  ? null
+                  : blockOf(
+                      l10n,
+                      cart: cart,
+                      quote: ref.watch(cartQuoteProvider).value?.quote,
+                      stop: ref.watch(stopMessageProvider),
+                      now: ref.watch(clockProvider)(),
+                    )?.card?.text);
     // As it leaves, what it just added does not count.
     if (!_adding) {
       _held = choice.heldIn(cart, widget.restaurantId, editing: widget.lineKey);

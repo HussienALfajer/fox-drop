@@ -122,7 +122,11 @@ enum FoxScene {
   noOrders('no-orders', FoxMove.none, held: 0, blinks: false),
 
   /// The restaurant takes no orders in the app any more.
-  gone('gone', FoxMove.none, held: 0, blinks: false);
+  gone('gone', FoxMove.none, held: 0, blinks: false),
+
+  /// The cart: nothing in it, and its 24 hours have passed.
+  emptyCart('empty-cart', FoxMove.none, held: 0, blinks: false),
+  expired('expired', FoxMove.none, held: 0, blinks: false);
 
   const FoxScene(
     this._file,

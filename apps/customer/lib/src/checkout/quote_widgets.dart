@@ -10,23 +10,23 @@ import 'problems.dart';
 import 'quote.dart';
 
 /// A blocking problem with the action that fixes it (CU §10.6, Appendix C),
-/// shown by the cart and checkout.
+/// shown by checkout.
 class ProblemTile extends ConsumerWidget {
   const ProblemTile({
     super.key,
     required this.problem,
-    this.onChangeAddress,
-    this.onEditCart,
-    this.enabled = true,
+    required this.onChangeAddress,
+    required this.onEditCart,
+    required this.enabled,
   });
 
   final ProblemView problem;
 
-  /// «تغيير العنوان»; the cart has none.
-  final VoidCallback? onChangeAddress;
+  /// «تغيير العنوان».
+  final VoidCallback onChangeAddress;
 
-  /// «تعديل السلة»; the cart itself has none.
-  final VoidCallback? onEditCart;
+  /// «تعديل السلة».
+  final VoidCallback onEditCart;
 
   /// Off while a new quote is asked for.
   final bool enabled;
@@ -79,14 +79,11 @@ class ProblemTile extends ConsumerWidget {
           if (id != null) context.push('/restaurants/$id');
         },
       ),
-      ProblemAction.changeAddress when onChangeAddress != null => (
+      ProblemAction.changeAddress => (
         l10n.customerChangeAddress,
         onChangeAddress,
       ),
-      ProblemAction.editCart when onEditCart != null => (
-        l10n.customerEditCart,
-        onEditCart,
-      ),
+      ProblemAction.editCart => (l10n.customerEditCart, onEditCart),
       ProblemAction.retry => (
         l10n.customerRetry,
         () => ref.invalidate(quoteProvider),

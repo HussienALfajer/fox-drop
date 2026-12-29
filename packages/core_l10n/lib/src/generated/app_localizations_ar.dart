@@ -1207,6 +1207,200 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerCartExpired => 'انتهت صلاحية سلتك';
 
   @override
+  String get customerCartEmptyLine => 'أضف ما تشتهيه من أي مطعم، وستجده هنا.';
+
+  @override
+  String get customerCartExpiredLine =>
+      'نحفظ السلة 24 ساعة بعد آخر تغيير. ابدأ سلة جديدة متى شئت.';
+
+  @override
+  String get customerCartGoneLine =>
+      'لا يستقبل الطلبات عبر التطبيق الآن، فلا يمكن إكمال هذه السلة.';
+
+  @override
+  String get customerCartLoading => 'جارٍ فتح السلة';
+
+  @override
+  String get customerCartCounting => 'نحسب المجموع';
+
+  @override
+  String get customerCartUndo => 'تراجع';
+
+  @override
+  String get customerCartUndoLast => 'تراجع عن الحذف';
+
+  @override
+  String customerCartRemoved(String item) {
+    return 'حذفت $item';
+  }
+
+  @override
+  String customerCartRemovedSpoken(String item) {
+    return 'حذفت $item. يمكنك التراجع.';
+  }
+
+  @override
+  String get customerCartAddMore => 'أضف أصنافاً أخرى';
+
+  @override
+  String customerCartAddMoreFrom(String restaurant) {
+    return 'من قائمة $restaurant';
+  }
+
+  @override
+  String customerCartNote(String note) {
+    return 'ملاحظة: $note';
+  }
+
+  @override
+  String customerCartEach(String price) {
+    return '$price للواحد';
+  }
+
+  @override
+  String customerCartEditItem(String item) {
+    return 'تعديل $item';
+  }
+
+  @override
+  String customerCartShowItem(String item) {
+    return 'عرض $item';
+  }
+
+  @override
+  String customerCartOptionGone(String option) {
+    return '«$option» لم يعد متوفراً';
+  }
+
+  @override
+  String get customerCartChooseAnother => 'اختر غيره';
+
+  @override
+  String customerCartChoicesChanged(String item) {
+    return 'تغيّرت خيارات $item';
+  }
+
+  @override
+  String customerCartWaits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف في سلتك تحتاج إلى قرارك',
+      many: '$count صنفاً في سلتك تحتاج إلى قرارك',
+      few: '$count أصناف في سلتك تحتاج إلى قرارك',
+      two: 'صنفان في سلتك يحتاجان إلى قرارك',
+      one: 'صنف في سلتك يحتاج إلى قرارك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCartPricesChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيّرت أسعار $count صنف في سلتك',
+      many: 'تغيّرت أسعار $count صنفاً في سلتك',
+      few: 'تغيّرت أسعار $count أصناف في سلتك',
+      two: 'تغيّرت أسعار صنفين في سلتك',
+      one: 'تغيّر سعر صنف في سلتك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCartReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'راجع $count صنف',
+      many: 'راجع $count صنفاً',
+      few: 'راجع $count أصناف',
+      two: 'راجع صنفين',
+      one: 'راجع الصنف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerCartOffline =>
+      'لا يوجد اتصال بالإنترنت، ولم نحسب المجموع بعد';
+
+  @override
+  String get customerCartSumFailed => 'تعذّر حساب المجموع، وسلتك كما هي';
+
+  @override
+  String get customerCartNoPlace => 'أين نوصل طلبك؟ حدّد المكان لنحسب التوصيل';
+
+  @override
+  String get customerCartOtherRestaurants => 'مطاعم أخرى';
+
+  @override
+  String customerCartUnpriced(String restaurant) {
+    return 'لا يمكن الطلب من $restaurant الآن';
+  }
+
+  @override
+  String get customerCartUnpricedLine =>
+      'نعمل على إصلاح ذلك. جرّب مطعماً آخر أو عُد بعد قليل.';
+
+  @override
+  String get customerCartNoRates => 'تعذّر حساب المبلغ بالعملات الأخرى الآن';
+
+  @override
+  String get customerCartNoRatesLine => 'سنحاول مرة أخرى بعد قليل.';
+
+  @override
+  String customerCartLeftToMinimum(String amount) {
+    return 'بقي $amount للحد الأدنى';
+  }
+
+  @override
+  String customerCartLeftToFree(String amount) {
+    return 'بقي $amount للتوصيل المجاني';
+  }
+
+  @override
+  String get customerCartFeeAfterPlace => 'بعد تحديد المكان';
+
+  @override
+  String get customerCartFeeUnknown => 'لم تُحسب بعد';
+
+  @override
+  String customerCartFeeWas(String fee) {
+    return 'بدلاً من $fee';
+  }
+
+  @override
+  String get customerCartTotalBeforeCode => 'المجموع قبل الخصم';
+
+  @override
+  String customerCartCodeLater(String code) {
+    return 'خصم الكود $code يظهر في الخطوة التالية';
+  }
+
+  @override
+  String get customerCartWithoutWaiting => 'من دون الأصناف التي تنتظر قرارك';
+
+  @override
+  String customerCartIncludes(String fee) {
+    return 'يشمل $fee للتوصيل';
+  }
+
+  @override
+  String get customerCartBeforeCode => 'قبل خصم الكود';
+
+  @override
+  String customerCartNextSpoken(String word, int count, String total) {
+    return '$word، العدد $count، المجموع $total';
+  }
+
+  @override
+  String customerCartNextCount(String word, int count) {
+    return '$word، العدد $count';
+  }
+
+  @override
   String get customerEdit => 'تعديل';
 
   @override
@@ -1284,9 +1478,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String customerItemGone(String item) {
     return '$item لم يعد متوفراً';
   }
-
-  @override
-  String get customerCannotPrice => 'لا يمكن الطلب من هذا المطعم الآن';
 
   @override
   String get customerAddItems => 'أضف أصنافاً';

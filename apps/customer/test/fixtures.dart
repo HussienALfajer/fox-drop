@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/router.dart';
@@ -295,6 +296,9 @@ Future<TestApp> itemApp(
   app.server.on('/v1/customer/restaurants/$shamId', [
     FakeAnswer(200, page ?? shamPage()),
   ]);
+  // The cart counts for itself: no answer at all would say that the restaurant
+  // is gone.
+  app.server.on(quotePath, [const FakeAnswer(500)]);
   before?.call(app);
   await app.pump(tester, size: size, textScaler: textScaler);
   await cart?.call(app);
@@ -340,6 +344,7 @@ Future<TestApp> browsingApp(
       },
     }),
   ]);
+  app.server.on(quotePath, [const FakeAnswer(500)]);
   app.server.on('/v1/customer/restaurants', [
     FakeAnswer(200, {
       'restaurants': [
@@ -635,18 +640,202 @@ Future<void> scrollHome(WidgetTester tester, double distance) async {
   await settle(tester);
 }
 
-/// A line of the cart: [unitPrice] in minor units.
-CartLine cartLine({int quantity = 1, int unitPrice = 6500, String? note}) =>
-    CartLine(
-      itemId: shawarmaId,
-      name: 'شاورما دجاج',
-      optionIds: const [],
-      optionNames: const [],
-      quantity: quantity,
-      note: note,
-      unitPrice: '$unitPrice',
-      currency: 'TRY',
+/// A line of the cart: [unitPrice] in minor units, and its [options] by their
+/// ids.
+CartLine cartLine({
+  int quantity = 1,
+  int unitPrice = 6500,
+  String? note,
+  String item = shawarmaId,
+  String name = 'شاورما دجاج',
+  Map<String, String> options = const {},
+}) => CartLine(
+  itemId: item,
+  name: name,
+  optionIds: [...options.keys],
+  optionNames: [...options.values],
+  quantity: quantity,
+  note: note,
+  unitPrice: '$unitPrice',
+  currency: 'TRY',
+);
+
+/// A problem of a quote; [line] is its place in the cart.
+Map<String, Object?> problem(
+  String code, {
+  int? line,
+  List<String> options = const [],
+  DateTime? opensAt,
+  String? message,
+}) => {
+  'code': code,
+  'line': line,
+  'optionIds': options,
+  'opensAt': opensAt?.toIso8601String(),
+  'message': message,
+};
+
+/// The server's answer for [lines], counted as it counts (`quote.ts`): a line
+/// without a price in [prices] is in no amount. [prices] are by the line's
+/// place, where they are not the ones the phone knows.
+Map<String, Object?> quoteFor(
+  List<CartLine> lines, {
+  Map<int, int?> prices = const {},
+  List<Map<String, Object?>> problems = const [],
+  int fee = 2000,
+  int minimum = 15000,
+  int? maximum = 300000,
+  int? free = 40000,
+  int rounding = 0,
+  String state = 'open',
+  DateTime? opensAt,
+  DateTime? until,
+  String? message,
+}) {
+  int? unit(int at) =>
+      prices.containsKey(at) ? prices[at] : int.parse(lines[at].unitPrice);
+  final worth = [
+    for (final (at, line) in lines.indexed) (unit(at) ?? 0) * line.quantity,
+  ].fold(0, (sum, each) => sum + each);
+  final paid = free != null && worth >= free ? 0 : fee;
+  int left(int limit) => worth < limit ? limit - worth : 0;
+  return {
+    'version': 'v1',
+    'restaurant': {
+      'id': shamId,
+      ..._state(
+        state,
+        opensAt: opensAt?.toIso8601String(),
+        until: until?.toIso8601String(),
+      ),
+      'message': message,
+    },
+    'lines': [
+      for (final (at, line) in lines.indexed)
+        {
+          'itemId': line.itemId,
+          'name': line.name,
+          'quantity': line.quantity,
+          'note': line.note,
+          'options': <Object>[],
+          'unitPrice': unit(at)?.toString(),
+          'lineTotal': unit(at) == null ? null : '${unit(at)! * line.quantity}',
+        },
+    ],
+    'currency': 'TRY',
+    'money': {
+      'itemsValue': '$worth',
+      'deliveryFee': '$paid',
+      'fullDeliveryFee': '$fee',
+      'deliveryFree': paid == 0,
+      'discount': '0',
+      'rounding': '$rounding',
+      'total': '${worth + paid + rounding}',
+    },
+    'promoCode': null,
+    'availableCodes': <Object>[],
+    'suggestedCode': null,
+    'equivalents': <Object>[],
+    'payIn': null,
+    'estimate': {'fromMin': 30, 'toMin': 40},
+    'minimumOrder': {
+      ...try_(minimum),
+      'reached': worth >= minimum,
+      'missing': '${left(minimum)}',
+    },
+    'maximumOrder': maximum == null
+        ? null
+        : {
+            ...try_(maximum),
+            'exceeded': worth > maximum,
+            'excess': '${worth > maximum ? worth - maximum : 0}',
+          },
+    'freeDelivery': free == null
+        ? null
+        : {
+            'threshold': '$free',
+            'reached': worth >= free,
+            'missing': '${left(free)}',
+          },
+    'rates': <Object>[],
+    'problems': [
+      if (worth < minimum) problem('below_minimum_order'),
+      if (maximum != null && worth > maximum) problem('above_maximum_order'),
+      ...problems,
+    ],
+  };
+}
+
+const quotePath = '/v1/customer/quote';
+
+/// A phone on the cart, opened from the home or, with [over], from the
+/// restaurant's page. The quote answers for [lines] unless [quotes] say what.
+Future<TestApp> cartApp(
+  WidgetTester tester,
+  List<CartLine> lines, {
+  List<FakeAnswer>? quotes,
+  Map<String, Object?>? page,
+  bool over = false,
+  String restaurant = 'مطعم الشام',
+  String? code,
+  Size size = homePhone,
+  double textScale = 1,
+  TextScaler? textScaler,
+  bool still = false,
+  bool place = true,
+  bool rests = true,
+  MemoryDeviceStore? device,
+  List<Override> overrides = const [],
+  void Function(TestApp app)? before,
+}) async {
+  final platform = tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: still,
     );
+  addTearDown(platform.clearAllTestValues);
+  final app = TestApp(overrides: overrides, device: device);
+  if (place) app.keepPlace();
+  app.server
+    ..on('/v1/customer/restaurants/$shamId', [
+      FakeAnswer(200, page ?? shamPage()),
+    ])
+    ..on(quotePath, quotes ?? [FakeAnswer(200, quoteFor(lines))]);
+  before?.call(app);
+  await app.pump(tester, size: size, textScaler: textScaler);
+  if (lines.isNotEmpty) {
+    await fillCart(app, restaurant: restaurant, lines: lines);
+    if (code != null) {
+      await app.container.read(cartProvider.notifier).setCode(code);
+    }
+  }
+  final router = app.container.read(routerProvider);
+  if (over) {
+    unawaited(router.push('/restaurants/$shamId'));
+    await tester.pumpAndSettle();
+  }
+  unawaited(router.push('/cart'));
+  rests ? await tester.pumpAndSettle() : await settle(tester);
+  return app;
+}
+
+/// The cart's own button, and whether it can be pressed.
+final cartNext = find.byKey(const Key('cart-continue'));
+bool cartNextOn(WidgetTester tester) =>
+    tester.widget<FoxPress>(cartNext).onPressed != null;
+
+/// «−» or «+» of a line of the cart: `less` or `more`.
+Finder cartStep(int line, String side) => find.descendant(
+  of: find.byKey(Key('cart-line-$line')),
+  matching: find.byKey(Key('stepper-$side')),
+);
+
+/// Until a changed cart is asked for: presses that come together are asked
+/// once.
+Future<void> asked(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pumpAndSettle();
+}
 
 /// Fills the cart from «مطعم الشام», or another restaurant.
 Future<void> fillCart(

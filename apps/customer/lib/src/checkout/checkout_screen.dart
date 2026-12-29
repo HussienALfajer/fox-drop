@@ -224,10 +224,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final quote = ref.watch(quoteProvider);
     final place = ref.watch(placeOrderProvider);
     final now = ref.watch(clockProvider)();
-    final q = quote.value;
-    final problems = q == null || cart == null
+    final asked = quote.value;
+    final q = asked?.quote;
+    final problems = asked == null || cart == null
         ? const <ProblemView>[]
-        : problemViews(l10n, q, cart, now);
+        : problemViews(l10n, asked, now);
     final sending = place is PlaceSending;
     return Scaffold(
       appBar: AppBar(title: Text(cart?.restaurantName ?? l10n.customerCart)),
@@ -545,7 +546,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ListTile(
           key: const Key('code-applied'),
           // The server's form of the code once the quote names it.
-          title: Text(ref.watch(quoteProvider).value?.promoCode?.code ?? code),
+          title: Text(
+            ref.watch(quoteProvider).value?.quote.promoCode?.code ?? code,
+          ),
           trailing: TextButton(
             key: const Key('code-remove'),
             onPressed: enabled ? () => carts.setCode(null) : null,
@@ -664,7 +667,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _applyCode(AppLocalizations l10n, Cart cart, String code) async {
     final current = cart.code;
     if (current != null && replacesCode(current, code)) {
-      final shown = ref.read(quoteProvider).value?.promoCode?.code ?? current;
+      final shown =
+          ref.read(quoteProvider).value?.quote.promoCode?.code ?? current;
       final replace = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(

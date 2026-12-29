@@ -360,6 +360,44 @@ const quote = {
   problems: [],
 };
 
+/** The quote of what was sent, at the prices the app knows: the cart's amounts follow its lines. */
+export const quoteOf = ({ restaurantId, lines }) => {
+  const value = lines.reduce((sum, each) => sum + Number(each.knownUnitPrice) * each.quantity, 0);
+  const [least, free, fee] = [10000, 60000, 1500];
+  const paid = value >= free ? 0 : fee;
+  return {
+    ...quote,
+    restaurant: { ...quote.restaurant, id: restaurantId },
+    lines: lines.map(({ itemId, quantity, note = null, knownUnitPrice }) => ({
+      itemId,
+      name: null,
+      quantity,
+      note,
+      options: [],
+      unitPrice: knownUnitPrice,
+      lineTotal: `${Number(knownUnitPrice) * quantity}`,
+    })),
+    money: {
+      ...quote.money,
+      itemsValue: `${value}`,
+      deliveryFee: `${paid}`,
+      fullDeliveryFee: `${fee}`,
+      deliveryFree: paid === 0,
+      total: `${value + paid}`,
+    },
+    minimumOrder: {
+      ...lira(least),
+      reached: value >= least,
+      missing: `${Math.max(0, least - value)}`,
+    },
+    freeDelivery: {
+      threshold: `${free}`,
+      reached: value >= free,
+      missing: `${Math.max(0, free - value)}`,
+    },
+  };
+};
+
 const answer = (path, body, method = 'GET') => ({ path: new RegExp(path), method, body });
 
 const tokens = {
@@ -400,7 +438,7 @@ export const session = [
  */
 export const answers = ({ running = [], extra = [] } = {}) => [
   ...extra,
-  answer('/customer/quote', quote, 'POST'),
+  { path: /\/customer\/quote/, method: 'POST', made: 'quote' },
   answer('/customer/favourites/', { restaurantId: restaurants[0].id, favourite: true }, null),
   answer('/customer/content', content),
   answer('/customer/addresses', { addresses: times(6, address) }),

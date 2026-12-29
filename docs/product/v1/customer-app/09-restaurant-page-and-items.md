@@ -37,7 +37,7 @@
 
 - In every state except open, the menu stays browsable (U6): an item opens for reading, with its button off and the state above it. The same holds where the restaurant does not deliver: «هذا المطعم لا يوصل إلى هذا العنوان», with «تغيير العنوان» (U39); a closed, busy or paused restaurant shows this under its state.
 - **Where nothing can be added,** «+» on the menu's rows is off. Once the message at the top is scrolled away, the foot of the page says why, with or without a cart (U41); over the cart of another restaurant it begins with this one's name, «{المطعم}: {السبب}».
-- **A cart from a restaurant that changed state** stays in the app. Checkout shows the state message until the restaurant can take orders again.
+- **A cart from a restaurant that changed state** stays in the app. The cart and checkout show the state message until the restaurant can take orders again. Meanwhile nothing can be added there: «+», «تعديل» and «أضف أصنافاً أخرى» are off, a line opens its item for reading, and taking off and removing stay. A restaurant customers no longer see has a page of its own in the cart's place, «المطعم غير متاح حالياً».
 
 ## 9.3 Menu and availability (U7)
 

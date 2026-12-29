@@ -43,18 +43,19 @@ class ProblemView {
   final String? newPrice;
 }
 
-/// The problems of [quote] with the texts of CU Appendix C and §5.5. The
-/// server lists every problem; each blocks ordering.
+/// The problems of a quote with the texts of CU Appendix C and §5.5, about the
+/// lines of the cart it was asked for. The server lists every problem; each
+/// blocks ordering.
 List<ProblemView> problemViews(
   AppLocalizations l10n,
-  Quote quote,
-  Cart cart,
+  CartQuote asked,
   DateTime now,
 ) {
+  final CartQuote(:cart, :quote) = asked;
   final views = <ProblemView>[];
-  // The lines already said to be gone: one can have a choice that is gone
+  // The lines that are already said to wait: one can have a choice that is gone
   // and another that is off.
-  final gone = <int?>{};
+  final waits = <int?>{};
   var unpriced = false;
   for (final problem in quote.problems) {
     final index = problem.line;
@@ -194,12 +195,8 @@ List<ProblemView> problemViews(
             newPrice: newPrice,
           ),
         );
-      case ProblemCode.itemNotFound ||
-          ProblemCode.itemUnavailable ||
-          ProblemCode.optionNotFound ||
-          ProblemCode.optionUnavailable ||
-          ProblemCode.optionsInvalid:
-        if (!gone.add(index)) continue;
+      case ProblemCode.itemNotFound || ProblemCode.itemUnavailable:
+        if (!waits.add(index)) continue;
         views.add(
           ProblemView(
             l10n.customerItemGone(name),
@@ -207,14 +204,41 @@ List<ProblemView> problemViews(
             lineKey: cartLine?.key,
           ),
         );
+      // Another choice is made from the line in the cart (CU §10.1).
+      case ProblemCode.optionNotFound ||
+          ProblemCode.optionUnavailable ||
+          ProblemCode.optionsInvalid:
+        if (!waits.add(index)) continue;
+        final option = cartLine == null ? null : optionName(cartLine, problem);
+        views.add(
+          ProblemView(
+            option == null
+                ? l10n.customerCartChoicesChanged(name)
+                : l10n.customerCartOptionGone(option),
+            ProblemAction.editCart,
+          ),
+        );
+      case ProblemCode.ratesUnavailable:
+        views.add(
+          ProblemView(
+            '${l10n.customerCartNoRates}\n${l10n.customerCartNoRatesLine}',
+            ProblemAction.retry,
+          ),
+        );
       default:
         // The restaurant's prices or the city's money settings cannot be
         // priced now (minimum_not_in_base_currency, delivery_unpriced,
-        // rates_unavailable, captain_pay_unset, price_not_in_base_currency):
-        // nothing the customer can fix. One line for all of them.
+        // captain_pay_unset, price_not_in_base_currency): nothing the customer
+        // can fix. One line for all of them.
         if (!unpriced) {
           unpriced = true;
-          views.add(ProblemView(l10n.customerCannotPrice, ProblemAction.none));
+          views.add(
+            ProblemView(
+              '${l10n.customerCartUnpriced(cart.restaurantName)}\n'
+              '${l10n.customerCartUnpricedLine}',
+              ProblemAction.none,
+            ),
+          );
         }
     }
   }

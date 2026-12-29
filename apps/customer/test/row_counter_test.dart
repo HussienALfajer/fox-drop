@@ -400,7 +400,7 @@ void main() {
     // And what the cart's own screen changes.
     unawaited(app.container.read(routerProvider).push('/cart'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('cart-more-0')));
+    await tester.tap(cartStep(0, 'more'));
     await tester.pumpAndSettle();
     app.container.read(routerProvider).pop();
     await tester.pumpAndSettle();

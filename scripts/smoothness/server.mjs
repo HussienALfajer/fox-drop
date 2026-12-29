@@ -7,6 +7,7 @@
 //   { …, delay: 60_000, body }                 an answer that comes late
 //   { …, drop: true }                          no connection
 //   { …, merge }                               the server's own answer with these fields
+//   { …, made: 'quote' }                       a quote of the lines that were sent
 import { once } from 'node:events';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import http from 'node:http';
@@ -14,6 +15,7 @@ import path from 'node:path';
 import { Worker, parentPort, workerData } from 'node:worker_threads';
 
 import { png } from '../screens/pictures.mjs';
+import { quoteOf } from './answers.mjs';
 
 /** A photo where none is given: food on a plate, of 960 × 540, with something in every part. */
 function drawnPhoto([table, food]) {
@@ -113,10 +115,15 @@ export async function answerServer({ photos: folder, onward, port = 0, tell = ()
     );
     if (fits[0]?.delay) await new Promise((done) => setTimeout(done, fits[0].delay).unref());
     // One that only delays leaves the answer to the next.
-    const answers = ['body', 'status', 'refuse', 'drop', 'merge'];
+    const answers = ['body', 'status', 'refuse', 'drop', 'merge', 'made'];
     const rule = fits.find((each) => !each.delay || answers.some((key) => key in each));
     if (rule?.drop) return request.destroy();
     if (rule?.refuse || rule?.status) return problem(rule.status ?? 503);
+    // A name, not a function: rules are sent to the server's own thread.
+    if (rule?.made === 'quote') {
+      const sent = Buffer.concat(await request.toArray());
+      return json(200, quoteOf(JSON.parse(sent)));
+    }
     if (rule?.body !== undefined) return json(200, rule.body);
     if (!onward) {
       unanswered.add(`${method} ${url}`);
