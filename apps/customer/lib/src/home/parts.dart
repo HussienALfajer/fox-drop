@@ -367,9 +367,10 @@ class EmptyView extends StatelessWidget {
             style: FoxType.name.copyWith(color: colors.text),
           ),
         ),
-        Text(
+        // No word alone on its last line.
+        EvenTitle(
           line,
-          textAlign: TextAlign.center,
+          centred: true,
           style: FoxType.body.copyWith(color: colors.text2),
         ),
         const SizedBox(height: FoxSpace.lg),

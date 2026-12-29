@@ -212,7 +212,7 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
       _ when read.isLoading => null,
       AsyncError(:final error) =>
         _isGone(error) ? InsteadOfPage.gone : InsteadOfPage.failed,
-      AsyncData(value: null) when !waits => _noPage(
+      AsyncData(value: null) when !waits => insteadAt(
         ref.watch(deliveryPointProvider),
       ),
       _ => null,
@@ -258,18 +258,6 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
   static bool _isGone(Object error) =>
       error is DioException && error.response?.statusCode == 404;
 
-  /// Why no restaurant was asked for: what is known of the place. Null while a
-  /// check that had no answer is tried again.
-  static InsteadOfPage? _noPage(DeliveryPointState place) =>
-      switch (shownPlace(place)) {
-        PointUnavailable(failure: null) when place is PointLocating => null,
-        PointUnavailable(failure: null) => InsteadOfPage.failed,
-        PointChecked(coverage: PointCoverage.noRestaurants) =>
-          InsteadOfPage.noRestaurants,
-        PointChecked() => InsteadOfPage.outside,
-        _ => InsteadOfPage.noPlace,
-      };
-
   Widget _offlineStrip({required bool busy}) {
     final l10n = AppLocalizations.of(context);
     return FoxStrip(
@@ -295,10 +283,13 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
       if (instead == null)
         const RestaurantBones()
       else
-        RestaurantInstead(
-          why: instead,
-          onRetry: _read,
-          onBrowse: () => context.go('/'),
+        Padding(
+          padding: EdgeInsets.only(top: PageBar.heightOf(context)),
+          child: RestaurantInstead(
+            why: instead,
+            onRetry: _read,
+            onBrowse: () => context.go('/'),
+          ),
         ),
       Align(
         alignment: Alignment.topCenter,

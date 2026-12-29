@@ -58,5 +58,6 @@ On a phone: open the cart from a restaurant and from the home, and go back; add 
 ## Notes for the next session
 
 - After D.20b.
+- From D.20b's critic: «تعديل السلة» only scrolls to the first line, so with the counters already in sight a press seems to do nothing. The counters should answer it, as a notice's action stands out after «راجع».
 - The pages that open from a card are late on the phone (backlog, D.19d): the cart's own numbers go beside theirs, and the cause stays that item's.
 - When the owner has accepted the cart on a phone, ask about deleting `.claude/state/cart/`, and `.claude/state/restaurant/` and `.claude/state/home/`, which its drawing reads, if they are still there.

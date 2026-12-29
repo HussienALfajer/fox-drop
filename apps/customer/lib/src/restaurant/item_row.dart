@@ -159,7 +159,7 @@ class ItemRow extends StatelessWidget {
                 ),
                 if (item.photoKey case final key?)
                   photo(
-                    _Photo(photoKey: key, grey: !item.available, near: near),
+                    RowPhoto(photoKey: key, grey: !item.available, near: near),
                   ),
               ],
             ),
@@ -231,11 +231,13 @@ class _Foot extends StatelessWidget {
   }
 }
 
-class _Photo extends StatelessWidget {
-  const _Photo({
+/// The photo of an item at the end of its row, on the menu and in the cart.
+class RowPhoto extends StatelessWidget {
+  const RowPhoto({
+    super.key,
     required this.photoKey,
     required this.grey,
-    required this.near,
+    this.near,
   });
 
   final String photoKey;

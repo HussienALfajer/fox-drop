@@ -5,22 +5,43 @@
 ## 10.1 Cart (U8, Q9)
 
 - **One restaurant:** adding an item from another restaurant, from its page or with «+» on its row (U40), asks, with how many items the cart holds and from which restaurant, whether to empty it and start a new one from the other, with «سلة جديدة» and «إلغاء». It is the same question as «أعد الطلب» on the home.
-- **Each line:** quantity with «−» and «+», «تعديل», and removal. «تعديل» opens the item's page on that line, with its choices, its note and its quantity, and «حفظ — {المبلغ}» in place of «أضف» (§9.4). A choice that is no longer there is left to choose again. A line saved to be the same as another joins it, up to the most of one line.
-- **Kept on the device:** for 24 hours (fixed) after the last change. After that it empties with «انتهت صلاحية سلتك».
-- **Changes since adding:** the cart and checkout show them before the customer can confirm (§10.6):
-  - an unavailable item, with a remove button
-  - a new price: «تغيّر سعر {الصنف} من {القديم} إلى {الجديد}»
-  - a removed option
-- **«متابعة»** (continue) leads to checkout. A guest signs in at «تأكيد الطلب» (§5.1).
+- **Each line:** the menu's row with what was chosen, its note, its amount, and «{السعر} للواحد» above a quantity of 1; the counter with «−» and «+», where a bin stands for «−» at 1; «تعديل»; and a bin above 1. At the most of one line it says so. «تعديل», like the photo and the name, opens the item's page on that line, with its choices, its note and its quantity, and «حفظ — {المبلغ}» in place of «أضف» (§9.4). A choice that is no longer there is left to choose again. A line saved to be the same as another joins it, up to the most of one line.
+- **Kept on the device:** for 24 hours (fixed) after the last change. After that it empties with «انتهت صلاحية سلتك», also while it is open.
+- **Removing (U48)** is at once, with «حذفت {الصنف}» and «تراجع» in its place for 6 seconds. «تراجع» puts it back in its place, or joins the same line when that was added again meanwhile. On a cart just emptied «تراجع عن الحذف» stays until the customer leaves, and brings back the code too.
+- **Changes since adding:** the cart and checkout show them before the customer can confirm (§10.6); in the cart each stands under its own line (U47):
+  - an unavailable item, with «حذف»
+  - an unavailable choice, by its name, with «اختر غيره»: the item's page opens with that group in sight, and marked when it must be chosen from
+  - choices that no longer fit the item's rules, with «تعديل»
+  - a new price: «تغيّر سعر {الصنف} من {القديم} إلى {الجديد}», with «موافق»
+- **The amounts (U46):** «قيمة الأصناف» with how many pieces it covers, «رسوم التوصيل» («مجاني» beside the old fee struck through), «تقريب» only when it is not 0, and «المجموع».
+  - A line that waits for a decision, other than a new price, is in none of them, and the cart says so.
+  - With a code the total is «المجموع قبل الخصم».
+  - Before a place is chosen, or when the sum fails, there is no total.
+  - Between a change and the server's answer the app counts from the last answer's fee and limits.
+- **The button (U45):** «متابعة» with the count and the total, which leads to checkout. A guest signs in at «تأكيد الطلب» (§5.1). When something stops the cart, the button is the way to it, the first of these that holds:
+
+  | What stops it                                                                           | The button                                                            |
+  | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+  | Emergency stop, app version, maintenance, platform hours, the restaurant's state (§9.2) | «متابعة», off                                                         |
+  | Not delivered to this place                                                             | «تغيير العنوان»                                                       |
+  | The restaurant's setup is incomplete                                                    | «مطاعم أخرى»                                                          |
+  | Exchange rates missing, no captain near, no connection, the sum failed                  | «إعادة المحاولة»                                                      |
+  | No place chosen                                                                         | «تحديد المكان»                                                        |
+  | Lines that wait for a decision                                                          | «راجع الصنف» or «راجع {العدد} أصناف», which brings the first in sight |
+  | Above the maximum                                                                       | «تعديل السلة», which brings the counters in sight                     |
+  | Below the minimum                                                                       | «أضف أصنافاً», which leads to the menu                                 |
+
+- **«أضف أصنافاً أخرى»** after the last line leads to the restaurant's menu.
 
 ## 10.2 Minimum order, maximum order and free delivery (U9, U21)
 
 - **Minimum order:** set per restaurant by admins (RA R13), compared with the items value before discounts.
-  - Below it: «أضف {المبلغ} لتصل إلى الحد الأدنى ({الحد})», with a progress bar, and «متابعة» disabled (U9).
-- **Maximum order (U21):** the platform's value, or the restaurant's own when an admin set one (AP §9.12.4), compared with the items value before discounts (Q27). Above it the order cannot be sent: the cart and checkout say so (Appendix C), «متابعة» is disabled, and the server refuses the order.
+  - Below it: «أضف {المبلغ} لتصل إلى الحد الأدنى ({الحد})», with a progress bar (U9). The cart's button then leads to the menu (§10.1).
+- **Maximum order (U21):** the platform's value, or the restaurant's own when an admin set one (AP §9.12.4), compared with the items value before discounts (Q27). Above it the order cannot be sent: the cart and checkout say so (Appendix C), the cart's button leads to its counters, and the server refuses the order.
 - **Free delivery:** when the restaurant has a threshold (AP §9.12.3), compared with the items value:
   - below it: «أضف {المبلغ} لتحصل على توصيل مجاني», with a progress bar
   - at or above it: «توصيلك مجاني»
+- **In the cart (U49)** one card says it: the fox, one sentence, and one bar with two marks, the minimum and the free delivery. Pressed while something is left to add, it leads to the menu. It is not shown with the minimum reached and no threshold, or where the delivery is free already, and it stands over the button once it is scrolled away. When something stops the order, it says that instead.
 - **On the restaurant's page (U41)** one line over the cart says the same, one thing at a time: what is left to the minimum order, then to free delivery, then «توصيلك مجاني». It says nothing of free delivery without a threshold or where the delivery is free already. It counts from what the page knows; the quote decides in the cart.
 - None of them is re-checked after the order is placed (AP §9.3.3).
 

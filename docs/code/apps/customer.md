@@ -124,6 +124,18 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The ember (`ember.dart`):** `embersProvider` sends it from a place on the screen to the `EmberEnd` in front, over every page, and the number answers. The first item brings the bar up with it, so the end is where the number will stand, not where it is.
 - **The logo's way (`home/opening.dart`):** `TravelsFrom` in a card's or a row's `OpenFrom`, `TravelsTo` in the page's head and in its bones. While `_OpenedRoute._flying`, both places are empty and a copy goes over the page. The way back is only between two places in sight, with the page's own clear of its top bar; with reduced motion there is none.
 
+## The cart (`cart/`, `checkout/quote.dart`, slice D.20b)
+
+- **What it says (`cart_tells.dart`):** `tellsOf` is pure: from the cart, its amounts, the last answer and the place it gives the fox's card, the button's word and its `CartAct`, the first that holds in the order of CU §10.1. `blockOf` alone says why nothing can be ordered; the item's page asks it too for a line it opens, so nothing is added from there (CU-9).
+- **What it costs (`cart_sum.dart`):** `sumOf` gives the server's amounts while they are of these very lines, and counts by itself from the last answer's fee and limits until the next one. When that answer had a rounding, the total waits. `troublesOf` names the lines that wait by `CartLine.key`, through the cart that was asked for.
+- **Its quote:** `cartQuoteProvider`, not checkout's `quoteProvider`: without the code (its total is the one before the discount) and without «سأدفع بـ», asked again when the lines or the place change, once for presses that come within 280 ms. `CartQuote` holds the cart each answer is of. It is asked again on the way back from checkout. An answer is used only while it is of this restaurant and this place (`CartQuote.isOf`), and so is the menu: after a change of the place the cart counts again, and never shows the last place's fee.
+- **Its own page in place of the lines (`cart_bare.dart`):** empty, expired, and a 404 of the quote: the restaurant is not seen any more. A test that opens the cart answers `/v1/customer/quote`, or it is that last page (`itemApp` and `browsingApp` answer a failure).
+- **Removing:** `_lost` in the screen holds the cart before it; `CartController.giveBack` puts the line back or joins it. A failed write takes the change back and leaves no «تراجع». A «تراجع» that could not be kept stays. The 24 hours of an emptied cart count from the removal.
+- **The foot (`cart_foot.dart`):** `CartFoot.room` lays out the foot with the card over it, unseen, at the page's end, so the last amount is never covered when the card comes down there.
+- **A line's page without a menu** (no place, or one that is not served) says why with `insteadAt`, as the restaurant's page does, and not that the item is gone.
+- **`CartExpiry`** ends the cart while the home's dock or the cart shows it, also after the background.
+- Everything changes at once here: the movements are D.20c.
+
 ## The opening scene (`opening_ride/`, slice D.21)
 
 - **`RideLayer`** is in the `builder` of `MaterialApp.router`, around the app: the sky and the town are painted under it, the rider and the logo over it, and the app between them is moved down and comes up as one piece. Nothing of the home is copied, and it is built and reads from the first frame.
@@ -181,14 +193,14 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   the last request wins, and the checkout's chosen address is the point's `addressId` (null for the point as an unsaved address).
   Sign-in from checkout and «أكمل بياناتك» use `context.go`, so the router's redirect sees them;
   «تأكيد الطلب» reads the profile first and never sends without a completed one;
-  the server refuses such an order too (`details_missing`), which checkout and the cart show when the profile could not be read, with «إكمال البيانات»: it reads the profile again and opens the details, or only asks a new quote when they were saved meanwhile.
+  the server refuses such an order too (`details_missing`), which checkout shows when the profile could not be read, with «إكمال البيانات»: it reads the profile again and opens the details, or only asks a new quote when they were saved meanwhile.
   The cart is the only state kept on the device (`DeviceStore`, 24 hours), with each line's `unitPrice` as the quote's `knownUnitPrice`;
   «موافق» on a new price updates it;
   the order's code (CU §10.4, slice 2.21c) is kept in the cart (`Cart.code`, set by «تطبيق», cleared by «إزالة», dropped by a new cart) and sent with every quote and the order command, and the quote names it (`promoCode`) only while it applies;
   a refused code is the problem `promo_code` (`codeRefusalText` maps its `refusal` to CU Appendix C, with the missing `amount` for `below_minimum`) with «إزالة», blocking like every problem, and checkout lists the quote's `availableCodes` under «الأكواد المتاحة لك» (each with `codeValueText`, its minimum, «ينتهي {التاريخ}», and «يوفر عليك {المبلغ}» or what its minimum lacks) and its `suggestedCode` as «لديك كود يوفر عليك {المبلغ}: {الكود}»;
   only the customer's «تطبيق» applies one (U11), and a code that replaces the applied one asks first (`replacesCode`, slice 2.21d), and a code that stopped working at «تأكيد الطلب» comes back as `409 order_blocked` with the new quote showing it;
   a problem's action finds its line by `CartLine.key`, never by index.
-  Above the maximum order (CU §10.2, slice D.20a) checkout says how much must go, with «تعديل السلة» (`backToCart` in `router.dart`): the cart under checkout, or, after «أكمل بياناتك», one with home under it. The cart shows the text without the action and turns «متابعة» off. A line with several choice problems is one tile.
+  Above the maximum order (CU §10.2, slice D.20a) checkout says how much must go, with «تعديل السلة» (`backToCart` in `router.dart`): the cart under checkout, or, after «أكمل بياناتك», one with home under it. The cart says it on its card, and its button brings the counters in sight. A line with several choice problems is one tile.
   `quoteProvider` re-asks on every change of the cart, the point or «سأدفع بـ», and every problem it lists blocks «تأكيد الطلب» (`problemViews` maps them to CU Appendix C).
   `placeOrderProvider` is kept alive, so leaving checkout never cancels a command, and `CustomerApp` opens the placed order wherever the customer is;
   its `Idempotency-Key` belongs to one command body (a lost answer resends the same key, a refusal or another body takes a new one).
@@ -353,7 +365,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   Tests answer the route through `TestApp.terms(...)` (version 1, accepted, by default).
 - **Emergency stop (customer, slice 2.4d; AP §9.1.6, CU §4.7, §10.6, §11.6, §14 #18–19):** `lib/src/emergency_stop.dart`.
   `emergencyStopProvider` is an `EmergencyStopCheck` (`packages/core_platform/CLAUDE.md`) on `GET /v1/customer/emergency-stop` at the checked delivery point, read when the point changes and on each return to the foreground: the app has no channel of its own, so a stop that starts while it stays open shows at the next read, and the quote refuses the order meanwhile.
-  `EmergencyStopNotice` shows the browsing message on home (second among CU §6.2's banners), the restaurant page and the cart;
+  `StopNotice` (`home/notices.dart`) shows the browsing message on the home (second among CU §6.2's banners), the restaurant page and the cart;
   browsing goes on.
   Ordering stops at checkout: the quote's `emergency_stop` problem shows its `message` and keeps «تأكيد الطلب» off, like every problem.
   The quote checkout's first frame asks carries `openedCheckout: true` (`CheckoutOpening`, marked in the screen's `initState`, taken by the quote before any wait; a cart quote still alive is asked again), so the server counts the attempt;

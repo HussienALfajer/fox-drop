@@ -1972,6 +1972,246 @@ abstract class AppLocalizations {
   /// **'انتهت صلاحية سلتك'**
   String get customerCartExpired;
 
+  /// Under «سلتك فارغة».
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما تشتهيه من أي مطعم، وستجده هنا.'**
+  String get customerCartEmptyLine;
+
+  /// Under «انتهت صلاحية سلتك».
+  ///
+  /// In ar, this message translates to:
+  /// **'نحفظ السلة 24 ساعة بعد آخر تغيير. ابدأ سلة جديدة متى شئت.'**
+  String get customerCartExpiredLine;
+
+  /// Under «المطعم غير متاح حالياً» in the cart of a restaurant customers no longer see (CU §10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يستقبل الطلبات عبر التطبيق الآن، فلا يمكن إكمال هذه السلة.'**
+  String get customerCartGoneLine;
+
+  /// What a screen reader says while the cart is read from the phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فتح السلة'**
+  String get customerCartLoading;
+
+  /// What a screen reader says while the first sum of the cart is on its way.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحسب المجموع'**
+  String get customerCartCounting;
+
+  /// Gives back the line that was removed, in its place for 6 seconds (CU §10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get customerCartUndo;
+
+  /// The same once the cart is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع عن الحذف'**
+  String get customerCartUndoLast;
+
+  /// In the place of a line that was removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذفت {item}'**
+  String customerCartRemoved(String item);
+
+  /// The same for a screen reader.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذفت {item}. يمكنك التراجع.'**
+  String customerCartRemovedSpoken(String item);
+
+  /// The last row of the cart: back to the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أصنافاً أخرى'**
+  String get customerCartAddMore;
+
+  /// Under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'من قائمة {restaurant}'**
+  String customerCartAddMoreFrom(String restaurant);
+
+  /// The note of a cart line.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة: {note}'**
+  String customerCartNote(String note);
+
+  /// The price of one, on a line of several.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} للواحد'**
+  String customerCartEach(String price);
+
+  /// What a screen reader says on «تعديل» of a line.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل {item}'**
+  String customerCartEditItem(String item);
+
+  /// A choice of a line that is gone or off (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'«{option}» لم يعد متوفراً'**
+  String customerCartOptionGone(String option);
+
+  /// Opens the item to choose again.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر غيره'**
+  String get customerCartChooseAnother;
+
+  /// The choices of a line no longer fit the item's rules.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت خيارات {item}'**
+  String customerCartChoicesChanged(String item);
+
+  /// Lines that stop the order until the customer decides.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صنف في سلتك يحتاج إلى قرارك} =2{صنفان في سلتك يحتاجان إلى قرارك} few{{count} أصناف في سلتك تحتاج إلى قرارك} many{{count} صنفاً في سلتك تحتاج إلى قرارك} other{{count} صنف في سلتك تحتاج إلى قرارك}}'**
+  String customerCartWaits(int count);
+
+  /// The same when all of them have a new price alone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تغيّر سعر صنف في سلتك} =2{تغيّرت أسعار صنفين في سلتك} few{تغيّرت أسعار {count} أصناف في سلتك} many{تغيّرت أسعار {count} صنفاً في سلتك} other{تغيّرت أسعار {count} صنف في سلتك}}'**
+  String customerCartPricesChanged(int count);
+
+  /// The cart's button while lines wait: brings the first one in sight.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{راجع الصنف} =2{راجع صنفين} few{راجع {count} أصناف} many{راجع {count} صنفاً} other{راجع {count} صنف}}'**
+  String customerCartReview(int count);
+
+  /// The cart's sum could not be asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت، ولم نحسب المجموع بعد'**
+  String get customerCartOffline;
+
+  /// The server did not answer the cart's sum.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب المجموع، وسلتك كما هي'**
+  String get customerCartSumFailed;
+
+  /// The cart without a delivery place.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين نوصل طلبك؟ حدّد المكان لنحسب التوصيل'**
+  String get customerCartNoPlace;
+
+  /// The cart's button when the restaurant cannot take the order (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'مطاعم أخرى'**
+  String get customerCartOtherRestaurants;
+
+  /// The restaurant's setup is incomplete (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن الطلب من {restaurant} الآن'**
+  String customerCartUnpriced(String restaurant);
+
+  /// Under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على إصلاح ذلك. جرّب مطعماً آخر أو عُد بعد قليل.'**
+  String get customerCartUnpricedLine;
+
+  /// The exchange rates are missing (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب المبلغ بالعملات الأخرى الآن'**
+  String get customerCartNoRates;
+
+  /// Under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنحاول مرة أخرى بعد قليل.'**
+  String get customerCartNoRatesLine;
+
+  /// The short form of «أضف … لتصل إلى الحد الأدنى», on a small phone with large text.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {amount} للحد الأدنى'**
+  String customerCartLeftToMinimum(String amount);
+
+  /// The short form of «أضف … لتحصل على توصيل مجاني».
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {amount} للتوصيل المجاني'**
+  String customerCartLeftToFree(String amount);
+
+  /// In place of the delivery fee while no place is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد تحديد المكان'**
+  String get customerCartFeeAfterPlace;
+
+  /// In place of the delivery fee when the sum failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحسب بعد'**
+  String get customerCartFeeUnknown;
+
+  /// What a screen reader says on the old fee beside «مجاني».
+  ///
+  /// In ar, this message translates to:
+  /// **'بدلاً من {fee}'**
+  String customerCartFeeWas(String fee);
+
+  /// The cart's total while it holds a code, whose discount checkout shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع قبل الخصم'**
+  String get customerCartTotalBeforeCode;
+
+  /// Under it.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الكود {code} يظهر في الخطوة التالية'**
+  String customerCartCodeLater(String code);
+
+  /// Under the cart's amounts, when a line that cannot be ordered is not in them.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دون الأصناف التي تنتظر قرارك'**
+  String get customerCartWithoutWaiting;
+
+  /// Over the cart's button: its amount holds the delivery too.
+  ///
+  /// In ar, this message translates to:
+  /// **'يشمل {fee} للتوصيل'**
+  String customerCartIncludes(String fee);
+
+  /// Over the cart's button: its amount is before the code's discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل خصم الكود'**
+  String get customerCartBeforeCode;
+
+  /// What a screen reader says on the cart's button.
+  ///
+  /// In ar, this message translates to:
+  /// **'{word}، العدد {count}، المجموع {total}'**
+  String customerCartNextSpoken(String word, int count, String total);
+
+  /// The same while the total is not known.
+  ///
+  /// In ar, this message translates to:
+  /// **'{word}، العدد {count}'**
+  String customerCartNextCount(String word, int count);
+
   /// Opens the item's page on a cart line (CU §10.1).
   ///
   /// In ar, this message translates to:
@@ -2091,12 +2331,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{item} لم يعد متوفراً'**
   String customerItemGone(String item);
-
-  /// The restaurant's prices or the city's money settings cannot be priced; the spec gives no wording.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يمكن الطلب من هذا المطعم الآن'**
-  String get customerCannotPrice;
 
   /// Back to the restaurant to reach the minimum (CU Appendix C).
   ///

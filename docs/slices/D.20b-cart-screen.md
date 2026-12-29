@@ -1,6 +1,6 @@
 # D.20b The cart's screen
 
-Status: Planned · Tier: T1 · Branch: `feat/cart-screen`
+Status: Done · Tier: T1 · Branch: `feat/cart-screen`
 Spec: CU §9.2, §9.4, §10.1, §10.2, §10.6, Appendices B and C; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves); [performance](../performance/customer-app.md) · Definition of done: CU §19 items 11 and 12 (the cart)
 
 ## Goal
@@ -67,9 +67,26 @@ Checkpoints: the quote and its cart; what the cart says and the amounts; the lin
 
 ## Stopped at
 
-Not started.
+Done but for the walk on a phone: none was lent.
 
 ## Evidence
+
+- **Red phase:** 106 passed and 144 failed, each for something that was not there yet.
+- **Tests of the cart:** `cart_sum`, `cart_tells`, `cart_screen`, `cart_layout` (44 states by day, by night and at 360×640 with 130% text) and `cart_after_change`; all pass, with their neighbours (the store, checkout, the dock, the item's page).
+- **One locked test corrected** with the owner's yes (2026-12-29): «one line after another, until «متابعة»» gave the fake server one answer, about three lines, for a cart that had two left. It has a second answer now; no expectation changed.
+- **Pictures:** `node scripts/local-run.mjs pictures cart`: 132 pictures in 36 to 39 s, compared with the drawing. The `critic` had five findings: four fixed, the fifth («تعديل السلة» with the counters already in sight) is D.20c's.
+- **Review** (`reviewer`, T1, three rounds): 3 should-fix and 4 minor, then 2 and 1, then none; all fixed. The heaviest: the last place's fee and refusal stayed on screen when the new place's quote failed.
+- **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed", in 2 min 44 s.
+- **Not done:** the walk on a phone and in the `window`; the page's movements are measured in D.20c. What the owner finds on a phone that the pictures should have shown is added here.
+- **What it took** (2026-12-29, 23:09 to 00:24 on 2026-12-30), beside the targets of the speed plan:
+
+  | Measure                      | This slice | Target | D.19b to D.19d |
+  | ---------------------------- | ---------- | ------ | -------------- |
+  | From finished code to the PR | 35 min     | 45     | 80 to 115      |
+  | Emulator, phone and builds   | 0 min      | 15     | about 36       |
+  | Waiting loops                | 0 min      | 3      | about 18       |
+
+  Reading and tests 23:09 to 23:29, the screen 23:29 to 23:49. The time to the pull request includes a wait for the owner's answer on the locked test, during which the critic worked. The emulator's zero is partly the walk that was not done. Two runs of the check were stopped because a review's fix changed the code under them. Three compactions of the session while the slice was built.
 
 ## Before deploying
 

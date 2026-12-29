@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { answers } from './answers.mjs';
 import { stats, table } from './frames.mjs';
 import { guarded } from './phone.mjs';
+import { answerServer } from './server.mjs';
 
 const frames = (count, build, raster) => Array.from({ length: count }, () => ({ build, raster }));
 
@@ -28,6 +29,28 @@ test('the results are those of the study', () => {
 test('the phone checks which app is in front before each press', () => {
   const line = guarded('input tap 1 2; sleep 0.5; input swipe 1 2 3 4');
   assert.match(line, /g; input tap 1 2; sleep 0\.5; g; input swipe 1 2 3 4$/);
+});
+
+test('the made-up quote follows the lines that were sent', async () => {
+  const server = await answerServer();
+  server.answer(answers());
+  const ask = async (quantity) => {
+    const response = await fetch(`http://127.0.0.1:${server.port}/v1/customer/quote`, {
+      method: 'POST',
+      body: JSON.stringify({
+        restaurantId: 'r',
+        lines: [{ itemId: 'i', quantity, knownUnitPrice: '20000' }],
+      }),
+    });
+    const { money, freeDelivery } = await response.json();
+    return [money.itemsValue, money.deliveryFee, money.total, freeDelivery.missing];
+  };
+  try {
+    assert.deepEqual(await ask(1), ['20000', '1500', '21500', '40000']);
+    assert.deepEqual(await ask(3), ['60000', '0', '60000', '0']);
+  } finally {
+    await server.close();
+  }
 });
 
 test('nothing is written on the server', () => {

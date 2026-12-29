@@ -45,11 +45,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('cart-line-0')), findsOneWidget);
     expect(find.byKey(const Key('cart-line-1')), findsNothing);
-    expect(find.text('4'), findsOneWidget);
+    expect(find.bySemanticsLabel('الكمية 4'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('cart-less-0')));
+    await tester.tap(cartStep(0, 'less'));
     await tester.pumpAndSettle();
-    expect(find.text('3'), findsOneWidget);
+    expect(find.bySemanticsLabel('الكمية 3'), findsOneWidget);
     await tester.tap(find.byKey(const Key('cart-remove-0')));
     await tester.pumpAndSettle();
     expect(find.text('سلتك فارغة'), findsOneWidget);

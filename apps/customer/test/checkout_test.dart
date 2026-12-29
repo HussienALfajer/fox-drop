@@ -4,6 +4,7 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:core_maps/core_maps.dart';
 import 'package:customer/src/checkout/checkout.dart' show CheckoutForm;
 import 'package:customer/src/checkout/problems.dart';
+import 'package:customer/src/home/parts.dart' show fromLeft;
 import 'package:customer/src/location/pin.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/checkout/quote.dart';
@@ -71,7 +72,7 @@ Map<String, Object?> _quote({
   'payIn': payIn == null ? null : {'amount': '350', 'currency': payIn},
   'estimate': {'fromMin': 30, 'toMin': 40},
   'minimumOrder': {
-    'amount': '10000',
+    'amount': minimumReached ? '10000' : '16000',
     'currency': 'TRY',
     'reached': minimumReached,
     'missing': minimumReached ? '0' : '3000',
@@ -543,7 +544,7 @@ void main() {
     );
 
     expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى'), findsOneWidget);
-    expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى (100 ₺)'), findsOneWidget);
+    expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى (160 ₺)'), findsOneWidget);
     expect(find.text('أضف أصنافاً'), findsOneWidget);
   });
 
@@ -777,13 +778,11 @@ void main() {
     app.server.on('/v1/customer/quote', [
       FakeAnswer(200, _quote(minimumReached: false)),
     ]);
-    await tester.tap(find.byKey(const Key('cart-quote-retry')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('cart-quote-retry')), findsNothing);
-    final next = tester.widget<FilledButton>(
-      find.byKey(const Key('cart-continue')),
-    );
-    expect(next.onPressed, isNull);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    await tester.tap(cartNext);
+    await asked(tester);
+    expect(find.text('إعادة المحاولة'), findsNothing);
+    expect(find.text('أضف أصنافاً'), findsOneWidget);
     await app.done(tester);
   });
 
@@ -806,7 +805,7 @@ void main() {
     await app.done(tester);
   });
 
-  testWidgets('the cart shows the minimum and keeps «متابعة» off below it', (
+  testWidgets('below the minimum the cart leads back to the menu', (
     tester,
   ) async {
     final app = await _checkout(
@@ -826,11 +825,20 @@ void main() {
     app.container.read(routerProvider).go('/cart');
     await tester.pumpAndSettle();
 
-    expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى (100 ₺)'), findsOneWidget);
-    final next = tester.widget<FilledButton>(
-      find.byKey(const Key('cart-continue')),
+    expect(
+      find.text(
+        'أضف ${fromLeft('30 ₺')} لتصل إلى الحد الأدنى '
+        '(${fromLeft('160 ₺')})',
+      ),
+      findsOneWidget,
     );
-    expect(next.onPressed, isNull);
+    expect(find.textContaining('متابعة'), findsNothing);
+    await tester.tap(cartNext);
+    await tester.pumpAndSettle();
+    expect(
+      placeOnTop(app.container.read(routerProvider)),
+      '/restaurants/$shamId',
+    );
     await app.done(tester);
   });
 
@@ -852,26 +860,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.container.read(routerProvider).state.uri.path, '/cart');
 
-    // The cart says it without the action, and goes no further.
-    expect(find.text(_aboveMaximumText), findsOneWidget);
-    expect(find.text('تعديل السلة'), findsNothing);
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const Key('cart-continue')))
-          .onPressed,
-      isNull,
+    // The cart says it too, and goes no further.
+    final said = find.text(
+      'الحد الأعلى للطلب ${fromLeft('100 ₺')}. '
+      'احذف أصنافاً بقيمة ${fromLeft('30 ₺')}.',
     );
+    expect(said, findsOneWidget);
+    expect(find.text('متابعة'), findsNothing);
     // Fewer items bring it back.
-    app.server.on('/v1/customer/quote', [FakeAnswer(200, _quote())]);
-    app.container.invalidate(quoteProvider);
+    await tester.tap(cartStep(0, 'less'));
     await tester.pumpAndSettle();
-    expect(find.text(_aboveMaximumText), findsNothing);
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const Key('cart-continue')))
-          .onPressed,
-      isNotNull,
-    );
+    expect(said, findsNothing);
     await app.done(tester);
   });
 
@@ -944,7 +943,8 @@ void main() {
         ),
       ],
     );
-    expect(find.text('شاورما دجاج لم يعد متوفراً'), findsOneWidget);
+    expect(find.text('«كبير» لم يعد متوفراً'), findsOneWidget);
+    expect(find.textContaining('لم يعد متوفراً'), findsOneWidget);
     await app.done(tester);
   });
 
@@ -1129,8 +1129,9 @@ void main() {
     await tester.pumpAndSettle();
     router.push('/cart');
     await tester.pumpAndSettle();
-    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('cart-continue')));
+    // The account is checkout's: the cart does not speak of it.
+    expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsNothing);
+    await tester.tap(cartNext);
     await tester.pumpAndSettle();
     expect(find.text('أكمل بياناتك لتتمكن من الطلب'), findsOneWidget);
 

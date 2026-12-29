@@ -44,10 +44,13 @@ final emergencyStopProvider = Provider.autoDispose<EmergencyStopCheck?>((ref) {
   );
   if (point == null) return null;
   final check = _check(ref, point.latitude, point.longitude);
-  // A stop seen ending asks the quote again, so checkout's «تأكيد الطلب»
-  // does not wait for another change (CU §4.7).
+  // A stop seen ending asks the quotes again, so the cart's «متابعة» and
+  // checkout's «تأكيد الطلب» do not wait for another change (CU §4.7).
   final switches = check.switched.listen((on) {
-    if (!on) ref.invalidate(quoteProvider);
+    if (on) return;
+    ref
+      ..invalidate(quoteProvider)
+      ..invalidate(cartQuoteProvider);
   });
   ref.onDispose(() => unawaited(switches.cancel()));
   return check;
@@ -83,27 +86,6 @@ final stopMessageProvider = Provider.autoDispose<String?>((ref) {
   ref.onDispose(() => check.removeListener(changed));
   return check.stop.active ? check.stop.browseMessage : null;
 });
-
-/// The stop's browsing message in the cart; the home and a restaurant's page say
-/// it in the strip over them (`home/notices.dart`).
-class EmergencyStopNotice extends ConsumerWidget {
-  const EmergencyStopNotice({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final check = ref.watch(emergencyStopProvider);
-    if (check == null) return const SizedBox.shrink();
-    return ListenableBuilder(
-      listenable: check,
-      builder: (context, _) {
-        final message = check.stop.browseMessage;
-        return !check.stop.active || message == null
-            ? const SizedBox.shrink()
-            : ListTile(key: const Key('emergency-stop'), title: Text(message));
-      },
-    );
-  }
-}
 
 /// The delay banner on an active order's screen (CU §11.6): the stop's
 /// delay notice, its reason filled, while the stop is on.

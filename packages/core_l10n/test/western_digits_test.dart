@@ -70,6 +70,13 @@ void main() {
       l10n.customerItemMost(20),
       l10n.customerItemMostHeld(15, 20),
       l10n.customerQuantity(2),
+      l10n.customerCartWaits(3),
+      l10n.customerCartWaits(12),
+      l10n.customerCartPricesChanged(4),
+      l10n.customerCartReview(5),
+      l10n.customerCartReview(20),
+      l10n.customerCartNextSpoken('متابعة', 12, '410 ₺'),
+      l10n.customerCartNextCount('متابعة', 12),
     ]) {
       expect(text, isNot(matches(_easternDigits)));
       expect(text, matches(RegExp(r'\d')));

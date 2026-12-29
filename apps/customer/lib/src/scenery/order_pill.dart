@@ -20,7 +20,7 @@ class OrderPill extends ConsumerWidget {
     final cart = ref.watch(cartProvider).value?.cart;
     // The session that starts here asks for the account's own quote; the last
     // total stays until it comes.
-    final quote = ref.watch(quoteProvider).value;
+    final quote = ref.watch(quoteProvider).value?.quote;
     if (cart == null) return const SizedBox.shrink();
     // Its page is kept on the phone, so its picture is there at once.
     final logo = ref

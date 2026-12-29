@@ -229,11 +229,12 @@ class _SmallState extends State<_Small> with SingleTickerProviderStateMixin {
             glyph: FoxGlyph.plus,
             label: stepper.moreLabel,
             color: switch ((_open, off)) {
-              (true, true) => colors.onAction.withValues(alpha: _offInk),
               (true, false) => colors.onAction,
-              (false, true) => colors.text2,
+              (_, true) => colors.text2,
               (false, false) => colors.text,
             },
+            // On the orange a quieter ink alone would not say that it is off.
+            ground: _open && off ? colors.sunken : null,
             size: FoxSize.iconSm,
             onPressed: stepper.onMore,
           ),
@@ -241,9 +242,6 @@ class _SmallState extends State<_Small> with SingleTickerProviderStateMixin {
       ),
     );
   }
-
-  /// «+» on the orange when no more can be added.
-  static const _offInk = 0.5;
 }
 
 /// From 0 at the half of the way to 1 at its end.
@@ -314,6 +312,7 @@ class _Side extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.color,
+    this.ground,
     this.size = FoxSize.icon,
   });
 
@@ -325,6 +324,9 @@ class _Side extends StatelessWidget {
 
   /// The text's colour when null, and quieter when it is off.
   final Color? color;
+
+  /// A disc behind the icon, or null for none.
+  final Color? ground;
   final double size;
 
   @override
@@ -337,10 +339,18 @@ class _Side extends StatelessWidget {
       child: SizedBox.square(
         dimension: FoxSize.touch,
         child: Center(
-          child: FoxIcon(
-            glyph,
-            size: size,
-            color: color ?? (onPressed == null ? colors.text2 : colors.text),
+          child: Container(
+            width: FoxSize.chip,
+            height: FoxSize.chip,
+            alignment: Alignment.center,
+            decoration: ground == null
+                ? null
+                : BoxDecoration(color: ground, shape: BoxShape.circle),
+            child: FoxIcon(
+              glyph,
+              size: size,
+              color: color ?? (onPressed == null ? colors.text2 : colors.text),
+            ),
           ),
         ),
       ),
