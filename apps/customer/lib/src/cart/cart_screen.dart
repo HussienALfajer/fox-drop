@@ -63,6 +63,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(_measure);
+    _router.routerDelegate.addListener(_seen);
     ref.listenManual(cartProvider, (was, now) {
       // Another cart began: what was the last one is not part of it.
       final before = was?.value?.cart?.restaurantId;
@@ -75,11 +76,23 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_seen);
     _forget?.cancel();
     _scroll.dispose();
     _left.dispose();
     _away.dispose();
     super.dispose();
+  }
+
+  late final _router = ref.read(routerProvider);
+  bool _covered = false;
+
+  /// Back from what was over it, it asks again: the restaurant may have closed
+  /// or opened meanwhile, and checkout's answers may have said more.
+  void _seen() {
+    final covered = placeOnTop(_router) != '/cart';
+    if (_covered && !covered) ref.invalidate(cartQuoteProvider);
+    _covered = covered;
   }
 
   // The page.
@@ -192,7 +205,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   void _addMore(Cart cart) {
     final menu = '/restaurants/${cart.restaurantId}';
-    if (placeUnder(ref.read(routerProvider)) == menu) {
+    if (placeUnder(_router) == menu) {
       context.pop();
     } else {
       unawaited(context.push<void>(menu));
@@ -201,16 +214,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   void _browse() => context.go('/');
 
-  Future<void> _checkout() async {
-    await context.push<void>('/checkout');
-    // Its own answers may have said more than this one's.
-    if (mounted) ref.invalidate(cartQuoteProvider);
-  }
-
   void _act(CartAct act, Cart cart, Map<String, LineTrouble> troubles) {
     switch (act) {
       case CartAct.next:
-        unawaited(_checkout());
+        unawaited(context.push<void>('/checkout'));
       case CartAct.retry:
         ref.invalidate(cartQuoteProvider);
       case CartAct.browse:

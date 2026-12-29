@@ -78,6 +78,18 @@ void returnTo(GoRouter router, String from) {
 void backToCart(GoRouter router) =>
     placeUnder(router) == '/cart' ? router.pop() : returnTo(router, '/cart');
 
+/// Closes what stands over an open cart, down to it. False when none is open:
+/// a second one over it would keep the first and its old quote.
+bool uncoverCart(GoRouter router) {
+  final places = router.routerDelegate.currentConfiguration.matches;
+  final at = places.lastIndexWhere((place) => place.matchedLocation == '/cart');
+  if (at == -1) return false;
+  for (var over = places.length - 1 - at; over > 0; over--) {
+    router.pop();
+  }
+  return true;
+}
+
 /// The path of the screen on top, a pushed one included; null before the
 /// first.
 String? placeOnTop(GoRouter router) {

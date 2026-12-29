@@ -17,6 +17,10 @@ Left by the drawing of screens without a phone (2026-12-29):
 - **The phone's lower bar on the restaurant's page** (T2; seen in a test of `SystemChrome.latestStyle`, not on a phone): when night turns to day while the page is open, the app goes on asking for a black bar with light marks there. The page's `AppBar` sets a style of its own; look on a phone, then give the page the app's.
 - **The sign-in's states are not drawn by `local-run.mjs pictures`** (T2): its layout test has no `picture` yet. Add it with the next change of that screen.
 
+Left by D.20b (2026-12-30), from the review:
+
+- **Ordering again over an open cart** (T2): it goes back to that cart (`uncoverCart`), which no test holds; and a sheet that opens while the answer is awaited would take one of its pops, leaving a page over the cart.
+
 Left by D.20a (2026-12-29):
 
 - **One name for the maximum order in the panel** (critic; T2): «الإعدادات» calls it «الحد الأعلى لقيمة الطلب» (`settings.name` in `ar.json`) and every other place «الحد الأعلى للطلب». Use the second; `e2e/defaults.spec.ts` names the first.

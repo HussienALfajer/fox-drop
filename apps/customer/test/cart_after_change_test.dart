@@ -9,6 +9,7 @@ import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/device.dart';
 import 'package:customer/src/location/delivery_point.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -88,6 +89,43 @@ void main() {
       expect(find.textContaining('33'), findsNothing);
       await app.done(tester);
     });
+  });
+
+  // Seen on the phone (2026-12-30): each way round added a page, and the cart
+  // came back with its old answer.
+  for (final over in [
+    ['/restaurants/$shamId'],
+    ['/checkout', '/restaurants/$shamId'],
+  ]) {
+    testWidgets('from a menu over it, through $over, it comes back', (
+      tester,
+    ) async {
+      final app = await cartApp(tester, [_ful]);
+      final router = app.container.read(routerProvider);
+      for (final place in over) {
+        unawaited(router.push(place));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('open-cart')));
+      await tester.pumpAndSettle();
+      expect((placeOnTop(router), placeUnder(router)), ('/cart', '/'));
+      expect(cartNext.hitTestable(), findsOneWidget);
+      await app.done(tester);
+    });
+  }
+
+  testWidgets('back from the menu it led to, it asks again', (tester) async {
+    // Under the minimum, its button is «أضف أصنافاً».
+    final app = await cartApp(tester, [_ful]);
+    final before = app.server.to(quotePath).length;
+    await tester.tap(cartNext);
+    await tester.pumpAndSettle();
+    expect(app.server.to(quotePath).length, before);
+    await tester.tap(find.byKey(const Key('open-cart')));
+    await tester.pumpAndSettle();
+    await asked(tester);
+    expect(app.server.to(quotePath).length, before + 1);
+    await app.done(tester);
   });
 
   group('a line’s page without a menu', () {

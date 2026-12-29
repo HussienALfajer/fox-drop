@@ -67,7 +67,7 @@ Checkpoints: the quote and its cart; what the cart says and the amounts; the lin
 
 ## Stopped at
 
-Done but for the walk on a phone: none was lent.
+Done.
 
 ## Evidence
 
@@ -77,7 +77,8 @@ Done but for the walk on a phone: none was lent.
 - **Pictures:** `node scripts/local-run.mjs pictures cart`: 132 pictures in 36 to 39 s, compared with the drawing. The `critic` had five findings: four fixed, the fifth («تعديل السلة» with the counters already in sight) is D.20c's.
 - **Review** (`reviewer`, T1, three rounds): 3 should-fix and 4 minor, then 2 and 1, then none; all fixed. The heaviest: the last place's fee and refusal stayed on screen when the new place's quote failed.
 - **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed", in 2 min 44 s.
-- **Not done:** the walk on a phone and in the `window`; the page's movements are measured in D.20c. What the owner finds on a phone that the pictures should have shown is added here.
+- **The walk on the owner's phone** (Samsung A56, by night, 2026-12-30, after the merge; `local-run.mjs profile` with the made-up answers): the free delivery reached and not, one less and one more, a price that changed with «راجع» and «موافق», a choice that is gone, the restaurant closed. All stand as in the pictures. One fault: the restaurant's page opened a second cart over the first, so that each way round added a page, and the cart came back with its old answer; mended with two tests (`fix/cart-over-cart`). The pictures could not show it, since each starts from a cart opened once.
+- **Not walked:** by day, no connection with the restaurant open, and removing with «تراجع» (the phone was in use by then): these stand on the tests and the pictures. The movements are measured in D.20c.
 - **What it took** (2026-12-29, 23:09 to 00:24 on 2026-12-30), beside the targets of the speed plan:
 
   | Measure                      | This slice | Target | D.19b to D.19d |
@@ -86,7 +87,7 @@ Done but for the walk on a phone: none was lent.
   | Emulator, phone and builds   | 0 min      | 15     | about 36       |
   | Waiting loops                | 0 min      | 3      | about 18       |
 
-  Reading and tests 23:09 to 23:29, the screen 23:29 to 23:49. The time to the pull request includes a wait for the owner's answer on the locked test, during which the critic worked. The emulator's zero is partly the walk that was not done. Two runs of the check were stopped because a review's fix changed the code under them. Three compactions of the session while the slice was built.
+  Reading and tests 23:09 to 23:29, the screen 23:29 to 23:49. The time to the pull request includes a wait for the owner's answer on the locked test, during which the critic worked. The zero is up to the pull request: the walk came after it, and took 6 min of build and about 5 of pressing, 11 beside the target of 15. Two runs of the check were stopped because a review's fix changed the code under them. Three compactions of the session while the slice was built.
 
 ## Before deploying
 
