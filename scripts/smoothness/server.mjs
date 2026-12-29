@@ -7,7 +7,8 @@
 //   { …, delay: 60_000, body }                 an answer that comes late
 //   { …, drop: true }                          no connection
 //   { …, merge }                               the server's own answer with these fields
-//   { …, made: 'quote' }                       a quote of the lines that were sent
+//   { …, made: 'quote' }                       a quote of the lines that were sent,
+//   { …, made: 'quote', lastGone: true }       the last of them no longer sold
 import { once } from 'node:events';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import http from 'node:http';
@@ -122,7 +123,7 @@ export async function answerServer({ photos: folder, onward, port = 0, tell = ()
     // A name, not a function: rules are sent to the server's own thread.
     if (rule?.made === 'quote') {
       const sent = Buffer.concat(await request.toArray());
-      return json(200, quoteOf(JSON.parse(sent)));
+      return json(200, quoteOf(JSON.parse(sent), rule));
     }
     if (rule?.body !== undefined) return json(200, rule.body);
     if (!onward) {

@@ -1,6 +1,6 @@
 # D.20c The cart's movements
 
-Status: Planned · Tier: T2 · Branch: `feat/cart-movements`
+Status: Done · Tier: T2 · Branch: `feat/cart-movements`
 Spec: CU §9.2, §10.1; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves); [performance](../performance/customer-app.md) · Definition of done: CU §19 items 11 and 12 (the cart), with D.20b
 
 ## Goal
@@ -48,9 +48,47 @@ Checkpoints: opening and going back; the card and the receipt; the lines and «�
 
 ## Stopped at
 
-Not started.
+Done.
 
 ## Evidence
+
+- **Tests:** `cart_moves_test.dart` (24, written first and locked) and `cart_moves_after_review_test.dart` (4, from the review), with the cart's layout, screen and `cart_after_change` tests: "All tests passed!" (267).
+- **One locked test corrected** with the owner's yes (2026-12-30): two `pump()` that stood for the first frame of a movement, a line's place that was measured under the card, and an unused import. No expected value changed.
+- **Films:** `node scripts/local-run.mjs pictures cart`, 15 movements beside the drawing's frames. The `critic` found nothing that blocks and eight points; five are fixed (the button's two words at once, the bar's words over the line of the delivery, the value beside «متابعة», the home's button that looked like two, the gap over the line «راجع» goes to), with the overlapping titles from the home. Two stay as drawn: the page of an emptied cart is there in one frame, and after «تراجع» the items' value passes through 285 before 260. The tool marks one frame of «opens from the home», the cross-over from orange to the page.
+- **Review** (`reviewer`, T2, two rounds): one should-fix (a focus ring was cut) and three minor; all fixed, then none.
+- **On the owner's phone** (Samsung A56, by night, 2026-12-30, `local-run.mjs profile` of `a60f3e99`, made-up answers, three rounds). Target: 3% late and nothing over 16.7 ms.
+
+  | Step               | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result         | Why it is over                                                                                                                                                                                                                      |
+  | ------------------ | ------ | -------------------- | --------------------- | ----- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `cart/open-home`   | 301    | 16.7 / 20.0          | 10.3 / 11.9           | 40.5% | **hitches**    | the page is drawn at a new scale on each frame, over the home: raster 7 to 9 ms for about 40 frames, on the edge of the 8.3 of a frame. Problem 1 of the study, whose cause stays its item's; the slice did not change that drawing |
+  | `cart/close-home`  | 232    | 16.9 / 21.2          | 12.0 / 13.9           | 7.8%  | **hitches**    | the home's first build as it comes back (16 to 29 ms) and the first frames of the shrinking page                                                                                                                                    |
+  | `cart/open`        | 224    | 24.7 / 26.3          | 8.4 / 9.7             | 8.0%  | **hitches**    | the page's first build, one frame of 25 to 26 ms (the study, "Suspected, not proven"); raster within the target                                                                                                                     |
+  | `cart/free`        | 255    | 14.4 / 14.8          | 4.7 / 4.8             | 3.1%  | **hitches**    | at the target within what two runs differ by; nothing over 16.7 ms                                                                                                                                                                  |
+  | `cart/not-free`    | 254    | 11.8 / 15.0          | 4.7 / 4.9             | 1.2%  | smooth         |                                                                                                                                                                                                                                     |
+  | `cart/remove`      | 254    | 15.9 / 16.5          | 7.0 / 9.9             | 3.1%  | **hitches**    | at the target within what two runs differ by; nothing over 16.7 ms                                                                                                                                                                  |
+  | `cart/undo`        | 254    | 12.1 / 17.1          | 6.0 / 7.1             | 2.4%  | one slow frame | one frame of 17.1 ms                                                                                                                                                                                                                |
+  | `cart/scroll`      | 1071   | 4.8 / 10.2           | 8.1 / 24.6            | 1.3%  | one slow frame | one raster of 24.6 ms: the stretch at the list's end (problem 7, the owner's choice)                                                                                                                                                |
+  | `cart/close`       | 234    | 21.5 / 22.6          | 6.1 / 7.0             | 1.3%  | one slow frame | the restaurant's first build as it comes back                                                                                                                                                                                       |
+  | `cartwaits/review` | 336    | 9.0 / 11.6           | 7.5 / 9.8             | 1.8%  | smooth         |                                                                                                                                                                                                                                     |
+  | `cartwaits/close`  | 322    | 7.6 / 27.2           | 14.3 / 18.3           | 9.0%  | **hitches**    | to the home, as `cart/close-home`                                                                                                                                                                                                   |
+
+  Every change inside the cart is within the target or on its edge. What is over it is a page that comes or goes, `cart/open-home` most of all. How much of its 40% this slice added was not measured: the cart of D.20b was never measured. Frame by frame it was 6 to 24 late of about 75, the most at the first opening after a start, which is the one the table counts.
+
+- **The rest of D.20b's walk,** on the same phone and build, each by itself:
+  1. By day: the cart, a removed line, the receipt and the way back to the home stand as in the pictures. The phone's look was put back to night.
+  2. No connection with the restaurant open: «لا يوجد اتصال بالإنترنت، ولم نحسب المجموع بعد», the fee «لم تُحسب بعد», «إعادة المحاولة»; with the connection back, one press brought the total. The connection was cut at the app's own port, not by the phone's airplane mode.
+  3. Removing with «تراجع»: the line came back to its place with its amounts; left alone, «تراجع» went after its 6 seconds.
+  4. The way round (pull request 552): the cart opened from the restaurant, «أضف أصنافاً أخرى», «السلة», one back: the restaurant's page, and the next back the home. Opened from the home: one back, the home.
+- **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed", in 3 min 45 s, on the second run. The first found a number of the opening that read as a size (named now, the same value; the only change of the app after the phone's build) and a test of the checkout whose made-up server went on saying "above the maximum" of the smaller cart: it answers for that cart now, and no expectation changed.
+- **What it took** (2026-12-30, from 01:33), beside D.20b's:
+
+  | Measure                      | This slice   | Target | D.20b                         |
+  | ---------------------------- | ------------ | ------ | ----------------------------- |
+  | From finished code to the PR | 47 min       | 45     | 35                            |
+  | Emulator, phone and builds   | about 21 min | 15     | 0, then 11 for the walk after |
+  | Waiting loops                | 0 min        | 3      | 0                             |
+
+  Both missed. The 47 minutes count the phone's walk, as asked, and about 15 of the check's two runs and what the first found. The phone's build took 9 min 7 s (the native parts were built anew), the server's start about one, the walk and the measuring 11 and the frame-by-frame look 2. Two compactions.
 
 ## Before deploying
 

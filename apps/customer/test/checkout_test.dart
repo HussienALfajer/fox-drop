@@ -867,7 +867,10 @@ void main() {
     );
     expect(said, findsOneWidget);
     expect(find.text('متابعة'), findsNothing);
-    // Fewer items bring it back.
+    // Fewer items bring it back, and the server says so of the new cart.
+    app.server.on('/v1/customer/quote', [
+      FakeAnswer(200, quoteFor([cartLine()], minimum: 5000, maximum: 10000)),
+    ]);
     await tester.tap(cartStep(0, 'less'));
     await tester.pumpAndSettle();
     expect(said, findsNothing);

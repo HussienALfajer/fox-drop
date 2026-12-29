@@ -9,6 +9,7 @@ import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/cart/cart.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -416,4 +417,187 @@ void main() {
       }
     }
   }
+
+  // Every movement of the drawing (`MOVES`), and what the slice adds to them.
+  final free = [_of(3), _of(0, options: _picks), _of(2, quantity: 2)];
+  final long = [..._main, _of(4), _of(5), _of(6, quantity: 2), _of(7)];
+
+  /// Over the restaurant's page, with its cart in the bar.
+  void fromBar(
+    String name,
+    Future<void> Function(
+      WidgetTester tester,
+      TestApp app,
+      Future<void> Function() frame,
+    )
+    does, {
+    bool open = true,
+  }) => testWidgets('film: $name', (tester) async {
+    final app = await itemApp(
+      tester,
+      open: null,
+      page: {
+        ..._page,
+        'minimumOrder': try_(15000),
+        'freeDeliveryFrom': try_(40000),
+      },
+      before: (app) =>
+          app.server.on(quotePath, [FakeAnswer(200, quoteFor(_main))]),
+      cart: (app) => fillCart(app, restaurant: 'بيت المشاوي', lines: _main),
+    );
+    if (open) {
+      await tester.tap(find.byKey(const Key('open-cart')));
+      await tester.pumpAndSettle();
+    }
+    await film(tester, name, (frame) => does(tester, app, frame));
+    await app.done(tester);
+  });
+
+  Future<void> tap(WidgetTester tester, String key) =>
+      tester.tap(find.byKey(Key(key)));
+
+  fromBar('opens', open: false, (tester, _, _) => tap(tester, 'open-cart'));
+  fromBar('closes', (tester, _, _) => tap(tester, 'page-back'));
+  fromBar('back midway', open: false, (tester, app, frame) async {
+    await tap(tester, 'open-cart');
+    for (var i = 0; i < 9; i++) {
+      await frame();
+    }
+    app.container.read(routerProvider).pop();
+  });
+  fromBar('the sum comes', open: false, (tester, app, frame) async {
+    final gate = app.server.gate = Completer<void>();
+    await tap(tester, 'open-cart');
+    for (var i = 0; i < 56; i++) {
+      await frame();
+    }
+    gate.complete();
+    app.server.gate = null;
+  });
+
+  /// On the cart itself, opened from the home.
+  void onCart(
+    String name,
+    List<CartLine> lines,
+    Future<void> Function(WidgetTester tester) does, {
+    Future<void> Function(WidgetTester tester)? first,
+    Map<String, Object?>? quote,
+
+    /// What is in it after [first], and after the movement.
+    List<CartLine>? firstLeaves,
+    List<CartLine>? leaves,
+  }) => testWidgets('film: $name', (tester) async {
+    final app = await cartApp(
+      tester,
+      lines,
+      page: _page,
+      restaurant: 'بيت المشاوي',
+      quotes: [FakeAnswer(200, quote ?? quoteFor(lines))],
+    );
+    void answers(List<CartLine>? lines) {
+      if (lines == null) return;
+      app.server.on(quotePath, [FakeAnswer(200, quoteFor(lines))]);
+    }
+
+    answers(firstLeaves);
+    await first?.call(tester);
+    answers(leaves);
+    await film(tester, name, (_) => does(tester));
+    await asked(tester);
+    await app.done(tester);
+  });
+
+  Future<void> down(WidgetTester tester) async {
+    await tester.drag(
+      find.byKey(const Key('cart-page')),
+      const Offset(0, -420),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> home(WidgetTester tester) async {
+    await tap(tester, 'page-back');
+    await tester.pumpAndSettle();
+  }
+
+  onCart(
+    'opens from the home',
+    _main,
+    first: home,
+    (tester) => tap(tester, 'open-cart'),
+  );
+  onCart(
+    'closes to the home',
+    _main,
+    first: (tester) async {
+      await home(tester);
+      await tap(tester, 'open-cart');
+      await tester.pumpAndSettle();
+    },
+    (tester) => tap(tester, 'page-back'),
+  );
+  onCart(
+    'one more',
+    _main,
+    leaves: [_main[0], _main[1].copyWith(quantity: 2), _main[2]],
+    (tester) => tester.tap(cartStep(1, 'more')),
+  );
+  onCart(
+    'past free delivery',
+    free,
+    leaves: [free[0].copyWith(quantity: 2), ...free.skip(1)],
+    (tester) => tester.tap(cartStep(0, 'more')),
+  );
+  onCart(
+    'removes',
+    _main,
+    leaves: _main.sublist(1),
+    (tester) => tester.tap(cartStep(0, 'less')),
+  );
+  onCart(
+    'gives back',
+    _main,
+    firstLeaves: _main.sublist(1),
+    leaves: _main,
+    first: (tester) => _take(tester, 0),
+    (tester) => tap(tester, 'cart-undo'),
+  );
+  onCart(
+    'leaves for good',
+    _main,
+    firstLeaves: _main.sublist(1),
+    first: (tester) => _take(tester, 0),
+    // Until its time is over, and it begins to close.
+    (tester) async {
+      while (!tester.binding.hasScheduledFrame) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    },
+  );
+  onCart('removes the last', [
+    _of(3),
+  ], (tester) => tester.tap(cartStep(0, 'less')));
+  onCart(
+    'to what waits',
+    [_of(9), ...long],
+    first: down,
+    quote: quoteFor(
+      [_of(9), ...long],
+      prices: {0: null},
+      problems: [problem('item_unavailable', line: 0)],
+    ),
+    (tester) => tester.tap(cartNext),
+  );
+  onCart(
+    'to the counters',
+    [_of(10, quantity: 10), ...long],
+    first: down,
+    (tester) => tester.tap(cartNext),
+  );
+  onCart(
+    'the card comes down',
+    long,
+    (tester) =>
+        tester.drag(find.byKey(const Key('cart-page')), const Offset(0, -300)),
+  );
 }

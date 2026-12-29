@@ -5,10 +5,15 @@ import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../home/parts.dart';
+import '../home/rolling_digits.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
 import '../restaurant/item_row.dart' show RowPhoto;
 import 'cart.dart';
+import 'cart_moves.dart';
 import 'cart_sum.dart';
+
+/// It answers nothing now.
+const _still = AlwaysStoppedAnimation(1.0);
 
 /// A line of the cart (CU §10.1): the menu's own row with all that was chosen,
 /// its counter, «تعديل», and under it what waits for the customer.
@@ -21,6 +26,8 @@ class CartLineRow extends StatelessWidget {
     required this.trouble,
     required this.blocked,
     required this.hot,
+    this.noticeAnswer = _still,
+    this.counterAnswer = _still,
     required this.onOpen,
     required this.onLess,
     required this.onMore,
@@ -42,6 +49,10 @@ class CartLineRow extends StatelessWidget {
   /// «راجع» led here: what is asked of the customer stands out.
   final bool hot;
 
+  /// How far what waits, or the counter, is in answering the page's button.
+  final Animation<double> noticeAnswer;
+  final Animation<double> counterAnswer;
+
   final VoidCallback onOpen;
   final VoidCallback onLess;
   final VoidCallback onMore;
@@ -55,6 +66,10 @@ class CartLineRow extends StatelessWidget {
   /// What the counter has around its orange, to part it from a photo.
   static const _ring = FoxSpace.xs;
   static const _beside = FoxSpace.sm;
+
+  /// How far they go to each side as they answer.
+  static const _noticeShakes = 7.0;
+  static const _counterShakes = 5.0;
 
   /// The page's own, which the counter goes over.
   static const _sides = EdgeInsets.symmetric(horizontal: FoxSpace.lg);
@@ -76,7 +91,8 @@ class CartLineRow extends StatelessWidget {
     final each = priced && line.quantity > 1
         ? l10n.customerCartEach(money(unit))
         : null;
-    final amount = priced ? money(unit * BigInt.from(line.quantity)) : null;
+    final whole = unit * BigInt.from(line.quantity);
+    final amount = priced ? money(whole) : null;
     final note = line.note == null ? null : l10n.customerCartNote(line.note!);
     final choices = line.optionNames.join(l10n.listSeparator);
     final counter = gone ? null : _counter(l10n);
@@ -110,7 +126,12 @@ class CartLineRow extends StatelessWidget {
     );
     final foot = Row(
       children: [
-        Expanded(child: _foot(context, amount)),
+        Expanded(
+          child: _foot(
+            context,
+            priced ? l10n.formatMoney('$whole', line.currency) : null,
+          ),
+        ),
         // Its place: the counter's own ring goes over the page's edge.
         if (photo == null && counter != null)
           const SizedBox(
@@ -185,12 +206,26 @@ class CartLineRow extends StatelessWidget {
                   end: FoxSpace.lg - (photo == null ? _ring : _counterOut),
                   top: photo == null ? null : _counterTop - FoxSpace.lg,
                   bottom: photo == null ? 0 : null,
-                  child: counter,
+                  child: Shakes(
+                    way: counterAnswer,
+                    far: _counterShakes,
+                    child: counter,
+                  ),
                 ),
             ],
           ),
           if (_notice(context, l10n, colors, money) case final notice?)
-            Padding(padding: _sides, child: notice),
+            Padding(
+              padding: _sides,
+              child: Shakes(
+                way: noticeAnswer,
+                far: _noticeShakes,
+                child: KeyedSubtree(
+                  key: Key('cart-notice-$index'),
+                  child: notice,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -219,7 +254,8 @@ class CartLineRow extends StatelessWidget {
         final taken =
             (amount == null
                 ? 0
-                : textWidth(context, amount, strong) + _Link.apart) +
+                : RollingDigits.widthOf(context, amount, strong) +
+                      _Link.apart) +
             (bin ? _Link.apart + FoxSize.touch : 0);
         final worded =
             taken + _Link.widthOf(context, l10n.customerEdit) <= box.maxWidth;
@@ -227,7 +263,13 @@ class CartLineRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: _Link.apart,
           children: [
-            if (amount != null) Text(amount, style: strong),
+            // The words over it say it to a screen reader.
+            if (amount != null)
+              RollingDigits(
+                key: Key('cart-amount-$index'),
+                amount,
+                style: strong,
+              ),
             Row(
               mainAxisSize: MainAxisSize.min,
               spacing: _Link.apart,

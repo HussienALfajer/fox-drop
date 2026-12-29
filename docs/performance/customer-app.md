@@ -45,6 +45,14 @@ The code has the fixes of all the problems but 7: 1 to 3 from [#537](https://git
 
 `measure.mjs opening` starts the app paused, listens to its frames and lets it go, so the first ones are counted too. On 2026-12-29: 1.9% late of 1118 frames in three openings, worst 47.6 ms. All but one of the late frames are in the first 0.5 s, where the home is built: the opening scene keeps its logo still until then, for at most 0.45 s once the phone has said what started the app.
 
+## The cart's movements (D.20c)
+
+Measured on 2026-12-30 on the same phone, by night, three rounds (flows `cart` and `cartwaits`); the whole table is in the [slice file](../slices/D.20c-cart-movements.md).
+
+- **Inside the cart** every change is within the target or on its edge: 0 frames over 16.7 ms and 1.2 to 3.1% late for one more, one less, removing and «راجع»; «تراجع» has one frame of 17.1 ms.
+- **From the restaurant's bar** the page stands still and only its frame opens (`_Opening` in `home/opening.dart`): 8% late, from its first build, and a raster of at most 9.7 ms. Back: 1.3%.
+- **From the home's button** the page grows (`_Growing`): 40% late, with a raster of 7 to 9 ms on nearly every frame, just over or under the 8.3 of one. Back: 8%. This is problem 1 below, still open.
+
 ## Problems with a proven cause
 
 Late share before → after, and the worst raster or build in ms where that is what changed. Line numbers are those of the commit studied.

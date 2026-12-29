@@ -134,7 +134,17 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The foot (`cart_foot.dart`):** `CartFoot.room` lays out the foot with the card over it, unseen, at the page's end, so the last amount is never covered when the card comes down there.
 - **A line's page without a menu** (no place, or one that is not served) says why with `insteadAt`, as the restaurant's page does, and not that the item is gone.
 - **`CartExpiry`** ends the cart while the home's dock or the cart shows it, also after the background.
-- Everything changes at once here: the movements are D.20c.
+
+### The cart's movements (slice D.20c)
+
+- **Opening from the restaurant's bar:** the whole card of `CartDock` is in `OpenFrom(stands: true)`: the page stands in its place and only its frame opens, since its foot lies where the bar was. Its head goes to the page's card (`TravelsFrom(radius: null)`, never cut); when the page has no `TravelsTo` for it, or it is scrolled away, it does not fly. `CartButton` alone, as on the home, grows as a card does.
+- **A copy of what was pressed** lies over the page on its way, so a `GlobalKey` in it goes through `KeyedOnce`, or it is twice in the tree. As the page leaves, the copy and its place are taken again (`_aim`), and once more after the first frame: what was under the page was not laid out.
+- **`CartDock` listens to the cart through the container,** not `ref.watch`: Riverpod stops what a covered widget watches, and the page would go back into the bar as it was. What changes while it is covered is there at once.
+- **The button as the bar (`_OnItsWay` in `cart_foot.dart`):** until the page is 40% open (or there, while the total is still counted), and all the way back, the cart's button says what the bar says: «السلة», or whose cart it is when it was opened from another restaurant's page, all the pieces, the items' value. One content goes before the next comes, so that two words are never read as one, and on the way back the line over the button folds away for the bar's own.
+- **`cart_moves.dart`:** `Folds` goes to the height of what it holds, and to nothing over what it held last; `Hop` answers one change with one small hop; `Shakes`; `RollingAmount`.
+- **The list (`_settle` in `cart_screen.dart`):** each line has a `_Place` that outlives it, so a line, «تراجع» in its stead and the closing after it are one widget. A line changed by «تعديل» has another key and keeps its place.
+- **«راجع» and «تعديل السلة» (`_lead`)** glide, then what they led to shakes once; not when a finger took the page meanwhile. With reduced motion the page jumps and nothing shakes.
+- **In tests** an amount that rolls is not one text: ask for its semantics label.
 
 ## The opening scene (`opening_ride/`, slice D.21)
 

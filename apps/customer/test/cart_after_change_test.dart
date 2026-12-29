@@ -84,9 +84,10 @@ void main() {
           const FakeAnswer.none(),
         ],
       );
-      expect(find.textContaining('33'), findsWidgets);
+      // Its digits are drawn one by one, and said whole.
+      expect(find.bySemanticsLabel(RegExp('33')), findsWidgets);
       await _move(tester, app);
-      expect(find.textContaining('33'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('33')), findsNothing);
       await app.done(tester);
     });
   });

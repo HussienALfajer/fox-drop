@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { answers } from './answers.mjs';
+import { answers, quoteOf } from './answers.mjs';
 import { stats, table } from './frames.mjs';
 import { guarded } from './phone.mjs';
 import { answerServer } from './server.mjs';
@@ -51,6 +51,23 @@ test('the made-up quote follows the lines that were sent', async () => {
   } finally {
     await server.close();
   }
+});
+
+test('the made-up quote can say that the last line is gone', () => {
+  const line = { itemId: 'i', quantity: 1, knownUnitPrice: '20000' };
+  const { money, lines, problems } = quoteOf(
+    { restaurantId: 'r', lines: [line, line] },
+    { lastGone: true },
+  );
+  assert.equal(money.itemsValue, '20000');
+  assert.deepEqual(
+    lines.map(({ lineTotal }) => lineTotal),
+    ['20000', null],
+  );
+  assert.deepEqual(
+    problems.map(({ code, line: at }) => [code, at]),
+    [['item_unavailable', 1]],
+  );
 });
 
 test('nothing is written on the server', () => {
