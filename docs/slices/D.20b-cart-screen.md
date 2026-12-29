@@ -78,7 +78,7 @@ Done.
 - **Review** (`reviewer`, T1, three rounds): 3 should-fix and 4 minor, then 2 and 1, then none; all fixed. The heaviest: the last place's fee and refusal stayed on screen when the new place's quote failed.
 - **The check:** `node scripts/verify.mjs --changed`: "the checks of the change passed", in 2 min 44 s.
 - **The walk on the owner's phone** (Samsung A56, by night, 2026-12-30, after the merge; `local-run.mjs profile` with the made-up answers): the free delivery reached and not, one less and one more, a price that changed with «راجع» and «موافق», a choice that is gone, the restaurant closed. All stand as in the pictures. One fault: the restaurant's page opened a second cart over the first, so that each way round added a page, and the cart came back with its old answer; mended with two tests (`fix/cart-over-cart`). The pictures could not show it, since each starts from a cart opened once.
-- **Not walked:** by day, no connection with the restaurant open, and removing with «تراجع» (the phone was in use by then): these stand on the tests and the pictures. The movements are measured in D.20c.
+- **Not walked:** by day, no connection with the restaurant open, and removing with «تراجع» (the phone was in use by then): these stand on the tests and the pictures. They are walked in D.20c, with the mended way round, on the build that measures its movements.
 - **What it took** (2026-12-29, 23:09 to 00:24 on 2026-12-30), beside the targets of the speed plan:
 
   | Measure                      | This slice | Target | D.19b to D.19d |
