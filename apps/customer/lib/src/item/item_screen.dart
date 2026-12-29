@@ -23,7 +23,7 @@ import '../home/spring.dart';
 import '../location/delivery_point.dart';
 import '../restaurant/ember.dart';
 import '../restaurant/item_row.dart' show ItemTag, itemTag;
-import '../restaurant/page_states.dart' show PlaceInstead;
+import '../restaurant/page_states.dart' show RestaurantInstead, insteadAt;
 import '../restaurant/top_bar.dart';
 import 'item_footer.dart';
 import 'item_note.dart';
@@ -363,20 +363,32 @@ class _ItemScreenState extends ConsumerState<ItemScreen>
     AsyncValue<Browsed<RestaurantPage>?> read,
   ) {
     final l10n = AppLocalizations.of(context);
+    // No menu is read without a place that is served.
+    final unread = !read.hasError && read.value == null;
+    final place = ref.watch(deliveryPointProvider);
+    final instead = unread ? insteadAt(place) : null;
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const PageTop(title: ''),
           Expanded(
-            child: read.isLoading
+            child:
+                read.isLoading ||
+                    unread && (instead == null || place is PointRestoring)
                 ? Center(child: FoxLoader(label: l10n.customerItemLoading))
-                // No menu is read without a place that is served.
-                : !read.hasError && read.value == null
-                ? PlaceInstead(
-                    outside:
-                        shownPlace(ref.watch(deliveryPointProvider))
-                            is PointChecked,
+                : instead != null
+                ? RestaurantInstead(
+                    why: instead,
+                    onRetry: () {
+                      unawaited(
+                        ref.read(deliveryPointProvider.notifier).retry(),
+                      );
+                      ref.invalidate(
+                        restaurantPageProvider(widget.restaurantId),
+                      );
+                    },
+                    onBrowse: () => context.go('/'),
                   )
                 : Center(
                     child: SingleChildScrollView(

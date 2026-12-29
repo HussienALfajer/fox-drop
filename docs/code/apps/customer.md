@@ -132,7 +132,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **Its own page in place of the lines (`cart_bare.dart`):** empty, expired, and a 404 of the quote: the restaurant is not seen any more. A test that opens the cart answers `/v1/customer/quote`, or it is that last page (`itemApp` and `browsingApp` answer a failure).
 - **Removing:** `_lost` in the screen holds the cart before it; `CartController.giveBack` puts the line back or joins it. A failed write takes the change back and leaves no «تراجع». A «تراجع» that could not be kept stays. The 24 hours of an emptied cart count from the removal.
 - **The foot (`cart_foot.dart`):** `CartFoot.room` lays out the foot with the card over it, unseen, at the page's end, so the last amount is never covered when the card comes down there.
-- **A line's page without a menu** (no place, or outside every zone) says so with `PlaceInstead`, as the restaurant's page does, and not that the item is gone.
+- **A line's page without a menu** (no place, or one that is not served) says why with `insteadAt`, as the restaurant's page does, and not that the item is gone.
 - **`CartExpiry`** ends the cart while the home's dock or the cart shows it, also after the background.
 - Everything changes at once here: the movements are D.20c.
 

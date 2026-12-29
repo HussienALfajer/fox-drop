@@ -364,7 +364,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     if (_lost case final lost?) {
       rows.insert(
         lost.at.clamp(0, rows.length),
-        _RemovedLine(name: lost.from.lines[lost.at].name, onUndo: _undo),
+        _inset(
+          _RemovedLine(name: lost.from.lines[lost.at].name, onUndo: _undo),
+        ),
       );
     }
     return Stack(
@@ -378,22 +380,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  FoxSpace.lg,
-                  FoxSpace.xs,
-                  FoxSpace.lg,
-                  0,
-                ),
+                padding: const EdgeInsets.only(top: FoxSpace.xs),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (tells.card case final card?)
                       KeyedSubtree(
                         key: _card,
-                        child: FoxCard(
-                          key: const Key('cart-card'),
-                          card: card,
-                          onAdd: () => _addMore(cart),
+                        child: _inset(
+                          FoxCard(
+                            key: const Key('cart-card'),
+                            card: card,
+                            onAdd: () => _addMore(cart),
+                          ),
                         ),
                       ),
                     Column(
@@ -401,21 +400,28 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (at, row) in rows.indexed) ...[
-                          if (at > 0) const _Rule(),
+                          if (at > 0) _inset(const _Rule()),
                           row,
                         ],
                         if (!tells.blocked && tells.act != CartAct.add) ...[
-                          const _Rule(),
-                          _AddMore(
-                            restaurant: cart.restaurantName,
-                            onPressed: () => _addMore(cart),
+                          _inset(const _Rule()),
+                          _inset(
+                            _AddMore(
+                              restaurant: cart.restaurantName,
+                              onPressed: () => _addMore(cart),
+                            ),
                           ),
                         ],
                       ],
                     ),
                     if (sum.value != BigInt.zero)
                       Padding(
-                        padding: const EdgeInsets.only(top: FoxSpace.xs),
+                        padding: const EdgeInsets.fromLTRB(
+                          FoxSpace.lg,
+                          FoxSpace.xs,
+                          FoxSpace.lg,
+                          0,
+                        ),
                         child: CartReceipt(
                           key: const Key('cart-receipt'),
                           sum: sum,
@@ -435,6 +441,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 }
+
+/// The page's own sides. A line has them itself, since its counter goes a little
+/// over them and is pressed there too.
+Widget _inset(Widget child) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: FoxSpace.lg),
+  child: child,
+);
 
 /// The way back and whose cart it is.
 class _Head extends StatelessWidget {

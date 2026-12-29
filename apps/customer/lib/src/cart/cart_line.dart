@@ -56,6 +56,9 @@ class CartLineRow extends StatelessWidget {
   static const _ring = FoxSpace.xs;
   static const _beside = FoxSpace.sm;
 
+  /// The page's own, which the counter goes over.
+  static const _sides = EdgeInsets.symmetric(horizontal: FoxSpace.lg);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -123,68 +126,71 @@ class CartLineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Stack(
-            clipBehavior: Clip.none,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: FoxSpace.md,
-                children: [
-                  Expanded(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: photo == null ? 0 : rowPhotoSide,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          words,
-                          if (!gone)
-                            Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                // Alone, the amount would read as one more
-                                // line of the words.
-                                top: blocked && line.quantity == 1
-                                    ? FoxSpace.sm
-                                    : 0,
-                                end: photo == null ? 0 : _beside,
-                              ),
-                              child: foot,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (photo != null)
-                    // The words beside it open the item too, and say it.
-                    GestureDetector(
-                      excludeFromSemantics: true,
-                      onTap: onOpen,
-                      child: Padding(
-                        // The counter reaches lower than the photo.
-                        padding: EdgeInsets.only(
-                          bottom: gone
-                              ? 0
-                              : _counterTop -
-                                    FoxSpace.lg +
-                                    FoxSize.touch -
-                                    rowPhotoSide,
+              Padding(
+                padding: _sides,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: FoxSpace.md,
+                  children: [
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: photo == null ? 0 : rowPhotoSide,
                         ),
-                        child: RowPhoto(photoKey: photo, grey: gone),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            words,
+                            if (!gone)
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  // Alone, the amount would read as one more
+                                  // line of the words.
+                                  top: blocked && line.quantity == 1
+                                      ? FoxSpace.sm
+                                      : 0,
+                                  end: photo == null ? 0 : _beside,
+                                ),
+                                child: foot,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                ],
+                    if (photo != null)
+                      // The words beside it open the item too, and say it.
+                      GestureDetector(
+                        excludeFromSemantics: true,
+                        onTap: onOpen,
+                        child: Padding(
+                          // The counter reaches lower than the photo.
+                          padding: EdgeInsets.only(
+                            bottom: gone
+                                ? 0
+                                : _counterTop -
+                                      FoxSpace.lg +
+                                      FoxSize.touch -
+                                      rowPhotoSide,
+                          ),
+                          child: RowPhoto(photoKey: photo, grey: gone),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               if (counter != null)
                 PositionedDirectional(
-                  end: photo == null ? -_ring : -_counterOut,
+                  end: FoxSpace.lg - (photo == null ? _ring : _counterOut),
                   top: photo == null ? null : _counterTop - FoxSpace.lg,
                   bottom: photo == null ? 0 : null,
                   child: counter,
                 ),
             ],
           ),
-          ?_notice(context, l10n, colors, money),
+          if (_notice(context, l10n, colors, money) case final notice?)
+            Padding(padding: _sides, child: notice),
         ],
       ),
     );

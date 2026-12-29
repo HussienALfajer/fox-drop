@@ -91,17 +91,22 @@ void main() {
   });
 
   group('a line’s page without a menu', () {
-    testWidgets('outside every zone, says so and not that the item is gone', (
-      tester,
-    ) async {
-      final app = await cartApp(tester, [_ful]);
-      await _move(tester, app, zone: 'outside_zones');
-      await tester.tap(find.byKey(const Key('cart-open-0')));
-      await tester.pumpAndSettle();
-      expect(find.text('خارج منطقة التوصيل حالياً'), findsOneWidget);
-      expect(find.text('تغيير العنوان'), findsOneWidget);
-      await app.done(tester);
-    });
+    for (final (zone, says) in [
+      ('outside_zones', 'خارج منطقة التوصيل حالياً'),
+      ('no_restaurants', 'لا توجد مطاعم توصل إلى موقعك حالياً'),
+    ]) {
+      testWidgets('$zone, says so and not that the item is gone', (
+        tester,
+      ) async {
+        final app = await cartApp(tester, [_ful]);
+        await _move(tester, app, zone: zone);
+        await tester.tap(find.byKey(const Key('cart-open-0')));
+        await tester.pumpAndSettle();
+        expect(find.text(says), findsOneWidget);
+        expect(find.text('تغيير العنوان'), findsOneWidget);
+        await app.done(tester);
+      });
+    }
 
     testWidgets('without a place, asks for it', (tester) async {
       final app = await cartApp(tester, [_ful], place: false);
@@ -111,6 +116,35 @@ void main() {
       await app.done(tester);
     });
   });
+
+  for (final photo in [true, false]) {
+    testWidgets('«+» is pressed to its edge, ${photo ? 'over' : 'without'} '
+        'a photo', (tester) async {
+      final app = await cartApp(
+        tester,
+        [_ful],
+        page: shamPage(
+          items: [
+            menuItem(
+              fulId,
+              'فول',
+              4500,
+              photoKey: photo ? 'menu/items/two.png' : null,
+            ),
+          ],
+        ),
+      );
+      final more = tester.getRect(cartStep(0, 'more'));
+      await tester.tapAt(more.centerLeft + const Offset(1, 0));
+      await tester.pumpAndSettle();
+      await asked(tester);
+      expect(
+        app.container.read(cartProvider).value?.cart?.lines.single.quantity,
+        2,
+      );
+      await app.done(tester);
+    });
+  }
 
   testWidgets('a choice gone from a group that may be left is in sight', (
     tester,
@@ -210,7 +244,8 @@ void main() {
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(store.deletes - before, 1);
+      // The cart, and the home's bar under it.
+      expect(store.deletes - before, 2);
       await app.done(tester);
     });
   });

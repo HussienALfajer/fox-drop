@@ -7,6 +7,7 @@ import '../home/opening.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
+import '../location/delivery_point.dart';
 import 'category_tabs.dart';
 import 'header.dart';
 import 'top_bar.dart';
@@ -245,6 +246,18 @@ enum InsteadOfPage {
   noRestaurants,
 }
 
+/// Why no menu was asked for: what is known of the [place]. Null while a check
+/// that had no answer is tried again.
+InsteadOfPage? insteadAt(DeliveryPointState place) =>
+    switch (shownPlace(place)) {
+      PointUnavailable(failure: null) when place is PointLocating => null,
+      PointUnavailable(failure: null) => InsteadOfPage.failed,
+      PointChecked(coverage: PointCoverage.noRestaurants) =>
+        InsteadOfPage.noRestaurants,
+      PointChecked() => InsteadOfPage.outside,
+      _ => InsteadOfPage.noPlace,
+    };
+
 /// The fox says why there is no page, with the way on.
 class RestaurantInstead extends StatelessWidget {
   const RestaurantInstead({
@@ -258,67 +271,49 @@ class RestaurantInstead extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onBrowse;
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.only(top: PageBar.heightOf(context)),
-      child: switch (why) {
-        InsteadOfPage.failed => EmptyView(
-          scene: FoxScene.offline,
-          title: l10n.customerMenuFailed,
-          line: l10n.customerMenuFailedLine,
-          action: l10n.customerRetry,
-          glyph: FoxGlyph.refresh,
-          onAction: onRetry,
-        ),
-        InsteadOfPage.gone => EmptyView(
-          scene: FoxScene.gone,
-          title: l10n.customerRestaurantUnavailable,
-          line: l10n.customerRestaurantGoneLine,
-          action: l10n.customerBrowseRestaurants,
-          onAction: onBrowse,
-        ),
-        InsteadOfPage.noPlace => const PlaceInstead(outside: false),
-        InsteadOfPage.outside => const PlaceInstead(outside: true),
-        InsteadOfPage.noRestaurants => EmptyView(
-          scene: FoxScene.noRestaurants,
-          title: l10n.customerNoRestaurantsHere,
-          line: l10n.customerNoRestaurantsTryPlace,
-          button: _placeButton(l10n.customerChangeAddress),
-        ),
-      },
-    );
-  }
-}
-
-Widget _placeButton(String label) => PlacePanelOrigin(
-  builder: (context, open) =>
-      FoxButton(glyph: FoxGlyph.pin, label: label, onPressed: open),
-);
-
-/// In place of a menu that cannot be read: no place is chosen, or it is
-/// [outside] every zone. The menu comes by itself once there is one.
-class PlaceInstead extends StatelessWidget {
-  const PlaceInstead({super.key, required this.outside});
-
-  final bool outside;
+  static Widget _place(String label) => PlacePanelOrigin(
+    builder: (context, open) =>
+        FoxButton(glyph: FoxGlyph.pin, label: label, onPressed: open),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return outside
-        ? EmptyView(
-            scene: FoxScene.outsideZone,
-            title: l10n.customerOutsideZoneNow,
-            line: l10n.customerOutsideShort,
-            button: _placeButton(l10n.customerChangeAddress),
-          )
-        : EmptyView(
-            scene: FoxScene.locate,
-            title: l10n.customerWhereToDeliver,
-            line: l10n.customerRestaurantNoPlaceLine,
-            button: _placeButton(l10n.customerSetPlace),
-          );
+    return switch (why) {
+      InsteadOfPage.failed => EmptyView(
+        scene: FoxScene.offline,
+        title: l10n.customerMenuFailed,
+        line: l10n.customerMenuFailedLine,
+        action: l10n.customerRetry,
+        glyph: FoxGlyph.refresh,
+        onAction: onRetry,
+      ),
+      InsteadOfPage.gone => EmptyView(
+        scene: FoxScene.gone,
+        title: l10n.customerRestaurantUnavailable,
+        line: l10n.customerRestaurantGoneLine,
+        action: l10n.customerBrowseRestaurants,
+        onAction: onBrowse,
+      ),
+      // The page comes by itself once there is a place.
+      InsteadOfPage.noPlace => EmptyView(
+        scene: FoxScene.locate,
+        title: l10n.customerWhereToDeliver,
+        line: l10n.customerRestaurantNoPlaceLine,
+        button: _place(l10n.customerSetPlace),
+      ),
+      InsteadOfPage.outside => EmptyView(
+        scene: FoxScene.outsideZone,
+        title: l10n.customerOutsideZoneNow,
+        line: l10n.customerOutsideShort,
+        button: _place(l10n.customerChangeAddress),
+      ),
+      InsteadOfPage.noRestaurants => EmptyView(
+        scene: FoxScene.noRestaurants,
+        title: l10n.customerNoRestaurantsHere,
+        line: l10n.customerNoRestaurantsTryPlace,
+        button: _place(l10n.customerChangeAddress),
+      ),
+    };
   }
 }

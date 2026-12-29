@@ -39,10 +39,13 @@ class _CartExpiryState extends ConsumerState<CartExpiry> {
   }
 
   /// Reading it ends it when its time has passed.
-  void _look() => unawaited(
-    // The phone could not keep the change: it is ended at a later look.
-    ref.read(cartProvider.notifier).current().catchError((Object _) => null),
-  );
+  void _look() {
+    _looked = true;
+    unawaited(
+      // The phone could not keep the change: it is ended at a later look.
+      ref.read(cartProvider.notifier).current().catchError((Object _) => null),
+    );
+  }
 
   void _wait(Cart? cart) {
     _timer?.cancel();
@@ -50,11 +53,16 @@ class _CartExpiryState extends ConsumerState<CartExpiry> {
     final left = ref.read(cartProvider.notifier).left(cart);
     // One that could not be ended comes back with its time passed.
     _timer = Timer(
-      left.isNegative ? _again : left + const Duration(seconds: 1),
+      !left.isNegative
+          ? left + const Duration(seconds: 1)
+          : _looked
+          ? _again
+          : Duration.zero,
       _look,
     );
   }
 
+  bool _looked = false;
   static const _again = Duration(minutes: 1);
 
   @override
