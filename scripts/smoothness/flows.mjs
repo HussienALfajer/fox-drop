@@ -146,7 +146,10 @@ export const flows = {
       step('code', /^تطبيق/, 1500),
       step('code-off', /^إزالة/, 1500),
       way(swipe(1743, 1043, 600), 900),
-      step('currency', /^دولار أمريكي/, 1300),
+      // The phone may remember one.
+      way(/^لم أحدد/, 1300),
+      step('currency', /دولار أمريكي$/, 1300),
+      step('currency-off', /^لم أحدد/, 1300),
       way(swipe(1043, 1743, 600), 900),
       step('close', back, 1300),
       step('close-cart', back, 1300),
@@ -173,7 +176,8 @@ export const flows = {
       down,
       way(firstCard, 1600),
       down,
-      way(/^أضف برغر لحم دبل 2/, 1500),
+      // The cart made by hand may hold it already.
+      way(/^(أضف|زد) برغر لحم دبل 2/, 1500),
       way(/^السلة، العدد/, 1500),
       way(/^متابعة/, 1800),
       step('send', /^تأكيد الطلب/, 2600),

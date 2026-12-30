@@ -1,6 +1,6 @@
 # D.22d The checkout's movements, and the order that is sent
 
-Status: Planned · Tier: T2 · Branch: `feat/checkout-movements`
+Status: Done · Tier: T2 · Branch: `feat/checkout-movements`
 Spec: CU U50, U57, §10.7, §11.1; [design method](../process/design-method.md) §4, §5; [brand](../brand/README.md#how-the-fox-moves); [performance](../performance/customer-app.md) · Definition of done: CU §19 items 13 and 15 (checkout), with D.22c
 
 ## Goal
@@ -44,13 +44,39 @@ Checkpoints: opening and going back; the parts; what is missing; sent; films; th
 
 ## Stopped at
 
-Everything of points 1 to 5 is built and tested. Next: the films (point 6), the critic, the phone, docs and evidence.
+Built and reviewed. Of point 7's walk, what the backlog lists under D.22d is left.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: —
-- Took: —
-- Review: —
+- `node scripts/verify.mjs --changed`: passed, 3 min 29 s, on the review's fixes. After it only one assertion, the measuring flows and docs changed; their own tests pass.
+- Films: ten movements in `checkout_layout_test.dart`, and twelve pictures of the head. They showed two faults, both fixed: the address form opened and closed again on each visit, and an amount that rolled in stood in the middle of its place.
+- Critique: five findings, all fixed. The first words of the two feet lay on each other; the line over the button was cut; the button jumped when something stopped the order; an estimate read the other way round in checkout; it broke inside in a large text.
+- Review: two rounds. One blocking finding: on a slow connection an order could go with an address written for another place, unseen. It is fixed, with a test that fails without the fix. Three others are fixed too.
+- The locked tests were corrected twice by the owner's word: one key of a made-up order, and 0.01 of a pixel allowed for the button's place.
+- Took: about 80 minutes of work (18:12 to 19:45, without the waits for the owner), two compactions.
+
+Measured on the owner's Galaxy A56, by night, three rounds, on the last build; `checkoutform` on the build before the review's fixes, by a guest:
+
+| Step                     | Frames | Build p99 / max (ms) | Raster p99 / max (ms) | Late  | Result         |
+| ------------------------ | ------ | -------------------- | --------------------- | ----- | -------------- |
+| `checkout/open`          | 184    | 19.5 / 19.5          | 13.2 / 13.8           | 22.3% | **hitches**    |
+| `checkout/scroll`        | 1059   | 3.2 / 5.5            | 11.2 / 23.2           | 1.3%  | one slow frame |
+| `checkout/code`          | 265    | 7.1 / 8.8            | 5.0 / 5.4             | 0.4%  | smooth         |
+| `checkout/code-off`      | 209    | 9.5 / 12.5           | 6.7 / 6.8             | 1.4%  | smooth         |
+| `checkout/currency`      | 266    | 11.0 / 17.2          | 5.9 / 8.5             | 1.1%  | one slow frame |
+| `checkout/currency-off`  | 267    | 7.2 / 10.9           | 5.2 / 6.1             | 0.7%  | smooth         |
+| `checkout/close`         | 231    | 20.8 / 22.3          | 11.4 / 11.5           | 7.4%  | **hitches**    |
+| `checkout/close-cart`    | 241    | 10.5 / 14.6          | 8.9 / 9.2             | 2.9%  | smooth         |
+| `checkoutform/recipient` | 213    | 11.7 / 12.4          | 3.9 / 4.1             | 1.9%  | smooth         |
+| `checkoutform/missing`   | 341    | 10.3 / 20.8          | 7.0 / 8.6             | 2.1%  | one slow frame |
+| `sent/send`              | 703    | 6.2 / 12.0           | 8.2 / 9.7             | 1.7%  | smooth         |
+| `sent/scroll`            | 1091   | 2.7 / 5.0            | 19.5 / 24.6           | 1.9%  | one slow frame |
+| `sent/close`             | 117    | 8.0 / 8.1            | 4.1 / 4.2             | 0.0%  | smooth         |
+
+- **The opening and the way back are over the target,** and stay the backlog's item (D.19d): four more rounds gave 20% and 5%. Frame by frame, the first builds the whole page (11 to 22 ms), and those after it wait for their turn and count a little over 8.33 ms; once the frame is wide open every frame takes 3 to 5 ms.
+- `sent/scroll`: long lists of the unstyled screen under the drawing of the head; one frame in fifty.
+- **No map was drawn:** a profile build that asks the local server has no map style, so `checkout/scroll` passed plain ground.
+- **The walk:** an order cut on its way shows «لم يصلنا رد، وربما وصل طلبك» and «إعادة المحاولة». The phone was then taken off the cable.
 
 ## Before deploying
 
