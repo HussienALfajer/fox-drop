@@ -45,8 +45,11 @@ Future<void> preparePictures() async {
   }
 }
 
+/// In the order of their names: Linux lists a folder in an order of its own.
 final _photos = [
-  for (final file in Directory('$_folder/../photos').listSync().cast<File>())
+  for (final file in Directory(
+    '$_folder/../photos',
+  ).listSync().cast<File>().toList()..sort((a, b) => a.path.compareTo(b.path)))
     file.readAsBytesSync(),
 ];
 

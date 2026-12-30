@@ -11,6 +11,7 @@ import {
   readdirSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -64,6 +65,24 @@ const part = (flutter, words, cwd) =>
     run.once('error', failed);
     run.once('close', (code) => done(code === 0 ? null : `exit code ${code}\n${said}`));
   });
+
+/**
+ * What each of [count] parts said, once all have ended. The first starts alone and the others
+ * when it has [begun], since `flutter test` builds the tests' assets before that when one is
+ * new, with no lock: of four that built them at once, one crashed on another's file and one
+ * waited for ever (2026-12-30). A first part that fails before that is told alone.
+ */
+export async function firstAlone(count, run, begun) {
+  let over = false;
+  const first = run(0).finally(() => (over = true));
+  first.catch(() => {}); // told by the awaits below
+  while (!over && !begun()) await new Promise((done) => setTimeout(done, 50));
+  if (!begun()) {
+    const said = await first;
+    if (said) return [said];
+  }
+  return Promise.all([first, ...Array.from({ length: count - 1 }, (_, i) => run(i + 1))]);
+}
 
 /**
  * Two parts never draw into one folder: `flutter test` keeps what it compiled in a file named
@@ -121,14 +140,16 @@ async function drawIn(pictures, { root, flutter, args, say }) {
     `--total-shards=${count}`,
   ];
   for (const each of parts) mkdirSync(each);
-  const failed = (
-    await Promise.all(
-      parts.map((each, i) => {
-        const where = `--dart-define=PICTURES=${each.replaceAll('\\', '/')}`;
-        return part(flutter, [...words, `--shard-index=${i}`, where], app);
-      }),
-    )
-  ).filter(Boolean);
+  const slashed = (file) => file.replaceAll('\\', '/');
+  // The runner's own list of what happens; its first line comes once the assets are built.
+  const events = path.join(drawn, 'events.json');
+  const run = (i) => {
+    const own = [`--shard-index=${i}`, `--dart-define=PICTURES=${slashed(parts[i])}`];
+    if (i === 0) own.push(`--file-reporter=json:${slashed(events)}`);
+    return part(flutter, [...words, ...own], app);
+  };
+  const begun = () => existsSync(events) && statSync(events).size > 0;
+  const failed = (await firstAlone(count, run, begun)).filter(Boolean);
   for (const each of parts)
     for (const file of readdirSync(each)) {
       const from = path.join(each, file);

@@ -49,7 +49,9 @@ const DISHES = [
 /** The photos of a folder, or drawn ones. */
 export const photosOf = (folder) =>
   folder && existsSync(folder)
-    ? readdirSync(folder).map((name) => readFileSync(path.join(folder, name)))
+    ? readdirSync(folder)
+        .sort() // Linux lists them in an order of its own
+        .map((name) => readFileSync(path.join(folder, name)))
     : DISHES.map(drawnPhoto);
 
 /**

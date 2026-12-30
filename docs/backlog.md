@@ -16,8 +16,6 @@ Left by the drawing of screens without a phone (2026-12-29):
 
 - **The phone's lower bar on the restaurant's page** (T2; seen in a test of `SystemChrome.latestStyle`, not on a phone): when night turns to day while the page is open, the app goes on asking for a black bar with light marks there. The page's `AppBar` sets a style of its own; look on a phone, then give the page the app's.
 - **The sign-in's states are not drawn by `local-run.mjs pictures`** (T2): its layout test has no `picture` yet. Add it with the next change of that screen.
-- **`pictures` draws the dish photos in the folder's own order** (T2; the cloud trial, 2026-12-30): `_photos` in `apps/customer/test/pictures.dart` takes `listSync()` as it comes, which is another order on Linux than on Windows. Sort it by name.
-- **The first `pictures` of a fresh checkout or worktree can fail or never end** (T2; the cloud trial, 2026-12-30): its four parts build the tests' assets at the same time. Of two such runs here, one crashed on a file the other had just made (339 s), and one waited on a conversion that never ended, until it was stopped (582 s). With one movement drawn first, by one part (50 s), the whole screen then takes 52 s. Until `scripts/screens/draw.mjs` builds them once before the parts start, draw one state first.
 
 Left by D.20b (2026-12-30), from the review:
 
