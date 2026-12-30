@@ -1487,9 +1487,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerRetry => 'إعادة المحاولة';
 
   @override
-  String get customerDeliveryAddress => 'عنوان التوصيل';
-
-  @override
   String get customerCheckoutTitle => 'إتمام الطلب';
 
   @override
@@ -1544,11 +1541,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerDeliverToCurrentLocation => 'التوصيل إلى موقعي الحالي';
-
-  @override
-  String customerLowAccuracy(String distance) {
-    return 'دقة موقعك $distance. عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.';
-  }
 
   @override
   String get customerAdjustPin => 'عدّل الدبوس';

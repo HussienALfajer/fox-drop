@@ -2356,12 +2356,6 @@ abstract class AppLocalizations {
   /// **'إعادة المحاولة'**
   String get customerRetry;
 
-  /// The checkout's address section; the spec gives no wording.
-  ///
-  /// In ar, this message translates to:
-  /// **'عنوان التوصيل'**
-  String get customerDeliveryAddress;
-
   /// Checkout's title (CU §10.3).
   ///
   /// In ar, this message translates to:
@@ -2469,12 +2463,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التوصيل إلى موقعي الحالي'**
   String get customerDeliverToCurrentLocation;
-
-  /// The position is worse than 100 m: the app asks to adjust the pin on the map (CU §7.4).
-  ///
-  /// In ar, this message translates to:
-  /// **'دقة موقعك {distance}. عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.'**
-  String customerLowAccuracy(String distance);
 
   /// Opens the map at the phone's position to adjust the pin (CU §7.4); the spec gives no wording.
   ///
