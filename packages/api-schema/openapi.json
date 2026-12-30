@@ -38605,9 +38605,10 @@
                   "enum": [
                     "home",
                     "work",
+                    "family",
                     "other"
                   ],
-                  "description": "«البيت», «العمل» or «آخر»."
+                  "description": "«البيت», «العمل», «الأهل» or «آخر»."
                 },
                 "customLabel": {
                   "anyOf": [
@@ -38754,9 +38755,10 @@
             "enum": [
               "home",
               "work",
+              "family",
               "other"
             ],
-            "description": "«البيت», «العمل» or «آخر»."
+            "description": "«البيت», «العمل», «الأهل» or «آخر»."
           },
           "customLabel": {
             "anyOf": [
@@ -38883,9 +38885,10 @@
             "enum": [
               "home",
               "work",
+              "family",
               "other"
             ],
-            "description": "«البيت», «العمل» or «آخر»."
+            "description": "«البيت», «العمل», «الأهل» or «آخر»."
           },
           "customLabel": {
             "anyOf": [
@@ -39025,9 +39028,10 @@
             "enum": [
               "home",
               "work",
+              "family",
               "other"
             ],
-            "description": "«البيت», «العمل» or «آخر»."
+            "description": "«البيت», «العمل», «الأهل» or «آخر»."
           },
           "customLabel": {
             "anyOf": [
@@ -48026,6 +48030,10 @@
                 "code": {
                   "type": "string"
                 },
+                "personal": {
+                  "type": "boolean",
+                  "description": "«كودك الشخصي»: a compensation or a late code of this customer (CU §10.4)."
+                },
                 "kind": {
                   "type": "string",
                   "enum": [
@@ -48149,6 +48157,7 @@
               },
               "required": [
                 "code",
+                "personal",
                 "kind",
                 "percentBp",
                 "amount",
@@ -49552,6 +49561,40 @@
                   ],
                   "description": "«سأدفع بـ»; null for «لم أحدد»."
                 },
+                "payWith": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?\\d+$",
+                          "description": "Integer minor units (AP §8.6)."
+                        },
+                        "currency": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 3
+                        },
+                        "change": {
+                          "type": "string",
+                          "pattern": "^-?\\d+$",
+                          "description": "The amount less what is due, by the order's own rates; 0 when exact."
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "currency",
+                        "change"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome."
+                },
                 "note": {
                   "type": [
                     "string",
@@ -49609,6 +49652,7 @@
                           "enum": [
                             "home",
                             "work",
+                            "family",
                             "other"
                           ]
                         },
@@ -49695,6 +49739,7 @@
                 "removedLines",
                 "edited",
                 "payIn",
+                "payWith",
                 "note",
                 "estimate",
                 "address"
@@ -51036,6 +51081,40 @@
                 ],
                 "description": "«سأدفع بـ»; null for «لم أحدد»."
               },
+              "payWith": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^-?\\d+$",
+                        "description": "Integer minor units (AP §8.6)."
+                      },
+                      "currency": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 3
+                      },
+                      "change": {
+                        "type": "string",
+                        "pattern": "^-?\\d+$",
+                        "description": "The amount less what is due, by the order's own rates; 0 when exact."
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency",
+                      "change"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome."
+              },
               "note": {
                 "type": [
                   "string",
@@ -51093,6 +51172,7 @@
                         "enum": [
                           "home",
                           "work",
+                          "family",
                           "other"
                         ]
                       },
@@ -51179,6 +51259,7 @@
               "removedLines",
               "edited",
               "payIn",
+              "payWith",
               "note",
               "estimate",
               "address"
@@ -51265,6 +51346,19 @@
               }
             ],
             "description": "«سأدفع بـ»: an accepted currency, or null for «لم أحدد» (CU §10.5); one no longer accepted gives payIn null."
+          },
+          "payWith": {
+            "default": null,
+            "description": "What the customer will have in hand, in minor units of payIn, or null when not said (CU §10.5). It never refuses an order: it is kept as null when payIn is no longer accepted, when it is below what is due, or when nothing is due.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "appVersion": {
             "type": "string",
@@ -60782,6 +60876,40 @@
                       "null"
                     ]
                   },
+                  "payWith": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?\\d+$",
+                            "description": "Integer minor units (AP §8.6)."
+                          },
+                          "currency": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
+                          },
+                          "change": {
+                            "type": "string",
+                            "pattern": "^-?\\d+$",
+                            "description": "The amount less what is due, by the order's own rates; 0 when exact."
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome."
+                  },
                   "arrival": {
                     "anyOf": [
                       {
@@ -60842,6 +60970,7 @@
                   "address",
                   "recipientName",
                   "payIn",
+                  "payWith",
                   "arrival"
                 ],
                 "additionalProperties": false,
@@ -63866,6 +63995,40 @@
                           "null"
                         ]
                       },
+                      "payWith": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "amount": {
+                                "type": "string",
+                                "pattern": "^-?\\d+$",
+                                "description": "Integer minor units (AP §8.6)."
+                              },
+                              "currency": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 3
+                              },
+                              "change": {
+                                "type": "string",
+                                "pattern": "^-?\\d+$",
+                                "description": "The amount less what is due, by the order's own rates; 0 when exact."
+                              }
+                            },
+                            "required": [
+                              "amount",
+                              "currency",
+                              "change"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome."
+                      },
                       "collectEquivalents": {
                         "type": "array",
                         "items": {
@@ -63932,6 +64095,7 @@
                       "location",
                       "address",
                       "payIn",
+                      "payWith",
                       "collectEquivalents",
                       "promisedAt",
                       "arrival"
@@ -65325,6 +65489,40 @@
                       "null"
                     ]
                   },
+                  "payWith": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?\\d+$",
+                            "description": "Integer minor units (AP §8.6)."
+                          },
+                          "currency": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
+                          },
+                          "change": {
+                            "type": "string",
+                            "pattern": "^-?\\d+$",
+                            "description": "The amount less what is due, by the order's own rates; 0 when exact."
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome."
+                  },
                   "collectEquivalents": {
                     "type": "array",
                     "items": {
@@ -65391,6 +65589,7 @@
                   "location",
                   "address",
                   "payIn",
+                  "payWith",
                   "collectEquivalents",
                   "promisedAt",
                   "arrival"

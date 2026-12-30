@@ -1,0 +1,2 @@
+ALTER TABLE "customers"."addresses" DROP CONSTRAINT "addresses_label_values";--> statement-breakpoint
+ALTER TABLE "customers"."addresses" ADD CONSTRAINT "addresses_label_values" CHECK ("customers"."addresses"."label" IN ('home', 'work', 'family', 'other'));

@@ -106,6 +106,18 @@ export function OrderDetailPage() {
   const time = (at: string) => formatTime(at, city.timeZone);
   const money = (amount: string) => formatMoney({ amount, currency: detail.money.currency });
   const { customer, pickup, delivery, cancellation, rejection } = detail;
+  // AP §9.3.1: with what the customer will have, when they said (CU U54).
+  const payInText = (currency: string, payWith: typeof customer.payWith) => {
+    if (!payWith) return t('order.payIn', { currency });
+    const amount = formatMoney(payWith);
+    return payWith.change === '0'
+      ? t('order.payWithExact', { currency, amount })
+      : t('order.payWith', {
+          currency,
+          amount,
+          change: formatMoney({ amount: payWith.change, currency: payWith.currency }),
+        });
+  };
   // The reason as chosen, or the timer's (AP §8.3); an unknown code is hidden.
   const cancelLabel =
     cancellation &&
@@ -482,7 +494,7 @@ export function OrderDetailPage() {
       {customer.address.floor && <p>{customer.address.floor}</p>}
       <p>{t('order.landmark', { landmark: customer.address.landmark })}</p>
       {customer.address.directions && <p>{customer.address.directions}</p>}
-      {customer.payIn && <p>{t('order.payIn', { currency: customer.payIn })}</p>}
+      {customer.payIn && <p>{payInText(customer.payIn, customer.payWith)}</p>}
       {detail.note && <p>{t('order.note', { note: detail.note })}</p>}
       {customer.arrival && (
         <p>

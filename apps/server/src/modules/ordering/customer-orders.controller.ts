@@ -44,11 +44,13 @@ import {
   minor,
   noPhone,
   payInCurrency,
+  payWithAmount,
+  payWithShown,
   promoCodeInput,
   quoteBody,
 } from './customer-quote.controller.js';
 import { OrderCommandRefusedError, OrderCommands } from './order-commands.js';
-import type { OrderView } from './order-views.js';
+import { type OrderView, payWithBody } from './order-views.js';
 import { ORDER_HISTORY_PAGE, OrderRefusedError, OrdersService } from './orders.service.js';
 import {
   type Compensation,
@@ -62,7 +64,7 @@ import {
   RatingsService,
   type RatingView,
 } from './ratings.js';
-import { orderStatuses } from './schema.js';
+import { addressLabels, orderStatuses } from './schema.js';
 import { timeline } from './customer-timeline.js';
 
 // A personal code with its value (CU §11.6, §11.9): a compensation's or the
@@ -128,6 +130,7 @@ class CustomerPlaceOrderDto extends createZodDto(
       restaurantId: z.uuid(),
       lines: cartLines,
       payIn: payInCurrency,
+      payWith: payWithAmount,
       appVersion,
       code: promoCodeInput,
       quoteVersion: z
@@ -153,6 +156,10 @@ class CustomerPlaceOrderDto extends createZodDto(
     .refine((body) => (body.addressId === null) !== (body.unsavedAddress === null), {
       message: 'either a saved address or an unsaved one',
       path: ['addressId'],
+    })
+    .refine((body) => body.payWith === null || body.payIn !== null, {
+      message: 'an amount needs its currency',
+      path: ['payWith'],
     }),
 ) {}
 
@@ -425,6 +432,7 @@ const customerOrder = z.object({
       'FOX DROP edited the order: the banner «عدّلت FOX DROP طلبك. المجموع الجديد: {المبلغ}» (CU §11.6).',
     ),
   payIn: z.string().length(3).nullable().describe('«سأدفع بـ»; null for «لم أحدد».'),
+  payWith: payWithShown,
   note: z.string().nullable(),
   estimate: z
     .object({ fromMin: z.int(), toMin: z.int() })
@@ -432,7 +440,7 @@ const customerOrder = z.object({
   address: z.object({
     location: z.object({ latitude: z.number(), longitude: z.number() }),
     neighbourhood: z.string().describe('«الحي» at placing.'),
-    label: z.enum(['home', 'work', 'other']).nullable().describe('Null for an unsaved one.'),
+    label: z.enum(addressLabels).nullable().describe('Null for an unsaved one.'),
     customLabel: z.string().nullable(),
     street: z.string(),
     floor: z.string().nullable(),
@@ -671,6 +679,7 @@ export class CustomerOrdersController {
               ? { fields: body.unsavedAddress! }
               : { addressId: body.addressId },
           note: body.note,
+          payWith: body.payWith === null ? null : BigInt(body.payWith),
         },
         new Date(),
       );
@@ -1170,6 +1179,7 @@ function orderBody(
     removedLines: order.removedLines,
     edited: order.edited,
     payIn: order.payIn,
+    payWith: payWithBody(order.payWith),
     note: order.note,
     estimate: order.estimate,
     address: order.address,

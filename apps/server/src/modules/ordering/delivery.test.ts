@@ -17,6 +17,7 @@ import {
   phoneNumber,
   admin,
   onlineCaptain,
+  acceptedOrder,
   assignedOrder,
   SECOND,
   TRY,
@@ -61,6 +62,66 @@ describe('the captain on the way to the customer (CA §9.5)', () => {
     const { order } = (await assigned.captain.active()).json();
     expect(order.customer).toEqual(expect.objectContaining({ name: 'أبو أحمد' }));
     expect(order.customer).not.toHaveProperty('phone');
+  });
+
+  // CU U54, AP §9.3.1 (slice D.22a): the total is 280.00.
+  it('says what the customer will have once the captain accepted, to the panel too, and never on the offer or to the restaurant', async () => {
+    const order = await acceptedOrder(null, undefined, null, undefined, {
+      payIn: 'TRY',
+      payWith: '50000',
+    });
+    const shown = { amount: '50000', currency: 'TRY', change: '22000' };
+    const captain = await onlineCaptain();
+    const ops = await admin(['OPS']);
+    const call = (method: 'GET' | 'POST', url: string) =>
+      app.inject({
+        method,
+        url,
+        headers: { ...captain.headers, 'idempotency-key': randomUUID() },
+      });
+    const settings = app.get(SettingsService);
+    const accepts = (needed: boolean) =>
+      settings.update('dispatch.manual_assign_requires_accept', { cityId: azaz }, needed, bySystem);
+    await accepts(true);
+    try {
+      expect((await ops.assign(order.id, captain.captainId)).statusCode).toBe(200);
+    } finally {
+      await accepts(false);
+    }
+    const current = await call('GET', '/v1/captain/offers/current');
+    const { offer } = current.json();
+    expect(offer.orderId).toBe(order.id);
+    expect(current.body).not.toMatch(/payWith|"50000"|"22000"/);
+    expect((await captain.active()).json().order).toBeNull();
+
+    const accepted = await call('POST', `/v1/captain/offers/${offer.id}/accept`);
+    expect(accepted.statusCode).toBe(200);
+    expect((await captain.active()).json().order.customer).toMatchObject({
+      payIn: 'TRY',
+      payWith: shown,
+    });
+    const detail = (await ops.get(`/v1/admin/orders/${order.id}`)).json().order;
+    expect(detail.customer).toMatchObject({ payIn: 'TRY', payWith: shown });
+    const board = await app.inject({
+      method: 'GET',
+      url: '/v1/merchant/orders',
+      headers: order.cashier,
+    });
+    expect(board.json().orders.map((each: { id: string }) => each.id)).toContain(order.id);
+    expect(board.body).not.toMatch(/payWith|payIn|"50000"|"22000"/);
+  });
+
+  it('says only the currency when the customer named no amount', async () => {
+    const order = await acceptedOrder(null, undefined, null, undefined, { payIn: 'TRY' });
+    const captain = await onlineCaptain();
+    const ops = await admin(['OPS']);
+    expect((await ops.assign(order.id, captain.captainId)).statusCode).toBe(200);
+    expect((await captain.active()).json().order.customer).toMatchObject({
+      payIn: 'TRY',
+      payWith: null,
+    });
+    const detail = (await ops.get(`/v1/admin/orders/${order.id}`)).json().order;
+    expect(detail.customer).toMatchObject({ payIn: 'TRY', payWith: null });
   });
 });
 

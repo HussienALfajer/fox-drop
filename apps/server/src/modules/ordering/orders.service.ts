@@ -136,7 +136,8 @@ export interface OrderPayParts {
 }
 
 // CU §10.7 item 5: the command carries the quote version, the address, the
-// notes and the pay-in currency; the delivery point is the address pin.
+// notes, the pay-in currency and what the customer will have in it (U54); the
+// delivery point is the address pin.
 export interface PlaceOrder {
   accountId: string;
   idempotencyKey: string;
@@ -144,6 +145,7 @@ export interface PlaceOrder {
   request: Omit<QuoteRequest, 'location' | 'customerAccountId'>;
   address: { addressId: string } | { fields: UnsavedAddressFields };
   note: string | null;
+  payWith: bigint | null;
 }
 
 // A check the transaction failed (a limit reached, the rates changed since
@@ -516,6 +518,7 @@ export class OrdersService implements OnModuleInit {
             testOrder: restaurant.accountStatus === 'test',
             rateSnapshot: plain(kept),
             payIn: quote.payIn?.currency ?? null,
+            payWith: keptPayWith(command.payWith, quote.payIn),
             note: command.note,
             acceptAlertAt,
             autoCancelAt,
@@ -1105,8 +1108,20 @@ function rateKey(snapshot: RateSnapshot): string {
   return JSON.stringify(plain({ base: snapshot.baseCurrency, currencies: snapshot.currencies }));
 }
 
+// CU §10.5 (U54): the amount the order keeps. It never refuses one: without
+// its currency, below what is due or with nothing due, it was not said.
+function keptPayWith(payWith: bigint | null, due: Quote['payIn']): bigint | null {
+  if (payWith === null || due === null || due.amount <= 0n) return null;
+  return payWith >= due.amount ? payWith : null;
+}
+
 // The command without its key, so a repeat is recognised and another
-// command with the same key refused.
-function hashOf(command: PlaceOrder): string {
-  return commandHash({ ...command, idempotencyKey: null });
+// command with the same key refused. An amount not said is left out: a
+// command from before U54 keeps its hash.
+function hashOf({ payWith, ...command }: PlaceOrder): string {
+  return commandHash({
+    ...command,
+    idempotencyKey: null,
+    ...(payWith !== null && { payWith }),
+  });
 }

@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -318,6 +318,30 @@ describe('POST /v1/customer/orders (CU §10.7)', () => {
     await end(answer.json().order.id);
   });
 
+  it('keeps «الأهل» of the address it was placed to, after the address is renamed (U51)', async () => {
+    const headers = await signedIn();
+    const saved = await app.inject({
+      method: 'POST',
+      url: '/v1/customer/addresses',
+      headers: { ...headers, 'idempotency-key': randomUUID() },
+      payload: { ...unsaved, label: 'family', customLabel: null, isDefault: true },
+    });
+    const addressId = saved.json().id;
+    const answer = await place(headers, { addressId, unsavedAddress: null });
+    expect(answer.statusCode).toBe(201);
+    const { id, address } = answer.json().order;
+    expect(address).toMatchObject({ label: 'family', customLabel: null });
+    await app.inject({
+      method: 'PUT',
+      url: `/v1/customer/addresses/${addressId}`,
+      headers,
+      payload: { ...unsaved, label: 'other', customLabel: 'المزرعة' },
+    });
+    const read = await app.inject({ method: 'GET', url: `/v1/customer/orders/${id}`, headers });
+    expect(read.json().order.address).toMatchObject({ label: 'family', customLabel: null });
+    await end(id);
+  });
+
   it('refuses an unknown address with 404 unknown_address', async () => {
     const answer = await place(await signedIn(), { addressId: randomUUID(), unsavedAddress: null });
     expect(answer.statusCode).toBe(404);
@@ -589,6 +613,233 @@ describe('the Idempotency-Key (architecture §5.3)', () => {
       { available: true },
       change,
     );
+  });
+});
+
+// CU §10.5 «كم سيكون معك؟» (U54; slice D.22a): the total of two shawarma is
+// 28 000 TRY, or 7.00 USD by the 0.50 unit.
+describe('how much the customer will have (CU §10.5, U54)', () => {
+  const keptOf = async (orderId: string) =>
+    (await sql.query('SELECT pay_in, pay_with FROM ordering.orders WHERE id = $1', [orderId]))
+      .rows[0];
+  const read = async (headers: Record<string, string>, orderId: string) =>
+    (await app.inject({ method: 'GET', url: `/v1/customer/orders/${orderId}`, headers })).json()
+      .order;
+
+  it.each([
+    ['above what is due in another currency', 'USD', '1000', '300'],
+    ['exactly what is due in it', 'USD', '700', '0'],
+    ['above the total in the base currency', 'TRY', '50000', '22000'],
+    ['exactly the total', 'TRY', '28000', '0'],
+  ])('keeps an amount %s, with its change', async (_, payIn, payWith, back) => {
+    const headers = await signedIn();
+    const answer = await place(headers, { payIn, payWith });
+    expect(answer.statusCode).toBe(201);
+    const { order } = answer.json();
+    const shown = { amount: payWith, currency: payIn, change: back };
+    expect(order.payWith).toEqual(shown);
+    expect((await read(headers, order.id)).payWith).toEqual(shown);
+    expect(await keptOf(order.id)).toEqual({ pay_in: payIn, pay_with: payWith });
+    await end(order.id);
+  });
+
+  // An indication (U10): it never refuses an order.
+  it.each([
+    ['one unit under what is due in another currency', 'USD', '699', 'USD'],
+    ['one unit under the total', 'TRY', '27999', 'TRY'],
+    ['of 0', 'USD', '0', 'USD'],
+    ['in a currency no longer accepted', 'SYP', '900000', null],
+  ])('places the order without an amount %s', async (_, payIn, payWith, kept) => {
+    const headers = await signedIn();
+    const answer = await place(headers, { payIn, payWith });
+    expect(answer.statusCode).toBe(201);
+    expect(answer.json().order).toMatchObject({ payIn: kept, payWith: null });
+    expect(await keptOf(answer.json().order.id)).toEqual({ pay_in: kept, pay_with: null });
+    await end(answer.json().order.id);
+  });
+
+  it('places an order without the field, or with null, and keeps none', async () => {
+    const headers = await signedIn();
+    for (const extra of [{}, { payWith: null }, { payIn: null, payWith: null }]) {
+      const answer = await place(headers, extra);
+      expect(answer.statusCode).toBe(201);
+      expect(answer.json().order.payWith).toBeNull();
+      expect((await keptOf(answer.json().order.id)).pay_with).toBeNull();
+      await end(answer.json().order.id);
+    }
+  });
+
+  it.each([
+    ['without its currency', { payIn: null, payWith: '1000' }],
+    ['of 0 without its currency', { payIn: null, payWith: '0' }],
+    ['with a minus', { payWith: '-1000' }],
+    ['with letters', { payWith: 'abc' }],
+    ['with a fraction', { payWith: '10.5' }],
+    ['of Arabic digits', { payWith: '١٠٠٠' }],
+    ['with a line break', { payWith: '1000\n' }],
+    ['of nothing', { payWith: '' }],
+    ['of 13 digits', { payWith: '1000000000000' }],
+    ['that is a number', { payWith: 1000 }],
+  ])('refuses an amount %s with 400', async (_, extra) => {
+    const answer = await place(await signedIn(), extra);
+    expect(answer.statusCode).toBe(400);
+  });
+
+  it('takes 12 digits', async () => {
+    const headers = await signedIn();
+    const answer = await place(headers, { payIn: 'TRY', payWith: '999999999999' });
+    expect(answer.json().order.payWith).toEqual({
+      amount: '999999999999',
+      currency: 'TRY',
+      change: '999999971999',
+    });
+    await end(answer.json().order.id);
+  });
+
+  it('places an order a code covers whole, with "0", and keeps none', async () => {
+    const { id, item } = await restaurantWith('مطعم بلا رسوم');
+    await app
+      .get(GeoService)
+      .setRestaurantFeeRule(
+        azaz,
+        id,
+        { kind: 'flat', currency: 'TRY', flatFee: 0n, minimumFee: null, freeDeliveryFrom: null },
+        change,
+      );
+    await sql.query(
+      `INSERT INTO marketing.promo_codes (city_id, code, kind, percent_bp, currency, valid_from,
+         valid_to, audience, restaurant_ids, zone_ids, funding, merchant_share_bp, visibility,
+         created_by, updated_by)
+       VALUES ($1, 'WHOLE', 'percentage', 10000, 'TRY', now() - interval '1 day',
+         now() + interval '1 day', 'everyone', '{}', '{}', 'platform', 0, 'secret', $2, $2)`,
+      [azaz, randomUUID()],
+    );
+    const lines = cart(item);
+    for (const payWith of ['0', '1000']) {
+      const headers = await signedIn();
+      const quote = (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/customer/quote',
+          headers,
+          payload: {
+            restaurantId: id,
+            location: centre,
+            lines,
+            payIn: 'USD',
+            appVersion: '1.0.0',
+            code: 'WHOLE',
+          },
+        })
+      ).json();
+      expect(quote.money.total).toBe('0');
+      const answer = await place(headers, {
+        restaurantId: id,
+        lines,
+        code: 'WHOLE',
+        quoteVersion: quote.version,
+        payWith,
+      });
+      expect(answer.statusCode).toBe(201);
+      expect(answer.json().order).toMatchObject({ payIn: 'USD', payWith: null });
+      expect((await keptOf(answer.json().order.id)).pay_with).toBeNull();
+      await end(answer.json().order.id);
+    }
+  });
+
+  it('counts the change by the rates the order kept, whatever the city has now', async () => {
+    const headers = await signedIn();
+    const { order } = (await place(headers, { payWith: '1000' })).json();
+    const dollar = (value: string) =>
+      fx.setRate(
+        azaz,
+        'USD',
+        { value, direction: 'base_per_unit' },
+        { ...fin, confirmLargeChange: true },
+      );
+    await dollar('80');
+    try {
+      expect((await quoteOf()).payIn).toEqual({ currency: 'USD', amount: '350' });
+      expect((await read(headers, order.id)).payWith).toEqual({
+        amount: '1000',
+        currency: 'USD',
+        change: '300',
+      });
+    } finally {
+      await dollar('40');
+    }
+    await end(order.id);
+  });
+
+  it('is no part of the quote or its version', async () => {
+    const payload = {
+      restaurantId: restaurant,
+      location: centre,
+      lines: cart(),
+      payIn: 'USD',
+      appVersion: '1.0.0',
+    };
+    const quote = (extra: object) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/customer/quote',
+        payload: { ...payload, ...extra },
+      });
+    expect((await quote({ payWith: '1000' })).json()).toEqual((await quote({})).json());
+  });
+
+  it('belongs to the key: the same again answers the order, another amount is 422', async () => {
+    const headers = await signedIn();
+    const key = randomUUID();
+    const first = await place(headers, { payWith: '1000' }, key);
+    const again = await place(headers, { payWith: '1000' }, key);
+    expect(again.statusCode).toBe(201);
+    expect(again.json()).toEqual(first.json());
+    for (const extra of [{ payWith: '2000' }, { payWith: '0' }, { payWith: null }, {}]) {
+      const other = await place(headers, extra, key);
+      expect(other.statusCode).toBe(422);
+      expect(other.json().error).toBe('idempotency_key_reused');
+    }
+    await end(first.json().order.id);
+  });
+
+  it('leaves the hash of a command without it as it was before the field', async () => {
+    const headers = await signedIn();
+    const session = JSON.parse(
+      Buffer.from(headers.authorization!.split('.')[1]!, 'base64url').toString(),
+    );
+    const { rows: devices } = await sql.query(
+      'SELECT device_id FROM identity.app_sessions WHERE account_id = $1',
+      [session.sub],
+    );
+    const { version } = await quoteOf();
+    // The command as the server hashed it before slice D.22a, key by key.
+    const before = {
+      accountId: session.sub,
+      idempotencyKey: null,
+      quoteVersion: version,
+      request: {
+        restaurantId: restaurant,
+        lines: cart(),
+        payIn: 'USD',
+        appVersion: '1.0.0',
+        code: null,
+        deviceId: devices[0].device_id,
+      },
+      address: { fields: unsaved },
+      note: 'الرجاء الاتصال عند الوصول',
+    };
+    const hash = createHash('sha256').update(JSON.stringify(before)).digest('hex');
+    for (const extra of [{}, { payWith: null }]) {
+      const key = randomUUID();
+      const { order } = (await place(headers, extra, key)).json();
+      const { rows } = await sql.query(
+        'SELECT request_hash FROM ordering.idempotency_keys WHERE key = $1',
+        [key],
+      );
+      expect(rows).toEqual([{ request_hash: hash }]);
+      await end(order.id);
+    }
   });
 });
 

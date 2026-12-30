@@ -14,7 +14,7 @@ part 'customer_new_address_dto.g.dart';
 ///
 /// Properties:
 /// * [location]
-/// * [label] - «البيت», «العمل» or «آخر».
+/// * [label] - «البيت», «العمل», «الأهل» or «آخر».
 /// * [customLabel] - The name of an «آخر» address; null otherwise.
 /// * [street] - «الشارع والبناء».
 /// * [floor] - «الطابق والشقة», optional.
@@ -29,10 +29,10 @@ abstract class CustomerNewAddressDto
   @BuiltValueField(wireName: r'location')
   CustomerNewAddressDtoLocation get location;
 
-  /// «البيت», «العمل» or «آخر».
+  /// «البيت», «العمل», «الأهل» or «آخر».
   @BuiltValueField(wireName: r'label')
   CustomerNewAddressDtoLabelEnum get label;
-  // enum labelEnum {  home,  work,  other,  };
+  // enum labelEnum {  home,  work,  family,  other,  };
 
   /// The name of an «آخر» address; null otherwise.
   @BuiltValueField(wireName: r'customLabel')
@@ -311,7 +311,7 @@ class _$CustomerNewAddressDtoSerializer
   }
 }
 
-/// «البيت», «العمل» or «آخر».
+/// «البيت», «العمل», «الأهل» or «آخر».
 class CustomerNewAddressDtoLabelEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'home')
   static const CustomerNewAddressDtoLabelEnum home =
@@ -319,6 +319,9 @@ class CustomerNewAddressDtoLabelEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'work')
   static const CustomerNewAddressDtoLabelEnum work =
       _$customerNewAddressDtoLabelEnum_work;
+  @BuiltValueEnumConst(wireName: r'family')
+  static const CustomerNewAddressDtoLabelEnum family =
+      _$customerNewAddressDtoLabelEnum_family;
   @BuiltValueEnumConst(wireName: r'other')
   static const CustomerNewAddressDtoLabelEnum other =
       _$customerNewAddressDtoLabelEnum_other;

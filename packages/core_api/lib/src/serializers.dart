@@ -957,6 +957,7 @@ import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inne
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_money.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_outcome.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_outcome_amount_to_collect.dart';
+import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_pay_with.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating_captain.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating_restaurant.dart';
@@ -2218,6 +2219,7 @@ part 'serializers.g.dart';
   CustomerActiveOrdersDtoOutputOrdersInnerMoney,
   CustomerActiveOrdersDtoOutputOrdersInnerOutcome,
   CustomerActiveOrdersDtoOutputOrdersInnerOutcomeAmountToCollect,
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
   CustomerActiveOrdersDtoOutputOrdersInnerRating,
   CustomerActiveOrdersDtoOutputOrdersInnerRatingCaptain,
   CustomerActiveOrdersDtoOutputOrdersInnerRatingRestaurant,

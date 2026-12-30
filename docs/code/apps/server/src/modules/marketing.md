@@ -46,6 +46,7 @@ The home sections (AP §9.11.3, slice 2.27b), the banners (AP §9.11.2, slice 2.
   The counts are one grouped read of the uses (`counts`), shared with `check` and `hold`.
   `suggestedCode` (pure) is the listed code with the largest discount above the applied code's (0 without one), never the applied code itself;
   nobody applies it but the customer (U11).
+  `personal` is true for the customer's own code (`visibility` `personal`, which only `createPersonalCode` makes), so the app can call it «كودك الشخصي» (CU §10.4; slice D.22a).
 - **«أكوادي» (CU §12.4; slice 2.21d):** `mine` answers the customer's codes in a city: «متاحة» (`ended` null), the codes running now (`runsNow`: visible, `active`, started, not ended, in the base) that `openToCustomer` lets through (the audience, the per-customer limit, the total; the cart's rules and the day's budget wait for checkout), by the nearest end;
   then «منتهية» newest first within `ENDED_CODES_DAYS` (30, fixed): a code the account used (a use not given back, within the 30 days) and can no longer use (`openToCustomer` false) is `used` at its latest use, a secret one included;
   a code they may still use but that is paused or secret is left out, and a visible code that ended without being used up is `expired` at its end, when its audience took the customer.

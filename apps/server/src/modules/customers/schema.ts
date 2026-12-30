@@ -46,7 +46,9 @@ export const profiles = customers.table(
   (table) => [check('profiles_gender_values', sql`${table.gender} IN ('male', 'female')`)],
 );
 
-export const addressLabels = ['home', 'work', 'other'] as const;
+// «البيت», «العمل», «الأهل» (CU U51) and «آخر». The orders' copies have their
+// own list in ordering's schema: a new label goes in both.
+export const addressLabels = ['home', 'work', 'family', 'other'] as const;
 
 // CU §7.3: a saved address. Never deleted: deleted_at hides it. An order
 // keeps its own snapshot (Q6), so editing one changes no order.
@@ -92,7 +94,7 @@ export const addresses = customers.table(
     uniqueIndex('addresses_one_default')
       .on(table.accountId)
       .where(sql`${table.isDefault} AND ${table.deletedAt} IS NULL`),
-    check('addresses_label_values', sql`${table.label} IN ('home', 'work', 'other')`),
+    check('addresses_label_values', sql`${table.label} IN ('home', 'work', 'family', 'other')`),
     check(
       'addresses_custom_label',
       sql`(${table.label} = 'other') = (${table.customLabel} IS NOT NULL)`,

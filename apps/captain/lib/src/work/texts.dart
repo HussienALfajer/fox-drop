@@ -37,6 +37,17 @@ String? foodText(AppLocalizations l10n, EndedFood? food) => switch (food) {
 extension CaptainTexts on AppLocalizations {
   String moneyOf(Money value) => formatMoney(value.amount, value.currency);
 
+  /// CU U54, CA §9.5: what the customer will have and the change to prepare,
+  /// or null when the server gives no amount.
+  String? payWithText(ActiveOrder order) {
+    final payWith = order.customer.payWith;
+    if (payWith == null) return null;
+    final amount = formatMoney(payWith.amount, payWith.currency);
+    return payWith.change == '0'
+        ? captainPayWithExact(amount)
+        : captainPayWith(amount, formatMoney(payWith.change, payWith.currency));
+  }
+
   /// The ring's text over the lock screen (CA §14 #1).
   String offerRingText(Offer offer) {
     final pay = offer.pay;

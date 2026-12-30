@@ -365,6 +365,12 @@ The captain app «تطبيق الكابتن» (Android, iOS; architecture §11, 
 - At the restaurant, «بدأ احتساب أجر الانتظار» shows once the server clock passes the order's `waitingPayFrom` (`_AtRestaurant` in `order_view.dart`, on the step's tick).
 - Tests: `customer_contact_test.dart`.
 
+## What the customer will pay with (slice D.22a; CU U54, CA §9.5)
+
+- While the active order's `customer.payWith` is set, every step from acceptance says «مع الزبون {المبلغ}. جهّز الباقي: {الباقي}», or «مع الزبون المبلغ تماماً: {المبلغ}» when the change is 0 (`payWithText` in `texts.dart`): the change is prepared before the door, so the two steps at the restaurant and the second captain of a handover see it too. In `_CustomerBlock` it takes the place of «الزبون سيدفع بـ {العملة}», which stays when no amount is known.
+- The server counts the change and hides the amount once it no longer covers what is due; the app computes nothing. The offer never has it, and the payment form does not use it: the captain records what they received.
+- Tests: `pay_with_test.dart`.
+
 ## Not yet (slice 1.14g)
 
 - The suggestion of «وصلت» when entering the customer's radius (CA §9.6).

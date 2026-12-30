@@ -13,6 +13,9 @@ const CustomerAddressListDtoOutputAddressesInnerLabelEnum
 _$customerAddressListDtoOutputAddressesInnerLabelEnum_work =
     const CustomerAddressListDtoOutputAddressesInnerLabelEnum._('work');
 const CustomerAddressListDtoOutputAddressesInnerLabelEnum
+_$customerAddressListDtoOutputAddressesInnerLabelEnum_family =
+    const CustomerAddressListDtoOutputAddressesInnerLabelEnum._('family');
+const CustomerAddressListDtoOutputAddressesInnerLabelEnum
 _$customerAddressListDtoOutputAddressesInnerLabelEnum_other =
     const CustomerAddressListDtoOutputAddressesInnerLabelEnum._('other');
 
@@ -23,6 +26,8 @@ _$customerAddressListDtoOutputAddressesInnerLabelEnumValueOf(String name) {
       return _$customerAddressListDtoOutputAddressesInnerLabelEnum_home;
     case 'work':
       return _$customerAddressListDtoOutputAddressesInnerLabelEnum_work;
+    case 'family':
+      return _$customerAddressListDtoOutputAddressesInnerLabelEnum_family;
     case 'other':
       return _$customerAddressListDtoOutputAddressesInnerLabelEnum_other;
     default:
@@ -36,6 +41,7 @@ _$customerAddressListDtoOutputAddressesInnerLabelEnumValues =
       const <CustomerAddressListDtoOutputAddressesInnerLabelEnum>[
         _$customerAddressListDtoOutputAddressesInnerLabelEnum_home,
         _$customerAddressListDtoOutputAddressesInnerLabelEnum_work,
+        _$customerAddressListDtoOutputAddressesInnerLabelEnum_family,
         _$customerAddressListDtoOutputAddressesInnerLabelEnum_other,
       ],
     );
@@ -52,11 +58,13 @@ class _$CustomerAddressListDtoOutputAddressesInnerLabelEnumSerializer
   static const Map<String, Object> _toWire = const <String, Object>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
 

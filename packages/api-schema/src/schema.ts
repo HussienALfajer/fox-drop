@@ -11793,10 +11793,10 @@ export interface components {
                     longitude: number;
                 };
                 /**
-                 * @description «البيت», «العمل» or «آخر».
+                 * @description «البيت», «العمل», «الأهل» or «آخر».
                  * @enum {string}
                  */
-                label: "home" | "work" | "other";
+                label: "home" | "work" | "family" | "other";
                 /** @description The name of an «آخر» address; null otherwise. */
                 customLabel: string | null;
                 /** @description «الشارع والبناء». */
@@ -11825,10 +11825,10 @@ export interface components {
                 longitude: number;
             };
             /**
-             * @description «البيت», «العمل» or «آخر».
+             * @description «البيت», «العمل», «الأهل» or «آخر».
              * @enum {string}
              */
-            label: "home" | "work" | "other";
+            label: "home" | "work" | "family" | "other";
             /** @description The name of an «آخر» address; null otherwise. */
             customLabel: string | null;
             /** @description «الشارع والبناء». */
@@ -11853,10 +11853,10 @@ export interface components {
                 longitude: number;
             };
             /**
-             * @description «البيت», «العمل» or «آخر».
+             * @description «البيت», «العمل», «الأهل» or «آخر».
              * @enum {string}
              */
-            label: "home" | "work" | "other";
+            label: "home" | "work" | "family" | "other";
             /** @description The name of an «آخر» address; null otherwise. */
             customLabel: string | null;
             /** @description «الشارع والبناء». */
@@ -11884,10 +11884,10 @@ export interface components {
                 longitude: number;
             };
             /**
-             * @description «البيت», «العمل» or «آخر».
+             * @description «البيت», «العمل», «الأهل» or «آخر».
              * @enum {string}
              */
-            label: "home" | "work" | "other";
+            label: "home" | "work" | "family" | "other";
             /** @description The name of an «آخر» address; null otherwise. */
             customLabel: string | null;
             /** @description «الشارع والبناء». */
@@ -13953,6 +13953,8 @@ export interface components {
             /** @description «الأكواد المتاحة لك» (CU §10.4): the visible codes that apply to this cart, largest discount first, then those below their minimum. */
             availableCodes: {
                 code: string;
+                /** @description «كودك الشخصي»: a compensation or a late code of this customer (CU §10.4). */
+                personal: boolean;
                 /** @enum {string} */
                 kind: "percentage" | "fixed_amount" | "free_delivery";
                 /** @description A percentage in basis points (2000 is 20%). */
@@ -14293,6 +14295,14 @@ export interface components {
                 edited: boolean;
                 /** @description «سأدفع بـ»; null for «لم أحدد». */
                 payIn: string | null;
+                /** @description What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome. */
+                payWith: {
+                    /** @description Integer minor units (AP §8.6). */
+                    amount: string;
+                    currency: string;
+                    /** @description The amount less what is due, by the order's own rates; 0 when exact. */
+                    change: string;
+                } | null;
                 note: string | null;
                 /** @description The range shown while placed (CU §11.1). */
                 estimate: {
@@ -14307,7 +14317,7 @@ export interface components {
                     /** @description «الحي» at placing. */
                     neighbourhood: string;
                     /** @description Null for an unsaved one. */
-                    label: ("home" | "work" | "other") | null;
+                    label: ("home" | "work" | "family" | "other") | null;
                     customLabel: string | null;
                     street: string;
                     floor: string | null;
@@ -14637,6 +14647,14 @@ export interface components {
                 edited: boolean;
                 /** @description «سأدفع بـ»; null for «لم أحدد». */
                 payIn: string | null;
+                /** @description What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome. */
+                payWith: {
+                    /** @description Integer minor units (AP §8.6). */
+                    amount: string;
+                    currency: string;
+                    /** @description The amount less what is due, by the order's own rates; 0 when exact. */
+                    change: string;
+                } | null;
                 note: string | null;
                 /** @description The range shown while placed (CU §11.1). */
                 estimate: {
@@ -14651,7 +14669,7 @@ export interface components {
                     /** @description «الحي» at placing. */
                     neighbourhood: string;
                     /** @description Null for an unsaved one. */
-                    label: ("home" | "work" | "other") | null;
+                    label: ("home" | "work" | "family" | "other") | null;
                     customLabel: string | null;
                     street: string;
                     floor: string | null;
@@ -14677,6 +14695,11 @@ export interface components {
             }[];
             /** @description «سأدفع بـ»: an accepted currency, or null for «لم أحدد» (CU §10.5); one no longer accepted gives payIn null. */
             payIn: string | null;
+            /**
+             * @description What the customer will have in hand, in minor units of payIn, or null when not said (CU §10.5). It never refuses an order: it is kept as null when payIn is no longer accepted, when it is below what is due, or when nothing is due.
+             * @default null
+             */
+            payWith: string | null;
             appVersion: string;
             /**
              * @description The code typed («تطبيق»), or null; validated by every rule of AP §9.11.1.
@@ -16946,6 +16969,14 @@ export interface components {
                     recipientName: string | null;
                     /** @description «سأدفع بـ». */
                     payIn: string | null;
+                    /** @description What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome. */
+                    payWith: {
+                        /** @description Integer minor units (AP §8.6). */
+                        amount: string;
+                        currency: string;
+                        /** @description The amount less what is due, by the order's own rates; 0 when exact. */
+                        change: string;
+                    } | null;
                     /** @description The captain at the customer (CA §9.6). */
                     arrival: {
                         /** Format: date-time */
@@ -17604,6 +17635,14 @@ export interface components {
                     };
                     /** @description «الزبون سيدفع بـ {العملة}», an indication only (CU U10). */
                     payIn: string | null;
+                    /** @description What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome. */
+                    payWith: {
+                        /** @description Integer minor units (AP §8.6). */
+                        amount: string;
+                        currency: string;
+                        /** @description The amount less what is due, by the order's own rates; 0 when exact. */
+                        change: string;
+                    } | null;
                     /** @description «تقبض من الزبون» in the other accepted currencies, each by its rounding. */
                     collectEquivalents: {
                         /** @description Integer minor units (AP §8.6). */
@@ -17951,6 +17990,14 @@ export interface components {
                     };
                     /** @description «الزبون سيدفع بـ {العملة}», an indication only (CU U10). */
                     payIn: string | null;
+                    /** @description What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome. */
+                    payWith: {
+                        /** @description Integer minor units (AP §8.6). */
+                        amount: string;
+                        currency: string;
+                        /** @description The amount less what is due, by the order's own rates; 0 when exact. */
+                        change: string;
+                    } | null;
                     /** @description «تقبض من الزبون» in the other accepted currencies, each by its rounding. */
                     collectEquivalents: {
                         /** @description Integer minor units (AP §8.6). */

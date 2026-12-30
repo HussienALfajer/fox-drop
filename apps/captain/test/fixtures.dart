@@ -279,6 +279,8 @@ Map<String, Object?> orderJson({
   List<Map<String, Object?>>? pickupCurrencies,
   Map<String, Object?>? redeliveryOf,
   DateTime? waitingPayFrom,
+  // CU U54 (slice D.22a): what the customer will have, and the change.
+  Map<String, Object?>? payWith,
 }) {
   final atRestaurant = track != 'assigned';
   final atCustomer = track == 'at_customer';
@@ -340,6 +342,7 @@ Map<String, Object?> orderJson({
         'directions': null,
       },
       'payIn': 'USD',
+      'payWith': payWith,
       'collectEquivalents': [moneyJson('1000', 'USD')],
       'promisedAt': now.add(const Duration(minutes: 40)).toIso8601String(),
       'arrival': atCustomer

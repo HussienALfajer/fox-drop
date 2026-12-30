@@ -105,6 +105,7 @@ const _aboveMaximumText = 'الحد الأعلى للطلب 100 ₺. احذف أ
 final _available = [
   {
     'code': 'FOX20',
+    'personal': false,
     'kind': 'percentage',
     'percentBp': 2000,
     'amount': null,
@@ -117,6 +118,7 @@ final _available = [
   },
   {
     'code': 'SHIP',
+    'personal': false,
     'kind': 'free_delivery',
     'percentBp': null,
     'amount': null,
@@ -129,6 +131,7 @@ final _available = [
   },
   {
     'code': 'BIG',
+    'personal': false,
     'kind': 'fixed_amount',
     'percentBp': null,
     'amount': '4000',

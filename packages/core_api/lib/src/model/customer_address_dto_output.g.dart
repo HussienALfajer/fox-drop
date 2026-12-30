@@ -13,6 +13,9 @@ const CustomerAddressDtoOutputLabelEnum
 _$customerAddressDtoOutputLabelEnum_work =
     const CustomerAddressDtoOutputLabelEnum._('work');
 const CustomerAddressDtoOutputLabelEnum
+_$customerAddressDtoOutputLabelEnum_family =
+    const CustomerAddressDtoOutputLabelEnum._('family');
+const CustomerAddressDtoOutputLabelEnum
 _$customerAddressDtoOutputLabelEnum_other =
     const CustomerAddressDtoOutputLabelEnum._('other');
 
@@ -24,6 +27,8 @@ CustomerAddressDtoOutputLabelEnum _$customerAddressDtoOutputLabelEnumValueOf(
       return _$customerAddressDtoOutputLabelEnum_home;
     case 'work':
       return _$customerAddressDtoOutputLabelEnum_work;
+    case 'family':
+      return _$customerAddressDtoOutputLabelEnum_family;
     case 'other':
       return _$customerAddressDtoOutputLabelEnum_other;
     default:
@@ -37,6 +42,7 @@ _$customerAddressDtoOutputLabelEnumValues =
       const <CustomerAddressDtoOutputLabelEnum>[
         _$customerAddressDtoOutputLabelEnum_home,
         _$customerAddressDtoOutputLabelEnum_work,
+        _$customerAddressDtoOutputLabelEnum_family,
         _$customerAddressDtoOutputLabelEnum_other,
       ],
     );
@@ -50,11 +56,13 @@ class _$CustomerAddressDtoOutputLabelEnumSerializer
   static const Map<String, Object> _toWire = const <String, Object>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
 

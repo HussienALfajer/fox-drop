@@ -447,6 +447,35 @@ describe('the saved addresses (CU §7.3)', () => {
     expect(list).toEqual([expect.objectContaining({ id: a.id, isDefault: true })]);
   });
 
+  // CU U51 (slice D.22a).
+  it('take «الأهل», without a name of its own, and move from it to «آخر» and back', async () => {
+    const headers = await signedIn();
+    const family = { ...home, label: 'family' };
+    const saved = await call(headers, 'POST', '/v1/customer/addresses', {
+      ...family,
+      customLabel: 'بيت أهلي',
+      isDefault: false,
+    });
+    expect(saved.statusCode).toBe(201);
+    expect(saved.json()).toMatchObject({ label: 'family', customLabel: null });
+    const { id } = saved.json();
+    const labels = async () =>
+      (await call(headers, 'GET', '/v1/customer/addresses'))
+        .json()
+        .addresses.map((each: { label: string; customLabel: string | null }) => [
+          each.label,
+          each.customLabel,
+        ]);
+    expect(await labels()).toEqual([['family', null]]);
+    const edit = (fields: object) =>
+      call(headers, 'PUT', `/v1/customer/addresses/${id}`, { ...home, ...fields });
+    expect((await edit({ label: 'other', customLabel: 'المزرعة' })).statusCode).toBe(200);
+    expect(await labels()).toEqual([['other', 'المزرعة']]);
+    expect((await edit({ label: 'family', customLabel: 'المزرعة' })).statusCode).toBe(200);
+    expect(await labels()).toEqual([['family', null]]);
+    expect((await edit({ label: 'parents' })).statusCode).toBe(400);
+  });
+
   it('refuse moving a pin outside the zones on edit, and leave the address as it was', async () => {
     const headers = await signedIn();
     const saved = (

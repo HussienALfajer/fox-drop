@@ -446,7 +446,28 @@ test('shows the pay-in currency of the order in its detail', async ({ page }) =>
   await page.goto(`/orders/${orderId}`);
   const panel = page.getByRole('complementary', { name: 'تفاصيل الطلب' });
   await expect(panel.getByText('سأدفع بـ: USD')).toBeVisible();
+  await expect(panel.getByText('معه')).toHaveCount(0);
 });
+
+// AP §9.3.1, CU U54 (slice D.22a): what the customer will have, and the change.
+for (const [name, change, text] of [
+  ['the change', '650', /^سأدفع بـ: USD\. معه .*10\.00.*، الباقي .*6\.50/],
+  ['an exact amount', '0', /^سأدفع بـ: USD\. معه المبلغ تماماً: .*10\.00/],
+] as const) {
+  test(`shows what the customer will pay with, and ${name}`, async ({ page }) => {
+    await fakeSession(page, ['operations.read']);
+    await fakeOperations(page);
+    const payWith = { amount: '1000', currency: 'USD', change };
+    await page.route(`**/v1/admin/orders/${orderId}`, (route) =>
+      route.fulfill({
+        json: { order: { ...detail, customer: { ...detail.customer, payIn: 'USD', payWith } } },
+      }),
+    );
+    await page.goto(`/orders/${orderId}`);
+    const panel = page.getByRole('complementary', { name: 'تفاصيل الطلب' });
+    await expect(panel.getByText(text)).toBeVisible();
+  });
+}
 
 test('is hidden and closed without operations', async ({ page }) => {
   await fakeSession(page, []);

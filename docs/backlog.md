@@ -9,8 +9,13 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 - **Small product choices** (2026-12-02): whether the captain pushes #12 (cancelled before acceptance) and #21 (bonus) are sent or dropped from CA §14; and, in the panel, what the sign-in shows about remaining backup codes, a forced versus a disabled sign-out, whether a phone re-reveal is logged once per session, who sees restaurant phones, and whether FIN gets the shortfall alert's order (AP §6.2).
 - **Wordings we wrote** (marked "to confirm with the owner" in `packages/core_l10n/lib/src/arb/app_ar.arb`, `apps/server/src/modules/content/notification-templates.ts`, `ordering/outcome.ts` and their `docs/code` notes): the captain's welcome tour and profile, journal and receipt labels, push texts. Each is reviewed with the screen that shows it.
 - **«إسرائيل +972» in the country list** (D.16c's critique, 2026-12-25): the sign-in takes a mobile of any country (U3), so the list has it, near the top by the Arabic order. The owner decides knowingly before launch: keep it, or leave it out of the list and of the numbers the server accepts, which shuts out whoever holds such a number.
+- **The panel's sentence of the customer's cash** (D.22a's critique, 2026-12-30): «سأدفع بـ: TRY. معه 210.00 TRY، الباقي 50.00 TRY» goes from the customer's words to ours, and «الباقي» there is what to prepare, not «الباقي المُعاد» of the payment. The critic proposes «سأدفع بـ: TRY. سيكون مع الزبون 210.00 TRY، والباقي المطلوب تجهيزه 50.00 TRY». The text is the one approved with the plan, so the owner chooses.
 
 ## Follow-ups
+
+Left by D.22a (2026-12-30), from the critique:
+
+- **An address with no floor in the panel's customer profile** (T2): «الطابق —، {العلامة} — {المدينة}» uses the dash both for "no floor" and as a separator; leave the floor out when it is empty.
 
 Left by the drawing of screens without a phone (2026-12-29):
 

@@ -4504,6 +4504,18 @@ abstract class AppLocalizations {
   /// **'الزبون سيدفع بـ {currency}'**
   String captainPayIn(String currency);
 
+  /// What the customer will have and the change to prepare, from acceptance on (CA §9.5, CU U54).
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الزبون {amount}. جهّز الباقي: {change}'**
+  String captainPayWith(String amount, String change);
+
+  /// The customer will have the exact amount (CA §9.5, CU U54).
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الزبون المبلغ تماماً: {amount}'**
+  String captainPayWithExact(String amount);
+
   /// The promised time (CA §9.5).
   ///
   /// In ar, this message translates to:

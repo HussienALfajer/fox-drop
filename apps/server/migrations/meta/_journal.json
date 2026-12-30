@@ -1086,6 +1086,20 @@
       "when": 1798552371900,
       "tag": "0154_merchants_maximum_order",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1798625189032,
+      "tag": "0155_customers_family_label",
+      "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1798625200150,
+      "tag": "0156_ordering_pay_with",
+      "breakpoints": true
     }
   ]
 }

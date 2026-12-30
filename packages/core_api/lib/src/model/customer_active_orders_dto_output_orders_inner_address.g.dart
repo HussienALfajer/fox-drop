@@ -13,6 +13,9 @@ const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum
 _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_work =
     const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum._('work');
 const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum
+_$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_family =
+    const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum._('family');
+const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum
 _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_other =
     const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum._('other');
 
@@ -23,6 +26,8 @@ _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnumValueOf(String name) {
       return _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_home;
     case 'work':
       return _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_work;
+    case 'family':
+      return _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_family;
     case 'other':
       return _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_other;
     default:
@@ -36,6 +41,7 @@ _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnumValues =
       const <CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum>[
         _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_home,
         _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_work,
+        _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_family,
         _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_other,
       ],
     );
@@ -52,11 +58,13 @@ class _$CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnumSerializer
   static const Map<String, Object> _toWire = const <String, Object>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'home': 'home',
     'work': 'work',
+    'family': 'family',
     'other': 'other',
   };
 

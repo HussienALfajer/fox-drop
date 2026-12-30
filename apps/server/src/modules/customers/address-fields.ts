@@ -26,7 +26,7 @@ const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 // CU §7.3: a saved address.
 export const addressFields = z.object({
   location: location.describe('The pin, inside an active zone (CU §7.1).'),
-  label: z.enum(addressLabels).describe('«البيت», «العمل» or «آخر».'),
+  label: z.enum(addressLabels).describe('«البيت», «العمل», «الأهل» or «آخر».'),
   customLabel: text(1, 30).nullable().describe('The name of an «آخر» address; null otherwise.'),
   street: text(3, 100).describe('«الشارع والبناء».'),
   floor: text(1, 100).nullable().describe('«الطابق والشقة», optional.'),

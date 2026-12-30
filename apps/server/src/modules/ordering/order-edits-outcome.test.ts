@@ -383,6 +383,31 @@ describe('«تحديد النتيجة» with an amount to collect (AP §9.3.2, C
     amountToCollect: '5000',
   };
 
+  // CU §10.5 (slice D.22a): the total no longer says what is due.
+  it.each([
+    ['with an amount', '5000'],
+    ['with nothing to collect', '0'],
+  ])('shows no change to bring once it is set, %s', async (_, amountToCollect) => {
+    const order = await pickedUpOrder(undefined, { payIn: 'TRY', payWith: '30000' });
+    const read = async () => [
+      (await customerOrder(order.order.customer, order.order.id)).payWith,
+      (await order.ops.detail(order.order.id)).customer.payWith,
+    ];
+    const shown = { amount: '30000', currency: 'TRY', change: '2000' };
+    expect(await read()).toEqual([shown, shown]);
+    expect((await order.captain.active()).json().order.customer.payWith).toEqual(shown);
+
+    const set = await order.ops.outcome(order.order.id, { ...free, amountToCollect });
+    expect(set.statusCode).toBe(200);
+    expect(await read()).toEqual([null, null]);
+    if (amountToCollect === '0') return;
+    // Waiting for its collection, then collected.
+    expect((await order.captain.active()).json().order.customer.payWith).toBeNull();
+    const paid = await outcomePayment(order, 'captain', { received: amountToCollect });
+    expect(paid.statusCode).toBe(200);
+    expect(await read()).toEqual([null, null]);
+  });
+
   it('waits for the captain to record 50, then posts the outcome from it', async () => {
     const order = await pickedUpOrder();
     const before = await balances(order.captain.captainId);

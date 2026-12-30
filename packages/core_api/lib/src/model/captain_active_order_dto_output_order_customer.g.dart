@@ -17,6 +17,8 @@ class _$CaptainActiveOrderDtoOutputOrderCustomer
   @override
   final String? payIn;
   @override
+  final CustomerActiveOrdersDtoOutputOrdersInnerPayWith? payWith;
+  @override
   final BuiltList<CaptainWentOfflineDtoOutputHandIn?> collectEquivalents;
   @override
   final DateTime promisedAt;
@@ -33,6 +35,7 @@ class _$CaptainActiveOrderDtoOutputOrderCustomer
     required this.location,
     required this.address,
     this.payIn,
+    this.payWith,
     required this.collectEquivalents,
     required this.promisedAt,
     this.arrival,
@@ -54,6 +57,7 @@ class _$CaptainActiveOrderDtoOutputOrderCustomer
         location == other.location &&
         address == other.address &&
         payIn == other.payIn &&
+        payWith == other.payWith &&
         collectEquivalents == other.collectEquivalents &&
         promisedAt == other.promisedAt &&
         arrival == other.arrival;
@@ -66,6 +70,7 @@ class _$CaptainActiveOrderDtoOutputOrderCustomer
     _$hash = $jc(_$hash, location.hashCode);
     _$hash = $jc(_$hash, address.hashCode);
     _$hash = $jc(_$hash, payIn.hashCode);
+    _$hash = $jc(_$hash, payWith.hashCode);
     _$hash = $jc(_$hash, collectEquivalents.hashCode);
     _$hash = $jc(_$hash, promisedAt.hashCode);
     _$hash = $jc(_$hash, arrival.hashCode);
@@ -82,6 +87,7 @@ class _$CaptainActiveOrderDtoOutputOrderCustomer
           ..add('location', location)
           ..add('address', address)
           ..add('payIn', payIn)
+          ..add('payWith', payWith)
           ..add('collectEquivalents', collectEquivalents)
           ..add('promisedAt', promisedAt)
           ..add('arrival', arrival))
@@ -121,6 +127,14 @@ class CaptainActiveOrderDtoOutputOrderCustomerBuilder
   String? get payIn => _$this._payIn;
   set payIn(String? payIn) => _$this._payIn = payIn;
 
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? _payWith;
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder get payWith =>
+      _$this._payWith ??=
+          CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder();
+  set payWith(
+    CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? payWith,
+  ) => _$this._payWith = payWith;
+
   ListBuilder<CaptainWentOfflineDtoOutputHandIn?>? _collectEquivalents;
   ListBuilder<CaptainWentOfflineDtoOutputHandIn?> get collectEquivalents =>
       _$this._collectEquivalents ??=
@@ -152,6 +166,7 @@ class CaptainActiveOrderDtoOutputOrderCustomerBuilder
       _location = $v.location.toBuilder();
       _address = $v.address.toBuilder();
       _payIn = $v.payIn;
+      _payWith = $v.payWith?.toBuilder();
       _collectEquivalents = $v.collectEquivalents.toBuilder();
       _promisedAt = $v.promisedAt;
       _arrival = $v.arrival?.toBuilder();
@@ -185,6 +200,7 @@ class CaptainActiveOrderDtoOutputOrderCustomerBuilder
             location: location.build(),
             address: address.build(),
             payIn: payIn,
+            payWith: _payWith?.build(),
             collectEquivalents: collectEquivalents.build(),
             promisedAt: BuiltValueNullFieldError.checkNotNull(
               promisedAt,
@@ -201,6 +217,8 @@ class CaptainActiveOrderDtoOutputOrderCustomerBuilder
         _$failedField = 'address';
         address.build();
 
+        _$failedField = 'payWith';
+        _payWith?.build();
         _$failedField = 'collectEquivalents';
         collectEquivalents.build();
 

@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import pg from 'pg';
 import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createJobQueue, QUEUES } from '../jobs/job-queue.js';
@@ -21,6 +23,26 @@ afterAll(async () => {
 
 async function appQuery(text: string) {
   return app.pool.query(text);
+}
+
+// What a migration does to a row from before it: `before` puts the table back
+// as it was and adds the row, then the migration's own file runs, and `read`
+// answers the row. All of it is rolled back.
+async function migratedRow(file: string, before: string[], read: string): Promise<unknown> {
+  const sql = await readFile(new URL(`../../migrations/${file}`, import.meta.url), 'utf8');
+  const migrator = new pg.Client({ connectionString: database.migratorUrl });
+  await migrator.connect();
+  try {
+    await migrator.query('BEGIN');
+    for (const statement of [...before, ...sql.split('--> statement-breakpoint')]) {
+      await migrator.query(statement);
+    }
+    const { rows } = await migrator.query(read);
+    await migrator.query('ROLLBACK');
+    return rows;
+  } finally {
+    await migrator.end();
+  }
 }
 
 describe('migrations on a fresh database', () => {
@@ -515,6 +537,30 @@ describe('the customers tables and the zone votes (CU §5.3, §7.2–7.3)', () =
     ).rejects.toThrow(/addresses_recipient/);
   });
 
+  it('take «الأهل», which has no name of its own, and refuse an unknown label (CU U51)', async () => {
+    const labelled = (label: string, name: string) =>
+      appQuery(address(randomUUID(), `'${label}', ${name}, 'شارع', 'جامع', NULL, NULL, true`));
+    await labelled('family', 'NULL');
+    await expect(labelled('family', "'بيت أهلي'")).rejects.toThrow(/addresses_custom_label/);
+    await expect(labelled('parents', 'NULL')).rejects.toThrow(/addresses_label_values/);
+  });
+
+  it('keep an address from before «الأهل» as it is', async () => {
+    const accountId = randomUUID();
+    const rows = await migratedRow(
+      '0155_customers_family_label.sql',
+      [
+        'ALTER TABLE customers.addresses DROP CONSTRAINT addresses_label_values',
+        // The rows of the tests before: the old check refuses their label.
+        "UPDATE customers.addresses SET label = 'home' WHERE label = 'family'",
+        "ALTER TABLE customers.addresses ADD CONSTRAINT addresses_label_values CHECK (label IN ('home', 'work', 'other'))",
+        address(accountId, "'other', 'بيت أهلي', 'شارع', 'جامع', NULL, NULL, true"),
+      ],
+      `SELECT label, custom_label, street FROM customers.addresses WHERE account_id = '${accountId}'`,
+    );
+    expect(rows).toEqual([{ label: 'other', custom_label: 'بيت أهلي', street: 'شارع' }]);
+  });
+
   it('take a vote with or without a city', async () => {
     const vote = (city: string) =>
       `INSERT INTO geo.zone_votes (city_id, device_id, location) VALUES (${city}, '${randomUUID()}', ST_SetSRID(ST_MakePoint(37.1, 36.6), 4326))`;
@@ -537,6 +583,55 @@ describe('the ordering tables (AP §8.1, §4.8; architecture §5.5)', () => {
   const order = (id: string, extra: { total?: string; note?: string; phone?: string } = {}) =>
     `INSERT INTO ordering.orders (id, placed_at, city_id, number, customer_account_id, restaurant_id, status, version, currency, items_value, delivery_fee, discount, rounding, total, delivery_free, fee_rule_id, commission_bp, rate_snapshot, note, estimate_from_min, estimate_to_min, location, zone_id, neighbourhood, street, landmark, contact_phone_encrypted, recipient_name) VALUES ('${id}', now(), ${azaz}, 10001, '${randomUUID()}', '${randomUUID()}', 'placed', 1, 'TRY', 20000, 4000, 0, 0, ${extra.total ?? '24000'}, false, '${randomUUID()}', 1500, '{}', ${extra.note ?? 'NULL'}, 30, 40, ST_SetSRID(ST_MakePoint(37.05, 36.59), 4326), '${randomUUID()}', 'أعزاز', 'شارع', 'جامع', ${extra.phone ?? 'NULL'}, NULL)`;
   const placedAt = (id: string) => `(SELECT placed_at FROM ordering.orders WHERE id = '${id}')`;
+  // The same order with the columns of checkout's choices (slice D.22a).
+  const chosen = (id: string, label: string, payIn: string, payWith: string) =>
+    order(id)
+      .replace('recipient_name) VALUES', 'recipient_name, label, pay_in, pay_with) VALUES')
+      .replace(/\)$/, `, ${label}, ${payIn}, ${payWith})`);
+
+  // The table is partitioned: each case on the parent, and on the month's
+  // partition itself.
+  it.each([
+    ['the orders', 'ordering.orders'],
+    ["the month's partition", `ordering.orders_${suffix}`],
+  ])(
+    'take «الأهل» and what the customer will have in %s, and refuse what neither may be (CU U51, U54)',
+    async (_, table) => {
+      const add = (label: string, payIn: string, payWith: string, id: string = randomUUID()) =>
+        appQuery(chosen(id, label, payIn, payWith).replace('ordering.orders', table));
+      const id = randomUUID();
+      await add("'family'", "'USD'", '1000', id);
+      await add('NULL', "'USD'", 'NULL');
+      const { rows } = await appQuery(
+        `SELECT label, pay_in, pay_with FROM ordering.orders_${suffix} WHERE id = '${id}'`,
+      );
+      expect(rows).toEqual([{ label: 'family', pay_in: 'USD', pay_with: '1000' }]);
+      // The table's own grants cover the column.
+      await appQuery(`UPDATE ${table} SET pay_with = NULL WHERE id = '${id}'`);
+      await expect(add("'parents'", 'NULL', 'NULL')).rejects.toThrow(/orders_label_values/);
+      await expect(add('NULL', 'NULL', '1000')).rejects.toThrow(/orders_pay_with/);
+      await expect(add('NULL', "'USD'", '0')).rejects.toThrow(/orders_pay_with/);
+      await expect(add('NULL', "'USD'", '-1')).rejects.toThrow(/orders_pay_with/);
+    },
+  );
+
+  it('keep an order from before the amount as it is, with none', async () => {
+    const id = randomUUID();
+    const rows = await migratedRow(
+      '0156_ordering_pay_with.sql',
+      [
+        'ALTER TABLE ordering.orders DROP COLUMN pay_with',
+        'ALTER TABLE ordering.orders DROP CONSTRAINT orders_label_values',
+        "UPDATE ordering.orders SET label = 'home' WHERE label = 'family'",
+        "ALTER TABLE ordering.orders ADD CONSTRAINT orders_label_values CHECK (label IS NULL OR label IN ('home', 'work', 'other'))",
+        order(id)
+          .replace('recipient_name) VALUES', 'recipient_name, label, pay_in) VALUES')
+          .replace(/\)$/, ", 'work', 'USD')"),
+      ],
+      `SELECT label, pay_in, pay_with, total FROM ordering.orders WHERE id = '${id}'`,
+    );
+    expect(rows).toEqual([{ label: 'work', pay_in: 'USD', pay_with: null, total: '24000' }]);
+  });
 
   it('have a partition of the orders, lines and events for this month and the next', async () => {
     const { rows } = await appQuery(

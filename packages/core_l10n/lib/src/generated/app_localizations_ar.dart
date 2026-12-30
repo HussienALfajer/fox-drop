@@ -2864,6 +2864,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String captainPayWith(String amount, String change) {
+    return 'مع الزبون $amount. جهّز الباقي: $change';
+  }
+
+  @override
+  String captainPayWithExact(String amount) {
+    return 'مع الزبون المبلغ تماماً: $amount';
+  }
+
+  @override
   String captainPromisedBefore(String time) {
     return 'التسليم المتوقع قبل $time';
   }

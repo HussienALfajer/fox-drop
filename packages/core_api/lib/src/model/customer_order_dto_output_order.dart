@@ -12,6 +12,7 @@ import 'package:core_api/src/model/customer_order_dto_output_order_redeliveries_
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_timeline_inner.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_money.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_item_report.dart';
+import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_pay_with.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_address.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating.dart';
 import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_estimate.dart';
@@ -63,6 +64,7 @@ part 'customer_order_dto_output_order.g.dart';
 /// * [removedLines] - Lines an edit of FOX DROP removed, struck through as «حُذف» (CU §11.6).
 /// * [edited] - FOX DROP edited the order: the banner «عدّلت FOX DROP طلبك. المجموع الجديد: {المبلغ}» (CU §11.6).
 /// * [payIn] - «سأدفع بـ»; null for «لم أحدد».
+/// * [payWith]
 /// * [note]
 /// * [estimate]
 /// * [address]
@@ -178,6 +180,9 @@ abstract class CustomerOrderDtoOutputOrder
   /// «سأدفع بـ»; null for «لم أحدد».
   @BuiltValueField(wireName: r'payIn')
   String? get payIn;
+
+  @BuiltValueField(wireName: r'payWith')
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWith? get payWith;
 
   @BuiltValueField(wireName: r'note')
   String? get note;
@@ -440,6 +445,15 @@ class _$CustomerOrderDtoOutputOrderSerializer
         : serializers.serialize(
             object.payIn,
             specifiedType: const FullType.nullable(String),
+          );
+    yield r'payWith';
+    yield object.payWith == null
+        ? null
+        : serializers.serialize(
+            object.payWith,
+            specifiedType: const FullType.nullable(
+              CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+            ),
           );
     yield r'note';
     yield object.note == null
@@ -830,6 +844,18 @@ class _$CustomerOrderDtoOutputOrderSerializer
                   as String?;
           if (valueDes == null) continue;
           result.payIn = valueDes;
+          break;
+        case r'payWith':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(
+                      CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+                    ),
+                  )
+                  as CustomerActiveOrdersDtoOutputOrdersInnerPayWith?;
+          if (valueDes == null) continue;
+          result.payWith.replace(valueDes);
           break;
         case r'note':
           final valueDes =
