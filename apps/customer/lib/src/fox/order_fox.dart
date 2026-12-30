@@ -21,9 +21,13 @@ export 'order_motion.dart' show OrderStage;
 /// Nothing asks for a frame while he is scrolled off the screen, under another
 /// screen or in the background. With reduced motion he stands still.
 class OrderFox extends StatefulWidget {
-  const OrderFox(this.stage, {super.key});
+  const OrderFox(this.stage, {super.key, this.carries = true});
 
   final OrderStage stage;
+
+  /// Whether his paper is in his hand. Until it is he waits for it without
+  /// moving, so that it lands where he holds it.
+  final bool carries;
 
   /// He is always laid out at this size and only transformed to the size he is
   /// given, as [Fox] is.
@@ -123,7 +127,8 @@ class _OrderFoxState extends State<OrderFox>
                   },
                   child: _Stage(
                     one.stage,
-                    goes: !_still && inSight,
+                    goes: !_still && inSight && widget.carries,
+                    carries: widget.carries,
                     atRest: _still,
                   ),
                 ),
@@ -145,10 +150,16 @@ class _Doing {
 
 /// One stage: its layers, each with its own movement.
 class _Stage extends StatefulWidget {
-  const _Stage(this.stage, {required this.goes, required this.atRest});
+  const _Stage(
+    this.stage, {
+    required this.goes,
+    required this.carries,
+    required this.atRest,
+  });
 
   final OrderStage stage;
   final bool goes;
+  final bool carries;
 
   /// He stands as he is drawn; else he stops where he is.
   final bool atRest;
@@ -214,7 +225,8 @@ class _StageState extends State<_Stage> {
       fit: StackFit.expand,
       children: [
         for (final (name, move) in stage.layers)
-          if (name != (widget.atRest ? OrderStage.fill : OrderStage.edge))
+          if (name != (widget.atRest ? OrderStage.fill : OrderStage.edge) &&
+              (widget.carries || name != OrderStage.paper))
             switch (move) {
               null => FoxLayer(stage.layer(name)),
               final move => _moved(

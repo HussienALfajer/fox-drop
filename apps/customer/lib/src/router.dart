@@ -35,6 +35,7 @@ import 'not_found_screen.dart';
 import 'notifications/notifications_screen.dart';
 import 'orders/my_orders_screen.dart';
 import 'orders/order_screen.dart';
+import 'orders/order_sent.dart';
 import 'orders/report_problem_screen.dart';
 import 'platform.dart';
 import 'profile/complete_profile_screen.dart';
@@ -286,7 +287,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     // It grows out of its card or its bar on the home.
                     pageBuilder: (context, state) => openedPage(
                       state,
-                      OrderScreen(orderId: state.pathParameters['id']!),
+                      OrderScreen(
+                        orderId: state.pathParameters['id']!,
+                        sent: switch (state.extra) {
+                          final JustSent sent => sent,
+                          _ => null,
+                        },
+                      ),
                     ),
                   ),
                 ],

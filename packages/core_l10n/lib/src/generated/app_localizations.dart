@@ -3406,6 +3406,18 @@ abstract class AppLocalizations {
   /// **'أرسلنا طلبك إلى {restaurant}'**
   String customerOrderSent(String restaurant);
 
+  /// Read out while the page of an order is read (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فتح طلبك'**
+  String get customerOrderLoading;
+
+  /// Under the name of the restaurant that a sent order waits for (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد المطعم. يصل خلال ⁦{from}–{to}⁩ د'**
+  String customerSentWaits(int from, int to);
+
   /// Order status (CU Appendix B).
   ///
   /// In ar, this message translates to:

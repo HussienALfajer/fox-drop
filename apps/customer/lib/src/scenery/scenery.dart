@@ -37,7 +37,10 @@ enum SceneryRoom {
 
   /// Over a question about the place, on the home.
   place(fox: 310, sun: 290, smallFox: 230, smallSun: 216),
-  end(fox: 340, sun: 290, smallFox: 240, smallSun: 210);
+  end(fox: 340, sun: 290, smallFox: 240, smallSun: 210),
+
+  /// At the head of an order that was sent.
+  sent(fox: 330, sun: 310, smallFox: 270, smallSun: 250);
 
   const SceneryRoom({
     required double fox,
@@ -82,6 +85,31 @@ class SignInScenery extends StatelessWidget {
   final bool wideBar;
   final Widget fox;
 
+  /// How large he is in a scenery of [height].
+  static double foxSize(
+    BuildContext context, {
+    required double most,
+    required double height,
+    required double width,
+    required double bar,
+    required bool wideBar,
+  }) {
+    final under = height - bar;
+    // Beside the closing button he may stand as high as it does.
+    const corner = 2 * (FoxSpace.lg + FoxSize.touch + FoxSpace.sm);
+    final beside = math.min(
+      height - MediaQuery.paddingOf(context).top - FoxSpace.sm,
+      width - corner,
+    );
+    return math.min(
+      most,
+      math.max(0.0, wideBar ? under : math.max(under, beside)),
+    );
+  }
+
+  /// Under the edge of the ground he stands on, which the card covers.
+  static const foxSinks = FoxSpace.sm;
+
   /// Below this he is a speck: only the town stays.
   static const _least = 56.0;
 
@@ -99,16 +127,13 @@ class SignInScenery extends StatelessWidget {
       child: fox,
       builder: (context, most, fox) => LayoutBuilder(
         builder: (context, box) {
-          final under = box.maxHeight - bar;
-          // Beside the closing button he may stand as high as it does.
-          const corner = 2 * (FoxSpace.lg + FoxSize.touch + FoxSpace.sm);
-          final beside = math.min(
-            box.maxHeight - MediaQuery.paddingOf(context).top - FoxSpace.sm,
-            box.maxWidth - corner,
-          );
-          final size = math.min(
-            most,
-            math.max(0.0, wideBar ? under : math.max(under, beside)),
+          final size = foxSize(
+            context,
+            most: most,
+            height: box.maxHeight,
+            width: box.maxWidth,
+            bar: bar,
+            wideBar: wideBar,
           );
           return Stack(
             clipBehavior: Clip.none,
@@ -131,8 +156,7 @@ class SignInScenery extends StatelessWidget {
               PositionedDirectional(
                 start: 0,
                 end: 0,
-                // The card covers the edge of the ground he stands on.
-                bottom: -FoxSpace.sm,
+                bottom: -foxSinks,
                 child: Center(
                   heightFactor: 1,
                   child: SizedBox.square(

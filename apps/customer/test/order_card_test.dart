@@ -301,7 +301,7 @@ void main() {
       '/orders/$runningId',
     );
     // The order's own screen follows it now; the home does not.
-    expect(find.byKey(const Key('order-status')), findsOneWidget);
+    expect(find.byKey(const Key('order-sent')), findsOneWidget);
 
     runs(app, []);
     app.container.read(routerProvider).pop();

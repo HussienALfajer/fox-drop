@@ -7,6 +7,7 @@ import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
 import 'package:customer/src/orders/order_live.dart';
+import 'package:customer/src/home/order_card.dart';
 import 'package:customer/src/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,20 +74,10 @@ void main() {
         ),
       }),
     ]);
-    expect(
-      _status(tester),
-      'بانتظار تأكيد المطعم — أرسلنا طلبك إلى مطعم الشام',
-    );
-    expect(find.text('يصل خلال 30–40 د'), findsOneWidget);
-    // The restaurant has not confirmed yet: its step is current, not done.
-    Icon icon(String step) => tester.widget<Icon>(
-      find.descendant(
-        of: find.byKey(Key('step-$step')),
-        matching: find.byType(Icon),
-      ),
-    );
-    expect(icon('confirm').icon, Icons.radio_button_checked);
-    expect(icon('preparing').icon, Icons.radio_button_unchecked);
+    // Until it answers, the head of a sent order says it.
+    expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
+    expect(find.textContaining('30–40'), findsOneWidget);
+    expect(tester.widget<OrderSteps>(find.byType(OrderSteps)).reached, 1);
 
     const channel = 'order:$_orderId';
     app.transport.send(channel, const RealtimeUp(recovered: true));
@@ -99,6 +90,16 @@ void main() {
       _status(tester),
       'المطعم يحضّر طلبك — الكابتن سامر في طريقه إلى المطعم',
     );
+    // The restaurant has confirmed: its step is done, and the next one current.
+    Icon icon(String step) => tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(Key('step-$step')),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(icon('confirm').icon, Icons.check_circle);
+    expect(icon('preparing').icon, Icons.radio_button_checked);
+    expect(icon('onTheWay').icon, Icons.radio_button_unchecked);
     // 12:45 UTC is 3:45 م on Azaz's clock.
     expect(find.text('يصل حوالي 3:45 م'), findsOneWidget);
     expect(find.byKey(const Key('captain-card')), findsOneWidget);

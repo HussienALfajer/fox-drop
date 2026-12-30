@@ -291,7 +291,7 @@ void main() {
     expect(body['payIn'], isNull);
     expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
     expect(find.text('#10423'), findsOneWidget);
-    expect(find.text('بانتظار تأكيد المطعم'), findsOneWidget);
+    expect(find.textContaining('بانتظار تأكيد المطعم'), findsOneWidget);
     expect(app.device.values['cart'], isNull);
     await app.done(tester);
   });

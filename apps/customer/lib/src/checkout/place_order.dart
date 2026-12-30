@@ -203,7 +203,9 @@ class PlaceRefused extends PlaceState {
 }
 
 class PlacePlaced extends PlaceState {
-  const PlacePlaced(this.orderId);
+  const PlacePlaced(this.orderId, {this.sent});
+
+  final SentOrder? sent;
 
   /// Null when the answer does not name it: «طلباتي» has it.
   final String? orderId;
@@ -445,7 +447,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
     }
     if (turn != _turn) return;
     ref.read(checkoutFormProvider.notifier).reset();
-    state = PlacePlaced(id);
+    state = PlacePlaced(id, sent: sent);
   }
 
   Future<void> _refused(
