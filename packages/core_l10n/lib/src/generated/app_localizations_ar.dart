@@ -1657,7 +1657,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String customerArrivesWithin(int from, int to) {
-    return 'يصل خلال $from–$to د';
+    return 'يصل خلال ⁦$from–$to⁩ د';
   }
 
   @override
@@ -1997,7 +1997,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String customerGoesTo(String place, int from, int to) {
-    return '$place، خلال $from–$to د';
+    return '$place، خلال ⁦$from–$to⁩ د';
   }
 
   @override
@@ -2165,9 +2165,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل تفاصيل طلبك. تحقق من اتصالك وحاول مجدداً.';
 
   @override
-  String customerSentWaits(int from, int to) {
-    return 'بانتظار تأكيد المطعم. يصل خلال ⁦$from–$to⁩ د';
-  }
+  String get customerSentWaits => 'بانتظار تأكيد المطعم.';
 
   @override
   String get customerStatusPlaced => 'بانتظار تأكيد المطعم';
