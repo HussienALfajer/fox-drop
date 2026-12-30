@@ -31,6 +31,7 @@ class _PinScreenState extends ConsumerState<PinScreen> {
         children: [
           Expanded(
             child: ref.watch(pinMapProvider)(
+              look: mapLookOf(context),
               initial: widget.initial,
               onCamera: (camera) => setState(() => _camera = camera),
             ),

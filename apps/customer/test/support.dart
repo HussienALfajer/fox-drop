@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:core_api/core_api.dart' show Date;
 import 'package:core_auth/core_auth.dart';
 import 'package:core_auth/testing.dart';
-import 'package:core_maps/core_maps.dart';
+import 'package:core_maps/core_maps.dart' show GeoPoint;
 import 'package:core_push/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/api.dart';
@@ -172,8 +172,8 @@ class TestApp {
   /// The map that does not move: checkout's address, and the far pin.
   final stillMap = FakeStillMap();
 
-  /// Each view the captain's map drew (CU §11.3), the latest last.
-  final mapViews = <RouteView>[];
+  /// The map under the captain (CU §11.3).
+  final rideMap = FakeRideMap();
   final List<Override> overrides;
   final transport = FakeTransport();
   late final ProviderContainer container;
@@ -387,10 +387,7 @@ class TestApp {
     doorRingerProvider.overrideWithValue(doorRinger),
     pinMapProvider.overrideWithValue(pinMap.build),
     stillMapProvider.overrideWithValue(stillMap.build),
-    routeMapProvider.overrideWithValue(({required view}) {
-      mapViews.add(view);
-      return const SizedBox.shrink(key: Key('route-map'));
-    }),
+    rideMapProvider.overrideWithValue(rideMap.build),
     customerAuth.launch.overrideWithValue((uri) async {
       launched.add(uri);
       return true;
