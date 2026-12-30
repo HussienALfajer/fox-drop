@@ -13,6 +13,10 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by the plan of the order's screen (2026-12-30):
+
+- **The captain's photo in the customer's card** (T0; Q14, CU §11.3): today it is a private document of the captain's application. The customer needs a copy in the published media, with a migration and a security review. The owner chose to build it with the captain app's screens, before the launch; until then the fox's head stands in its place.
+
 Left by D.22d (2026-12-30):
 
 - **The rest of checkout's walk on a phone** (T1): the owner's phone was taken off the cable midway. Left: the keyboard over the fields and over the code's sheet, «إعادة المحاولة» after a cut connection (seen in the tests only), a fee that changed at the sending, all of it by day, and the still map (below).

@@ -4,7 +4,7 @@
 
 ## 12.1 Ratings (U15, Q16)
 
-- **When:** the rating sheet opens once after delivery. Afterwards it is available from the order detail for `customer.rating_window_days` (3) days.
+- **When:** from the delivery, five stars stand on the order's screen; a star opens the rating sheet with that many chosen for the restaurant. It never opens by itself (U62). It is available from the order detail for `customer.rating_window_days` (3) days.
 - **Which orders:** delivered orders only, whatever the outcome. Failed and cancelled orders and free re-deliveries cannot be rated.
 - **Two parts on one screen, rated separately:**
   - «قيّم المطعم» (rate the restaurant)
