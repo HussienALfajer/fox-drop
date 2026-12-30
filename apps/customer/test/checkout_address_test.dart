@@ -962,12 +962,7 @@ void main() {
       final street = find.byKey(const Key('address-street'));
       expect(street, findsNothing);
       await confirmOrder(tester);
-      expect(
-        app.server.requests
-            .where((each) => each.method == 'POST')
-            .where((each) => each.path == ordersPath),
-        isEmpty,
-      );
+      expect(app.server.to(ordersPath), isEmpty);
       expect(street.hitTestable(), findsOneWidget);
       read.complete(const []);
       await tester.pumpAndSettle();
