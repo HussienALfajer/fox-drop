@@ -2482,6 +2482,12 @@ abstract class AppLocalizations {
   /// **'دقة موقعك {distance}'**
   String customerAccuracy(String distance);
 
+  /// customerAccuracy in a list of reasons, where customerAccuracyWhat is not shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعك غير دقيق ({distance})'**
+  String customerAccuracyAmong(String distance);
+
   /// What to do about customerAccuracy (CU §7.4).
   ///
   /// In ar, this message translates to:

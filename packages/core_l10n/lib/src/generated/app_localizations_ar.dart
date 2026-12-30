@@ -1554,6 +1554,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String customerAccuracyAmong(String distance) {
+    return 'موقعك غير دقيق ($distance)';
+  }
+
+  @override
   String get customerAccuracyWhat =>
       'عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.';
 
