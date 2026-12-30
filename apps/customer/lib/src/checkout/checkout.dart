@@ -306,19 +306,22 @@ class CheckoutFormController extends Notifier<CheckoutForm> {
   CheckoutForm build() {
     // What an account wrote (an address, a name, a number) leaves with it.
     // What a guest wrote stays for the account they sign in to.
-    ref.listen(
+    // Watched, so that no page reads the old one in between.
+    final was = _account;
+    _account = ref.watch(
       customerAuth.session.select(
         (session) => switch (session.value) {
           SignedIn(:final accountId) => accountId,
           _ => null,
         },
       ),
-      (was, _) {
-        if (was != null) reset();
-      },
     );
-    return const CheckoutForm();
+    return was == null
+        ? stateOrNull ?? const CheckoutForm()
+        : const CheckoutForm();
   }
+
+  String? _account;
 
   void update(CheckoutForm Function(CheckoutForm form) change) =>
       state = change(state);

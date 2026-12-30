@@ -561,7 +561,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (!mounted) return;
     // The page could be changed until here: what goes is what was confirmed,
     // or else the customer confirms what it shows now.
-    if (!_isStill(quote, cart, point)) return;
+    if (!_isStill(quote, cart, point)) return fail(l10n.customerQuoteChanged);
     final late = _check();
     if (late.isNotEmpty) return _refuse(late);
     final form = ref.read(checkoutFormProvider);
@@ -769,8 +769,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       padding: const EdgeInsets.symmetric(horizontal: FoxSpace.lg),
       child: child,
     );
-    // Read again from the start once an order that waited is there.
-    final kept = sending is PlaceLost ? sending.sent.key : null;
+    // Read again from the start once an order that waited is there, and when
+    // the account that wrote it leaves.
+    final session = ref.watch(customerAuth.session).value;
+    final kept = (
+      sending is PlaceLost ? sending.sent.key : null,
+      session is SignedIn ? session.accountId : null,
+    );
     return Stack(
       key: _page,
       fit: StackFit.expand,

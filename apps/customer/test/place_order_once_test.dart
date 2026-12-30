@@ -13,6 +13,7 @@ import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/checkout/checkout.dart';
 import 'package:customer/src/checkout/place_order.dart';
 import 'package:customer/src/router.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -103,6 +104,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.server.to(ordersPath), isEmpty);
     expect(app.container.read(placeOrderProvider), isA<PlaceIdle>());
+    expect(find.text('تغيّر شيء في طلبك'), findsOneWidget);
     // What is shown now can be confirmed.
     await confirmOrder(tester);
     expect(app.server.to(ordersPath), hasLength(1));
@@ -162,6 +164,9 @@ void main() {
     unawaited(app.container.read(customerAuth.session.notifier).signOut());
     await tester.pumpAndSettle();
     expect(app.container.read(checkoutFormProvider).street, isEmpty);
+    // The page is still there, and shows none of it either.
+    expect(find.byKey(const Key('address-street')), findsOneWidget);
+    expect(find.text('شارع القلعة، بناء 4'), findsNothing);
     await app.done(tester);
   });
 
@@ -187,6 +192,25 @@ void main() {
     await confirmOrder(tester);
     expect(app.server.to(ordersPath), hasLength(1));
     expect(_cart(app), isNull);
+    await app.done(tester);
+  });
+
+  testWidgets('a phone whose clock is days wrong keeps its order', (
+    tester,
+  ) async {
+    final device = MemoryDeviceStore();
+    final first = await _open(tester, orders: [_none], device: device);
+    first.container.read(serverClockProvider).offset = const Duration(days: 3);
+    await confirmOrder(tester);
+    final key = _key(first, 0);
+    await first.done(tester);
+
+    // Opened again, before the server's first answer says what time it is.
+    final app = await _open(tester, orders: [_placed], device: device);
+    expect(app.container.read(serverClockProvider).offset, Duration.zero);
+    expect(app.container.read(placeOrderProvider), isA<PlaceLost>());
+    await confirmOrder(tester);
+    expect(_key(app, 0), key);
     await app.done(tester);
   });
 }

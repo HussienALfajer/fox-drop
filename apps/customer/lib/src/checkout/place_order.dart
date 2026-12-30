@@ -52,12 +52,16 @@ class SentOrder {
     required this.quote,
     required this.place,
     required this.form,
+    this.ahead = Duration.zero,
   });
 
   final String key;
 
-  /// Just before it was first sent.
+  /// Just before it was first sent, on the server's clock.
   final DateTime at;
+
+  /// How far that clock was ahead of the phone's.
+  final Duration ahead;
   final CustomerPlaceOrderDto body;
   final Cart cart;
   final Quote quote;
@@ -77,6 +81,7 @@ class SentOrder {
   String encode() => jsonEncode({
     'key': key,
     'at': at.toUtc().toIso8601String(),
+    'ahead': ahead.inMilliseconds,
     'body': standardSerializers.serializeWith(
       CustomerPlaceOrderDto.serializer,
       body,
@@ -105,14 +110,15 @@ class SentOrder {
       return SentOrder(
         key: json['key']! as String,
         at: DateTime.parse(json['at']! as String),
+        ahead: Duration(milliseconds: json['ahead']! as int),
         body: standardSerializers.deserializeWith(
           CustomerPlaceOrderDto.serializer,
           json['body'],
         )!,
-        cart: part(
-          () => Cart.fromJson(json['cart']! as Map<String, dynamic>),
-          shown?.cart,
-        ),
+        // Never another one: it is the cart that is emptied once this is
+        // placed. The app's own cart is kept the same way, so every version
+        // reads it.
+        cart: Cart.fromJson(json['cart']! as Map<String, dynamic>),
         quote: part(
           () => standardSerializers.deserializeWith(
             Quote.serializer,
@@ -262,12 +268,16 @@ class PlaceOrderController extends Notifier<PlaceState> {
   CartController get _carts => ref.read(cartProvider.notifier);
   static String _keyOf(String account) => 'checkout.sent.$account';
 
-  /// The server's time, whose day it is: the phone's clock may be set back.
-  DateTime _now() =>
-      ref.read(clockProvider)().add(ref.read(serverClockProvider).offset);
+  /// How long ago [sent] went, on the server's clock, since the phone's may be
+  /// set back. Until the server's first answer after the app was opened, that
+  /// clock is as far ahead as it was then.
+  Duration _ageOf(SentOrder sent) {
+    final known = ref.read(serverClockProvider).offset;
+    final ahead = known == Duration.zero ? sent.ahead : known;
+    return ref.read(clockProvider)().add(ahead).difference(sent.at).abs();
+  }
 
-  bool _isOver(SentOrder sent) =>
-      _now().difference(sent.at).abs() >= sentLifetime;
+  bool _isOver(SentOrder sent) => _ageOf(sent) >= sentLifetime;
 
   /// The order [account] has no answer about, if there is one ([shown]:
   /// [SentOrder.decode]).
@@ -301,7 +311,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
   void _lose(SentOrder sent) {
     state = PlaceLost(sent);
     _day?.cancel();
-    final left = sentLifetime - _now().difference(sent.at).abs();
+    final left = sentLifetime - _ageOf(sent);
     _day = Timer(left.isNegative ? Duration.zero : left, look);
   }
 
@@ -566,7 +576,8 @@ class PlaceOrderController extends Notifier<PlaceState> {
 
   SentOrder _order(PlaceCommand command, PointChecked point) => SentOrder(
     key: uuidV4(),
-    at: _now(),
+    at: ref.read(clockProvider)().add(ref.read(serverClockProvider).offset),
+    ahead: ref.read(serverClockProvider).offset,
     body: _body(command, point.addressId),
     cart: command.cart,
     quote: command.quote,

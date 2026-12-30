@@ -270,6 +270,7 @@ class _AddressFormState extends ConsumerState<AddressForm> {
           KeyedSubtree(
             key: widget.places[FormProblem.contactPhone],
             child: _RecipientPhone(
+              key: widget.key,
               form: form,
               focusNode: _phone,
               error: widget.wrong.contains(FormProblem.contactPhone)
@@ -298,7 +299,10 @@ class _AddressFormState extends ConsumerState<AddressForm> {
     FocusNode? next,
   }) => KeyedSubtree(
     key: widget.places[problem],
+    // The place moves the field into a new form: the form's own key makes it
+    // read again what is written.
     child: _Field(
+      key: widget.key,
       name: key,
       label: label,
       hint: hint,
@@ -315,6 +319,7 @@ class _AddressFormState extends ConsumerState<AddressForm> {
 /// A field that opens with what the form holds, and why it was refused.
 class _Field extends StatefulWidget {
   const _Field({
+    super.key,
     required this.name,
     required this.label,
     required this.hint,
@@ -384,6 +389,7 @@ class _FieldState extends State<_Field> {
 /// The number of who receives the order: a Syrian or a Turkish mobile.
 class _RecipientPhone extends StatefulWidget {
   const _RecipientPhone({
+    super.key,
     required this.form,
     required this.focusNode,
     required this.error,
