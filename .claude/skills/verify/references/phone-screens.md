@@ -6,7 +6,7 @@ From the quickest to the slowest; each shows what the one before cannot. None bu
 | ---------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
 | `pictures <screen>`                      | every state and movement, drawn by the layout tests in 15 to 80 s     | while building, and for the `critic`                  |
 | `window`                                 | the app itself in a window of this computer, each edit on it in 2–3 s | the owner tries it and dictates small changes         |
-| the owner's phone, or `screens <screen>` | what only Android shows                                               | one short walk on the finished slice, never per state |
+| the owner's phone, or `screens <screen>` | what only Android shows                                               | in the screen's last slice: one walk, never per state |
 
 ## Pictures
 
@@ -22,9 +22,14 @@ From the quickest to the slowest; each shows what the one before cannot. None bu
 
 `window`, in the background, opens the customer app beside the owner's other windows (Windows only; three minutes the first time, a little over one after that), signed in, with the made-up answers of `scripts/smoothness/answers.mjs`; the mouse is a finger. An edit under `apps/customer/lib` or `packages/*/lib` is on it by itself; a wrong one is named in the output. The owner closes it, and the command ends.
 
-## On the phone, once
+## On the phone, in the last slice
 
-On the finished slice, one walk through the screen for what the pictures cannot show (the list above). The owner's phone, while its movements are measured, is that walk. Without a phone: the few states that need Android, on the emulator, `screens <screen> <state>…`, in the background.
+Only in the last slice of the screen (workflow §5), so that the owner's phone is free through the others:
+
+1. **At its start,** what "The phone's list" calls unknown, on a build of what is merged.
+2. **On its last build,** one walk through the whole list, for what the pictures cannot show (above), while the movements are measured.
+
+Build first, then ask the owner to unlock the phone and leave it. Without a phone: ask the owner, and with their word the few states that need Android, on the emulator, `screens <screen> <state>…`, in the background.
 
 - `scripts/screens/<screen>.mjs` holds the emulator's states (home, restaurant, opening); the top of `run.mjs` names the fields. A new screen gets no file there unless it has a state only Android shows.
 - When a state does not come, read the code that decides it before a second try: the app may be right. D.18d tried the loading state many times, while `browseCacheRadiusMetres` said why.
@@ -34,7 +39,7 @@ On the finished slice, one walk through the screen for what the pictures cannot 
 
 ## Measuring the movements
 
-Pictures do not show a late frame, and an emulator's times say nothing of a phone. A new or changed screen is measured on the owner's phone, once, on the slice's last build:
+Pictures do not show a late frame, and an emulator's times say nothing of a phone. A new or changed screen is measured on the owner's phone, once, on the last build of its last slice:
 
 1. Add the screen's presses to `scripts/smoothness/flows.mjs`, and its data to `answers.mjs` when the screen needs more. Never a press that leaves the app or asks for a permission.
 2. `node scripts/local-run.mjs up`, then `node scripts/local-run.mjs profile --serial=<serial>` (in the background; it builds nothing when no file of the app changed) and the command at the top of `scripts/smoothness/measure.mjs`. The build is `com.foxdrop.customer.dev`: the staging apps and the phone's settings are left alone. Sign in once by hand, after `adb reverse tcp:13000 tcp:13000`; a measurement ends with that reverse removed.

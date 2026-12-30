@@ -19,7 +19,7 @@ Left by the plan of the order's screen (2026-12-30):
 
 Left by D.22d (2026-12-30):
 
-- **The rest of checkout's walk on a phone** (T1): the owner's phone was taken off the cable midway. Left: the keyboard over the fields and over the code's sheet, «إعادة المحاولة» after a cut connection (seen in the tests only), a fee that changed at the sending, all of it by day, and the still map (below).
+- **The rest of checkout's walk on a phone** (T1; before D.23a, by the owner's rule of 2026-12-30, workflow §5): the owner's phone was taken off the cable midway. Left: the keyboard over the fields and over the code's sheet, «إعادة المحاولة» after a cut connection (seen in the tests only), a fee that changed at the sending, all of it by day, and the still map (below).
 - **Checkout opens late from the cart's button** (T2): 20 to 22% of its frames, and 5 to 7% on the way back; with the pages that open from a card (D.19d).
 
 Left by D.22c (2026-12-30), from the critique and the review:

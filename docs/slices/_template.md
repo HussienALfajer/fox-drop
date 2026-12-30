@@ -21,6 +21,10 @@ Files: <every file the slice creates or changes by hand, by layer; generated fil
 
 Tests written first (locked in the red phase): <test files and what each proves, mapped to the definition of done>.
 
+## The phone's list
+
+<only in the last slice of a phone app's screen, else leave the heading out: what is to be tried on a phone from every slice of the screen, what is unknown there first (workflow §5); then what was seen beside each point>
+
 ## Stopped at
 
 <one line, updated at every green checkpoint>

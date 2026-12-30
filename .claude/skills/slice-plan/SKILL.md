@@ -30,6 +30,8 @@ Start from one slice and split it only for a reason of §3.1: a T0 area, a part 
 
 Order the slices by dependency, then by risk: the money flows, the order state machine, timers and dispatch come before screens that only display data. Schema and API-contract changes are serialised. A screen comes after the API it uses.
 
+A phone app's screen is tried on a phone in its last slice only (workflow §5, no exception). Write "The phone's list" in that slice's file with what the plan already knows is to be tried, what is unknown there first, and count its time: a build of 6 to 9 minutes for what is unknown and another at the end, the walk, the measuring. In the slices before it plan no phone and no emulator, and put what might fail on a phone behind one widget.
+
 Give each slice a tier (`docs/process/development-workflow.md` §2): **T0** money, ledger, order states and timers, auth, migrations, secrets, deploy and CI; **T1** domain services, routes, contracts; **T2** UI, docs, tests.
 
 ## 3. Write the slice files

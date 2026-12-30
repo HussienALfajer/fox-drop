@@ -15,8 +15,8 @@ The map takes the place of today's on today's order screen, under the captain; D
 
 **The server's part** is a commit of its own: `restaurant: mapPoint` in `CustomerOrderRouteDto`, through `restaurantPoint` of `ordering/order-routes.ts`, also after a handover; then `pnpm generate:api`. No migration.
 
-1. **First, the unknown** (about 20 minutes, thrown away if it fails): a widget over MapLibre that takes its place from the camera's own events (`trackCameraPosition`, `MapFrame.place`), on the owner's phone in a profile build, dragged and pinched. He must not slide against the street.
-   - If he does: while a finger is on the map he is drawn by the map itself, as an image of a symbol layer, and by the widget when it is still. If that is not enough either, stop and ask the owner.
+1. **How he stands on the map:** a widget over MapLibre that takes its place from the camera's own events (`trackCameraPosition`, `MapFrame.place`). Whether he slides against the street under a finger is seen on a phone only, so it is tried first in [D.23d](D.23d-order-movements.md) (workflow §5; owner, 2026-12-30).
+   - So that another way costs little there, only `route_map.dart`, `captain_map.dart` and `rider.dart` know how he is placed. D.23b and D.23c ask for `CaptainMap` and nothing under it.
 2. **The style** (`infra/maps/style.mjs`): `style-day.json` and `style-night.json` beside today's `style.json`, which the panel, the portal and the captain app keep.
    - The colours come from `packages/tokens`, no value by hand; the layers are the drawing's: ground, built-up, green, school, care, rock, water, houses, paths, small and large streets with their edges.
    - Signs of known places (castle, mosque, tree, shop, care, school, roundabout) from `SIGN` of `map.js`, as a sprite of our own that `infra/maps/signs.mjs` writes, light and dark, at 1x and 2x.
@@ -39,11 +39,11 @@ The map takes the place of today's on today's order screen, under the captain; D
    - The names give way to him, to the pin and to the buttons.
    - The captain app goes on with `maplibreRouteMap` as it is.
 9. **Two icons,** to open and to close the map.
-10. **Pictures** (`local-run.mjs pictures order-map`): the map is a stand-in there, since tests draw no platform view: a picture of the real style by day and by night, so he, the pin and the buttons are judged over it. On the phone, one walk with the real map: a captain who rides the way of `tour`, sent by `local-run.mjs` in real time.
-11. **Measured on the owner's phone** (`scripts/smoothness/flows.mjs`, a flow `ride`): two minutes of riding, the drag, the opening; the target is that of `docs/performance/customer-app.md`.
+10. **Pictures** (`local-run.mjs pictures order-map`): the map is a stand-in there, since tests draw no platform view: a picture of the real style by day and by night, so he, the pin and the buttons are judged over it.
+11. **No phone and no emulator here** (workflow §5). What this slice leaves to be tried is in "The phone's list" of [D.23d](D.23d-order-movements.md); add to it what the building shows.
 12. **Docs:** the brand's README (the rider joins «The one exception», with its stops; the table of drawings), `docs/runbooks/maps.md`, architecture §7.2, `packages/core_maps/CLAUDE.md`, `docs/code`, CU-17.
 
-Size (workflow §3.1): 140 to 180 minutes and three compactions, measured against D.21 (90 minutes, two: one moving scene) with the style, the sprite and the nine drawings added. Apart from D.23b for reasons 3 and 4: its unknown must not stop the screen. At a third compaction with building still left it stops at its green checkpoint, and point 3's two other maps are what can wait.
+Size (workflow §3.1): 100 to 140 minutes and two or three compactions, measured against D.21 (90 minutes, two: one moving scene) with the style, the sprite and the nine drawings added; about 40 minutes for the phone, the trial of point 1 among them, went to D.23d. Apart from D.23b for reason 4. At a third compaction with building still left it stops at its green checkpoint, and point 3's two other maps are what can wait.
 
 Files:
 
@@ -53,7 +53,7 @@ Files:
 - `packages/core_ui`: `lib/src/icons.dart` and its test.
 - `apps/customer/lib/src`: `orders/rider.dart` (new), `orders/captain_map.dart`, `location/still_map.dart`, `location/pin.dart`, `pubspec.yaml`; `app_ar.arb`.
 - `apps/customer/test`: `captain_map_test.dart`, `rider_test.dart`, `order_map_layout_test.dart` (three new), `orders_test.dart`, `checkout_address_layout_test.dart`.
-- `scripts`: `raw-values.mjs`, `smoothness/flows.mjs`, `local-run.mjs` (a captain who rides).
+- `scripts/raw-values.mjs`; the phone's list in `docs/slices/D.23d-order-movements.md`.
 - `docs/brand/character/ride/` (nine drawings); docs: those of point 12.
 
 Tests written first:
@@ -69,7 +69,7 @@ Tests written first:
 - **The style:** fresh, on our own host, only fonts and signs that the build has; both contrast with the line and the names.
 - Everything `orders_test.dart` holds about the map today.
 
-Checkpoints: the unknown; the server's part; the styles and the sprite; where he is; the nine drawings (**the owner looks at them beside their pictures**); the fox; the map; pictures; the phone; docs and evidence.
+Checkpoints: the server's part; the styles and the sprite; where he is; the nine drawings (**the owner looks at them beside their pictures**); the fox; the map; pictures; docs, evidence and the phone's list.
 
 ## Stopped at
 
@@ -83,9 +83,10 @@ The map is built and published again on each environment (`foxdrop-maps-build`) 
 
 ## To check on staging
 
-On a phone, by day and by night: an order after its pickup, with a captain who really rides; the map opened, dragged and closed; the captain's phone in airplane mode for three minutes; a captain with a car.
+That the published map has both new styles. What is tried on a phone comes with [D.23d](D.23d-order-movements.md), "The phone's list".
 
 ## Notes for the next session
 
+- It starts once checkout's walk on the phone is closed (workflow §5; `docs/backlog.md`, "Left by D.22d").
 - The first of the four. D.23b comes after it: both change the API contract, `app_ar.arb` and `orders_test.dart`. The map's shape for it is `CaptainMap(orderId, height, wide, onWide, covered)`.
-- The numbers of point 4 and 6 (30 s, 40 m, 12 m, 80 m) are proposed here and are tried on a real ride; the drawing gives none.
+- The numbers of point 4 and 6 (30 s, 40 m, 12 m, 80 m) are proposed here and are tried on a real ride in D.23d; the drawing gives none.
