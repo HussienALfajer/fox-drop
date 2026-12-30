@@ -225,6 +225,33 @@ void main() {
     expect(body['recipientName'], 'محمد');
   });
 
+  testWidgets('an address named «الأهل» is edited as one', (tester) async {
+    final app = await _addresses(
+      tester,
+      lists: [
+        [
+          {..._address(_homeId), 'label': 'family'},
+        ],
+      ],
+      before: (app) => app.server.on('/v1/customer/addresses/$_homeId', [
+        FakeAnswer(200, _address(_homeId)),
+      ]),
+    );
+    expect(find.text('الأهل'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('edit-address-$_homeId')));
+    await tester.pumpAndSettle();
+    final chip = tester.widget<ChoiceChip>(
+      find.byKey(const Key('label-family')),
+    );
+    expect(chip.selected, isTrue);
+    await tester.tap(find.byKey(const Key('save-address')));
+    await tester.pumpAndSettle();
+    expect(
+      app.bodyOf('PUT /v1/customer/addresses/$_homeId')['label'],
+      'family',
+    );
+  });
+
   testWidgets('a pin outside the zones is refused with its sentence', (
     tester,
   ) async {

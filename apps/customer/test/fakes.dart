@@ -61,6 +61,56 @@ class FakeTransport implements RealtimeTransport {
   }
 }
 
+/// The map that does not move, without MapLibre: it records each piece that was
+/// asked for, the latest last, and draws a few streets.
+class FakeStillMap {
+  final frames = <MapFrame>[];
+
+  /// Whether the picture comes; the ground alone stands there until it does.
+  bool comes = true;
+
+  Widget build({
+    required MapFrame frame,
+    required Color ground,
+    ColorFilter? filter,
+  }) {
+    if (frames.lastOrNull != frame) frames.add(frame);
+    Widget map = CustomPaint(
+      key: const Key('still-map'),
+      size: frame.size,
+      painter: comes ? const _Streets() : null,
+      child: comes ? null : ColoredBox(color: ground),
+    );
+    if (filter != null && comes) {
+      map = ColorFiltered(colorFilter: filter, child: map);
+    }
+    return SizedBox.fromSize(size: frame.size, child: map);
+  }
+}
+
+class _Streets extends CustomPainter {
+  const _Streets();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..drawRect(Offset.zero & size, Paint()..color = const Color(0xfff2efe9));
+    final road = Paint()
+      ..color = const Color(0xffffffff)
+      ..strokeWidth = 12;
+    for (var x = 30.0; x < size.width; x += 74) {
+      canvas.drawLine(Offset(x, 0), Offset(x + 16, size.height), road);
+    }
+    for (var y = 24.0; y < size.height; y += 46) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y + 10), road);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Streets old) => false;
+}
+
 /// The map under the pin without MapLibre's platform view: it records where
 /// it opened, and [move] reports a camera as a customer's gesture would.
 class FakePinMap {

@@ -29,9 +29,13 @@ const DESIGNED = [
     'trade',
   ].map((file) => `apps/customer/lib/src/browsing/${file}.dart`),
   'apps/customer/lib/src/cart',
+  ...['address_card', 'address_form', 'far_pin_sheet', 'note_part'].map(
+    (file) => `apps/customer/lib/src/checkout/${file}.dart`,
+  ),
   'apps/customer/lib/src/food',
   'apps/customer/lib/src/home',
   'apps/customer/lib/src/item',
+  'apps/customer/lib/src/location/still_map.dart',
   'apps/customer/lib/src/profile',
   'apps/customer/lib/src/restaurant',
   'apps/customer/lib/src/scenery',

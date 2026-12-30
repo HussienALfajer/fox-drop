@@ -195,6 +195,43 @@ void main() {
     }
   });
 
+  testWidgets('among other fields its edge is thin until it is typed in', (
+    tester,
+  ) async {
+    const colors = FoxColors.day;
+    BorderSide edge() {
+      final box = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(FoxPhoneField),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      return ((box.decoration! as BoxDecoration).border! as Border).top;
+    }
+
+    FoxPhoneField field({bool bad = false}) => FoxPhoneField(
+      controller: TextEditingController(text: '944'),
+      label: 'رقم الهاتف',
+      callingCode: '963',
+      countryLabel: 'الدولة: سوريا، +963. اضغط لتغييرها',
+      onCountry: () {},
+      length: 9,
+      thin: true,
+      bad: bad,
+    );
+    await tester.pumpWidget(stage(field()));
+    expect((edge().color, edge().width), (colors.outline, FoxStroke.thin));
+    final size = tester.getSize(find.byType(FoxPhoneField));
+
+    await tester.showKeyboard(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect((edge().color, edge().width), (colors.pick, FoxStroke.thick));
+    expect(tester.getSize(find.byType(FoxPhoneField)), size);
+
+    await tester.pumpWidget(stage(field(bad: true)));
+    expect((edge().color, edge().width), (colors.bad, FoxStroke.thick));
+  });
+
   testWidgets('no timer stays after it is gone', (tester) async {
     await tester.pumpWidget(stage(_field('9', autofocus: true)));
     await tester.pump(const Duration(seconds: 1));

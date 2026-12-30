@@ -34,6 +34,59 @@ void main() {
     ],
   );
 
+  group('four with their icons, two in a row', () {
+    const glyphs = {
+      'البيت': FoxGlyph.home,
+      'العمل': FoxGlyph.work,
+      'الأهل': FoxGlyph.family,
+      'آخر': FoxGlyph.pin,
+    };
+    FoxChoice<String> names({String? chosen}) => FoxChoice(
+      label: 'اسم العنوان',
+      options: [for (final name in glyphs.keys) (name, name)],
+      perRow: 2,
+      glyph: (name) => glyphs[name]!,
+      chosen: chosen,
+      onChosen: (_) {},
+    );
+
+    foxGolden('choice_icons', () => [names(), names(chosen: 'الأهل')]);
+
+    testWidgets('each stands in its place with its own icon at its end', (
+      tester,
+    ) async {
+      await tester.pumpWidget(stage(names(chosen: 'العمل')));
+      Rect at(String name) => tester.getRect(_option(name));
+      expect(at('البيت').top, at('العمل').top);
+      expect(at('الأهل').top, greaterThan(at('البيت').bottom));
+      expect(at('الأهل').top, at('آخر').top);
+      expect(at('البيت').left, greaterThan(at('العمل').right));
+      expect(at('البيت').size, at('آخر').size);
+      for (final MapEntry(key: name, value: glyph) in glyphs.entries) {
+        final icon = find.descendant(
+          of: _option(name),
+          matching: find.byType(FoxIcon),
+        );
+        expect(tester.widget<FoxIcon>(icon).glyph, glyph);
+        // Right to left: the end is on the left of the word.
+        expect(
+          tester.getCenter(icon).dx,
+          lessThan(tester.getRect(find.text(name)).left),
+        );
+        // On the blue ground it has the word's colour alone.
+        expect(tester.widget<FoxIcon>(icon).ember, name != 'العمل');
+      }
+    });
+
+    testWidgets('they fit at 130%', (tester) async {
+      await tester.pumpWidget(stage(names(), textScale: 1.3));
+      expect(tester.takeException(), isNull);
+      for (final name in glyphs.keys) {
+        expect(tester.getSize(_option(name)).height, greaterThanOrEqualTo(48));
+      }
+    });
+  });
+
   testWidgets('a tap chooses; another on the chosen one changes nothing', (
     tester,
   ) async {

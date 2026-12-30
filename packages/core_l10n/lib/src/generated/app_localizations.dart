@@ -2356,11 +2356,53 @@ abstract class AppLocalizations {
   /// **'إعادة المحاولة'**
   String get customerRetry;
 
-  /// The checkout's address section; the spec gives no wording.
+  /// Checkout's title (CU §10.3).
   ///
   /// In ar, this message translates to:
-  /// **'عنوان التوصيل'**
-  String get customerDeliveryAddress;
+  /// **'إتمام الطلب'**
+  String get customerCheckoutTitle;
+
+  /// Checkout's address while the phone looks for its position.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحدّد موقعك…'**
+  String get customerPlaceSeeking;
+
+  /// Checkout's address when no position was found.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نعرف موقعك'**
+  String get customerPlaceUnknown;
+
+  /// Checkout's address that is a point chosen on the map, not saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة التي اخترتها على الخريطة'**
+  String get customerPlaceFromMap;
+
+  /// On checkout's address: opens the panel of places.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get customerPlaceChange;
+
+  /// Checkout's address: who receives it when that is another person (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'يستلم: {name}، {phone}'**
+  String customerRecipientLine(String name, String phone);
+
+  /// Over checkout's address: no position was found.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك الآن'**
+  String get customerPlaceLost;
+
+  /// What to do about customerPlaceLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى، أو اختر عنواناً آخر.'**
+  String get customerPlaceLostWhat;
 
   /// An address label (CU §7.3).
   ///
@@ -2380,11 +2422,35 @@ abstract class AppLocalizations {
   /// **'آخر'**
   String get customerLabelOther;
 
+  /// An address label (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهل'**
+  String get customerLabelFamily;
+
   /// The custom name of an «آخر» address; the spec gives no wording.
   ///
   /// In ar, this message translates to:
   /// **'اسم العنوان'**
   String get customerCustomLabel;
+
+  /// Checkout: the field of an «آخر» address's own name (CU §7.3), under the choice of a name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الذي تريده'**
+  String get customerCustomLabelOwn;
+
+  /// The example in customerCustomLabelOwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: بيت خالتي'**
+  String get customerCustomLabelHint;
+
+  /// An «آخر» address without a name of its own.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسماً للعنوان'**
+  String get customerCustomLabelRequired;
 
   /// A saved address outside every active zone (CU §7.3, Q6).
   ///
@@ -2398,17 +2464,23 @@ abstract class AppLocalizations {
   /// **'التوصيل إلى موقعي الحالي'**
   String get customerDeliverToCurrentLocation;
 
-  /// The position is worse than 100 m: the app asks to adjust the pin on the map (CU §7.4).
-  ///
-  /// In ar, this message translates to:
-  /// **'دقة موقعك {distance}. عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.'**
-  String customerLowAccuracy(String distance);
-
   /// Opens the map at the phone's position to adjust the pin (CU §7.4); the spec gives no wording.
   ///
   /// In ar, this message translates to:
   /// **'عدّل الدبوس'**
   String get customerAdjustPin;
+
+  /// Over checkout's address: the position is worse than 100 m (CU §7.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة موقعك {distance}'**
+  String customerAccuracy(String distance);
+
+  /// What to do about customerAccuracy (CU §7.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.'**
+  String get customerAccuracyWhat;
 
   /// The zone's name, read-only (CU §7.3).
   ///
@@ -2421,6 +2493,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشارع والبناء'**
   String get customerStreet;
+
+  /// The street's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: شارع الجلاء، بناء 12'**
+  String get customerStreetHint;
+
+  /// The street is empty (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الشارع والبناء'**
+  String get customerStreetRequired;
 
   /// Optional (CU §7.3).
   ///
@@ -2440,11 +2524,29 @@ abstract class AppLocalizations {
   /// **'مثلاً: قرب جامع النور'**
   String get customerLandmarkHint;
 
+  /// The landmark is empty (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب علامة قريبة يعرفها الكابتن'**
+  String get customerLandmarkRequired;
+
+  /// The street or the landmark is shorter than 3 characters (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 3 أحرف على الأقل'**
+  String get customerLengthAtLeast3;
+
   /// The contact number (CU §7.3).
   ///
   /// In ar, this message translates to:
   /// **'رقم التواصل'**
   String get customerContactPhone;
+
+  /// Another person receives the order, and the number is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم المستلم'**
+  String get customerContactPhoneRequired;
 
   /// The contact number is the account's when empty (U5); the spec gives no wording.
   ///
@@ -2457,6 +2559,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسم المستلم'**
   String get customerRecipientName;
+
+  /// Checkout: adds the recipient's name and number (CU §7.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'شخص آخر يستلم'**
+  String get customerOtherReceives;
+
+  /// Takes customerOtherReceives away again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get customerOtherReceivesRemove;
+
+  /// Another person receives the order, and the name is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم المستلم'**
+  String get customerRecipientRequired;
+
+  /// The recipient's name holds something else than letters, or is too short or long.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم: حروف فقط، من 2 إلى 60'**
+  String get customerRecipientInvalid;
 
   /// Optional, up to 200 characters (CU §7.3).
   ///
@@ -2493,6 +2619,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظة للمطعم والكابتن'**
   String get customerOrderNote;
+
+  /// Checkout: opens the area for a written note (CU §10.3 item 2).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظة'**
+  String get customerNoteWrite;
+
+  /// The written note's example.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: الجرس لا يعمل'**
+  String get customerOrderNoteHint;
 
   /// The pay-in currency (CU §10.5).
   ///

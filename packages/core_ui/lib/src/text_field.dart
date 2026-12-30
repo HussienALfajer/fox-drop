@@ -52,6 +52,7 @@ class FoxTextField extends StatelessWidget {
     required this.label,
     this.focusNode,
     this.note,
+    this.hint,
     this.error,
     this.busy = false,
     this.autofocus = false,
@@ -68,6 +69,9 @@ class FoxTextField extends StatelessWidget {
 
   /// Beside the label, lighter, such as «(اختياري)».
   final String? note;
+
+  /// An example, while nothing is typed.
+  final String? hint;
 
   /// Why the text was refused, for a screen reader.
   final String? error;
@@ -128,6 +132,15 @@ class FoxTextField extends StatelessWidget {
                 filled: true,
                 fillColor: colors.sunken,
                 hoverColor: colors.sunken,
+                // A long one in a large text takes more lines, never cut.
+                hint: hint == null
+                    ? null
+                    : IgnorePointer(
+                        child: Text(
+                          hint!,
+                          style: FoxType.body.copyWith(color: colors.text2),
+                        ),
+                      ),
                 constraints: const BoxConstraints(minHeight: FoxSize.touch),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: FoxSpace.xl,
@@ -159,6 +172,7 @@ class FoxTextArea extends StatelessWidget {
     required this.controller,
     required this.label,
     required this.maxLength,
+    this.labelled = true,
     this.focusNode,
     this.note,
     this.hint,
@@ -171,6 +185,9 @@ class FoxTextArea extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
   final String label;
+
+  /// Whether [label] stands over it: a screen reader hears it all the same.
+  final bool labelled;
 
   /// How much stays in sight under the line that is written, over the keyboard:
   /// the rest of the field, and what is said under it.
@@ -210,7 +227,7 @@ class FoxTextArea extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: FoxSpace.xs,
       children: [
-        FoxFieldLabel(label, note: note),
+        if (labelled) FoxFieldLabel(label, note: note),
         MergeSemantics(
           child: Semantics(
             label: _spoken(label, note),

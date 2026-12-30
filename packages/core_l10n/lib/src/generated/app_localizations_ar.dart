@@ -1487,7 +1487,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerRetry => 'إعادة المحاولة';
 
   @override
-  String get customerDeliveryAddress => 'عنوان التوصيل';
+  String get customerCheckoutTitle => 'إتمام الطلب';
+
+  @override
+  String get customerPlaceSeeking => 'نحدّد موقعك…';
+
+  @override
+  String get customerPlaceUnknown => 'لم نعرف موقعك';
+
+  @override
+  String get customerPlaceFromMap => 'النقطة التي اخترتها على الخريطة';
+
+  @override
+  String get customerPlaceChange => 'تغيير';
+
+  @override
+  String customerRecipientLine(String name, String phone) {
+    return 'يستلم: $name، $phone';
+  }
+
+  @override
+  String get customerPlaceLost => 'تعذّر تحديد موقعك الآن';
+
+  @override
+  String get customerPlaceLostWhat => 'حاول مرة أخرى، أو اختر عنواناً آخر.';
 
   @override
   String get customerLabelHome => 'البيت';
@@ -1499,7 +1522,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerLabelOther => 'آخر';
 
   @override
+  String get customerLabelFamily => 'الأهل';
+
+  @override
   String get customerCustomLabel => 'اسم العنوان';
+
+  @override
+  String get customerCustomLabelOwn => 'الاسم الذي تريده';
+
+  @override
+  String get customerCustomLabelHint => 'مثلاً: بيت خالتي';
+
+  @override
+  String get customerCustomLabelRequired => 'اكتب اسماً للعنوان';
 
   @override
   String get customerOutsideZoneNow => 'خارج منطقة التوصيل حالياً';
@@ -1508,18 +1543,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerDeliverToCurrentLocation => 'التوصيل إلى موقعي الحالي';
 
   @override
-  String customerLowAccuracy(String distance) {
-    return 'دقة موقعك $distance. عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.';
+  String get customerAdjustPin => 'عدّل الدبوس';
+
+  @override
+  String customerAccuracy(String distance) {
+    return 'دقة موقعك $distance';
   }
 
   @override
-  String get customerAdjustPin => 'عدّل الدبوس';
+  String get customerAccuracyWhat =>
+      'عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.';
 
   @override
   String get customerNeighbourhood => 'الحي';
 
   @override
   String get customerStreet => 'الشارع والبناء';
+
+  @override
+  String get customerStreetHint => 'مثلاً: شارع الجلاء، بناء 12';
+
+  @override
+  String get customerStreetRequired => 'اكتب الشارع والبناء';
 
   @override
   String get customerFloor => 'الطابق والشقة';
@@ -1531,13 +1576,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerLandmarkHint => 'مثلاً: قرب جامع النور';
 
   @override
+  String get customerLandmarkRequired => 'اكتب علامة قريبة يعرفها الكابتن';
+
+  @override
+  String get customerLengthAtLeast3 => 'اكتب 3 أحرف على الأقل';
+
+  @override
   String get customerContactPhone => 'رقم التواصل';
+
+  @override
+  String get customerContactPhoneRequired => 'اكتب رقم المستلم';
 
   @override
   String get customerContactPhoneHint => 'رقم حسابك إن تركته فارغاً';
 
   @override
   String get customerRecipientName => 'اسم المستلم';
+
+  @override
+  String get customerOtherReceives => 'شخص آخر يستلم';
+
+  @override
+  String get customerOtherReceivesRemove => 'إزالة';
+
+  @override
+  String get customerRecipientRequired => 'اكتب اسم المستلم';
+
+  @override
+  String get customerRecipientInvalid => 'الاسم: حروف فقط، من 2 إلى 60';
 
   @override
   String get customerDirections => 'توجيهات للكابتن';
@@ -1560,6 +1626,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerOrderNote => 'ملاحظة للمطعم والكابتن';
+
+  @override
+  String get customerNoteWrite => 'اكتب ملاحظة';
+
+  @override
+  String get customerOrderNoteHint => 'مثلاً: الجرس لا يعمل';
 
   @override
   String get customerPayIn => 'سأدفع بـ';

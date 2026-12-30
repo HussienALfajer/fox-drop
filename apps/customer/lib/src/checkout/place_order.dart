@@ -19,16 +19,19 @@ const farPinWarnMetres = 1000.0;
 /// The far-pin check waits this long for a fresh position (CU §7.5, fixed).
 const farPinTimeLimit = Duration(seconds: 5);
 
-/// The far-pin check (CU §7.5), on the device only: the distance in metres
-/// from the phone to [pin] when it is farther than [farPinWarnMetres], or
-/// null. Without the permission, or without a position accurate to 100 m
+/// The far-pin check (CU §7.5), on the device only: where the phone is, and
+/// how many metres from [pin], when that is more than [farPinWarnMetres], or
+/// else null. Without the permission, or without a position accurate to 100 m
 /// within 5 seconds, there is no check.
-Future<double?> farPinMetres(PositionSource source, GeoPoint pin) async {
+Future<({GeoPoint phone, double metres})?> farPin(
+  PositionSource source,
+  GeoPoint pin,
+) async {
   final result = await source.current(timeLimit: farPinTimeLimit, ask: false);
   final fix = result.fix;
   if (fix == null || fix.accuracyMetres > accurateMetres) return null;
   final metres = fix.point.metresTo(pin);
-  return metres > farPinWarnMetres ? metres : null;
+  return metres > farPinWarnMetres ? (phone: fix.point, metres: metres) : null;
 }
 
 sealed class PlaceState {
@@ -89,6 +92,7 @@ class PlaceCommand {
     required this.point,
     required this.addressId,
     required this.form,
+    required this.note,
     required this.payIn,
   });
 
@@ -99,6 +103,9 @@ class PlaceCommand {
   /// A saved address, or null for [form]'s unsaved one at [point].
   final String? addressId;
   final CheckoutForm form;
+
+  /// The whole of it ([orderNote]).
+  final String note;
   final String? payIn;
 }
 
@@ -213,7 +220,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
                     ? null
                     : _t(form.recipientName)
                 ..directions = _optional(form.directions))
-        ..note = _optional(form.note),
+        ..note = _optional(command.note),
     );
   }
 }

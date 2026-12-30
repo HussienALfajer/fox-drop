@@ -21,6 +21,7 @@ export 'src/sheet.dart';
 export 'src/skeleton.dart';
 export 'src/stepper.dart';
 export 'src/strip.dart';
-export 'src/text_field.dart' show FoxPickField, FoxTextArea, FoxTextField;
+export 'src/text_field.dart'
+    show FoxFieldLabel, FoxPickField, FoxTextArea, FoxTextField;
 export 'src/theme.dart';
 export 'src/tick.dart';

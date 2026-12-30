@@ -819,6 +819,84 @@ Future<TestApp> cartApp(
   return app;
 }
 
+/// The ready notes the panel starts with, by their codes (AP §9.13).
+const readyNotes = {
+  'call_on_arrival': 'اتصل بي عند الوصول',
+  'do_not_knock': 'لا تطرق الباب',
+  'send_cutlery': 'أرسلوا أدوات طعام',
+  'no_cutlery': 'لا أحتاج أدوات طعام',
+};
+
+/// A phone on checkout, opened from the cart, for a customer whose place is
+/// kept: the phone's own, as exact as [accuracy] says (a point on the map when
+/// null). An order that is sent has no answer unless [before] gives one, so
+/// checkout stays.
+Future<TestApp> checkoutApp(
+  WidgetTester tester, {
+  bool signedIn = true,
+  List<Map<String, Object?>> addresses = const [],
+  double? accuracy = 12,
+  String zone = 'حي المحطة',
+  List<CartLine>? lines,
+  Map<String, String> notes = readyNotes,
+  FakePositionSource? position,
+  Size size = homePhone,
+  double textScale = 1,
+  MemoryDeviceStore? device,
+  void Function(TestApp app)? before,
+}) async {
+  final platform = tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale;
+  addTearDown(platform.clearAllTestValues);
+  final app =
+      TestApp(
+          signedIn: signedIn,
+          device: device,
+          overrides: [
+            positionSourceProvider.overrideWithValue(
+              position ?? FakePositionSource(),
+            ),
+          ],
+        )
+        ..keepPlace(zone: zone, accuracyMetres: accuracy)
+        ..addresses(addresses)
+        ..readyNotes(notes);
+  final cart = lines ?? [cartLine(quantity: 3)];
+  app.server
+    ..on('/v1/customer/restaurants/$shamId', [FakeAnswer(200, shamPage())])
+    ..on(quotePath, [FakeAnswer(200, quoteFor(cart))])
+    ..on(ordersPath, [const FakeAnswer.none()]);
+  before?.call(app);
+  await app.pump(tester, size: size);
+  await fillCart(app, lines: cart);
+  final router = app.container.read(routerProvider);
+  unawaited(router.push('/cart'));
+  await tester.pumpAndSettle();
+  unawaited(router.push('/checkout'));
+  await tester.pumpAndSettle();
+  return app;
+}
+
+const ordersPath = 'POST /v1/customer/orders';
+
+/// Checkout's own button, wherever its page is scrolled.
+Future<void> confirmOrder(WidgetTester tester) async {
+  final confirm = find.byKey(const Key('confirm-order'));
+  await tester.scrollUntilVisible(
+    confirm,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('checkout-page')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(confirm);
+  await tester.pumpAndSettle();
+}
+
 /// The cart's own button, and whether it can be pressed.
 final cartNext = find.byKey(const Key('cart-continue'));
 bool cartNextOn(WidgetTester tester) =>

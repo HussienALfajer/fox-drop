@@ -13,6 +13,13 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by D.22b (2026-12-30), from the critique and the review:
+
+- **The still map on a phone** (T1): tried on an emulator only, since no phone was at hand. In D.22d's walk: how long the picture takes in a list that scrolls, by night too (the ground stays dark until it comes), and with the network cut and back (`_take` in `core_maps` runs once, at the first idle, and could keep an empty picture).
+- **The card of a place that was not checked** (T1, for D.22c): when the server did not answer about a pin or a saved address, the message over the card says so, and the card still says «لم نعرف موقعك». It needs its own neutral line (`_Place.of` in `checkout/address_card.dart`).
+- **A long text of one line stays scrolled to its end** (T2): after «توجيهات للكابتن» is left, the field shows the end of what was typed and not its beginning (`FoxTextField`).
+- **Checkout in a large text** (T2): «تغيير» stands under the address and «اكتب ملاحظة» under its label, while the approved drawing keeps both at the end of the row. No word is broken that way at 360 wide; the owner accepts it or the drawing is followed.
+
 Left by D.22a (2026-12-30), from the critique:
 
 - **An address with no floor in the panel's customer profile** (T2): «الطابق —، {العلامة} — {المدينة}» uses the dash both for "no floor" and as a separator; leave the floor out when it is empty.

@@ -35,9 +35,24 @@ Future<GeoPoint?> choosePointOnMap(
 
 /// A button that the place's panel grows out of, and goes back into.
 class PlacePanelOrigin extends StatefulWidget {
-  const PlacePanelOrigin({super.key, required this.builder});
+  const PlacePanelOrigin({
+    super.key,
+    required this.builder,
+    this.radius,
+    this.checkout = false,
+    this.onChosen,
+  });
 
   final Widget Function(BuildContext context, VoidCallback open) builder;
+
+  /// The corners of what is pressed; round when null.
+  final double? radius;
+
+  /// Whether it is checkout's address that is chosen, and not where to browse.
+  final bool checkout;
+
+  /// Once another place is chosen.
+  final VoidCallback? onChosen;
 
   @override
   State<PlacePanelOrigin> createState() => PlacePanelOriginState();
@@ -65,6 +80,9 @@ class PlacePanelOriginState extends State<PlacePanelOrigin> {
           child: widget.builder(context, () {}),
         ),
       ),
+      radius: widget.radius,
+      checkout: widget.checkout,
+      onChosen: widget.onChosen,
       ground: Theme.of(context).extension<FoxColors>()!.surface,
       still: MediaQuery.disableAnimationsOf(context),
       label: AppLocalizations.of(context).signInClose,
@@ -98,6 +116,9 @@ class _PanelRoute extends PopupRoute<void> {
   _PanelRoute({
     required this.from,
     required this.pressed,
+    required this.radius,
+    required this.checkout,
+    required this.onChosen,
     required this.ground,
     required this.still,
     required this.label,
@@ -105,6 +126,9 @@ class _PanelRoute extends PopupRoute<void> {
 
   final Rect from;
   final Widget pressed;
+  final double? radius;
+  final bool checkout;
+  final VoidCallback? onChosen;
   final Color ground;
   final bool still;
   final String label;
@@ -137,7 +161,7 @@ class _PanelRoute extends PopupRoute<void> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => PlacePanel(onDone: _close);
+  ) => PlacePanel(onDone: _close, checkout: checkout, onChosen: onChosen);
 
   /// Closes this panel alone, and once: a place may arrive while it is on its
   /// way out, or while a page is over it.
@@ -159,6 +183,7 @@ class _PanelRoute extends PopupRoute<void> {
   ) => _Growing(
     animation: animation,
     from: from,
+    radius: radius ?? from.height / 2,
     pressed: pressed,
     child: child,
   );
@@ -168,12 +193,14 @@ class _Growing extends StatelessWidget {
   const _Growing({
     required this.animation,
     required this.from,
+    required this.radius,
     required this.pressed,
     required this.child,
   });
 
   final Animation<double> animation;
   final Rect from;
+  final double radius;
   final Widget pressed;
   final Widget child;
 
@@ -207,7 +234,7 @@ class _Growing extends StatelessWidget {
           from: from.height,
           p: p,
           scale: scale,
-          radius: lerpDouble(from.height / 2, FoxRadius.xl, p)! / scale,
+          radius: lerpDouble(radius, FoxRadius.xl, p)! / scale,
         );
         return Stack(
           children: [
@@ -338,16 +365,30 @@ class _FramePainter extends CustomPainter {
 /// «أين نوصل طلبك؟» again, for a customer who has a place: where they are, the
 /// map, and their saved addresses (CU §7.2, §7.3). The place they have stays
 /// until the new one is checked, and [onDone] is called then.
+///
+/// From [checkout] it is the order's address: one can be added, and the sign-in
+/// comes back there.
 class PlacePanel extends ConsumerStatefulWidget {
-  const PlacePanel({super.key, required this.onDone});
+  const PlacePanel({
+    super.key,
+    required this.onDone,
+    this.checkout = false,
+    this.onChosen,
+  });
 
   final VoidCallback onDone;
+  final bool checkout;
+  final VoidCallback? onChosen;
 
   @override
   ConsumerState<PlacePanel> createState() => _PlacePanelState();
 }
 
-class _PlacePanelState extends ConsumerState<PlacePanel> {
+class _PlacePanelState extends ConsumerState<PlacePanel>
+    with SingleTickerProviderStateMixin {
+  /// How long a choice's tick is seen.
+  late final AnimationController _seen;
+
   final _setting = PhoneSetting();
 
   /// The line that was pressed: a way, or an address's id.
@@ -364,6 +405,7 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
   @override
   void initState() {
     super.initState();
+    _seen = AnimationController(vsync: this, duration: FoxMotion.fade);
     // A read that failed is tried again by the one who needs it now.
     if (ref.read(savedAddressesProvider).hasError) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -374,6 +416,7 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
 
   @override
   void dispose() {
+    _seen.dispose();
     _setting.dispose();
     super.dispose();
   }
@@ -397,10 +440,11 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       });
       return;
     }
+    widget.onChosen?.call();
     // Its tick is seen before the panel goes.
     setState(() => _arrived = true);
     if (!MediaQuery.disableAnimationsOf(context)) {
-      await Future<void>.delayed(FoxMotion.fade);
+      await _seen.forward();
     }
     if (mounted) widget.onDone();
   }
@@ -419,17 +463,17 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
     await _choose(AskWay.map, () => _point.usePin(chosen, keep: true));
   }
 
-  void _address(SavedAddress address) => unawaited(
-    _choose(
-      address.id,
-      () => _point.useAddress(
-        address.id,
-        pinOf(address),
-        name: nameOf(address),
-        keep: true,
-      ),
-    ),
+  void _address(String id, GeoPoint pin, AddressName name) => unawaited(
+    _choose(id, () => _point.useAddress(id, pin, name: name, keep: true)),
   );
+
+  /// A new address, which is chosen when they come back with it.
+  Future<void> _add() async {
+    if (_pressed != null) return;
+    final added = await context.push<AddedAddress>('/account/addresses/new');
+    if (added == null || !mounted) return;
+    _address(added.id, added.pin, added.name);
+  }
 
   /// They would rather choose from their addresses, which they meet here when
   /// they are back.
@@ -439,7 +483,9 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       _point.callOff();
       setState(() => _pressed = null);
     }
-    unawaited(context.push<void>(signInFrom('/')));
+    unawaited(
+      context.push<void>(signInFrom(widget.checkout ? '/checkout' : '/')),
+    );
   }
 
   /// What is awaited on a line, for a screen reader; null at rest.
@@ -473,7 +519,9 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       _Line(
         key: const Key('place-here'),
         glyph: FoxGlyph.locate,
-        name: l10n.customerUseMyLocation,
+        name: widget.checkout
+            ? l10n.customerDeliverToCurrentLocation
+            : l10n.customerUseMyLocation,
         busy: _busy(l10n, AskWay.here),
         end: _end(l10n, AskWay.here),
         onPressed: _here,
@@ -576,8 +624,17 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
     String? chosen,
   ) {
     final saved = ref.watch(savedAddressesProvider);
+    final add = _Line(
+      key: const Key('place-add'),
+      glyph: FoxGlyph.plus,
+      name: l10n.customerAddAddress,
+      end: const FoxIcon(FoxGlyph.chevronLeft, size: FoxSize.iconSm),
+      onPressed: () => unawaited(_add()),
+    );
     if (saved.value case final addresses? when addresses.isEmpty) {
-      return const [];
+      return [
+        if (widget.checkout) ..._divided(colors, [const SizedBox(), add]),
+      ];
     }
     return [
       Padding(
@@ -593,6 +650,7 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       if (saved.value case final addresses?)
         ..._divided(colors, [
           for (final address in addresses) _line(l10n, address, chosen),
+          if (widget.checkout && addresses.length < maxAddresses) add,
         ])
       else if (saved.hasError && !saved.isLoading)
         Row(
@@ -625,7 +683,7 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
     final zone = address.neighbourhood;
     return _Line(
       key: Key('place-address-${address.id}'),
-      glyph: FoxGlyph.pin,
+      glyph: addressGlyph(nameOf(address)),
       name: addressLabelText(l10n, address),
       // An address outside every active zone cannot be chosen (CU §7.3).
       line: zone == null
@@ -639,7 +697,9 @@ class _PlacePanelState extends ConsumerState<PlacePanel> {
       end: zone == null
           ? null
           : _end(l10n, address.id, chosen: address.id == chosen),
-      onPressed: zone == null ? null : () => _address(address),
+      onPressed: zone == null
+          ? null
+          : () => _address(address.id, pinOf(address), nameOf(address)),
     );
   }
 

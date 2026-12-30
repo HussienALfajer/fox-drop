@@ -50,11 +50,12 @@ final _letter = RegExp(
 );
 
 /// A first or last name of CU §5.3: 2 to 30 Arabic or Latin letters, with
-/// spaces and «-», two letters at least. The server checks it again.
-bool validName(String name) {
+/// spaces and «-», two letters at least; a recipient's whole name (CU §7.3) has
+/// room for more. The server checks it again.
+bool validName(String name, {int most = 30}) {
   final value = name.trim();
   return value.length >= 2 &&
-      value.length <= 30 &&
+      value.length <= most &&
       _nameCharacters.hasMatch(value) &&
       _letter.allMatches(value).length >= 2;
 }

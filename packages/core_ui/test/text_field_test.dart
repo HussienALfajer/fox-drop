@@ -89,6 +89,26 @@ void main() {
     ],
   );
 
+  testWidgets('an example stands in it until something is typed', (
+    tester,
+  ) async {
+    const hint = 'مثلاً: قرب جامع النور';
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      stage(
+        FoxTextField(controller: controller, label: 'بالقرب من', hint: hint),
+      ),
+    );
+    final style = tester.widget<Text>(find.text(hint)).style!;
+    expect(style.color, FoxColors.day.text2);
+    final height = tester.getSize(find.byType(FoxTextField)).height;
+    await tester.enterText(find.byType(EditableText), 'قرب الفرن');
+    await tester.pumpAndSettle();
+    expect(find.text(hint).hitTestable(), findsNothing);
+    expect(tester.getSize(find.byType(FoxTextField)).height, height);
+  });
+
   testWidgets('it types, and pastes', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,

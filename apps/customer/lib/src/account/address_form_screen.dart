@@ -12,7 +12,8 @@ import 'addresses_screen.dart';
 
 /// A saved address's form (CU §7.3): «إضافة عنوان» with [addressId] null,
 /// else «تعديل العنوان» with every field, the pin included (U5). The pin is
-/// set on the map at street level; «الحي» is the zone at it, read-only.
+/// set on the map at street level; «الحي» is the zone at it, read-only. An
+/// added one is answered to whoever opened it, as an [AddedAddress].
 /// Unstyled until the design.
 class AddressFormScreen extends ConsumerStatefulWidget {
   const AddressFormScreen({super.key, this.addressId});
@@ -71,13 +72,19 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     setState(() => _saving = true);
     final book = ref.read(addressBookProvider);
     final id = widget.addressId;
+    AddedAddress? added;
     final outcome = id == null
-        ? await book.add(pin, _form)
+        ? await book.add(
+            pin,
+            _form,
+            onAdded: (id) =>
+                added = (id: id, pin: pin, name: nameOfForm(_form)),
+          )
         : await book.update(id, pin, _form);
     if (!mounted) return;
     setState(() => _saving = false);
     if (outcome == AddressOutcome.done || outcome == AddressOutcome.gone) {
-      context.pop();
+      context.pop(added);
       return;
     }
     setState(
@@ -152,6 +159,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   label: Text(switch (label) {
                     AddressLabel.home => l10n.customerLabelHome,
                     AddressLabel.work => l10n.customerLabelWork,
+                    AddressLabel.family => l10n.customerLabelFamily,
                     AddressLabel.other => l10n.customerLabelOther,
                   }),
                   selected: _form.label == label,
