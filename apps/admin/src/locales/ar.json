@@ -226,6 +226,8 @@
     "recipient": "المستلم: {{name}}",
     "landmark": "علامة قريبة: {{landmark}}",
     "payIn": "سأدفع بـ: {{currency}}",
+    "payWith": "سأدفع بـ: {{currency}}. معه {{amount}}، الباقي {{change}}",
+    "payWithExact": "سأدفع بـ: {{currency}}. معه المبلغ تماماً: {{amount}}",
     "note": "ملاحظة: {{note}}",
     "items": "الأصناف",
     "line": "{{quantity}} × {{name}}",
@@ -2638,8 +2640,9 @@
       "point": "{{latitude}}, {{longitude}}"
     },
     "address": {
-      "home": "المنزل",
-      "work": "العمل"
+      "home": "البيت",
+      "work": "العمل",
+      "family": "الأهل"
     },
     "notes": {
       "title": "ملاحظات داخلية",

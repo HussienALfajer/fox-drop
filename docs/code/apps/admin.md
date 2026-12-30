@@ -516,3 +516,8 @@ From the repository root, after `docker compose up --detach` and the server on p
 
 - «التطبيقات»: the maintenance return time, a `datetime-local` on the first city's clock (the city the settings list is read for), empty for none (`formValues(form, timeZone)`).
 - «المكتب»: «وصف المكان», one line of 120 characters at most, trimmed, empty as none (`officeRequestOf`), shown in the office in force.
+
+## Slice D.22a
+
+- The order detail follows «سأدفع بـ: {العملة}» with «معه {المبلغ}، الباقي {الباقي}», or «معه المبلغ تماماً: {المبلغ}» when the change is 0, while the server answers `customer.payWith` (AP §9.3.1, CU U54).
+- A customer's address is named with the customer app's words (`addressLabelOf`): «البيت» (it was «المنزل»), «العمل», «الأهل», or the name of an «آخر» one (CU §7.3).

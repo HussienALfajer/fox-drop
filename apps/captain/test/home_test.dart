@@ -836,6 +836,7 @@ void main() {
             pickupPayment: '0',
             pickedUp: true,
             handover: handoverJson(),
+            payWith: {'amount': '5000', 'currency': 'USD', 'change': '4000'},
           ),
         ],
       );
@@ -844,6 +845,8 @@ void main() {
       expect(find.text('الخطوة 1 من 4: استلام من كابتن'), findsOneWidget);
       expect(find.text('من الكابتن سامر'), findsOneWidget);
       expect(find.text('لا تدفع شيئاً'), findsOneWidget);
+      // CU U54: the second captain prepares the change too.
+      expect(find.text('مع الزبون 50 \$. جهّز الباقي: 40 \$'), findsOneWidget);
       expect(find.text('اتصال بالكابتن'), findsOneWidget);
       final receive = find.widgetWithText(
         FilledButton,

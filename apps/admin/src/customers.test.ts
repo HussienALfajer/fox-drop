@@ -9,6 +9,7 @@ import {
   duesPayBodyOf,
   shortDevice,
 } from './customers.js';
+import ar from './locales/ar.json';
 
 vi.mock('./api.js', () => ({ api: {} }));
 
@@ -134,13 +135,16 @@ describe('birthdayText', () => {
 });
 
 describe('addressLabelOf (CU §7.3, AP §9.8)', () => {
-  const t = (key: string) => (key === 'customers.address.home' ? 'المنزل' : 'العمل');
+  // The panel's own words, the same as the customer app's (CU U51).
+  const t = (key: string) =>
+    (ar.customers.address as Record<string, string>)[key.replace('customers.address.', '')] ?? key;
   const address = (label: string, customLabel: string | null) =>
     ({ label, customLabel }) as Parameters<typeof addressLabelOf>[0];
 
-  it('names home and work, and keeps the customer’s own name for another', () => {
-    expect(addressLabelOf(address('home', null), t)).toBe('المنزل');
+  it('names home, work and family, and keeps the customer’s own name for another', () => {
+    expect(addressLabelOf(address('home', null), t)).toBe('البيت');
     expect(addressLabelOf(address('work', null), t)).toBe('العمل');
+    expect(addressLabelOf(address('family', null), t)).toBe('الأهل');
     expect(addressLabelOf(address('other', 'بيت أهلي'), t)).toBe('بيت أهلي');
   });
 });

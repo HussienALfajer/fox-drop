@@ -475,12 +475,16 @@ export const codeUseKeys: Record<string, string> = {
   returned: 'customers.codes.returned',
 };
 
-// The saved address's label: «المنزل», «العمل», or the customer's own.
+// The saved address's label, as the customer app names it (CU §7.3): «البيت»,
+// «العمل», «الأهل», or the customer's own.
 export function addressLabelOf(
   address: CustomerProfile['addresses'][number],
-  t: (key: 'customers.address.home' | 'customers.address.work') => string,
+  t: (
+    key: 'customers.address.home' | 'customers.address.work' | 'customers.address.family',
+  ) => string,
 ): string {
   if (address.label === 'home') return t('customers.address.home');
   if (address.label === 'work') return t('customers.address.work');
+  if (address.label === 'family') return t('customers.address.family');
   return address.customLabel ?? '';
 }

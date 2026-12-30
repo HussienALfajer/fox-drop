@@ -78,6 +78,10 @@ class OrderView extends ConsumerWidget {
         // AP §9.9.3 (owner decision 2026-11-17): the badge, on every step.
         if (order.redeliveryOf case final of?)
           Text(l10n.redeliveryOf(of.number), key: const Key('redelivery-of')),
+        // CA §9.5 (CU U54): the change is prepared before the door, so the
+        // restaurant's two steps say it too; the customer block has it after.
+        if (step < 3)
+          if (l10n.payWithText(order) case final text?) Text(text),
         switch (step) {
           1 => _ToRestaurant(order: order),
           // A refusal for missing items, or other lines, starts the item
@@ -445,7 +449,9 @@ class _CustomerBlock extends ConsumerWidget {
             ].join(' · '),
           ),
         ),
-        if (customer.payIn case final payIn?)
+        if (l10n.payWithText(order) case final text?)
+          Text(text)
+        else if (customer.payIn case final payIn?)
           Text(l10n.captainPayIn(l10n.currencySymbol(payIn))),
         Text(l10n.captainPromisedBefore(l10n.formatTime(customer.promisedAt))),
         OutlinedButton(
@@ -688,6 +694,8 @@ class _Receiving extends ConsumerWidget {
             l10n.formatMoney(collect.amount, collect.currency),
           ),
         ),
+        // CU U54: from acceptance on, for the second captain too.
+        if (l10n.payWithText(order) case final text?) Text(text),
         Text(order.customer.address.neighbourhood),
         if (!within && location != null) Text(l10n.captainGetCloserToCaptain),
         _MainButton(
