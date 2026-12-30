@@ -85,9 +85,18 @@ Done.
 
 ## Evidence
 
+2026-12-31, on the final code:
+
+- `node scripts/verify.mjs --changed`: every step passed, the server's tests, the Dart and Flutter tests of the 10 changed or dependent packages (2,266 in the customer app, 70 in `core_maps`) and the web apps' smoke tests among them.
+- `docker compose run --rm --build maps-build`: both new styles and the signs' sprite are in the build. Without `--build` an older image leaves them out without a word, so the development command has it now.
+- `node scripts/local-run.mjs pictures order_map`: 30 pictures, ten states by day, by night and on a small phone at 130%, looked at beside the approved drawing. The critic's round: the pale way without a route, the age beside the fox and not under him, and the age touching the head were fixed; the pale way that does not reach the restaurant stays, by point 8.
+- The review (T1), two rounds: a captain on a street 60 m beside the way got a line back to it and a growing distance (blocking, fixed with tests), and one who waits there; one refused write stopped the lines (fixed).
+- Not tried on a phone, by plan: [D.23d](D.23d-order-movements.md), "The phone's list".
+- Time: about 75 minutes and two compactions.
+
 ## Before deploying
 
-The map is built and published again on each environment (`foxdrop-maps-build`) before the new customer app: without it the app asks for a style that is not there. In development: `docker compose run --rm maps-build`, then `maps:publish`.
+The map is built and published again on each environment (`foxdrop-maps-build`) before the new customer app: without it the app asks for a style that is not there. In development: `docker compose run --rm --build maps-build`, then `maps:publish`.
 
 ## To check on staging
 

@@ -4,7 +4,7 @@
 //   node scripts/map-pictures.mjs
 //
 // It draws `infra/maps/style-*.json` over the tiles of
-// `docker compose run --rm maps-build`, without the names of the streets, as
+// `docker compose run --rm --build maps-build`, without the names of the streets, as
 // under the captain (`packages/core_maps/lib/src/ride_map.dart`). Run it again
 // after a change of the styles or of the signs.
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -27,7 +27,7 @@ const build = existsSync(tiles)
       .sort()
       .at(-1)
   : undefined;
-if (!build) throw new Error('No tiles: run `docker compose run --rm maps-build` first.');
+if (!build) throw new Error('No tiles: run `docker compose run --rm --build maps-build` first.');
 
 // The piece that `apps/customer/test/ride_map_picture.dart` lays them over.
 const PIECE = { center: [37.0468, 36.5852], zoom: 16, width: 1600, height: 1900 };

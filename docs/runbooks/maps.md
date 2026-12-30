@@ -21,7 +21,7 @@ foxdrop-maps-build staging
 
 It builds the `maps-build` image (`infra/maps/Dockerfile`: the pmtiles CLI and curl), runs `infra/maps/build.sh` into the `maps-data` volume on a network of its own (internet only, never the environment's database or storage), then `maps-publish` (the server image) uploads it to `public-maps` and writes the environment's address into the style, last. The build downloads the region from the newest Protomaps daily build (`build.protomaps.com`, by range requests, a few megabytes) and the glyphs and sprite from `github.com/protomaps/basemaps-assets`; it fails, leaving the published map as it was, when the glyphs have no Arabic block. `provision.sh` runs it once with `--if-missing`, and a failed build there is reported without stopping the provisioning; run it again by hand to refresh the map from newer OpenStreetMap data (no timer: the map of a town changes slowly).
 
-In development: `docker compose run --rm maps-build` (into `.maps/`), then `pnpm --filter @fox-drop/server maps:publish`; the compose `maps` service serves it at `http://127.0.0.1:8089/maps/` (the Android emulator: `10.0.2.2:8089`).
+In development: `docker compose run --rm --build maps-build` (into `.maps/`), then `pnpm --filter @fox-drop/server maps:publish`; the compose `maps` service serves it at `http://127.0.0.1:8089/maps/` (the Android emulator: `10.0.2.2:8089`).
 
 ## Pinning the assets
 
