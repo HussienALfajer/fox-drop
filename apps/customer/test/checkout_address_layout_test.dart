@@ -174,7 +174,7 @@ final _cases = [
   _case('here'),
   _case(
     'point',
-    before: (app) => app.keepPlace(zone: 'حي السوق'),
+    before: (app) => app.keepPlace(zone: 'حي السوق', accuracyMetres: null),
     accuracy: -1,
   ),
   _case('loose', accuracy: 180),
@@ -275,7 +275,7 @@ final _cases = [
         'order-note',
         'الجرس لا يعمل، والباب الخارجي يُغلق مساءً. اطرق الشباك الأول على يمين '
             'المدخل، وسأنزل إليك. وإذا لم أكن هناك فاترك الطلب عند الجيران في '
-            'الطابق الأول، باب 2.',
+            'الطابق الأول، باب 2. شكراً لك.',
       );
       await _see(tester, 'order-note');
     },

@@ -135,10 +135,14 @@ void main() {
               final app = await itemApp(
                 tester,
                 open: null,
+                // Only then has it the button.
+                page: shamPage(deliversHere: false),
                 signedIn: true,
                 before: (app) => app.addresses(_named),
               );
-              await _press(tester, 'restaurant-place');
+              // In sight already: scrolled to, it goes under the bar.
+              await tester.tap(find.byKey(const Key('restaurant-place')));
+              await tester.pumpAndSettle();
               return app;
             },
           ),
