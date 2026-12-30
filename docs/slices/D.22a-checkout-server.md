@@ -1,6 +1,6 @@
 # D.22a What checkout needs from the server
 
-Status: Planned · Tier: T0 (two migrations, and an amount on the order) · Branch: `feat/checkout-server`
+Status: Done · Tier: T0 (two migrations, and an amount on the order) · Branch: `feat/checkout-server`
 Spec: CU U51, U54, §7.3, §10.4, §10.5, §10.7; CA §9.5; AP §9.3.1; [architecture](../architecture/05-server.md) §5.2 · Definition of done: CU §19 items 5 and 13 (the server, the captain and the panel)
 
 ## Goal
@@ -34,8 +34,8 @@ Size (workflow §3.1): 50 to 75 minutes, one compaction, measured against D.20a 
 Files:
 
 - Server: `migrations/0155_customers_family_label.sql`, `migrations/0156_ordering_pay_with.sql`, `customers/schema.ts`, `customers/address-fields.ts` (the description), `ordering/schema.ts`, `ordering/order-views.ts`, `ordering/orders.service.ts`, `ordering/redeliveries.ts`, `ordering/customer-orders.controller.ts`, `ordering/captain-orders.controller.ts`, `ordering/admin-orders.controller.ts`, `ordering/customer-quote.controller.ts`, `marketing/promo-codes.ts`, `marketing/promo-code-uses.service.ts`.
-- Server tests: `database/migrations.test.ts`, `customers/customers.test.ts`, `ordering/place-order.test.ts`, `ordering/order-edits.test.ts`, `ordering/delivery.test.ts`, `ordering/redelivery.test.ts`, `marketing/promo-codes-available.test.ts`.
-- Captain app: `lib/src/work/order_view.dart`, `test/work_test.dart`, `test/fixtures.dart`; `app_ar.arb`.
+- Server tests: `database/migrations.test.ts`, `customers/customers.test.ts`, `ordering/place-order.test.ts`, `ordering/order-edits.test.ts`, `ordering/delivery.test.ts`, `ordering/order-edits-outcome.test.ts`, `ordering/redelivery-flow.test.ts`, `ordering/promo-code-order.test.ts`, `ordering/pay-with-ended.test.ts`, `marketing/promo-codes-available.test.ts`.
+- Captain app: `lib/src/work/order_view.dart`, `lib/src/work/texts.dart`, `test/pay_with_test.dart`, `test/home_test.dart`, `test/fixtures.dart`; `app_ar.arb`.
 - Customer app: `test/checkout_test.dart` (`personal` in its codes; nothing else changes there).
 - Panel: `src/order-detail-page.tsx`, `src/customers.ts`, `src/locales/ar.json`, `src/customers.test.ts`, `e2e/orders.spec.ts`.
 - Tools: `scripts/local-run.mjs`.
@@ -56,13 +56,19 @@ Checkpoints: the migrations; placing and reading; the codes; the contract; the c
 
 ## Stopped at
 
-Not started.
+Done: every point of the plan is built, with the two fixes of the reviews.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: —
-- Took: —
-- Review: —
+2026-12-30, on the owner's machine.
+
+- **Tests first:** the server's nine files 39 failed and 302 passed, the panel's unit tests 1 and 8, its `orders.spec.ts` 2 and 2, the captain's `pay_with_test.dart` 10 and 5, each for its reason; all passed after the code.
+- **The check** (`node scripts/verify.mjs --changed`): the second run passed whole, server tests 2997 of 2997 in 257 files. The first ran before the reviews' fixes and failed in the server's step alone: 12 files lost their connection to the shared PostGIS ("Connection terminated unexpectedly") and `captain-offboarding.test.ts` passed its 5 s limit (in the backlog). Another project's database tests were running on the machine; what ended the connections was not found, since the container was gone.
+- **Used for real:** `local-run.mjs cycle` passed whole: the captain read that the customer has 210 TRY and to bring 50; 18 ledger checks held. In the panel, order details with the amount and its change, and with the exact amount, and a customer's address «الأهل» (the last two set in the local database by hand).
+- **Not looked at:** the captain app on a phone, since it has no sign-in screen yet; its widget tests hold both sentences on each step.
+- **Two locked tests** of `migrations.test.ts` were wrong in their setup (they put the old check back over rows of `family`) and changed with the owner's yes. No expectation changed.
+- Review: `reviewer` (high), two rounds. One finding to fix: a cancelled or rejected order went on showing the amount and its change; fixed with `pay-with-ended.test.ts`, which failed first. `security-reviewer` (high): nothing blocking, one low finding given to the owner. The critic: the captain's sentence stands under «تدفع للمطعم» on the way there; the panel's wording and an empty floor are in the backlog.
+- Took: about 35 minutes, without 14 of waiting for the owner; 2 compactions.
 
 ## Before deploying
 
@@ -70,7 +76,7 @@ The migrations run with the deploy (expand only). A customer app built before th
 
 ## To check on staging
 
-Nothing to see before D.22c; `local-run.mjs cycle` shows it end to end.
+Nothing for the owner to try before D.22c; `local-run.mjs cycle` shows it end to end.
 
 ## The plan's critique (2026-12-30)
 
@@ -90,5 +96,6 @@ Not checked: how long the constraint's scan holds its lock on staging's rows. Th
 ## Notes for the next session
 
 - After the approval of this plan. D.22b needs its contract: it starts after this one is merged.
+- **Decided while building:** the second captain of a handover reads the sentence too (from acceptance on); the panel says «معه المبلغ تماماً: {المبلغ}» when it is exact; a normally delivered order goes on showing the amount and its change, to the customer and in the panel.
 - **Texts proposed here and not in the drawing:** the captain's two sentences, and «معه {المبلغ}، الباقي {الباقي}» in the panel.
 - The customer's own order screen gets the amount in the contract, and shows it with its drawing (CU §11.1).
