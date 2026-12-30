@@ -15,7 +15,9 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 Left by D.22c (2026-12-30), from the critique and the review:
 
+- **Checkout on a phone** (T1): the walk was not done, since the owner went on without the phone. In D.22d's walk, by day and by night: the keyboard over the fields and the code's sheet, an order with the connection cut and «إعادة المحاولة» after it, and the still map (below).
 - **A retry that meets its own first request** (T0; review): the server's fallback replay in `orders.service.ts` runs without the customer's lock, so a retry that arrives while the first request is not committed yet can be answered 409 by a price or a closing that changed in between, and the first then commits. Take `customerOrderLock` before the replay in the `catch`, with a test of the two together.
+- **A phone's clock put right between two openings** (T1; review): a kept order's age trusts how far that clock was off at the sending until the server's first answer, so after a correction of a day or more it is let go with its cart, and without a word. No second order comes of it. An "observed" flag on `ServerClock` would let nothing go before that answer.
 - **Android's backup of the phone's store** (T1; review): no manifest sets `allowBackup`, so what `DeviceStore` keeps (the kept place, the cart, now a sent order with its address and number until its answer) may go into the backup of the phone's own account. Decide what may, and exclude the rest, for the three apps.
 - **The note of a failure lies on the cart's button** (T2): checkout lifts it with `badNoteOn(over:)`; give it to the cart's foot too.
 - **The date of a block** (T2; critique): `blockText` gives the date and the hour, «حتى 05/01/2027 12:00 م», while CU §5.5 and the drawing have the date alone. The home's notice says the same, so both change together.
