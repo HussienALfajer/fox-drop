@@ -1493,6 +1493,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerPlaceSeeking => 'نحدّد موقعك…';
 
   @override
+  String get customerPlaceUnchecked => 'لم نتحقق من المكان بعد';
+
+  @override
   String get customerPlaceUnknown => 'لم نعرف موقعك';
 
   @override
@@ -1712,11 +1715,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerCodesAvailable => 'الأكواد المتاحة لك';
 
   @override
-  String customerCodeSuggestion(String amount, String code) {
-    return 'لديك كود يوفر عليك $amount: $code';
-  }
-
-  @override
   String customerCodeSaves(String amount) {
     return 'يوفر عليك $amount';
   }
@@ -1843,17 +1841,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerTotal => 'المجموع';
 
   @override
-  String customerOrEquivalents(String amounts) {
-    return 'أو $amounts';
-  }
-
-  @override
   String get customerConfirm => 'تأكيد الطلب';
-
-  @override
-  String customerConfirmFor(String total) {
-    return 'تأكيد الطلب — $total';
-  }
 
   @override
   String get customerSending => 'جارٍ إرسال طلبك…';
@@ -1870,21 +1858,289 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerFarPinSend => 'نعم، أرسل إلى هذا العنوان';
 
   @override
-  String get customerQuoteChanged =>
-      'تغيّر شيء في طلبك. راجع التفاصيل ثم أكّد مجدداً.';
+  String get customerSumOfflineLine =>
+      'ما كتبته محفوظ. نحسب المجموع حين يعود الاتصال.';
 
   @override
-  String get customerOrderBlocked =>
-      'لم نتمكن من إرسال طلبك. راجع المشكلة أعلاه.';
+  String get customerSumFailed => 'تعذّر حساب المجموع';
+
+  @override
+  String get customerSumFailedLine => 'ما كتبته محفوظ. حاول مرة أخرى.';
+
+  @override
+  String customerDecisions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أمر يحتاج إلى قرارك',
+      many: '$count أمراً يحتاج إلى قرارك',
+      few: '$count أمور تحتاج إلى قرارك',
+      two: 'أمران يحتاجان إلى قرارك',
+      one: 'أمر يحتاج إلى قرارك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerDecisionsReview => 'راجعها';
+
+  @override
+  String get customerPriceAccept => 'موافق على السعر';
+
+  @override
+  String get customerItemRemove => 'حذف الصنف';
+
+  @override
+  String get customerCannotConfirm => 'تعذّر تأكيد طلبك الآن';
+
+  @override
+  String get customerCannotConfirmLine =>
+      'حاول مرة أخرى بعد قليل، أو تواصل مع الدعم إن تكرر ذلك.';
+
+  @override
+  String get customerOfficeWhere => 'موقع المكتب';
+
+  @override
+  String get customerUpdateApp => 'تحديث التطبيق';
+
+  @override
+  String get customerSendLost => 'لم يصلنا رد، وربما وصل طلبك';
+
+  @override
+  String get customerSendLostLine => 'أعد المحاولة كما هو، ولن يُرسل مرتين.';
+
+  @override
+  String get customerSendUnsaved => 'أرسل من دون حفظ';
+
+  @override
+  String get customerSaveAddressFailedLine =>
+      'أعد المحاولة، أو أرسل الطلب من دون حفظ العنوان.';
+
+  @override
+  String get customerSendIncomplete => 'لم يُرسل الطلب، لأن العنوان ناقص';
+
+  @override
+  String get customerSendLandmark => 'أضف علامة قريبة يعرفها الكابتن.';
+
+  @override
+  String get customerSendField => 'راجع خانات العنوان وصحّح الخانة المحددة.';
+
+  @override
+  String get customerAddressComplete => 'إكمال العنوان';
+
+  @override
+  String get customerNotSent => 'لم يُرسل الطلب';
+
+  @override
+  String get customerNotSentLine => 'سلتك وما كتبته كما هي. حاول مرة أخرى.';
+
+  @override
+  String get customerAddressGone => 'لم يعد هذا العنوان محفوظاً';
+
+  @override
+  String get customerAddressOther =>
+      'لم يُرسل الطلب. اختر عنواناً آخر، ثم أكّد.';
+
+  @override
+  String customerFeeChanged(String old, String now) {
+    return 'تغيّرت رسوم التوصيل من $old إلى $now';
+  }
+
+  @override
+  String customerDiscountChanged(String old, String now) {
+    return 'تغيّر الخصم من $old إلى $now';
+  }
+
+  @override
+  String customerTotalChanged(String old, String now) {
+    return 'تغيّر المجموع من $old إلى $now';
+  }
+
+  @override
+  String get customerCheckTotal =>
+      'لم يُرسل الطلب. راجع المجموع الجديد، ثم أكّد.';
+
+  @override
+  String customerCheckTotalWhy(String why) {
+    return 'لم يُرسل الطلب. $why راجع المجموع الجديد، ثم أكّد.';
+  }
+
+  @override
+  String get customerCashChanged => 'تغيّرت المبالغ بالعملات الأخرى';
+
+  @override
+  String customerCashChangedLine(String total) {
+    return 'لم يُرسل الطلب. المجموع $total كما هو. راجعها، ثم أكّد.';
+  }
+
+  @override
+  String get customerQuoteChanged => 'تغيّر شيء في طلبك';
+
+  @override
+  String get customerQuoteChangedLine =>
+      'لم يُرسل الطلب. راجع التفاصيل، ثم أكّد.';
+
+  @override
+  String get customerSendingSlow =>
+      'الاتصال بطيء، وما زلنا نرسل. خروجك من هنا لا يلغي الطلب.';
+
+  @override
+  String get customerGuestNext => 'نطلب رقمك بعد هذا، ثم تعود إلى هنا لتؤكد';
+
+  @override
+  String get customerPaysCash => 'تدفع نقداً عند الاستلام';
+
+  @override
+  String customerGoesTo(String place, int from, int to) {
+    return '$place، خلال $from–$to د';
+  }
+
+  @override
+  String customerPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerCurrencyName(String currency) {
+    String _temp0 = intl.Intl.selectLogic(currency, {
+      'TRY': 'ليرة تركية',
+      'USD': 'دولار أمريكي',
+      'SYP': 'ليرة سورية',
+      'other': '$currency',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get customerPayInWhy =>
+      'اختر العملة ليجهّز الكابتن الباقي. اختيارك لا يُلزمك.';
+
+  @override
+  String get customerHaveAsk => 'كم سيكون معك؟';
+
+  @override
+  String get customerHaveExact => 'المبلغ تماماً';
+
+  @override
+  String customerWillPay(String amount) {
+    return 'ستدفع $amount';
+  }
+
+  @override
+  String customerPayFree(String pay) {
+    return '$pay. اختيارك لا يُلزمك.';
+  }
+
+  @override
+  String customerPayExact(String pay) {
+    return '$pay. لن تحتاج إلى باقٍ.';
+  }
+
+  @override
+  String customerPayNear(String amount) {
+    return 'حوالي $amount';
+  }
+
+  @override
+  String customerPayChange(String pay, String change) {
+    return '$pay. نطلب من الكابتن تجهيز الباقي: $change';
+  }
+
+  @override
+  String get customerCodeTitle => 'كود الخصم';
+
+  @override
+  String customerCodesHave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لديك $count كود متاح',
+      many: 'لديك $count كوداً متاحاً',
+      few: 'لديك $count أكواد متاحة',
+      two: 'لديك كودان متاحان',
+      one: 'لديك كود متاح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerCodeOwn => 'أدخل الكود إن كان لديك';
+
+  @override
+  String customerCodeCouldSave(String amount) {
+    return 'لديك كود يوفر عليك $amount';
+  }
+
+  @override
+  String customerCodeSaved(String amount) {
+    return 'وفّرت $amount';
+  }
+
+  @override
+  String customerCodeWith(String code) {
+    return 'بالكود $code';
+  }
+
+  @override
+  String get customerCodeEmpty => 'اكتب الكود أولاً';
+
+  @override
+  String get customerCodeUnchecked => 'تعذّر التحقق من الكود. حاول مرة أخرى.';
+
+  @override
+  String get customerCodesNone => 'حين يصلك كود من FOX DROP ستجده هنا.';
+
+  @override
+  String get customerCodeSwap => 'تبديل الكود';
+
+  @override
+  String get customerCodeApplied => 'مطبّق';
+
+  @override
+  String get customerCodePersonal => 'كودك الشخصي';
+
+  @override
+  String customerCodeRefused(String reason, String code) {
+    return '$reason: $code';
+  }
+
+  @override
+  String get customerCodeRefusedLine =>
+      'أزله لترسل الطلب من دونه، أو اختر كوداً آخر.';
+
+  @override
+  String customerCodeNeeds(String amount, String code) {
+    return 'أضف $amount لاستخدام الكود $code';
+  }
+
+  @override
+  String get customerCodeDrop => 'إزالة الكود';
+
+  @override
+  String get customerSamplePush => 'الكابتن عند الباب';
+
+  @override
+  String customerSamplePushLine(String restaurant) {
+    return 'طلبك من $restaurant وصل';
+  }
+
+  @override
+  String get customerSamplePushNow => 'الآن';
 
   @override
   String get customerAddressOutside => 'العنوان خارج منطقة التوصيل';
 
   @override
-  String get customerSaveAddressFailed => 'تعذّر حفظ العنوان، ولم يُرسل الطلب.';
-
-  @override
-  String get customerSendFailed => 'تعذّر إرسال طلبك، حاول مجدداً.';
+  String get customerSaveAddressFailed => 'تعذّر حفظ العنوان، ولم يُرسل الطلب';
 
   @override
   String customerOrderNumber(String number) {
@@ -1918,10 +2174,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String customerArrivesAbout(String time) {
     return 'يصل حوالي $time';
   }
-
-  @override
-  String get customerOrderInvalid =>
-      'تحقق من بيانات العنوان والملاحظة ثم أكّد مجدداً.';
 
   @override
   String durationSeconds(int seconds) {
