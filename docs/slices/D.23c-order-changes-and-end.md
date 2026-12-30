@@ -38,7 +38,7 @@ The approved drawing is `.claude/state/order/` (owner, 2026-12-30), on the owner
 10. **Pictures:** in `order_layout_test.dart` of D.23b; `local-run.mjs pictures order`.
 11. **Docs:** the brand's README, `docs/code`, CU-18 to CU-21 in the checklist; the reds of `FoxButton` in the workshop.
 
-The phone: one short walk (cancel, the ring, delivered, rejected), and no measuring.
+No phone and no emulator here (workflow §5): what is to be tried there is in "The phone's list" of [D.23d](D.23d-order-movements.md); add to it what the building shows.
 
 Size (workflow §3.1): 100 to 130 minutes and three compactions, measured against D.22b (85 minutes, four) and D.20b (75, three). Apart from D.23b for reason 4. At a third compaction with building still left it stops at its green checkpoint, and point 7's dues are what can wait.
 
@@ -63,7 +63,7 @@ Tests written first:
 - **The stars:** nothing opens by itself; a star opens the sheet with its number; the sheet left keeps nothing.
 - **Layout and a screen reader:** as D.23b.
 
-Checkpoints: the server and its contract; the card and the codes; help and cancelling; the ring; delivered; not completed; what goes; pictures; the phone; docs and evidence.
+Checkpoints: the server and its contract; the card and the codes; help and cancelling; the ring; delivered; not completed; what goes; pictures; docs, evidence and the phone's list.
 
 ## Stopped at
 
@@ -77,7 +77,7 @@ The server first: one new field. Then new staging APKs of the customer app.
 
 ## To check on staging
 
-On a phone: cancel an order; let the restaurant accept while the sheet of cancelling is open; ring from the captain and answer «أنا قادم»; an order delivered and rated with one star touched; an order refused for a missing item, then «اطلب بدون الأصناف غير المتوفرة».
+Nothing before [D.23d](D.23d-order-movements.md), "The phone's list".
 
 ## Notes for the next session
 

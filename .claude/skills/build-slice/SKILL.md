@@ -13,6 +13,7 @@ Input: the slice, such as `1.14h`, or its file `docs/slices/<id>-<name>.md`. The
 - Read the slice file. If it does not exist, or has no plan yet, stop: the slice is planned first with `/slice-plan` in a fresh session in plan mode. Note the time: the evidence says how long the slice took (workflow §3.1).
 - `git fetch`, then `git status`. Switch to the branch the file names if it exists on `origin` (pull it), or create it from an up-to-date `origin/main`.
 - Read the spec and architecture sections the file cites and their definition of done; for what a feature already does and why, grep the folder's `docs/code/<folder path>.md`. Build only what the cited sections say.
+- The first slice of a phone app's screen: "The phone's list" of the screen before it is closed (workflow §5; what is left of one is in `docs/backlog.md`). If not, stop and tell the owner what is left. The last slice of a screen: try what its list calls unknown on the phone now, before building.
 - Restate the goal and the tier to the owner in one line. The tier sets the effort (§2 of the workflow): T0 high or xhigh, T1 medium (high for tricky logic), T2 medium or low.
 
 ## 2. Red phase: the tests first
@@ -40,7 +41,9 @@ In the same slice: a rule an agent editing a folder would get wrong goes in that
 In this order, so that the check runs once:
 
 - For screens: when the whole slice is built, look at each state in Arabic, right to left, in one round (workflow §6 says which states, and what to do when one cannot be rendered). A web app's in the browser. The customer app's with `node scripts/local-run.mjs pictures <screen>`, drawn from the screen's layout tests (`.claude/skills/verify/references/phone-screens.md`; the table in the verify skill says how far), never a script of the slice's own. Give them to the `critic` agent with the spec sections and their definition-of-done items as what it is judged on; fix the real findings.
-- For a new or changed screen of the customer app, once, after those fixes: one build (`local-run.mjs profile`) on the owner's phone, a short walk for what the pictures cannot show, and its movements measured (`phone-screens.md`), with the table in the slice file. With no phone at hand, say so there and in the report.
+- For a screen of the customer app, the phone comes in its last slice only (workflow §5, no exception):
+  - **A slice before the last:** no phone and no emulator. Write what is to be tried there under "The phone's list" in the last slice's file: each point with what to do and what should be seen, and "unknown" beside what might fail.
+  - **The last slice,** once, after those fixes: one build (`local-run.mjs profile`) on the owner's phone, the walk through the whole list, and the movements measured (`phone-screens.md`), with what was seen beside each point and the table in the slice file. A point that could not be tried goes to the owner by name, and to `docs/backlog.md` if they let the slice merge without it.
 - `node scripts/verify.mjs --changed` passes on that tree (in the background, as in §3). Nothing else that CI runs is run here; CI is the gate (everything on main).
 - Write the evidence into the slice file: the commands and their summary lines, what the owner can try, and what the slice took (working time without the waits for the owner, and compactions). Fill "Before deploying" and "To check on staging".
 - Review by tier (workflow §6): the `reviewer` agent with the branch, the slice file and the tier in its prompt, and the Agent tool's `effort` set to `medium` for T2 and T1 or `high` for T0 (it applies `REVIEW.md` from `origin/main`); for T0 also the `security-reviewer`, in the same message. Fix every blocking and should-fix finding and run the check again (§3); send the fixes' diff to the same reviewer (SendMessage) for the next round. After three rounds with a blocking finding still open, stop and ask the owner. Non-blocking findings go to `docs/backlog.md` with their source.
@@ -54,6 +57,6 @@ In this order, so that the check runs once:
 
 ## 6. Report
 
-In the format of "Reporting" in the root `CLAUDE.md`. Under «ما المطلوب منك», the slice's acceptance steps as numbered steps to run after the merge; under «الخطوة التالية», the next slice from `docs/roadmap.md`: whether its slice file exists (else `/slice-plan` first, in plan mode), its tier and effort, and its first message, such as `/build-slice 2.41`.
+In the format of "Reporting" in the root `CLAUDE.md`. Under «ما المطلوب منك», the slice's acceptance steps as numbered steps to run after the merge (a slice before the last of a phone app's screen has none on the phone: say that they come with the last one, and name it); under «الخطوة التالية», the next slice from `docs/roadmap.md`: whether its slice file exists (else `/slice-plan` first, in plan mode), its tier and effort, and its first message, such as `/build-slice 2.41`.
 
 If the session ends with work open instead: update "Stopped at" and "Notes for the next session" in the slice file, commit what is green and push once; a pull request, if one is open, stays a draft.

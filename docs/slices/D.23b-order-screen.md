@@ -40,7 +40,7 @@ The approved drawing is `.claude/state/order/` (owner, 2026-12-30), on the owner
 12. **Pictures:** each state is a test of `order_layout_test.dart` that ends with `picture`; `local-run.mjs pictures order`.
 13. **Docs:** the brand's README, `docs/code`, CU-16, CU-17 and CU-19 (the time) in the checklist.
 
-The phone: one short walk of a whole order, and no measuring, since D.23d measures it.
+No phone and no emulator here (workflow §5): what is to be tried there is in "The phone's list" of [D.23d](D.23d-order-movements.md); add to it what the building shows.
 
 Size (workflow §3.1): 120 to 150 minutes and three compactions, 20 to 30 of them for the server, measured against D.22c (95 minutes, six, 55 states) and D.20b (75, three, 44 states). The whole screen has 78 states, so it is split where the order stops running (reason 4). At a third compaction with building still left it stops at its green checkpoint, and point 9 is what can wait. The server was a slice of its own in the first plan; the owner asked for fewer slices (2026-12-30), and everything waited for it.
 
@@ -69,7 +69,7 @@ Tests written first:
 - **It changes under the customer's hand:** the receipt open, the sheet of the times open, scrolled down: each stays as it is.
 - **Layout and a screen reader:** 360×640 to 412×915, 100 and 130%, day and night; what is read, and in which order; a change of state is said once.
 
-Checkpoints: the server and its contract; what it says; the head; the steps and the times; the captain, the money, the address; the receipt; the connection; pictures; the phone; docs and evidence.
+Checkpoints: the server and its contract; what it says; the head; the steps and the times; the captain, the money, the address; the receipt; the connection; pictures; docs, evidence and the phone's list.
 
 ## Stopped at
 
@@ -83,7 +83,7 @@ The server first: new fields only, so an app from before it goes on reading the 
 
 ## To check on staging
 
-On a phone: one order from the sending to the door, the restaurant and the captain moved from the panel; the time moved once; the amount lowered; the connection cut on the way.
+Nothing before [D.23d](D.23d-order-movements.md), "The phone's list".
 
 ## Notes for the next session
 
