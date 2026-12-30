@@ -144,10 +144,7 @@ class _Place {
               ].join(join),
           ],
           receives: switch ((address?.recipientName, address?.contactPhone)) {
-            (final who?, final phone?) => l10n.customerRecipientLine(
-              who,
-              _spaced(phone),
-            ),
+            (final who?, final phone?) => _receives(l10n, who, _spaced(phone)),
             _ => null,
           },
         );
@@ -157,8 +154,17 @@ class _Place {
   final String name;
   final List<String> lines;
 
-  /// Who receives it, when that is another person.
-  final String? receives;
+  /// Who receives it and their number, when that is another person.
+  final (String, String)? receives;
+
+  static (String, String) _receives(
+    AppLocalizations l10n,
+    String who,
+    String number,
+  ) {
+    final line = l10n.customerRecipientLine(who, number);
+    return (line.substring(0, line.indexOf(number)).trimRight(), number);
+  }
 
   /// What a saved one is called.
   final AddressName? of;
@@ -225,7 +231,7 @@ class _Card extends StatelessWidget {
         l10n.customerDeliverTo,
         place.name,
         ...place.lines,
-        ?place.receives,
+        if (place.receives case (final who, final number)) '$who $number',
         ?arrival,
         l10n.customerPlaceChange,
       ].join(l10n.customerPlaceJoin),
@@ -304,7 +310,7 @@ class _Card extends StatelessWidget {
             fontWeight: FoxType.book,
           ),
         ),
-      if (place.receives case final receives?)
+      if (place.receives case (final who, final number))
         Padding(
           padding: const EdgeInsets.only(top: FoxSpace.xs),
           child: Row(
@@ -313,11 +319,15 @@ class _Card extends StatelessWidget {
             children: [
               FoxIcon(FoxGlyph.user, size: FoxSize.iconSm, color: colors.text),
               Expanded(
-                child: Text(
-                  receives,
+                child: DefaultTextStyle.merge(
                   style: FoxType.label.copyWith(
                     color: colors.text,
                     fontWeight: FoxType.medium,
+                  ),
+                  // The number goes to the next line whole.
+                  child: Wrap(
+                    spacing: FoxSpace.xs,
+                    children: [Text(who), Text(number)],
                   ),
                 ),
               ),
