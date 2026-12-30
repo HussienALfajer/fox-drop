@@ -12,6 +12,7 @@ import 'package:customer/src/auth.dart';
 import 'package:customer/src/device.dart';
 import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/pin.dart';
+import 'package:customer/src/location/still_map.dart';
 import 'package:customer/src/media_image.dart';
 import 'package:customer/src/notifications/permission.dart';
 import 'package:customer/src/opening_ride/ride.dart';
@@ -115,33 +116,7 @@ class TestApp {
   }) : _plays = ride,
        permission = permission ?? FakeNotificationPermission(allowed: true),
        device = device ?? MemoryDeviceStore() {
-    server.on('/v1/customer/content', [
-      const FakeAnswer(200, {
-        'reasons': {
-          'customer_cancel': <Object?>[],
-          'customer_problem': <Object?>[],
-          'order_note': [
-            {
-              'code': 'call_on_arrival',
-              'label': 'اتصل بي عند الوصول',
-              'note': 'none',
-            },
-          ],
-          'restaurant_rating_low': <Object?>[],
-          'restaurant_rating_mid': <Object?>[],
-          'restaurant_rating_high': <Object?>[],
-          'captain_rating_low': <Object?>[],
-          'captain_rating_mid': <Object?>[],
-          'captain_rating_high': <Object?>[],
-        },
-        'faq': [
-          {
-            'question': 'كيف أدفع ثمن طلبي؟',
-            'answer': 'نقداً للكابتن عند الباب.',
-          },
-        ],
-      }),
-    ]);
+    readyNotes({'call_on_arrival': 'اتصل بي عند الوصول'});
     platform();
     terms();
     emergencyStop();
@@ -193,11 +168,42 @@ class TestApp {
   /// The map under the pin (CU §7.1).
   final pinMap = FakePinMap();
 
+  /// The map that does not move: checkout's address, and the far pin.
+  final stillMap = FakeStillMap();
+
   /// Each view the captain's map drew (CU §11.3), the latest last.
   final mapViews = <RouteView>[];
   final List<Override> overrides;
   final transport = FakeTransport();
   late final ProviderContainer container;
+
+  /// The answer of `GET /v1/customer/content` (AP §9.13) with these ready notes
+  /// for an order, by their codes.
+  void readyNotes(Map<String, String> notes) =>
+      server.on('/v1/customer/content', [
+        FakeAnswer(200, {
+          'reasons': {
+            'customer_cancel': <Object?>[],
+            'customer_problem': <Object?>[],
+            'order_note': [
+              for (final MapEntry(key: code, value: label) in notes.entries)
+                {'code': code, 'label': label, 'note': 'none'},
+            ],
+            'restaurant_rating_low': <Object?>[],
+            'restaurant_rating_mid': <Object?>[],
+            'restaurant_rating_high': <Object?>[],
+            'captain_rating_low': <Object?>[],
+            'captain_rating_mid': <Object?>[],
+            'captain_rating_high': <Object?>[],
+          },
+          'faq': [
+            {
+              'question': 'كيف أدفع ثمن طلبي؟',
+              'answer': 'نقداً للكابتن عند الباب.',
+            },
+          ],
+        }),
+      ]);
 
   /// The answer of `GET /v1/customer/platform` (CU §4.2, §4.7): no update
   /// and no maintenance unless a test says otherwise.
@@ -379,6 +385,7 @@ class TestApp {
     notificationPermissionProvider.overrideWithValue(permission),
     doorRingerProvider.overrideWithValue(doorRinger),
     pinMapProvider.overrideWithValue(pinMap.build),
+    stillMapProvider.overrideWithValue(stillMap.build),
     routeMapProvider.overrideWithValue(({required view}) {
       mapViews.add(view);
       return const SizedBox.shrink(key: Key('route-map'));

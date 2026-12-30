@@ -432,7 +432,7 @@ void main() {
     await addShawarma(tester);
     again.container.read(routerProvider).go('/checkout');
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('adjust-pin')), findsOneWidget);
+    expect(find.textContaining('دقة موقعك'), findsOneWidget);
     await again.done(tester);
   });
 }

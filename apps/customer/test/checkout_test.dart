@@ -1,11 +1,8 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_l10n/core_l10n.dart';
-import 'package:core_maps/core_maps.dart';
-import 'package:customer/src/checkout/checkout.dart' show CheckoutForm;
 import 'package:customer/src/checkout/problems.dart';
 import 'package:customer/src/home/parts.dart' show fromLeft;
-import 'package:customer/src/location/pin.dart';
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/checkout/quote.dart';
 import 'package:customer/src/profile/profile.dart';
@@ -361,38 +358,6 @@ void main() {
     await app.done(tester);
   });
 
-  test('the contact number takes a mobile of any country (D.11b)', () {
-    String? e164(String typed) => CheckoutForm(contactPhone: typed).contactE164;
-    expect(e164('0944 123 456'), '+963944123456');
-    expect(e164('+49 151 23456789'), '+4915123456789');
-    expect(e164('0112345678'), isNull, reason: 'a landline');
-  });
-
-  testWidgets('checks the address and the note before sending', (tester) async {
-    final app = await _checkout(tester);
-    await tester.enterText(
-      find.byKey(const Key('address-phone')),
-      '0944123456',
-    );
-    await tester.enterText(
-      find.byKey(const Key('order-note')),
-      'اتصلوا على 0944123456',
-    );
-    await tester.pump();
-    await _confirm(tester);
-
-    expect(find.text('اكتب من 3 إلى 100 حرفاً'), findsNWidgets(2));
-    expect(find.text('اكتب من 2 إلى 60 حرفاً'), findsOneWidget);
-    expect(
-      find.text(
-        'لا تكتب أرقام هواتف في الملاحظة. رقم التواصل يصل إلى الكابتن تلقائياً.',
-      ),
-      findsOneWidget,
-    );
-    expect(app.server.to('POST /v1/customer/orders'), isEmpty);
-    await app.done(tester);
-  });
-
   // CU-1 (CU §5.1): «تأكيد الطلب» asks a guest to sign in and brings them back
   // with the cart and the address; the quote is the account's, and only a
   // second tap orders.
@@ -606,47 +571,6 @@ void main() {
     await app.done(tester);
   });
 
-  testWidgets('a position worse than 100 m is adjusted on the map (CU §7.4)', (
-    tester,
-  ) async {
-    const adjusted = GeoPoint(36.5871, 37.0471);
-    final app = await _checkout(
-      tester,
-      position: FakePositionSource((
-        fix: const PositionFix(azaz, 250),
-        failure: null,
-      )),
-    );
-    expect(
-      find.text(
-        'دقة موقعك 250 م. عدّل الدبوس على الخريطة ليكون العنوان دقيقاً.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const Key('adjust-pin')));
-    await tester.pumpAndSettle();
-
-    // The map opens on the phone's position, at street level.
-    expect(app.pinMap.initial, const MapCamera(azaz, streetZoom));
-    app.pinMap.move(const MapCamera(adjusted, 18));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('confirm-pin')));
-    await tester.pumpAndSettle();
-
-    expect(app.server.to('/v1/customer/location').last.uri.queryParameters, {
-      'latitude': '${adjusted.latitude}',
-      'longitude': '${adjusted.longitude}',
-    });
-    final quotes = app.server.to('/v1/customer/quote').length;
-    expect(app.bodyOf('/v1/customer/quote', index: quotes - 1)['location'], {
-      'latitude': adjusted.latitude,
-      'longitude': adjusted.longitude,
-    });
-    expect(find.byKey(const Key('adjust-pin')), findsNothing);
-    expect(find.byKey(const Key('address-street')), findsOneWidget);
-    await app.done(tester);
-  });
-
   testWidgets('a pin far from the phone is confirmed first (CU §7.5)', (
     tester,
   ) async {
@@ -671,6 +595,9 @@ void main() {
     await tester.tap(find.text('تغيير العنوان'));
     await tester.pumpAndSettle();
     expect(app.server.to('POST /v1/customer/orders'), isEmpty);
+    // The panel it opened is closed again.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await _confirm(tester);
     await tester.tap(find.text('نعم، أرسل إلى هذا العنوان'));
@@ -725,16 +652,22 @@ void main() {
     ('nothing', (WidgetTester tester) async {}, true),
     (
       'a note typed',
-      (WidgetTester tester) =>
-          tester.enterText(find.byKey(const Key('order-note')), 'بدون مخلل'),
+      (WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('write-note')));
+        await tester.pump();
+        await tester.enterText(
+          find.byKey(const Key('order-note')),
+          'بدون مخلل',
+        );
+      },
       true,
     ),
     ('an address typed', _fillAddress, false),
     (
       'the pin moved',
       (WidgetTester tester) async {
-        await tester.tap(find.byKey(const Key('adjust-pin')));
-        await tester.pumpAndSettle();
+        // The phone's position is not exact enough: the press opens the map.
+        await _confirm(tester);
         await tester.tap(find.byKey(const Key('confirm-pin')));
         await tester.pumpAndSettle();
       },

@@ -1,6 +1,8 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
+import 'package:core_ui/core_ui.dart' show FoxGlyph;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show ValueChanged;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
@@ -22,6 +24,18 @@ GeoPoint pinOf(SavedAddress address) => GeoPoint(
 AddressName nameOf(SavedAddress address) =>
     (label: address.label.name, custom: address.customLabel);
 
+/// The icon of a place by its name: one of their own, whatever it says, and a
+/// name this version does not know have the pin, as a place without one.
+FoxGlyph addressGlyph(AddressName? name) => switch (name?.label) {
+  'home' => FoxGlyph.home,
+  'work' => FoxGlyph.work,
+  'family' => FoxGlyph.family,
+  _ => FoxGlyph.pin,
+};
+
+/// An address that was just added.
+typedef AddedAddress = ({String id, GeoPoint pin, AddressName name});
+
 /// What the address that [form] saves will be called.
 AddressName nameOfForm(CheckoutForm form) => (
   label: form.label.name,
@@ -41,6 +55,8 @@ CheckoutForm formOf(SavedAddress address) => CheckoutForm(
   label: switch (address.label) {
     CustomerAddressListDtoOutputAddressesInnerLabelEnum.work =>
       AddressLabel.work,
+    CustomerAddressListDtoOutputAddressesInnerLabelEnum.family =>
+      AddressLabel.family,
     CustomerAddressListDtoOutputAddressesInnerLabelEnum.other =>
       AddressLabel.other,
     _ => AddressLabel.home,
@@ -55,7 +71,7 @@ CheckoutForm formOf(SavedAddress address) => CheckoutForm(
   CheckoutForm form,
 ) => (
   pin: pin == null,
-  fields: formProblems(form.copyWith(save: true, note: ''), unsaved: true),
+  fields: formProblems(form.copyWith(save: true), unsaved: true, note: ''),
 );
 
 /// The body of `POST /v1/customer/addresses`, from checkout's «احفظ هذا
@@ -68,6 +84,7 @@ CustomerNewAddressDto newAddressDto(GeoPoint pin, CheckoutForm form) =>
         ..label = switch (form.label) {
           AddressLabel.home => CustomerNewAddressDtoLabelEnum.home,
           AddressLabel.work => CustomerNewAddressDtoLabelEnum.work,
+          AddressLabel.family => CustomerNewAddressDtoLabelEnum.family,
           AddressLabel.other => CustomerNewAddressDtoLabelEnum.other,
         }
         ..customLabel = form.label == AddressLabel.other
@@ -134,8 +151,16 @@ class AddressBook {
 
   CustomerApi get _api => _ref.read(coreApiProvider).getCustomerApi();
 
-  Future<AddressOutcome> add(GeoPoint pin, CheckoutForm form) =>
-      _run(() => create(newAddressDto(pin, form)));
+  /// [onAdded] hears the new address's id.
+  Future<AddressOutcome> add(
+    GeoPoint pin,
+    CheckoutForm form, {
+    ValueChanged<String>? onAdded,
+  }) => _run(() async {
+    final id = await create(newAddressDto(pin, form));
+    onAdded?.call(id);
+    return id;
+  });
 
   /// Saves [body] and answers the new address's id; throws as the API does.
   /// Checkout's «احفظ هذا العنوان» calls it too.

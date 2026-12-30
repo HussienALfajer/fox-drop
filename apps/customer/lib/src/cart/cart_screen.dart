@@ -14,6 +14,7 @@ import '../device.dart';
 import '../emergency_stop.dart';
 import '../home/notices.dart';
 import '../home/opening.dart';
+import '../home/page_head.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
@@ -326,7 +327,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               context: context,
               // The strip is under the phone's own bar already.
               removeTop: stop != null,
-              child: _Head(
+              child: PageHead(
                 title: bare
                     ? l10n.customerCart
                     : l10n.customerCartOf(cart.restaurantName),
@@ -678,80 +679,6 @@ Widget _inset(Widget child) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: FoxSpace.lg),
   child: child,
 );
-
-/// The way back and whose cart it is.
-class _Head extends StatelessWidget {
-  const _Head({required this.title, required this.left});
-
-  final String title;
-
-  /// Whether the page is scrolled under it.
-  final ValueNotifier<bool> left;
-
-  /// A longer title is smaller, and takes two lines.
-  static const _long = 26;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    final style = (title.length > _long ? FoxType.strong : FoxType.name)
-        .copyWith(color: colors.text);
-    return ValueListenableBuilder(
-      valueListenable: left,
-      builder: (context, left, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.canvas,
-          border: Border(
-            bottom: BorderSide(
-              color: left ? colors.divider : colors.canvas,
-              width: FoxStroke.thin,
-            ),
-          ),
-        ),
-        child: child,
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          FoxSpace.lg,
-          MediaQuery.paddingOf(context).top + FoxSpace.xs,
-          FoxSpace.lg,
-          FoxSpace.sm,
-        ),
-        child: Row(
-          spacing: FoxSpace.md,
-          children: [
-            FoxRoundButton(
-              key: const Key('page-back'),
-              glyph: FoxGlyph.chevronRight,
-              label: AppLocalizations.of(context).customerBack,
-              onPressed: () =>
-                  context.canPop() ? context.pop() : context.go('/'),
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: LayoutBuilder(
-                  builder: (context, box) => Text(
-                    title,
-                    // Two lines hold any name but the longest in a large text,
-                    // which takes a third: it is never cut.
-                    style: fitted(
-                      context,
-                      title,
-                      style,
-                      width: box.maxWidth,
-                      lines: 2,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _Rule extends StatelessWidget {
   const _Rule();

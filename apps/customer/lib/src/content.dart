@@ -32,7 +32,7 @@ class CustomerContent {
     required this.faq,
   });
 
-  final List<String> orderNotes;
+  final List<ReasonChoice> orderNotes;
   final List<ReasonChoice> cancelReasons;
 
   /// «الإبلاغ عن مشكلة»'s types (CU §12.2, AP Appendix B).
@@ -58,7 +58,10 @@ Future<CustomerContent> _readContent(Ref ref) async {
       .customerContentGet();
   final body = answer.data!;
   return CustomerContent(
-    orderNotes: [for (final note in body.reasons.orderNote) note.label],
+    orderNotes: [
+      for (final note in body.reasons.orderNote)
+        ReasonChoice(note.code, note.label),
+    ],
     cancelReasons: [
       for (final reason in body.reasons.customerCancel)
         ReasonChoice(reason.code, reason.label, note: reason.note.name),

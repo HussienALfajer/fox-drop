@@ -15,6 +15,7 @@ String addressNameText(AppLocalizations l10n, AddressName name) =>
     switch (name.label) {
       'home' => l10n.customerLabelHome,
       'work' => l10n.customerLabelWork,
+      'family' => l10n.customerLabelFamily,
       _ => name.custom ?? l10n.customerLabelOther,
     };
 

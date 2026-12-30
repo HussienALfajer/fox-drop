@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api.dart';
 import '../auth.dart';
 import '../cart/item_choice.dart';
+import '../content.dart';
 import '../location/delivery_point.dart';
 import '../location/position.dart';
+import '../profile/profile.dart';
 
 typedef SavedAddress = CustomerAddressListDtoOutputAddressesInner;
 
@@ -56,7 +58,7 @@ SavedAddress? preselectedAddress(PointChecked point, List<SavedAddress> saved) {
   return nearest;
 }
 
-enum AddressLabel { home, work, other }
+enum AddressLabel { home, work, family, other }
 
 /// The fields of an unsaved address (CU §7.3, §7.4) and the order's note,
 /// kept while the app runs so a guest who signs in at «تأكيد الطلب» comes
@@ -67,12 +69,15 @@ class CheckoutForm {
     this.floor = '',
     this.landmark = '',
     this.contactPhone = '',
+    this.contactCountry = 'SY',
     this.recipientName = '',
     this.directions = '',
     this.save = false,
     this.label = AddressLabel.home,
     this.customLabel = '',
     this.note = '',
+    this.parts = const {},
+    this.readyNotes = const {},
   });
 
   final String street;
@@ -81,6 +86,10 @@ class CheckoutForm {
 
   /// Empty is the account's own number (U5).
   final String contactPhone;
+
+  /// Where [contactPhone] is from when it does not say: one of
+  /// [contactCountries].
+  final String contactCountry;
   final String recipientName;
   final String directions;
 
@@ -90,47 +99,72 @@ class CheckoutForm {
   final String customLabel;
   final String note;
 
+  /// What was added to the two fields every address has.
+  final Set<AddressPart> parts;
+
+  /// The codes of the ready notes that are chosen (AP §9.13).
+  final Set<String> readyNotes;
+
   CheckoutForm copyWith({
     String? street,
     String? floor,
     String? landmark,
     String? contactPhone,
+    String? contactCountry,
     String? recipientName,
     String? directions,
     bool? save,
     AddressLabel? label,
     String? customLabel,
     String? note,
+    Set<AddressPart>? parts,
+    Set<String>? readyNotes,
   }) => CheckoutForm(
     street: street ?? this.street,
     floor: floor ?? this.floor,
     landmark: landmark ?? this.landmark,
     contactPhone: contactPhone ?? this.contactPhone,
+    contactCountry: contactCountry ?? this.contactCountry,
     recipientName: recipientName ?? this.recipientName,
     directions: directions ?? this.directions,
     save: save ?? this.save,
     label: label ?? this.label,
     customLabel: customLabel ?? this.customLabel,
     note: note ?? this.note,
+    parts: parts ?? this.parts,
+    readyNotes: readyNotes ?? this.readyNotes,
   );
 
-  /// The contact number as E.164, null for the account's own: a mobile of
-  /// any country, read by the shared rules with Syria for a national number
-  /// (D.11b; the field itself moves to `FoxPhoneField` with D.15's screen).
+  /// Whether another person receives the order. «عناويني» has no part to add:
+  /// there a number says so.
+  bool get otherReceives =>
+      parts.contains(AddressPart.recipient) || _t(contactPhone).isNotEmpty;
+
+  /// The contact number as E.164, null for the account's own and for one that
+  /// is not a mobile of [contactCountries].
   String? get contactE164 {
-    final value = contactPhone.trim();
+    final value = _t(contactPhone);
     if (value.isEmpty) return null;
-    return e164Phone('SY', value);
+    final reading = foxReadPhone(value, contactCountry);
+    return contactCountries.contains(reading.country) ? reading.e164 : null;
   }
 }
 
+/// Where a contact number may be from (CU §7.3).
+const contactCountries = ['SY', 'TR'];
+
+/// What an address can have beside its street and what it is near; each is
+/// asked for with a button of its own.
+enum AddressPart { floor, recipient, directions }
+
 /// A field of the unsaved address or the note that cannot be sent.
+/// In the order they stand on the page.
 enum FormProblem {
   street,
-  floor,
   landmark,
-  contactPhone,
+  floor,
   recipientName,
+  contactPhone,
   directions,
   customLabel,
   noteTooLong,
@@ -146,24 +180,52 @@ bool _length(String value, int min, int max) {
 
 /// The checks of CU §7.3 and §10.3 item 2; the server checks them again.
 /// [unsaved] is false when a saved address is chosen.
-Set<FormProblem> formProblems(CheckoutForm form, {required bool unsaved}) => {
+/// [note] is the whole of it ([orderNote]).
+Set<FormProblem> formProblems(
+  CheckoutForm form, {
+  required bool unsaved,
+  required String note,
+}) => {
   if (unsaved) ...{
     if (!_length(form.street, 3, 100)) FormProblem.street,
     if (_t(form.floor).length > 100) FormProblem.floor,
     if (!_length(form.landmark, 3, 100)) FormProblem.landmark,
-    if (_t(form.contactPhone).isNotEmpty && form.contactE164 == null)
-      FormProblem.contactPhone,
-    if (_t(form.contactPhone).isNotEmpty && !_length(form.recipientName, 2, 60))
-      FormProblem.recipientName,
+    if (form.otherReceives) ...{
+      if (!validName(form.recipientName, most: 60)) FormProblem.recipientName,
+      if (form.contactE164 == null) FormProblem.contactPhone,
+    },
     if (_t(form.directions).length > 200) FormProblem.directions,
     if (form.save &&
         form.label == AddressLabel.other &&
         !_length(form.customLabel, 1, 30))
       FormProblem.customLabel,
   },
-  if (_t(form.note).length > maxOrderNote) FormProblem.noteTooLong,
+  if (note.length > maxOrderNote) FormProblem.noteTooLong,
   if (hasPhoneNumber(form.note)) FormProblem.notePhone,
 };
+
+/// Between two of the notes that are sent as one.
+const _noteJoin = '، ';
+
+/// The note as it is sent: the ready ones that are chosen, in the order of
+/// [ready], then the written one (CU §10.3 item 2). One that is not in Content
+/// any more is left out.
+String orderNote(List<ReasonChoice> ready, CheckoutForm form) => [
+  for (final note in ready)
+    if (form.readyNotes.contains(note.code)) note.label,
+  if (_t(form.note).isNotEmpty) _t(form.note),
+].join(_noteJoin);
+
+/// How long the written note may be beside the ready ones that are chosen.
+int noteRoom(List<ReasonChoice> ready, CheckoutForm form) {
+  final chosen = orderNote(ready, form.copyWith(note: ''));
+  return chosen.isEmpty
+      ? maxOrderNote
+      : maxOrderNote - chosen.length - _noteJoin.length;
+}
+
+/// Each is the other's opposite (AP §9.13), whatever the owner words them.
+const _opposites = {'send_cutlery': 'no_cutlery', 'no_cutlery': 'send_cutlery'};
 
 class CheckoutFormController extends Notifier<CheckoutForm> {
   @override
@@ -172,12 +234,29 @@ class CheckoutFormController extends Notifier<CheckoutForm> {
   void update(CheckoutForm Function(CheckoutForm form) change) =>
       state = change(state);
 
-  /// A preset note chip (CU §10.3 item 2) adds its text to the note.
-  void addPreset(String preset) {
-    final note = _t(state.note);
-    if (note.contains(preset)) return;
-    state = state.copyWith(note: note.isEmpty ? preset : '$note، $preset');
+  /// Chooses a ready note (CU §10.3 item 2), or lets it go.
+  void toggleNote(String code) {
+    final now = state.readyNotes;
+    state = state.copyWith(
+      readyNotes: now.contains(code)
+          ? now.difference({code})
+          : {
+              ...now.difference({_opposites[code]}),
+              code,
+            },
+    );
   }
+
+  void addPart(AddressPart part) =>
+      state = state.copyWith(parts: {...state.parts, part});
+
+  /// The account's owner receives the order after all.
+  void removeRecipient() => state = state.copyWith(
+    parts: state.parts.difference({AddressPart.recipient}),
+    recipientName: '',
+    contactPhone: '',
+    contactCountry: contactCountries.first,
+  );
 
   void reset() => state = const CheckoutForm();
 }

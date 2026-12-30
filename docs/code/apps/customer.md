@@ -124,6 +124,20 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The ember (`ember.dart`):** `embersProvider` sends it from a place on the screen to the `EmberEnd` in front, over every page, and the number answers. The first item brings the bar up with it, so the end is where the number will stand, not where it is.
 - **The logo's way (`home/opening.dart`):** `TravelsFrom` in a card's or a row's `OpenFrom`, `TravelsTo` in the page's head and in its bones. While `_OpenedRoute._flying`, both places are empty and a copy goes over the page. The way back is only between two places in sight, with the page's own clear of its top bar; with reduced motion there is none.
 
+## Checkout's address and note (`checkout/`, slice D.22b)
+
+What is under the note is unstyled until D.22c, and everything changes at once until D.22d.
+
+- **The card (`address_card.dart`):** one button over the whole address, the panel of places opens out of it (`PlacePanelOrigin` with its `radius`, `checkout: true`, `onChosen`). The estimate is on its map, not among the amounts, and is left out where the restaurant does not deliver. `isLoose` alone says that a position must be set on the map first. In a large text «تغيير» stands under the place.
+- **The map (`location/still_map.dart`):** `PlaceMap` draws the pin, the ring, the phone's dot and the credit over `stillMapProvider`'s picture, on places a `MapFrame` gives; tests read `TestApp.stillMap.frames`. By night a colour matrix puts the ground's colour for what is light in the tiles and the text's for what is dark.
+- **The form (`address_form.dart`):** what was typed, and which optional parts are open (`CheckoutForm.parts`), live in `checkoutFormProvider`, so they outlive the page and the sign-in. The recipient is checked and sent only while the part is open; «إزالة» clears both fields. «عناويني» has no parts: a number there still asks for a name.
+- **The number:** a Syrian or a Turkish mobile (`contactCountries`); its country sheet is two rows, with no search. A pasted number is tidied at once, a typed one when it is left.
+- **The note (`note_part.dart`):** ready ones are kept by code, sent by their label in Content's order, joined with the written one by «، » (`orderNote`). What may be typed is what they leave (`noteRoom`); one that no longer fits is said and stops the order, nothing is cut. `_opposites` holds the pair of the cutlery by code.
+- **What is refused (`_wrong` in the screen):** only what was refused on the press, or a phone number in a note that was left; each goes as soon as it is mended.
+- **The order of the checks** (owner, 2026-12-30): a loose position, the address and the note, the sign-in, «أكمل بياناتك», the far pin, the notifications.
+- **The icon of a place** is `addressGlyph(nameOf(address))`, everywhere.
+- **`place-add`** pushes `/account/addresses/new`, which answers an `AddedAddress` when it is saved.
+
 ## The cart (`cart/`, `checkout/quote.dart`, slice D.20b)
 
 - **What it says (`cart_tells.dart`):** `tellsOf` is pure: from the cart, its amounts, the last answer and the place it gives the fox's card, the button's word and its `CartAct`, the first that holds in the order of CU §10.1. `blockOf` alone says why nothing can be ordered; the item's page asks it too for a line it opens, so nothing is added from there (CU-9).
@@ -245,7 +259,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 - **The pin on the map (customer, slice 2.29a; CU §7.1, §7.4, architecture §7.2):** `location/pin.dart` and `pin_screen.dart`.
   «اختر على الخريطة» (in every question of the home and in its panel, so a refused permission or another point can still choose; `choosePointOnMap`) pushes `/pin?lat=&lng=&zoom=` (`pinPath`; without them `cityCentre` at `cityZoom` 14, a known point at `streetZoom` 17), which shows `pinMapProvider`'s map (`core_maps`' `maplibrePinMap` on `mapStyleUrl`; tests draw `FakePinMap` through `TestApp.pinMap` and `move` its camera) under the fixed pin;
   «تأكيد الموقع» works only while `pinConfirmable` (zoom 16 or closer), else «قرّب الخريطة لتحديد موقعك بدقة», and pops the centre, which the caller gives `usePin` (the zone check, no accuracy).
-  At checkout, the phone's position worse than 100 m (`accurateMetres`) shows «دقة موقعك …» with «عدّل الدبوس», opening the map at that position.
+  At checkout, the phone's position worse than 100 m (`accurateMetres`) shows «دقة موقعك …», and «تأكيد الطلب» opens the map at that position instead of sending (slice D.22b).
 - **Following the captain (customer, slice 2.29b; CU §11.3, U12, architecture §6.2):** `orders/captain_map.dart`.
   From the pickup until the order ends (`followedStatuses`) the order screen shows `CaptainMap` under the captain card: `routeMapProvider`'s map (`core_maps`' `maplibreRouteMap`; tests record each view in `TestApp.mapViews`) of `Following.view`, the pin, the captain and the route line when the routing service answered;
   none before the pickup.
