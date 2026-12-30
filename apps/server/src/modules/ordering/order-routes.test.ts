@@ -98,6 +98,8 @@ describe('GET /v1/customer/orders/{orderId}/route (CU §11.3)', () => {
     expect(route.json()).toMatchObject({
       captain: { latitude: expect.any(Number), longitude: expect.any(Number) },
       destination: home,
+      // CU §11.3: the restaurant stands on the map, with a line or without one.
+      restaurant: centre,
       route: { method: 'straight_x1.3', line: null },
     });
     // Another customer's order is unknown.
@@ -207,6 +209,7 @@ describe("the captain's live position on order:{id} (architecture §6.2, CU §11
       // Nor does the customer's read show it.
       expect((await customerRoute(picked.order.id, picked.order.customer)).json()).toMatchObject({
         captain: null,
+        restaurant: centre,
         route: null,
       });
       await sql.query('UPDATE ordering.orders SET arrived_at_merchant_at = $2 WHERE id = $1', [
