@@ -30,7 +30,7 @@ The code has the fixes of all the problems but 7: 1 to 3 from [#537](https://git
 - **9, graphics memory of the home:** 228 → 206 MB, and with a running order about 310 → 247 to 272 MB (two starts). The study's own experiment gave 230.
 - **6, texts laid out while the dock moves:** the layouts are gone (a test holds it); the weak setting was not measured again.
 
-**Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms (the table shows the build where it is the longer). Closings fell by a quarter to two thirds and are still over 3%. Two worst frames got longer: the cart's closing and the opening of «عرض الكل». About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is still there ("Suspected, not proven"), and is the worst of most rows.
+**Problem 1 is better, not solved.** Openings from a card stay over the target: their late share did not fall (two runs differ by about 5 points), only their worst raster did, from 25–29 to 14 ms (the table shows the build where it is the longer). Closings fell by a quarter to two thirds and are still over 3%. Two worst frames got longer: the cart's closing and the opening of «عرض الكل». About half of what is left is the page being drawn at a new scale on each frame. The one long build as a page comes or goes is shorter, not gone. The next section is what was found and changed since.
 
 ## How it was measured
 
@@ -76,7 +76,6 @@ On the weak setting the fixes of 1 and 2 together, with a still picture of the p
 ## Suspected, not proven
 
 - **The first build of a page is one long frame:** 12–33 ms on the A56 and up to 55 ms on the weak setting (checkout 33, price report 33, address form 26, cart's line 31, a tab's first visit 17–30). The timeline shows the whole page built and laid out in that frame. No experiment removed it: preloading the tabs and keeping the unfiltered home alive did not help. Undesigned pages use `ListView(children: […])`, which makes every child's widget at once; the designed ones will not.
-- **Coming back to the home** costs one build of 20–34 ms. That the opening's `OpenFrom` builds again when its page leaves was tried as the cause and was not it.
 - **The place's panel** opens at 10–13% late, and 6% with the fix of problem 1 (`home/place_panel.dart:213,234,255`). The difference is near what two runs differ by.
 - **The menu of the price report** closes at 12% late with a raster of 21 ms. It is Material's own menu, on a page to be redrawn.
 - **Typing in the search and in the menu** has 27% and more late, of 9 to 33 frames in all: too few to judge.

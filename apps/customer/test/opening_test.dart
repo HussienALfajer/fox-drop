@@ -2,9 +2,12 @@ import 'package:core_auth/testing.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/restaurant_card.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
+import 'package:customer/src/cart/cart_screen.dart';
+import 'package:customer/src/home/opening.dart';
 import 'package:customer/src/home/shell.dart';
 import 'package:customer/src/home_screen.dart';
 import 'package:customer/src/router.dart';
+import 'package:customer/src/still_picture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -180,6 +183,116 @@ void main() {
     expect(built, isNot(contains(HomeShell)));
     // Nor what is in the home, not only its root.
     expect(built, isNot(contains(CustomScrollView)));
+    await app.done(tester);
+  });
+
+  // Problem 1 there: every card was built in the frame in which a page came or
+  // went, and that frame was the longest of the movement.
+  testWidgets('a page that comes or goes builds no other card of the home', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    final built = <Element>{};
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is OpenFrom) built.add(element);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    await tester.tap(_row);
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    debugOnRebuildDirtyWidget = null;
+    // What was pressed leaves its place, and comes back to it.
+    expect(built, hasLength(1));
+    await app.done(tester);
+  });
+
+  // And its letters were drawn anew at each size it has on its way.
+  testWidgets('the page is a picture on its way out, and never before', (
+    tester,
+  ) async {
+    final app = await _home(tester);
+    bool still() => tester
+        .widget<StillPicture>(
+          find.descendant(of: _screen, matching: find.byType(StillPicture)),
+        )
+        .still;
+    await tester.tap(_row);
+    await tester.pump();
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(still(), isFalse);
+    }
+    await tester.pumpAndSettle();
+    app.container.read(routerProvider).pop();
+    // What travels leaves its place on the page first.
+    await tester.pump();
+    expect(still(), isFalse);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(still(), isTrue);
+    await tester.pumpAndSettle();
+    expect(_screen, findsNothing);
+    await app.done(tester);
+  });
+
+  /// The cart's page at each frame of its way in and out: how large it is
+  /// drawn, and whether it is a picture.
+  Future<List<(double, bool)>> cartsWay(
+    WidgetTester tester,
+    TestApp app,
+  ) async {
+    final screen = find.byType(CartScreen);
+    final seen = <(double, bool)>[];
+    Future<void> watch() async {
+      await tester.pump();
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add((
+          tester.getRect(screen).width / tester.getSize(screen).width,
+          tester
+              .widget<StillPicture>(
+                find.descendant(
+                  of: screen,
+                  matching: find.byType(StillPicture),
+                ),
+              )
+              .still,
+        ));
+      }
+      await settle(tester);
+    }
+
+    app.server.on(quotePath, [
+      FakeAnswer(200, quoteFor([cartLine()])),
+    ]);
+    await tester.tap(find.byKey(const Key('open-cart')));
+    await watch();
+    app.container.read(routerProvider).pop();
+    await watch();
+    expect(screen, findsNothing);
+    return seen;
+  }
+
+  testWidgets('out of its wide button the cart does not grow', (tester) async {
+    final app = await homeApp(tester);
+    await fillCart(app);
+    await settle(tester);
+    expect(await cartsWay(tester, app), everyElement((1.0, false)));
+    await app.done(tester);
+  });
+
+  testWidgets('out of its button beside an order the cart grows', (
+    tester,
+  ) async {
+    final app = await homeApp(tester, orders: [orderJson()]);
+    await fillCart(app);
+    await settle(tester);
+    // Scrolled, the two share the line.
+    await scrollHome(tester, 600);
+    final way = await cartsWay(tester, app);
+    expect(way.first.$1, lessThan(0.9));
+    expect(way.last.$1, lessThan(0.9));
+    expect(way.last.$2, isTrue);
     await app.done(tester);
   });
 

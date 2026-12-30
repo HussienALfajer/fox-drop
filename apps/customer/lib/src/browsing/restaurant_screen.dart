@@ -12,6 +12,7 @@ import '../api.dart';
 import '../emergency_stop.dart';
 import '../home/glide.dart';
 import '../home/notices.dart';
+import '../home/opening.dart';
 import '../home/place.dart';
 import '../home/spring.dart';
 import '../item/item_photo.dart';
@@ -230,26 +231,28 @@ class _RestaurantScreenState extends ConsumerState<RestaurantScreen>
       onPopInvokedWithResult: (popped, _) {
         if (!popped) unawaited(_search.currentState?.close());
       },
-      child: Scaffold(
-        backgroundColor: colors.canvas,
-        // Only the search has a field, and it makes room for the keyboard
-        // itself: the page's rows are not laid out again.
-        resizeToAvoidBottomInset: false,
-        body: Column(
-          children: [
-            strip ?? const SizedBox.shrink(),
-            Expanded(
-              child: _Room(
-                underStrip: strip != null,
-                child: Builder(
-                  key: _view,
-                  builder: (context) => page == null
-                      ? _without(instead)
-                      : _page(context, page, underStrip: strip != null),
+      child: LeavesStill(
+        child: Scaffold(
+          backgroundColor: colors.canvas,
+          // Only the search has a field, and it makes room for the keyboard
+          // itself: the page's rows are not laid out again.
+          resizeToAvoidBottomInset: false,
+          body: Column(
+            children: [
+              strip ?? const SizedBox.shrink(),
+              Expanded(
+                child: _Room(
+                  underStrip: strip != null,
+                  child: Builder(
+                    key: _view,
+                    builder: (context) => page == null
+                        ? _without(instead)
+                        : _page(context, page, underStrip: strip != null),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
