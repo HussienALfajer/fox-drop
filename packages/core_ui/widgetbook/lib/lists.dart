@@ -15,6 +15,7 @@ class _Chips extends StatefulWidget {
 
 class _ChipsState extends State<_Chips> {
   final _on = {'مفتوح الآن'};
+  var _sum = '300 ₺';
 
   @override
   Widget build(BuildContext context) => StatesPage([
@@ -30,6 +31,21 @@ class _ChipsState extends State<_Chips> {
               onPressed: () => setState(
                 () => _on.contains(label) ? _on.remove(label) : _on.add(label),
               ),
+            ),
+        ],
+      ),
+    ),
+    (
+      'واحد منها',
+      Wrap(
+        spacing: FoxSpace.sm,
+        children: [
+          for (final label in ['المبلغ تماماً', '300 ₺', '400 ₺'])
+            FoxChip(
+              label: label,
+              chosen: _sum == label,
+              oneOf: true,
+              onPressed: () => setState(() => _sum = label),
             ),
         ],
       ),

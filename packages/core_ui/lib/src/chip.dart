@@ -5,18 +5,22 @@ import 'icons.dart';
 import 'press.dart';
 
 /// A quick filter that is on or off by itself: any number of them may be on at
-/// once.
+/// once. With [oneOf] it is one short answer of several.
 class FoxChip extends StatelessWidget {
   const FoxChip({
     super.key,
     required this.label,
     required this.chosen,
     required this.onPressed,
+    this.oneOf = false,
   });
 
   final String label;
   final bool chosen;
   final VoidCallback? onPressed;
+
+  /// Whether choosing it lets the others of its group go.
+  final bool oneOf;
 
   static const _height = 40.0;
 
@@ -28,6 +32,7 @@ class FoxChip extends StatelessWidget {
     return FoxPress(
       label: label,
       checked: chosen,
+      oneOf: oneOf,
       onPressed: onPressed,
       child: ConstrainedBox(
         constraints: const BoxConstraints(

@@ -361,7 +361,7 @@ const quote = {
 };
 
 /** The quote of what was sent, at the prices the app knows: the cart's amounts follow its lines. */
-export const quoteOf = ({ restaurantId, lines }, { lastGone = false } = {}) => {
+export const quoteOf = ({ restaurantId, lines, code = null }, { lastGone = false } = {}) => {
   const gone = lastGone ? lines.length - 1 : -1;
   const value = lines.reduce(
     (sum, each, at) => (at === gone ? sum : sum + Number(each.knownUnitPrice) * each.quantity),
@@ -369,6 +369,17 @@ export const quoteOf = ({ restaurantId, lines }, { lastGone = false } = {}) => {
   );
   const [least, free, fee] = [10000, 60000, 1500];
   const paid = value >= free ? 0 : fee;
+  const saves = Math.min(Math.round(value / 5), 6000);
+  const off = code === 'FOX20' ? saves : 0;
+  const total = value + paid - off;
+  const refused = {
+    code: 'promo_code',
+    refusal: 'unknown_code',
+    line: null,
+    optionIds: [],
+    opensAt: null,
+    message: null,
+  };
   return {
     ...quote,
     restaurant: { ...quote.restaurant, id: restaurantId },
@@ -381,17 +392,43 @@ export const quoteOf = ({ restaurantId, lines }, { lastGone = false } = {}) => {
       unitPrice: at === gone ? null : knownUnitPrice,
       lineTotal: at === gone ? null : `${Number(knownUnitPrice) * quantity}`,
     })),
-    problems:
-      gone < 0
+    problems: [
+      ...(gone < 0
         ? []
-        : [{ code: 'item_unavailable', line: gone, optionIds: [], opensAt: null, message: null }],
+        : [{ code: 'item_unavailable', line: gone, optionIds: [], opensAt: null, message: null }]),
+      ...(code === null || code === 'FOX20' ? [] : [refused]),
+    ],
+    promoCode: off
+      ? { code, kind: 'percentage', discount: `${off}`, fixedAmountAboveItems: false }
+      : null,
+    availableCodes: [
+      {
+        code: 'FOX20',
+        personal: false,
+        kind: 'percentage',
+        percentBp: 2000,
+        amount: null,
+        maxDiscount: '6000',
+        minOrder: null,
+        hours: null,
+        validTo: inDays(5),
+        discount: `${saves}`,
+        missing: null,
+      },
+    ],
+    suggestedCode: code === null ? { code: 'FOX20', discount: `${saves}` } : null,
+    equivalents: [
+      { amount: `${Math.ceil(total / 43 / 50) * 50}`, currency: 'USD' },
+      { amount: `${Math.ceil((total * 2.8) / 1000) * 1000}`, currency: 'SYP' },
+    ],
     money: {
       ...quote.money,
       itemsValue: `${value}`,
+      discount: `${off}`,
       deliveryFee: `${paid}`,
       fullDeliveryFee: `${fee}`,
       deliveryFree: paid === 0,
-      total: `${value + paid}`,
+      total: `${total}`,
     },
     minimumOrder: {
       ...lira(least),

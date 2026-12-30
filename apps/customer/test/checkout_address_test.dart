@@ -76,6 +76,13 @@ Future<void> _two(WidgetTester tester) async {
   await _type(tester, 'address-landmark', 'قرب جامع النور');
 }
 
+/// The first order is refused, so the page can be changed and sent again; one
+/// without an answer would keep it as it was sent.
+void _refusedOnce(TestApp app) => app.server.on(ordersPath, [
+  const FakeAnswer(409, {'error': 'quote_changed'}),
+  const FakeAnswer.none(),
+]);
+
 Map<String, Object?> _sent(TestApp app, {int index = 0}) =>
     app.bodyOf(ordersPath, index: index);
 
@@ -559,7 +566,7 @@ void main() {
 
     testWidgets('another person’s name and number go with the order; «إزالة» '
         'takes both away', (tester) async {
-      final app = await checkoutApp(tester);
+      final app = await checkoutApp(tester, before: _refusedOnce);
       await _two(tester);
       await _press(tester, 'add-recipient');
       await _type(tester, 'address-recipient', 'أم أحمد');
@@ -712,7 +719,8 @@ void main() {
       await confirmOrder(tester);
       app.container.read(routerProvider).pop();
       await tester.pumpAndSettle();
-      expect(find.textContaining('دقة موقعك'), findsOneWidget);
+      // In its card, and over the button while that is scrolled away.
+      expect(find.textContaining('دقة موقعك'), findsWidgets);
       expect(app.server.to(ordersPath), isEmpty);
       await app.done(tester);
     });
@@ -826,7 +834,7 @@ void main() {
     testWidgets('two ready ones and a written one are sent together', (
       tester,
     ) async {
-      final app = await open(tester);
+      final app = await open(tester, before: _refusedOnce);
       expect(find.byKey(const Key('order-note')), findsNothing);
       await _press(tester, 'note-send_cutlery');
       await _press(tester, 'note-call_on_arrival');
@@ -922,7 +930,7 @@ void main() {
         before: (app) =>
             app.server.on('/v1/customer/content', [const FakeAnswer.none()]),
       );
-      expect(find.byType(FoxChip), findsNothing);
+      expect(find.text('اتصل بي عند الوصول'), findsNothing);
       await _press(tester, 'write-note');
       await _type(tester, 'order-note', 'الجرس لا يعمل');
       await confirmOrder(tester);

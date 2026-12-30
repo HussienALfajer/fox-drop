@@ -17,6 +17,104 @@ import 'cart_sum.dart';
 import 'cart_tells.dart';
 import 'fox_card.dart';
 
+/// What floats over the foot of a page, for its one button.
+class FootFrame extends StatelessWidget {
+  const FootFrame({super.key, required this.name, required this.child});
+
+  /// Of what floats, without what it covers round it.
+  final Key name;
+  final Widget child;
+
+  static const pad = 6.0;
+  static const _radius = 36.0;
+  static const _shortUnder = 10.0;
+
+  /// As over the tabs' bar: there is no room for more.
+  static const _most = 1.3;
+
+  static double _side(BuildContext context) =>
+      shortPhone(context) ? FoxSpace.md : FoxSpace.lg;
+
+  static double _under(BuildContext context) =>
+      MediaQuery.paddingOf(context).bottom +
+      (shortPhone(context) ? _shortUnder : FoxSpace.lg);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: _most,
+      child: Builder(
+        builder: (context) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            FootFade(color: colors.canvas),
+            // The page is hidden there: a finger that misses the button must
+            // not press what it cannot see.
+            const Positioned.fill(
+              child: MetaData(behavior: HitTestBehavior.opaque),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                _side(context),
+                0,
+                _side(context),
+                _under(context),
+              ),
+              child: DecoratedBox(
+                key: name,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(_radius),
+                  border: Border.all(color: colors.line, width: FoxStroke.thin),
+                  boxShadow: [colors.float],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(pad),
+                  child: child,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a [FootFrame] takes of the page's end with what [builder] puts over the
+/// button.
+class FootRoom extends StatelessWidget {
+  const FootRoom({super.key, required this.builder});
+
+  final Widget? Function(BuildContext context) builder;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: FootFrame._most,
+    child: Builder(
+      builder: (context) => _Room(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            FootFrame._side(context) + FootFrame.pad,
+            FoxSpace.md + FootFrame.pad,
+            FootFrame._side(context) + FootFrame.pad,
+            FootFrame._under(context) + FootFrame.pad,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?builder(context),
+              const SizedBox(height: FoxSize.main),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Over the foot of the cart (CU §10.1): the one button that leads to the next
 /// thing, with what its amount includes, or the fox's card once the page's own
 /// is scrolled away.
@@ -46,105 +144,33 @@ class CartFoot extends StatelessWidget {
   final ValueListenable<bool> away;
   final void Function(CartAct act) onAct;
 
-  static const _pad = 6.0;
-  static const _radius = 36.0;
-  static const _shortUnder = 10.0;
-  static const _most = 1.3;
-
-  static double _side(BuildContext context) =>
-      shortPhone(context) ? FoxSpace.md : FoxSpace.lg;
-
-  static double _under(BuildContext context) =>
-      MediaQuery.paddingOf(context).bottom +
-      (shortPhone(context) ? _shortUnder : FoxSpace.lg);
-
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    // As over the tabs' bar: there is no room for more.
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _most,
-      child: Builder(
-        builder: (context) => Stack(
-          clipBehavior: Clip.none,
+  Widget build(BuildContext context) => FootFrame(
+    name: const Key('cart-foot'),
+    child: _OnItsWay(
+      builder: (context, way) => ValueListenableBuilder(
+        valueListenable: away,
+        builder: (context, away, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FootFade(color: colors.canvas),
-            // The page is hidden there: a finger that misses the button must
-            // not press what it cannot see.
-            const Positioned.fill(
-              child: MetaData(behavior: HitTestBehavior.opaque),
+            // The button stays where the finger is.
+            Folds(
+              from: Alignment.bottomCenter,
+              // The bar brings its own words over it.
+              child: way == _Way.leaving ? null : _over(context, away: away),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                _side(context),
-                0,
-                _side(context),
-                _under(context),
-              ),
-              child: DecoratedBox(
-                key: const Key('cart-foot'),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(_radius),
-                  border: Border.all(color: colors.line, width: FoxStroke.thin),
-                  boxShadow: [colors.float],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(_pad),
-                  child: _OnItsWay(
-                    builder: (context, way) => ValueListenableBuilder(
-                      valueListenable: away,
-                      builder: (context, away, _) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // The button stays where the finger is.
-                          Folds(
-                            from: Alignment.bottomCenter,
-                            // The bar brings its own words over it.
-                            child: way == _Way.leaving
-                                ? null
-                                : _over(context, away: away),
-                          ),
-                          _next(context, way),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _next(context, way),
           ],
-        ),
-      ),
-    );
-  }
-
-  /// What it takes of the page's end, with the card over it: the page always
-  /// leaves as much, so nothing is covered when the card comes there.
-  Widget room(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: _most,
-    child: Builder(
-      builder: (context) => _Room(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            _side(context) + _pad,
-            FoxSpace.md + _pad,
-            _side(context) + _pad,
-            _under(context) + _pad,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ?_over(context, away: true),
-              const SizedBox(height: FoxSize.main),
-            ],
-          ),
         ),
       ),
     ),
   );
+
+  /// What it takes of the page's end, with the card over it: the page always
+  /// leaves as much, so nothing is covered when the card comes there.
+  Widget room(BuildContext context) =>
+      FootRoom(builder: (context) => _over(context, away: true));
 
   /// The count and the amount belong to «متابعة»; any other word stands alone.
   bool _counts(AppLocalizations l10n) =>
@@ -156,7 +182,7 @@ class CartFoot extends StatelessWidget {
     if (tells.card case final card? when away) {
       return Padding(
         key: const ValueKey('card'),
-        padding: EdgeInsets.only(bottom: card.bar == null ? _pad : 0),
+        padding: EdgeInsets.only(bottom: card.bar == null ? FootFrame.pad : 0),
         child: FoxCard(
           key: const Key('cart-foot-card'),
           card: card,

@@ -72,7 +72,7 @@ Checkpoints: what it says; the receipt and the money; the sums; the code; the fo
 
 ## Stopped at
 
-Not started.
+The whole screen is built, with every test of the list (points 1 to 10). Left: the critique of the pictures, the walk on the phone, the check, the review, and the docs of point 11.
 
 ## Evidence
 

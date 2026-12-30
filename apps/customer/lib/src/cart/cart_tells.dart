@@ -142,11 +142,11 @@ CartTells tellsOf(
       ),
     );
   }
-  return _limits(l10n, sum);
+  return limitsOf(l10n, sum);
 }
 
 /// The maximum, the minimum, then the free delivery (CU §10.2).
-CartTells _limits(AppLocalizations l10n, CartSum sum) {
+CartTells limitsOf(AppLocalizations l10n, CartSum sum) {
   final CartSum(:value, :minimum, :maximum, :freeFrom) = sum;
   final on = CartTells(word: l10n.customerContinue, act: CartAct.next);
   if (value == null) return on;

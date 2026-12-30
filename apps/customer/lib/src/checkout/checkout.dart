@@ -9,6 +9,14 @@ import '../content.dart';
 import '../location/delivery_point.dart';
 import '../location/position.dart';
 import '../profile/profile.dart';
+import 'pay_with.dart';
+
+/// Whether [point] cannot be ordered to as it is: one from the phone that is
+/// worse than [accurateMetres] is set on the map first (CU §7.4).
+bool isLoose(DeliveryPointState point) =>
+    point is PointChecked &&
+    point.addressId == null &&
+    (point.accuracyMetres ?? 0) > accurateMetres;
 
 typedef SavedAddress = CustomerAddressListDtoOutputAddressesInner;
 
@@ -78,7 +86,55 @@ class CheckoutForm {
     this.note = '',
     this.parts = const {},
     this.readyNotes = const {},
+    this.have,
   });
+
+  factory CheckoutForm.fromJson(Map<String, Object?> json) => CheckoutForm(
+    street: json['street']! as String,
+    floor: json['floor']! as String,
+    landmark: json['landmark']! as String,
+    contactPhone: json['contactPhone']! as String,
+    contactCountry: json['contactCountry']! as String,
+    recipientName: json['recipientName']! as String,
+    directions: json['directions']! as String,
+    save: json['save']! as bool,
+    label: AddressLabel.values.byName(json['label']! as String),
+    customLabel: json['customLabel']! as String,
+    note: json['note']! as String,
+    parts: {
+      for (final part in json['parts']! as List)
+        AddressPart.values.byName(part as String),
+    },
+    readyNotes: {...(json['readyNotes']! as List).cast<String>()},
+    have: switch (json['have']) {
+      {'currency': final String currency, 'amount': final String? amount} =>
+        PayHave(currency, amount == null ? null : BigInt.parse(amount)),
+      _ => null,
+    },
+  );
+
+  Map<String, Object?> toJson() => {
+    'street': street,
+    'floor': floor,
+    'landmark': landmark,
+    'contactPhone': contactPhone,
+    'contactCountry': contactCountry,
+    'recipientName': recipientName,
+    'directions': directions,
+    'save': save,
+    'label': label.name,
+    'customLabel': customLabel,
+    'note': note,
+    'parts': [for (final part in parts) part.name],
+    'readyNotes': [...readyNotes],
+    'have': switch (have) {
+      final have? => {
+        'currency': have.currency,
+        'amount': have.amount?.toString(),
+      },
+      null => null,
+    },
+  };
 
   final String street;
   final String floor;
@@ -105,6 +161,22 @@ class CheckoutForm {
   /// The codes of the ready notes that are chosen (AP §9.13).
   final Set<String> readyNotes;
 
+  /// «كم سيكون معك؟» (CU §10.5): of this order, so never remembered after it.
+  final PayHave? have;
+
+  /// Whether [other] writes the same address.
+  bool sameAddress(CheckoutForm other) =>
+      street == other.street &&
+      floor == other.floor &&
+      landmark == other.landmark &&
+      contactPhone == other.contactPhone &&
+      contactCountry == other.contactCountry &&
+      recipientName == other.recipientName &&
+      directions == other.directions &&
+      save == other.save &&
+      label == other.label &&
+      customLabel == other.customLabel;
+
   CheckoutForm copyWith({
     String? street,
     String? floor,
@@ -119,6 +191,7 @@ class CheckoutForm {
     String? note,
     Set<AddressPart>? parts,
     Set<String>? readyNotes,
+    PayHave? Function()? have,
   }) => CheckoutForm(
     street: street ?? this.street,
     floor: floor ?? this.floor,
@@ -133,6 +206,7 @@ class CheckoutForm {
     note: note ?? this.note,
     parts: parts ?? this.parts,
     readyNotes: readyNotes ?? this.readyNotes,
+    have: have == null ? this.have : have(),
   );
 
   /// Whether another person receives the order. «عناويني» has no part to add:

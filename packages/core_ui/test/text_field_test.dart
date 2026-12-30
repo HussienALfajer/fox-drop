@@ -109,6 +109,17 @@ void main() {
     expect(tester.getSize(find.byType(FoxTextField)).height, height);
   });
 
+  testWidgets('a code is typed from the left, in capitals', (tester) async {
+    final code = TextEditingController();
+    addTearDown(code.dispose);
+    await tester.pumpWidget(
+      stage(FoxTextField(controller: code, label: 'أدخل الكود', latin: true)),
+    );
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.textDirection, TextDirection.ltr);
+    expect(field.textCapitalization, TextCapitalization.characters);
+  });
+
   testWidgets('it types, and pastes', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,

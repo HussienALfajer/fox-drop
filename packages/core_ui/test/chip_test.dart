@@ -56,6 +56,18 @@ void main() {
     expect(presses, 1);
   });
 
+  testWidgets('one of several is a radio button', (tester) async {
+    await tester.pumpWidget(
+      stage(
+        FoxChip(label: '300 ₺', chosen: true, oneOf: true, onPressed: () {}),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(FoxChip)),
+      isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
+    );
+  });
+
   testWidgets('large text makes it higher and cuts nothing', (tester) async {
     await tester.pumpWidget(
       stage(

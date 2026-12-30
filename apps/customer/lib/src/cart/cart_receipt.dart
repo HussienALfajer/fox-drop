@@ -41,11 +41,6 @@ class CartReceipt extends StatelessWidget {
   /// The order's code, whose discount shows in checkout.
   final String? code;
 
-  static const _side = 15.0;
-  static const _row = 28.0;
-  static const _totalRow = 40.0;
-  static const _boneWidth = 64.0;
-  static const _boneHeight = 18.0;
   static const _free = 6.0;
   static const _freeLeast = 0.7;
 
@@ -58,11 +53,8 @@ class CartReceipt extends StatelessWidget {
       color: colors.text2,
       fontWeight: FoxType.book,
     );
-    final total = FoxType.heading.copyWith(color: colors.text);
     Widget amount(String key, BigInt? minor, TextStyle style) => minor == null
-        ? const FoxSkeleton(
-            child: FoxBone(width: _boneWidth, height: _boneHeight),
-          )
+        ? const ReceiptBone()
         : RollingAmount(
             key: Key(key),
             l10n.formatMoney('$minor', sum.currency),
@@ -72,28 +64,11 @@ class CartReceipt extends StatelessWidget {
       (FeeShown.amount, final amount?) => amount > BigInt.zero,
       _ => null,
     };
-    Widget row(Widget label, Widget value, {double least = _row}) =>
-        MergeSemantics(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: least),
-            // An amount that leaves its name no room goes under it.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runAlignment: WrapAlignment.center,
-              spacing: FoxSpace.md,
-              children: [label, value],
-            ),
-          ),
-        );
+    const row = ReceiptRow.new;
     final rounding = sum.rounding;
-    return CustomPaint(
-      painter: _Paper(ground: colors.surface, line: colors.line),
+    return ReceiptPaper(
       child: Padding(
-        padding: const EdgeInsets.only(
-          top: FoxSpace.md,
-          bottom: FoxSpace.sm + _Paper.foot,
-        ),
+        padding: const EdgeInsets.only(top: FoxSpace.md, bottom: FoxSpace.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -133,7 +108,7 @@ class CartReceipt extends StatelessWidget {
                         spacing: _free,
                         children: [
                           if (sum.oldFee case final old?)
-                            _Struck(
+                            StruckAmount(
                               fromLeft(l10n.formatMoney('$old', sum.currency)),
                               style: small,
                             ),
@@ -153,37 +128,15 @@ class CartReceipt extends StatelessWidget {
                     Text(l10n.customerRounding, style: body),
                     amount('cart-rounding', rounding, body),
                   ),
-                const _Tear(),
-                LayoutBuilder(
-                  builder: (context, box) {
-                    final label = code == null
-                        ? l10n.customerTotal
-                        : l10n.customerCartTotalBeforeCode;
-                    final value = amount('cart-total', sum.total, total);
-                    final beside = switch (sum.total) {
-                      null => _boneWidth,
-                      final minor => RollingDigits.widthOf(
-                        context,
-                        l10n.formatMoney('$minor', sum.currency),
-                        total,
-                      ),
-                    };
-                    final under =
-                        textWidth(context, label, total) +
-                            FoxSpace.md +
-                            beside >
-                        box.maxWidth;
-                    return row(
-                      Text(label, style: total),
-                      // Under its name, it still closes the column of amounts.
-                      under
-                          ? Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: value,
-                            )
-                          : value,
-                      least: _totalRow,
-                    );
+                const ReceiptTear(),
+                ReceiptTotal(
+                  code == null
+                      ? l10n.customerTotal
+                      : l10n.customerCartTotalBeforeCode,
+                  amountKey: const Key('cart-total'),
+                  amount: switch (sum.total) {
+                    null => null,
+                    final minor => l10n.formatMoney('$minor', sum.currency),
                   },
                 ),
               ],
@@ -192,11 +145,13 @@ class CartReceipt extends StatelessWidget {
               if (code case final code?)
                 Text(l10n.customerCartCodeLater(fromLeft(code)), style: small),
             ])
-              if (each is _Tear)
+              if (each is ReceiptTear)
                 each
               else
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: _side),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ReceiptPaper.side,
+                  ),
                   child: each,
                 ),
           ],
@@ -206,9 +161,118 @@ class CartReceipt extends StatelessWidget {
   }
 }
 
+/// The paper of a receipt under [child], torn at its foot.
+class ReceiptPaper extends StatelessWidget {
+  const ReceiptPaper({super.key, required this.child});
+
+  final Widget child;
+
+  /// What it leaves free on each side of a row.
+  static const side = 15.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return CustomPaint(
+      painter: _Paper(ground: colors.surface, line: colors.line),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: _Paper.foot),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A name and its amount, read as one.
+class ReceiptRow extends StatelessWidget {
+  const ReceiptRow(this.label, this.value, {super.key, this.least = _least});
+
+  final Widget label;
+  final Widget value;
+
+  /// How high it is at least.
+  final double least;
+
+  static const _least = 28.0;
+
+  /// Of the total.
+  static const total = 40.0;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: least),
+      // An amount that leaves its name no room goes under it.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runAlignment: WrapAlignment.center,
+        spacing: FoxSpace.md,
+        children: [label, value],
+      ),
+    ),
+  );
+}
+
+/// What it all comes to, under the tear.
+class ReceiptTotal extends StatelessWidget {
+  const ReceiptTotal(
+    this.label, {
+    super.key,
+    required this.amount,
+    this.amountKey,
+  });
+
+  final String label;
+
+  /// As `formatMoney` gives it; null while it is on its way.
+  final String? amount;
+  final Key? amountKey;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final style = FoxType.heading.copyWith(
+        color: Theme.of(context).extension<FoxColors>()!.text,
+      );
+      final amount = this.amount;
+      final value = amount == null
+          ? const ReceiptBone()
+          : RollingAmount(key: amountKey, amount, style: style);
+      final beside = amount == null
+          ? ReceiptBone.width
+          : RollingDigits.widthOf(context, amount, style);
+      final under =
+          textWidth(context, label, style) + FoxSpace.md + beside >
+          box.maxWidth;
+      return ReceiptRow(
+        Text(label, style: style),
+        // Under its name, it still closes the column of amounts.
+        under
+            ? Align(alignment: AlignmentDirectional.centerEnd, child: value)
+            : value,
+        least: ReceiptRow.total,
+      );
+    },
+  );
+}
+
+/// The place of an amount on its way.
+class ReceiptBone extends StatelessWidget {
+  const ReceiptBone({super.key});
+
+  static const width = 64.0;
+  static const _height = 18.0;
+
+  @override
+  Widget build(BuildContext context) => const FoxSkeleton(
+    child: FoxBone(width: width, height: _height),
+  );
+}
+
 /// An amount that no longer holds.
-class _Struck extends StatelessWidget {
-  const _Struck(this.text, {required this.style});
+class StruckAmount extends StatelessWidget {
+  const StruckAmount(this.text, {super.key, required this.style});
 
   final String text;
   final TextStyle style;
@@ -228,8 +292,8 @@ class _Struck extends StatelessWidget {
 }
 
 /// Where the paper is torn off: a dashed line between two bites.
-class _Tear extends StatelessWidget {
-  const _Tear();
+class ReceiptTear extends StatelessWidget {
+  const ReceiptTear({super.key});
 
   static const _high = 24.0;
 

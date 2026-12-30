@@ -32,7 +32,10 @@ class CustomerApp extends ConsumerWidget {
     ref.listen(placeOrderProvider, (previous, next) {
       if (next is PlacePlaced) {
         ref.read(placeOrderProvider.notifier).done();
-        router.go('/orders/${next.orderId}');
+        router.go(switch (next.orderId) {
+          final id? => '/orders/$id',
+          null => '/orders',
+        });
       }
     });
     final platform = ref.watch(platformCheckProvider);

@@ -131,6 +131,16 @@ class Cart {
   };
 }
 
+/// Whether [a] and [b] order the same things, whatever they cost.
+bool sameOrder(Cart a, Cart b) =>
+    a.restaurantId == b.restaurantId &&
+    a.lines.length == b.lines.length &&
+    a.lines.indexed.every((each) {
+      final (at, line) = each;
+      return line.key == b.lines[at].key &&
+          line.quantity == b.lines[at].quantity;
+    });
+
 class CartState {
   const CartState(this.cart, {this.expired = false});
 
@@ -324,7 +334,7 @@ class CartController extends AsyncNotifier<CartState> {
   Future<void> setCode(String? code) async {
     final cart = await _fresh();
     if (cart == null) return;
-    final trimmed = code == null ? null : _westernDigits(code).trim();
+    final trimmed = code == null ? null : withWesternDigits(code).trim();
     await _save(
       cart.restaurantId,
       cart.restaurantName,
@@ -335,6 +345,16 @@ class CartController extends AsyncNotifier<CartState> {
 
   /// After the order is placed (CU §10.7).
   Future<void> clear() => _keep(const CartState(null));
+
+  /// The order that was sent with [sent] is given up, a day later: the cart
+  /// goes with it while it is still that one, or its last minute could make a
+  /// second order.
+  Future<void> expireWith(Cart sent) async {
+    final cart = await _fresh();
+    if (cart != null && sameOrder(cart, sent)) {
+      await _keep(const CartState(null, expired: true));
+    }
+  }
 
   /// The cart, emptied first when it is older than [cartLifetime] (CU
   /// §10.1): checkout and the order command read it through this.
@@ -413,7 +433,7 @@ class CartController extends AsyncNotifier<CartState> {
 
 /// [text] with Arabic-Indic and Persian digits as Western ones (AP §4.7),
 /// every other character kept.
-String _westernDigits(String text) => String.fromCharCodes(
+String withWesternDigits(String text) => String.fromCharCodes(
   text.runes.map(
     (c) => c >= 0x0660 && c <= 0x0669
         ? c - 0x0660 + 0x30

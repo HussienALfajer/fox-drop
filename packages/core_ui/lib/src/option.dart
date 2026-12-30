@@ -75,10 +75,19 @@ class FoxOption extends StatelessWidget {
               ),
             ),
             if (price case final price?)
-              Text(
-                price,
-                style: FoxType.label.copyWith(
-                  color: chosen && !off ? colors.text : colors.text2,
+              // A long one shrinks before it takes the room of the words.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * _most,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    price,
+                    style: FoxType.label.copyWith(
+                      color: chosen && !off ? colors.text : colors.text2,
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -88,6 +97,7 @@ class FoxOption extends StatelessWidget {
   }
 
   static const _height = 52.0;
+  static const _most = 0.34;
 }
 
 /// The circle of a [FoxOption], or the tick box it shares with `FoxTick`.

@@ -1,13 +1,19 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:core_api/core_api.dart';
 import 'package:core_auth/core_auth.dart';
+import 'package:core_storage/core_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/addresses.dart';
 import '../api.dart';
+import '../browsing/browse_cache.dart';
 import '../cart/cart.dart';
 import '../device.dart';
 import '../location/delivery_point.dart';
+import '../location/last_place.dart';
 import '../location/position.dart';
 import 'checkout.dart';
 import 'quote.dart';
@@ -34,6 +40,82 @@ Future<({GeoPoint phone, double metres})?> farPin(
   return metres > farPinWarnMetres ? (phone: fix.point, metres: metres) : null;
 }
 
+/// An order as it was sent, kept on the phone from before it goes until its
+/// answer comes (U22): sent again it is this very [body] with this very [key],
+/// and the page shows what it was made of.
+class SentOrder {
+  const SentOrder({
+    required this.key,
+    required this.at,
+    required this.body,
+    required this.cart,
+    required this.quote,
+    required this.place,
+    required this.form,
+  });
+
+  final String key;
+
+  /// Just before it was first sent.
+  final DateTime at;
+  final CustomerPlaceOrderDto body;
+  final Cart cart;
+  final Quote quote;
+  final LastPlace place;
+  final CheckoutForm form;
+
+  /// Where it goes, as the page shows it.
+  PointChecked get point => PointChecked(
+    point: place.point,
+    accuracyMetres: place.accuracyMetres,
+    coverage: PointCoverage.served,
+    zoneName: place.zoneName,
+    addressId: place.addressId,
+    addressName: place.addressName,
+  );
+
+  String encode() => jsonEncode({
+    'key': key,
+    'at': at.toUtc().toIso8601String(),
+    'body': standardSerializers.serializeWith(
+      CustomerPlaceOrderDto.serializer,
+      body,
+    ),
+    'cart': cart.toJson(),
+    'quote': standardSerializers.serializeWith(Quote.serializer, quote),
+    'place': place.encode(),
+    'form': form.toJson(),
+  });
+
+  /// Null for a value this version cannot read.
+  static SentOrder? decode(String value) {
+    try {
+      final json = jsonDecode(value) as Map<String, Object?>;
+      return SentOrder(
+        key: json['key']! as String,
+        at: DateTime.parse(json['at']! as String),
+        body: standardSerializers.deserializeWith(
+          CustomerPlaceOrderDto.serializer,
+          json['body'],
+        )!,
+        cart: Cart.fromJson(json['cart']! as Map<String, dynamic>),
+        quote: standardSerializers.deserializeWith(
+          Quote.serializer,
+          json['quote'],
+        )!,
+        place: LastPlace.decode(json['place']! as String)!,
+        form: CheckoutForm.fromJson(json['form']! as Map<String, Object?>),
+      );
+    } on Object {
+      return null;
+    }
+  }
+}
+
+/// The server knows a key for 24 hours (CU §10.7). A minute less, so that what
+/// is sent in the last one still finds it.
+const sentLifetime = Duration(hours: 23, minutes: 59);
+
 sealed class PlaceState {
   const PlaceState();
 }
@@ -42,176 +124,453 @@ class PlaceIdle extends PlaceState {
   const PlaceIdle();
 }
 
-/// «جارٍ إرسال طلبك…»: the button cannot be pressed again.
+/// «جارٍ إرسال طلبك…»: nothing can be changed or pressed. [sent] is null while
+/// the address is still being saved.
 class PlaceSending extends PlaceState {
-  const PlaceSending();
+  const PlaceSending([this.sent]);
+
+  final SentOrder? sent;
 }
 
-enum PlaceFailure {
-  /// `409 quote_changed`: the new quote is shown, the customer confirms
-  /// again (Q10).
-  quoteChanged,
+/// No answer came: it may be placed. Only an answer to it ends this, or its day.
+class PlaceLost extends PlaceState {
+  const PlaceLost(this.sent);
 
-  /// `409 order_blocked`: the new quote shows the problem; the cart stays.
-  blocked,
+  final SentOrder sent;
+}
 
-  /// The address is outside every zone or no longer saved.
-  address,
+enum PlaceRefusal {
+  /// Something is not as it was confirmed (Q10): the customer confirms again.
+  changed,
 
   /// «احفظ هذا العنوان» failed: the order was not sent.
-  saveAddress,
+  save,
 
-  /// `400`: a field the server refuses; the next command takes a new key.
-  invalid,
+  /// A field of the address is refused.
+  field,
 
-  /// The cart expired before it was sent (CU §10.1).
-  expired,
+  /// The place is outside every zone now.
+  outside,
 
-  /// No answer or another error: the same command may be sent again with
-  /// the same key.
-  unknown,
+  /// The saved address was deleted.
+  addressGone,
+
+  /// Anything else.
+  other,
 }
 
-class PlaceFailed extends PlaceState {
-  const PlaceFailed(this.failure);
+/// The order was not placed.
+class PlaceRefused extends PlaceState {
+  const PlaceRefused(this.why, {required this.sent, this.field, this.now});
 
-  final PlaceFailure failure;
+  final PlaceRefusal why;
+  final SentOrder sent;
+
+  /// Of [PlaceRefusal.field].
+  final FormProblem? field;
+
+  /// The quote that came with a [PlaceRefusal.changed].
+  final Quote? now;
 }
 
 class PlacePlaced extends PlaceState {
   const PlacePlaced(this.orderId);
 
-  final String orderId;
+  /// Null when the answer does not name it: «طلباتي» has it.
+  final String? orderId;
 }
 
 /// What «تأكيد الطلب» sends (CU §10.7 item 5).
 class PlaceCommand {
   const PlaceCommand({
     required this.cart,
-    required this.quoteVersion,
+    required this.quote,
     required this.point,
-    required this.addressId,
     required this.form,
     required this.note,
     required this.payIn,
+    required this.payWith,
   });
 
   final Cart cart;
-  final String quoteVersion;
-  final GeoPoint point;
+  final Quote quote;
 
-  /// A saved address, or null for [form]'s unsaved one at [point].
-  final String? addressId;
+  /// A saved address, or else [form]'s unsaved one is at it.
+  final PointChecked point;
   final CheckoutForm form;
 
   /// The whole of it ([orderNote]).
   final String note;
   final String? payIn;
+  final String? payWith;
 }
 
-/// Places the order (CU §10.7). It lives while the app runs, so leaving
-/// checkout never cancels a command in flight. Its idempotency key belongs
-/// to one command: the same command sent again after a lost answer reuses
-/// it, another command takes a new one.
+/// Places the order (CU §10.7): one at most. It lives while the app runs, so
+/// leaving checkout never cancels a command in flight, and one without an
+/// answer is there again when the app is opened.
 class PlaceOrderController extends Notifier<PlaceState> {
-  String? _key;
-  String? _keyFor;
+  /// Which account's work goes on: what belongs to an earlier one says nothing
+  /// of this one.
+  int _turn = 0;
+  String? _account;
+  Timer? _day;
 
   @override
-  PlaceState build() => const PlaceIdle();
+  PlaceState build() {
+    final turn = ++_turn;
+    _account = browsingAccount(ref);
+    ref
+      ..onDispose(() => _day?.cancel())
+      ..listen(checkoutFormProvider, (was, now) {
+        // The refused address is written anew.
+        if (state case PlaceRefused(
+          why: PlaceRefusal.field || PlaceRefusal.save,
+          :final sent,
+        ) when !now.sameAddress(sent.form)) {
+          state = const PlaceIdle();
+        }
+      });
+    if (_account case final account?) unawaited(_restore(account, turn));
+    return const PlaceIdle();
+  }
 
+  DeviceStore get _store => ref.read(deviceStoreProvider);
   CustomerApi get _api => ref.read(coreApiProvider).getCustomerApi();
+  CartController get _carts => ref.read(cartProvider.notifier);
+  static String _keyOf(String account) => 'checkout.sent.$account';
 
-  Future<void> place(PlaceCommand command) async {
-    if (state is PlaceSending) return;
-    state = const PlaceSending();
-    if (await ref.read(cartProvider.notifier).current() == null) {
-      state = const PlaceFailed(PlaceFailure.expired);
+  bool _isOver(SentOrder sent) =>
+      ref.read(clockProvider)().difference(sent.at).abs() >= sentLifetime;
+
+  /// The order [account] has no answer about, if there is one.
+  Future<SentOrder?> _read(String account) async {
+    final value = await _store.read(_keyOf(account));
+    return value == null ? null : SentOrder.decode(value);
+  }
+
+  Future<void> _forget(String account) async {
+    try {
+      await _store.delete(_keyOf(account));
+    } on Object {
+      // Asked about again, the server answers with the same order.
+    }
+  }
+
+  Future<void> _restore(String account, int turn) async {
+    final SentOrder? sent;
+    try {
+      sent = await _read(account);
+    } on Object {
+      // [place] reads it again before anything is sent.
       return;
     }
-    var addressId = command.addressId;
-    final form = command.form;
-    if (addressId == null && form.save) {
-      try {
-        addressId = await _saveAddress(command);
-        ref.invalidate(savedAddressesProvider);
-        ref
-            .read(deliveryPointProvider.notifier)
-            .adoptAddress(addressId, command.point, name: nameOfForm(form));
-      } on Object {
-        state = const PlaceFailed(PlaceFailure.saveAddress);
+    if (sent == null || turn != _turn || state is! PlaceIdle) return;
+    ref.read(checkoutFormProvider.notifier).update((_) => sent!.form);
+    _lose(sent);
+    look();
+  }
+
+  void _lose(SentOrder sent) {
+    state = PlaceLost(sent);
+    _day?.cancel();
+    final left =
+        sentLifetime - ref.read(clockProvider)().difference(sent.at).abs();
+    _day = Timer(left.isNegative ? Duration.zero : left, look);
+  }
+
+  /// Lets go of an order without an answer once its day is over: the server
+  /// has forgotten its key, so it is never sent again.
+  void look() {
+    if (state case PlaceLost(:final sent) when _isOver(sent)) {
+      unawaited(_letGo(sent));
+    }
+  }
+
+  Future<void> _letGo(SentOrder sent) async {
+    _day?.cancel();
+    state = const PlaceSending();
+    final turn = _turn;
+    try {
+      await _carts.expireWith(sent.cart);
+    } on Object {
+      // The phone could not keep it: the cart expires by itself.
+    }
+    if (turn != _turn) return;
+    await _forget(_account!);
+    if (turn == _turn) state = const PlaceIdle();
+  }
+
+  Future<void> place(PlaceCommand command) async {
+    final account = _account;
+    if (account == null || state is! PlaceIdle && state is! PlaceRefused) {
+      return;
+    }
+    final turn = _turn;
+    state = const PlaceSending();
+    // What a refusal before the sending is about.
+    var sent = _order(command, command.point);
+    try {
+      final kept = await _read(account);
+      if (turn != _turn) return;
+      if (kept != null) {
+        _lose(kept);
+        return look();
+      }
+      final cart = await _carts.current();
+      if (turn != _turn) return;
+      if (cart == null) {
+        state = const PlaceIdle();
         return;
       }
+    } on Object {
+      if (turn == _turn) state = PlaceRefused(PlaceRefusal.other, sent: sent);
+      return;
     }
-    final body = _body(command, addressId);
-    final fingerprint = body.toString();
-    if (_keyFor != fingerprint) {
-      _key = uuidV4();
-      _keyFor = fingerprint;
+    if (command.point.addressId == null && command.form.save) {
+      final name = nameOfForm(command.form);
+      final String id;
+      try {
+        id = await ref
+            .read(addressBookProvider)
+            .create(newAddressDto(command.point.point, command.form));
+      } on Object {
+        if (turn == _turn) state = PlaceRefused(PlaceRefusal.save, sent: sent);
+        return;
+      }
+      if (turn != _turn) return;
+      ref.invalidate(savedAddressesProvider);
+      ref
+          .read(deliveryPointProvider.notifier)
+          .adoptAddress(id, command.point.point, name: name);
+      sent = _order(command, command.point.withAddress(id, name));
     }
     try {
-      final response = await _api.customerOrdersPlace(
-        idempotencyKey: _key!,
-        customerPlaceOrderDto: body,
-      );
-      _key = null;
-      _keyFor = null;
-      await ref.read(cartProvider.notifier).clear();
-      ref.read(checkoutFormProvider.notifier).reset();
-      state = PlacePlaced(response.data!.order.id);
-    } on DioException catch (error) {
-      final refusal = AuthRefusal.of(error);
-      final status = error.response?.statusCode;
-      final failure = switch ((status, refusal.error)) {
-        (409, 'quote_changed') => PlaceFailure.quoteChanged,
-        (409, 'order_blocked') => PlaceFailure.blocked,
-        (409, 'outside_zones') ||
-        (404, 'unknown_address') => PlaceFailure.address,
-        (400, _) => PlaceFailure.invalid,
-        _ => PlaceFailure.unknown,
-      };
-      if (failure != PlaceFailure.unknown) {
-        // A refused command is done with: the next one takes a new key.
-        _key = null;
-        _keyFor = null;
-        ref
-          ..invalidate(quoteProvider)
-          ..invalidate(cartQuoteProvider);
-      }
-      state = PlaceFailed(failure);
+      // Before it goes: an app that is closed meanwhile still knows it.
+      await _store.write(_keyOf(account), sent.encode());
     } on Object {
-      state = const PlaceFailed(PlaceFailure.unknown);
+      await _forget(account);
+      if (turn == _turn) state = PlaceRefused(PlaceRefusal.other, sent: sent);
+      return;
+    }
+    // Signed out meanwhile: it never goes.
+    if (turn != _turn) return _forget(account);
+    state = PlaceSending(sent);
+    await _send(account, sent, turn, first: true);
+  }
+
+  /// «إعادة المحاولة» without an answer: the same command with the same key,
+  /// whatever became of the cart and the quote since.
+  Future<void> again() async {
+    if (state case PlaceLost(:final sent)) {
+      if (_isOver(sent)) return look();
+      _day?.cancel();
+      state = PlaceSending(sent);
+      await _send(_account!, sent, _turn, first: false);
     }
   }
 
-  /// The order screen was opened, or checkout was opened again after a
-  /// failure.
-  void done() {
-    if (state is! PlaceSending) state = const PlaceIdle();
+  Future<void> _send(
+    String account,
+    SentOrder sent,
+    int turn, {
+    required bool first,
+  }) async {
+    try {
+      final response = await _api.customerOrdersPlace(
+        idempotencyKey: sent.key,
+        customerPlaceOrderDto: sent.body,
+      );
+      final id = response.data!.order.id;
+      await _placed(account, sent, turn, id);
+    } on DioException catch (error) {
+      await _refused(account, sent, turn, error, first: first);
+    } on Object {
+      // An answer that is not the server's.
+      if (turn == _turn) _lose(sent);
+    }
   }
 
-  /// Through [AddressBook.create], so a save retried after a lost answer
-  /// sends the same key and saves once (CU §19 item 28).
-  Future<String> _saveAddress(PlaceCommand command) => ref
-      .read(addressBookProvider)
-      .create(newAddressDto(command.point, command.form));
+  Future<void> _placed(
+    String account,
+    SentOrder sent,
+    int turn,
+    String? id,
+  ) async {
+    await _forget(account);
+    if (turn != _turn) return;
+    try {
+      final cart = ref.read(cartProvider).value?.cart;
+      // One that was changed since is another order.
+      if (cart != null && sameOrder(cart, sent.cart)) await _carts.clear();
+    } on Object {
+      // The phone could not empty it; the order stands.
+    }
+    if (turn != _turn) return;
+    ref.read(checkoutFormProvider.notifier).reset();
+    state = PlacePlaced(id);
+  }
+
+  Future<void> _refused(
+    String account,
+    SentOrder sent,
+    int turn,
+    DioException error, {
+    required bool first,
+  }) async {
+    final status = error.response?.statusCode;
+    final body = error.response?.data;
+    final code = body is Map ? body['error'] : null;
+    if (status == 422 && code == 'idempotency_key_reused') {
+      // The key is this order's alone, so it was placed.
+      return _placed(account, sent, turn, null);
+    }
+    if (!_settles(status, body, code, first: first)) {
+      if (turn == _turn) _lose(sent);
+      return;
+    }
+    await _forget(account);
+    if (turn != _turn) return;
+    ref
+      ..invalidate(quoteProvider)
+      ..invalidate(cartQuoteProvider);
+    PlaceRefused refused(PlaceRefusal why, {FormProblem? field, Quote? now}) =>
+        PlaceRefused(why, sent: sent, field: field, now: now);
+    switch ((status, code)) {
+      case (409, 'quote_changed'):
+        state = refused(PlaceRefusal.changed, now: _quoteOf(body));
+      case (409, 'order_blocked'):
+        final now = _quoteOf(body);
+        await _acceptPrices(sent, now);
+        if (turn == _turn) state = refused(PlaceRefusal.changed, now: now);
+      case (409, 'outside_zones'):
+        state = refused(PlaceRefusal.outside);
+      case (404, 'unknown_address'):
+        ref.invalidate(savedAddressesProvider);
+        state = refused(PlaceRefusal.addressGone);
+      case (400, _):
+        final field = _fieldOf(body);
+        state = refused(
+          field == null ? PlaceRefusal.other : PlaceRefusal.field,
+          field: field,
+        );
+      default:
+        state = refused(PlaceRefusal.other);
+    }
+  }
+
+  /// Whether the answer proves that this command was not placed. The first
+  /// time, any refusal does. Later, one that stops before the orders (a full
+  /// server, a sign-in, a wall on the way) says nothing of the first time.
+  static bool _settles(
+    int? status,
+    Object? body,
+    Object? code, {
+    required bool first,
+  }) {
+    if (status == null) return false;
+    if (first) return status >= 400 && status < 500 && status != 408;
+    return switch (status) {
+      400 => body is Map,
+      409 => code != null,
+      404 => code == 'unknown_restaurant' || code == 'unknown_address',
+      _ => false,
+    };
+  }
+
+  static Quote? _quoteOf(Object? body) {
+    try {
+      return standardSerializers.deserializeWith(
+        Quote.serializer,
+        (body! as Map)['quote'],
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// When only prices changed, «تأكيد الطلب» is the consent to them (Q10).
+  Future<void> _acceptPrices(SentOrder sent, Quote? now) async {
+    if (now == null ||
+        now.problems.any((each) => each.code != ProblemCode.priceChanged)) {
+      return;
+    }
+    try {
+      for (final problem in now.problems) {
+        final at = problem.line;
+        if (at == null || at >= sent.cart.lines.length) continue;
+        final price = now.lines[at].unitPrice;
+        if (price == null) continue;
+        await _carts.acceptPrice(sent.cart.lines[at].key, price);
+      }
+    } on Object {
+      // Each line asks for its own «موافق» then.
+    }
+  }
+
+  /// The field of the address that a validation answer names, if it is one.
+  static FormProblem? _fieldOf(Object? body) {
+    final errors = body is Map ? body['errors'] : null;
+    if (errors is! List) return null;
+    for (final each in errors) {
+      if (each case {'path': ['unsavedAddress', final String name, ...]}) {
+        final field = switch (name) {
+          'street' => FormProblem.street,
+          'floor' => FormProblem.floor,
+          'landmark' => FormProblem.landmark,
+          'recipientName' => FormProblem.recipientName,
+          'contactPhone' => FormProblem.contactPhone,
+          'directions' => FormProblem.directions,
+          _ => null,
+        };
+        if (field != null) return field;
+      }
+    }
+    return null;
+  }
+
+  /// The order's screen was opened, or checkout was opened again after a
+  /// refusal. An order without an answer stays.
+  void done() {
+    if (state is PlaceRefused || state is PlacePlaced) {
+      state = const PlaceIdle();
+    }
+  }
+
+  SentOrder _order(PlaceCommand command, PointChecked point) => SentOrder(
+    key: uuidV4(),
+    at: ref.read(clockProvider)(),
+    body: _body(command, point.addressId),
+    cart: command.cart,
+    quote: command.quote,
+    place: LastPlace(
+      point: point.point,
+      accuracyMetres: point.accuracyMetres,
+      zoneName: point.zoneName,
+      addressId: point.addressId,
+      addressName: point.addressName,
+      accountId: _account,
+    ),
+    form: command.form,
+  );
 
   CustomerPlaceOrderDto _body(PlaceCommand command, String? addressId) {
     final form = command.form;
+    final at = command.point.point;
     return CustomerPlaceOrderDto(
       (b) => b
         ..restaurantId = command.cart.restaurantId
         ..lines.replace(requestLines(command.cart))
         ..payIn = command.payIn
+        ..payWith = command.payWith
         ..code = command.cart.code
         ..appVersion = appVersion
-        ..quoteVersion = command.quoteVersion
+        ..quoteVersion = command.quote.version
         ..addressId = addressId
         ..unsavedAddress = addressId != null
             ? null
             : (CustomerPlaceOrderDtoUnsavedAddressBuilder()
-                ..location.latitude = command.point.latitude
-                ..location.longitude = command.point.longitude
+                ..location.latitude = at.latitude
+                ..location.longitude = at.longitude
                 ..street = _t(form.street)
                 ..floor = _optional(form.floor)
                 ..landmark = _t(form.landmark)

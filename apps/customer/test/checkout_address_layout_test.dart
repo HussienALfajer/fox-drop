@@ -297,6 +297,9 @@ final _cases = [
     ),
     then: (tester, app) async {
       await _two(tester);
+      // The keyboard hides the button.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await confirmOrder(tester);
     },
   ),
