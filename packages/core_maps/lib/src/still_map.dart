@@ -77,26 +77,101 @@ class _StillMapState extends State<_StillMap> {
   /// much more is asked for at both ends, and cut off.
   static const _foot = 40;
 
+  /// MapLibre does not always ask again for what it could not read, so a map
+  /// that came to rest without its picture is made anew: after [_firstWait],
+  /// then twice as long each time.
+  static const _firstWait = Duration(seconds: 5);
+  static const _longestWait = Duration(seconds: 40);
+
+  /// One that never comes to rest may only be slow, so it has longer.
+  static const _patience = Duration(seconds: 40);
+
   MapLibreMapController? _map;
   late Uint8List? _picture = widget.kept[widget.frame];
   bool _asked = false;
 
+  /// This map came to rest with nothing on it, and waits to be made anew.
+  bool _empty = false;
+
   /// No picture came, so the map itself is shown.
   bool _live = false;
+
+  int _made = 0;
+  Duration _wait = _firstWait;
+  Timer? _again;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_picture == null) _makeAnewAfter(_patience);
+  }
+
+  @override
+  void dispose() {
+    _again?.cancel();
+    super.dispose();
+  }
+
+  void _makeAnewAfter(Duration wait) {
+    _again?.cancel();
+    _again = Timer(wait, () {
+      setState(() {
+        _made++;
+        _map = null;
+        _asked = false;
+        _empty = false;
+        _live = false;
+      });
+      _makeAnewAfter(_patience);
+    });
+  }
+
+  Duration _nextWait() {
+    final wait = _wait;
+    _wait *= 2;
+    if (_wait > _longestWait) _wait = _longestWait;
+    return wait;
+  }
 
   Future<void> _take() async {
     final map = _map;
     if (map == null || _asked) return;
     _asked = true;
+    final size = widget.frame.size;
     try {
+      // At rest with nothing on it: its tiles did not come.
+      final drawn = await map.queryRenderedFeaturesInRect(
+        Offset.zero & size,
+        const [],
+        null,
+      );
+      if (!mounted || map != _map) return;
+      if (drawn.isEmpty) {
+        _asked = false;
+        if (!_empty) _makeAnewAfter(_nextWait());
+        _empty = true;
+        return;
+      }
+      // What is being taken is not thrown away for being late.
+      _empty = false;
+      _makeAnewAfter(_patience);
       final picture = await map.takeSnapshot(
-        width: widget.frame.size.width.ceil(),
-        height: widget.frame.size.height.ceil() + 2 * _foot,
+        width: size.width.ceil(),
+        height: size.height.ceil() + 2 * _foot,
       );
       widget.kept[widget.frame] = picture;
-      if (mounted) setState(() => _picture = picture);
+      if (!mounted) return;
+      _again?.cancel();
+      setState(() => _picture = picture);
     } on Object {
-      if (mounted) setState(() => _live = true);
+      if (!mounted || map != _map) return;
+      setState(() => _live = true);
+      // The picture reads its tiles by itself, so this may be the connection.
+      _again?.cancel();
+      _again = Timer(_nextWait(), () {
+        _asked = false;
+        unawaited(_take());
+      });
     }
   }
 
@@ -132,6 +207,7 @@ class _StillMapState extends State<_StillMap> {
                   children: [
                     _coloured(
                       MapLibreMap(
+                        key: ValueKey(_made),
                         styleString: widget.styleUrl,
                         initialCameraPosition: CameraPosition(
                           target: LatLng(

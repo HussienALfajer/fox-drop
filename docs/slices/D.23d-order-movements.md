@@ -25,7 +25,7 @@ The approved drawing is `.claude/state/order/` (owner, 2026-12-30), on the owner
 6. **Delivered:** the fox jumps once, and the stars come one after another. A touch on the fox: his hop.
 7. **Reduced motion:** every end state at once.
 8. **Films** (`order_layout_test.dart`, `film`): each movement of `MOVES`, and two begun midway, looked at beside the drawing's own frames.
-9. **On the owner's phone,** on the slice's last build: the walk through "The phone's list" of all four slices, and the measuring (`scripts/smoothness/flows.mjs`; the target is that of `docs/performance/customer-app.md`). A flow `order`: each change of scene, the map opened and closed, scrolling with the captain riding, the receipt, the ring. A flow `ride`: two minutes of riding, the drag, the opening. The map is the real one (`MAP_STYLE_URL`), so the still map of checkout is seen in the same build (backlog, D.22b).
+9. **On the owner's phone,** on the slice's last build: the walk through "The phone's list" of all four slices, and the measuring (`scripts/smoothness/flows.mjs`; the target is that of `docs/performance/customer-app.md`). A flow `order`: each change of scene, the map opened and closed, scrolling with the captain riding, the receipt, the ring. A flow `ride`: two minutes of riding, the drag, the opening. The map is the real one (`MAP_STYLE_URL`), so the still map of checkout is seen in the same build.
 10. **Docs:** the brand's README, `docs/performance/customer-app.md`, `docs/code`.
 
 Size (workflow §3.1): 140 to 180 minutes and three compactions: 90 to 120 as measured against D.22d (80 minutes, two) and D.20c (100, two), and about 50 for the phone of the three slices before it (the trial, a second build, their walk). Apart from D.23b and D.23c for reason 4, as D.22d was from D.22c. At a third compaction with building still left it stops at its green checkpoint, and point 6 is what can wait.
@@ -57,7 +57,7 @@ Of all four slices (workflow §5). Each slice adds what its building shows; what
 **Unknown, tried first:**
 
 - The map dragged and pinched, open: the fox does not slide against the street (D.23a, point 1).
-- The app's own map by day and by night, its names and signs, on the order and on the still map of checkout (D.23a; backlog, D.22b).
+- The app's own map by day and by night, its names and signs, on the order and on the still map of checkout (D.23a; [how it comes back](../code/packages/core_maps.md)).
 - A ride along `tour`: the numbers of D.23a's points 4 and 6 (30 s, 40 m, 12 m, 80 m).
 
 **The walk, on the last build, by day and by night:**
