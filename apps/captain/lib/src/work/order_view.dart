@@ -79,8 +79,9 @@ class OrderView extends ConsumerWidget {
         if (order.redeliveryOf case final of?)
           Text(l10n.redeliveryOf(of.number), key: const Key('redelivery-of')),
         // CA §9.5 (CU U54): the change is prepared before the door, so the
-        // restaurant's two steps say it too; the customer block has it after.
-        if (step < 3)
+        // restaurant's two steps say it too: here at the restaurant, whose
+        // payment waits for the items, and under «تدفع للمطعم» on the way.
+        if (step == 2)
           if (l10n.payWithText(order) case final text?) Text(text),
         switch (step) {
           1 => _ToRestaurant(order: order),
@@ -196,6 +197,7 @@ class _ToRestaurant extends ConsumerWidget {
             ),
           ),
         ),
+        if (l10n.payWithText(order) case final text?) Text(text),
         OutlinedButton(
           onPressed: () =>
               _open(ref, navigationTo(location.latitude, location.longitude)),
