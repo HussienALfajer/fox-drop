@@ -23,17 +23,15 @@ typedef StillMapBuilder =
 StillMapBuilder maplibreStillMap(String styleUrl) {
   final kept = _Pictures();
   return ({required frame, required ground, filter}) {
-    final map = _StillMap(
+    return _StillMap(
       // Another piece is another map: never the picture of the one before.
       key: ValueKey(frame),
       styleUrl: styleUrl,
       frame: frame,
       ground: ground,
+      filter: filter,
       kept: kept,
     );
-    return filter == null
-        ? map
-        : ColorFiltered(colorFilter: filter, child: map);
   };
 }
 
@@ -60,12 +58,14 @@ class _StillMap extends StatefulWidget {
     required this.styleUrl,
     required this.frame,
     required this.ground,
+    required this.filter,
     required this.kept,
   });
 
   final String styleUrl;
   final MapFrame frame;
   final Color ground;
+  final ColorFilter? filter;
   final _Pictures kept;
 
   @override
@@ -100,6 +100,12 @@ class _StillMapState extends State<_StillMap> {
     }
   }
 
+  /// The tiles' colours alone change: the ground has the page's already.
+  Widget _coloured(Widget map) => switch (widget.filter) {
+    final filter? => ColorFiltered(colorFilter: filter, child: map),
+    null => map,
+  };
+
   @override
   Widget build(BuildContext context) {
     final camera = widget.frame.camera;
@@ -112,36 +118,40 @@ class _StillMapState extends State<_StillMap> {
               ? ColoredBox(
                   color: widget.ground,
                   child: ClipRect(
-                    child: Image.memory(
-                      picture,
-                      fit: BoxFit.none,
-                      scale: MediaQuery.devicePixelRatioOf(context),
+                    child: _coloured(
+                      Image.memory(
+                        picture,
+                        fit: BoxFit.none,
+                        scale: MediaQuery.devicePixelRatioOf(context),
+                      ),
                     ),
                   ),
                 )
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    MapLibreMap(
-                      styleString: widget.styleUrl,
-                      initialCameraPosition: CameraPosition(
-                        target: LatLng(
-                          camera.centre.latitude,
-                          camera.centre.longitude,
+                    _coloured(
+                      MapLibreMap(
+                        styleString: widget.styleUrl,
+                        initialCameraPosition: CameraPosition(
+                          target: LatLng(
+                            camera.centre.latitude,
+                            camera.centre.longitude,
+                          ),
+                          zoom: camera.zoom,
                         ),
-                        zoom: camera.zoom,
+                        compassEnabled: false,
+                        rotateGesturesEnabled: false,
+                        scrollGesturesEnabled: false,
+                        zoomGesturesEnabled: false,
+                        tiltGesturesEnabled: false,
+                        doubleClickZoomEnabled: false,
+                        dragEnabled: false,
+                        attributionEnabled: false,
+                        annotationOrder: const [],
+                        onMapCreated: (map) => _map = map,
+                        onMapIdle: () => unawaited(_take()),
                       ),
-                      compassEnabled: false,
-                      rotateGesturesEnabled: false,
-                      scrollGesturesEnabled: false,
-                      zoomGesturesEnabled: false,
-                      tiltGesturesEnabled: false,
-                      doubleClickZoomEnabled: false,
-                      dragEnabled: false,
-                      attributionEnabled: false,
-                      annotationOrder: const [],
-                      onMapCreated: (map) => _map = map,
-                      onMapIdle: () => unawaited(_take()),
                     ),
                     if (!_live) ColoredBox(color: widget.ground),
                   ],

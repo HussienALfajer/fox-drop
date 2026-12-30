@@ -98,7 +98,7 @@ class PlaceMap extends ConsumerWidget {
             ),
           ),
           Align(
-            alignment: Alignment.bottomRight,
+            alignment: AlignmentDirectional.bottomStart,
             child: Container(
               margin: const EdgeInsets.symmetric(
                 horizontal: FoxSpace.sm,

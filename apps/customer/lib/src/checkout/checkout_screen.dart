@@ -116,6 +116,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     ref.read(deliveryPointProvider.notifier).useCurrentLocation();
   }
 
+  /// A place that could not be checked is asked about again, whichever it was;
+  /// a position that was not found is looked for again.
+  void _retry(DeliveryPointState point) {
+    if (point case PointUnavailable(failure: null)) {
+      unawaited(ref.read(deliveryPointProvider.notifier).retry());
+    } else {
+      _useCurrentLocation();
+    }
+  }
+
   /// CU §7.4: a position worse than 100 m is adjusted on the map, which
   /// opens at it.
   Future<void> _adjustPin(GeoPoint point) async {
@@ -418,7 +428,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             padding: const EdgeInsets.only(bottom: FoxSpace.md),
             child: AddressTell(
               point: point,
-              onRetry: _useCurrentLocation,
+              onRetry: () => _retry(point),
               onChange: () => _panel.currentState?.open(),
               onAdjust: () {
                 if (point case PointChecked(point: final at)) {

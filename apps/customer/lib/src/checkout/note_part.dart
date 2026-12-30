@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +72,8 @@ class _NotePartState extends ConsumerState<NotePart> {
     final room = noteRoom(ready, form);
     final typed = form.note.length;
     final left = room - typed;
-    final error = left < 0
+    final tooLong = orderNote(ready, form).length > maxOrderNote;
+    final error = tooLong
         ? l10n.customerNoteTooLong(maxOrderNote)
         : widget.wrong.contains(FormProblem.notePhone)
         ? l10n.customerNoPhoneInNote
@@ -158,11 +161,11 @@ class _NotePartState extends ConsumerState<NotePart> {
               labelled: false,
               hint: l10n.customerOrderNoteHint,
               // What stands there is never cut when a ready one takes its room.
-              maxLength: room > typed ? room : typed,
+              maxLength: math.max(1, math.max(room, typed)),
               error: error,
-              count: left < 0 || left > _few
+              count: tooLong || left > _few
                   ? null
-                  : left == 0
+                  : left <= 0
                   ? l10n.customerNoteFull(maxOrderNote)
                   : l10n.customerNoteLeft(left),
               onChanged: (note) =>

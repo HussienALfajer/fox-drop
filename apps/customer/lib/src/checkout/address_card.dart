@@ -463,6 +463,8 @@ class AddressTell extends StatelessWidget {
             ),
             l10n.customerAccuracyWhat,
           )
+        : point is PointUnavailable && point.failure == null
+        ? (l10n.customerServerFailed, l10n.customerServerFailedLine)
         : (l10n.customerPlaceLost, l10n.customerPlaceLostWhat);
     return Semantics(
       container: true,
