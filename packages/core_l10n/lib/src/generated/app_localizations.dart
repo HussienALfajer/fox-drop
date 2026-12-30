@@ -2668,11 +2668,11 @@ abstract class AppLocalizations {
   /// **'نقداً عند الاستلام'**
   String get customerCashOnDelivery;
 
-  /// The checkout's estimate (CU §10.3).
+  /// An estimate (CU §10.3, §11.1); time as estimateText gives it.
   ///
   /// In ar, this message translates to:
-  /// **'يصل خلال {from}–{to} د'**
-  String customerArrivesWithin(int from, int to);
+  /// **'يصل خلال {time}'**
+  String customerArrivesWithin(String time);
 
   /// A money line (CU §10.3).
   ///
@@ -3205,8 +3205,8 @@ abstract class AppLocalizations {
   /// Over checkout's button, further down its page.
   ///
   /// In ar, this message translates to:
-  /// **'{place}، خلال {from}–{to} د'**
-  String customerGoesTo(String place, int from, int to);
+  /// **'{place}، خلال {time}'**
+  String customerGoesTo(String place, String time);
 
   /// How many things the order has, on the receipt's head.
   ///
@@ -3405,6 +3405,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أرسلنا طلبك إلى {restaurant}'**
   String customerOrderSent(String restaurant);
+
+  /// Read out while the page of an order is read (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فتح طلبك'**
+  String get customerOrderLoading;
+
+  /// Under the head of an order that was just sent and could not be read (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل تفاصيل طلبك. تحقق من اتصالك وحاول مجدداً.'**
+  String get customerOrderUnread;
+
+  /// Under the name of the restaurant that a sent order waits for (CU §11.1), before customerArrivesWithin.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد المطعم.'**
+  String get customerSentWaits;
 
   /// Order status (CU Appendix B).
   ///

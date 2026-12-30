@@ -2,6 +2,7 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cart/cart_moves.dart';
 import '../cart/cart_receipt.dart';
 import '../home/parts.dart';
 import 'pay_with.dart';
@@ -34,6 +35,7 @@ class PayPart extends StatelessWidget {
   final void Function(PayHave have) onHave;
 
   static const _low = 10.0;
+  static const _old = 0.4;
 
   @override
   Widget build(BuildContext context) {
@@ -79,39 +81,66 @@ class PayPart extends StatelessWidget {
             ],
           ),
         ),
-        if (asks) ...[
-          for (final each in rows)
-            FoxOption(
-              key: Key('pay-in-${each.currency}'),
-              label: l10n.customerCurrencyName(each.currency),
-              chosen: row?.currency == each.currency,
-              price: counting
-                  ? null
-                  : fromLeft(l10n.formatMoney('${each.due}', each.currency)),
-              onPressed: () => onPay(each.currency),
-            ),
-          FoxOption(
-            key: const Key('pay-in-none'),
-            label: l10n.customerPayInUnset,
-            chosen: row == null,
-            onPressed: () => onPay(null),
-          ),
-        ],
-        if (!counting && rows.isNotEmpty && !free)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ReceiptPaper.side,
-              FoxSpace.sm,
-              ReceiptPaper.side,
-              0,
-            ),
-            child: row == null
-                ? Text(
-                    l10n.customerPayInWhy,
-                    style: label.copyWith(color: colors.text2),
-                  )
-                : _sums(l10n, colors, label, row),
-          ),
+        Folds(
+          child: !asks
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final each in rows)
+                      FoxOption(
+                        key: Key('pay-in-${each.currency}'),
+                        label: l10n.customerCurrencyName(each.currency),
+                        chosen: row?.currency == each.currency,
+                        price: counting
+                            ? null
+                            : fromLeft(
+                                l10n.formatMoney('${each.due}', each.currency),
+                              ),
+                        priceShown: (style) => WaitedAmount(
+                          counting
+                              ? null
+                              : l10n.formatMoney('${each.due}', each.currency),
+                          style: style,
+                          waits: const SizedBox.shrink(),
+                        ),
+                        onPressed: () => onPay(each.currency),
+                      ),
+                    FoxOption(
+                      key: const Key('pay-in-none'),
+                      label: l10n.customerPayInUnset,
+                      chosen: row == null,
+                      onPressed: () => onPay(null),
+                    ),
+                  ],
+                ),
+        ),
+        // Its amounts are not the new total's yet: it waits as it is.
+        Folds(
+          child: rows.isEmpty || free
+              ? null
+              : IgnorePointer(
+                  ignoring: counting,
+                  // smooth: a line and four chips.
+                  child: Opacity(
+                    opacity: counting ? _old : 1,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ReceiptPaper.side,
+                        FoxSpace.sm,
+                        ReceiptPaper.side,
+                        0,
+                      ),
+                      child: row == null
+                          ? Text(
+                              l10n.customerPayInWhy,
+                              style: label.copyWith(color: colors.text2),
+                            )
+                          : _sums(l10n, colors, label, row),
+                    ),
+                  ),
+                ),
+        ),
       ],
     );
   }

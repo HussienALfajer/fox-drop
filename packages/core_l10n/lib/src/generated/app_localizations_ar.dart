@@ -1656,8 +1656,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerCashOnDelivery => 'نقداً عند الاستلام';
 
   @override
-  String customerArrivesWithin(int from, int to) {
-    return 'يصل خلال $from–$to د';
+  String customerArrivesWithin(String time) {
+    return 'يصل خلال $time';
   }
 
   @override
@@ -1996,8 +1996,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerPaysCash => 'تدفع نقداً عند الاستلام';
 
   @override
-  String customerGoesTo(String place, int from, int to) {
-    return '$place، خلال $from–$to د';
+  String customerGoesTo(String place, String time) {
+    return '$place، خلال $time';
   }
 
   @override
@@ -2156,6 +2156,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String customerOrderSent(String restaurant) {
     return 'أرسلنا طلبك إلى $restaurant';
   }
+
+  @override
+  String get customerOrderLoading => 'جارٍ فتح طلبك';
+
+  @override
+  String get customerOrderUnread =>
+      'تعذّر تحميل تفاصيل طلبك. تحقق من اتصالك وحاول مجدداً.';
+
+  @override
+  String get customerSentWaits => 'بانتظار تأكيد المطعم.';
 
   @override
   String get customerStatusPlaced => 'بانتظار تأكيد المطعم';

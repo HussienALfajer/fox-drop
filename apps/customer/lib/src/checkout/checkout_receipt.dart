@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../browsing/browsing.dart';
 import '../browsing/restaurant_card.dart';
 import '../cart/cart.dart';
+import '../cart/cart_moves.dart';
 import '../cart/cart_receipt.dart';
 import '../cart/cart_sum.dart';
 import '../home/parts.dart';
@@ -90,13 +91,12 @@ class _CheckoutReceiptState extends ConsumerState<CheckoutReceipt> {
     final whole = shown == SumShown.whole && quote != null;
     final counting = shown == SumShown.counting;
     final currency = quote?.currency ?? sum.currency;
-    String money(BigInt minor) =>
-        fromLeft(l10n.formatMoney('$minor', currency));
+    String money(BigInt minor) => l10n.formatMoney('$minor', currency);
     // Signed as it changes the total.
-    String signed(BigInt minor) => fromLeft(
-      '${minor.isNegative ? '−' : '+'}'
-      '${l10n.formatMoney('${minor.abs()}', currency)}',
-    );
+    String signed(BigInt minor) =>
+        '${minor.isNegative ? '−' : '+'}${money(minor.abs())}';
+    Widget amount(String? text, TextStyle style) =>
+        WaitedAmount(text, style: style, waits: const ReceiptBone());
     Widget inset(Widget child) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: ReceiptPaper.side),
       child: child,
@@ -114,7 +114,9 @@ class _CheckoutReceiptState extends ConsumerState<CheckoutReceipt> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(l10n, colors),
-              if (_open) inset(_items(l10n, colors, currency)),
+              Folds(
+                child: _open ? inset(_items(l10n, colors, currency)) : null,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   ReceiptPaper.side,
@@ -130,58 +132,81 @@ class _CheckoutReceiptState extends ConsumerState<CheckoutReceipt> {
               inset(
                 ReceiptRow(
                   Text(l10n.customerItemsValue, style: body),
-                  value == null
-                      ? const ReceiptBone()
-                      : Text(money(value), style: body),
+                  amount(value == null ? null : money(value), body),
                 ),
               ),
-              if (shown != SumShown.nowhere)
-                _fee(l10n, colors, body: body, small: small, money: money),
-              if (counting && cart.code != null)
-                inset(
-                  ReceiptRow(
-                    _discount(l10n, cart.code, body, small),
-                    const ReceiptBone(),
-                  ),
-                )
-              else if (discount > BigInt.zero)
-                inset(
-                  ReceiptRow(
-                    _discount(l10n, quote?.promoCode?.code, body, small),
-                    Text(signed(-discount), style: green),
-                  ),
-                ),
-              if (rounding != BigInt.zero)
-                inset(
-                  ReceiptRow(
-                    Text(l10n.customerRounding, style: body),
-                    Text(signed(rounding), style: body),
-                  ),
-                ),
-              if (whole && (quote.promoCode?.fixedAmountAboveItems ?? false))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    ReceiptPaper.side,
-                    _top,
-                    ReceiptPaper.side,
-                    FoxSpace.xs,
-                  ),
-                  child: _Warns(l10n.customerCodeAboveItems),
-                ),
-              if (whole || counting) ...[
-                const ReceiptTear(),
-                inset(
-                  ReceiptTotal(
-                    l10n.customerTotal,
-                    amount: whole
-                        ? l10n.formatMoney(amounts!.total, currency)
-                        : null,
-                  ),
-                ),
-              ],
+              Folds(
+                child: shown == SumShown.nowhere
+                    ? null
+                    : _fee(
+                        l10n,
+                        colors,
+                        body: body,
+                        small: small,
+                        money: money,
+                      ),
+              ),
+              Folds(
+                child: (counting ? cart.code != null : discount > BigInt.zero)
+                    ? inset(
+                        ReceiptRow(
+                          _discount(
+                            l10n,
+                            whole ? quote.promoCode?.code : cart.code,
+                            body,
+                            small,
+                          ),
+                          amount(counting ? null : signed(-discount), green),
+                        ),
+                      )
+                    : null,
+              ),
+              Folds(
+                child: rounding == BigInt.zero
+                    ? null
+                    : inset(
+                        ReceiptRow(
+                          Text(l10n.customerRounding, style: body),
+                          amount(signed(rounding), body),
+                        ),
+                      ),
+              ),
+              Folds(
+                child:
+                    whole && (quote.promoCode?.fixedAmountAboveItems ?? false)
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          ReceiptPaper.side,
+                          _top,
+                          ReceiptPaper.side,
+                          FoxSpace.xs,
+                        ),
+                        child: _Warns(l10n.customerCodeAboveItems),
+                      )
+                    : null,
+              ),
+              Folds(
+                child: whole || counting
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const ReceiptTear(),
+                          inset(
+                            ReceiptTotal(
+                              l10n.customerTotal,
+                              amountKey: const Key('checkout-total'),
+                              amount: whole
+                                  ? money(BigInt.parse(amounts!.total))
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      )
+                    : null,
+              ),
               if (sum.waiting)
                 inset(Text(l10n.customerCartWithoutWaiting, style: small)),
-              ?widget.pay,
+              Folds(child: widget.pay),
             ],
           ),
         ),
@@ -218,29 +243,35 @@ class _CheckoutReceiptState extends ConsumerState<CheckoutReceipt> {
         ? body.copyWith(color: colors.warn, fontWeight: FoxType.bold)
         : body;
     final Widget value;
-    if (shown == SumShown.counting) {
-      value = const ReceiptBone();
-    } else if (!known) {
+    if (shown != SumShown.counting && !known) {
       value = Text(l10n.customerCartFeeUnknown, style: small);
     } else {
-      final fee = BigInt.parse(quote.money.deliveryFee);
-      final full = BigInt.parse(quote.money.fullDeliveryFee);
-      final was = oldFee ?? (fee == BigInt.zero && full > fee ? full : null);
+      // Not known while it is counted: the last one rolls to the next.
+      final fee = known ? BigInt.parse(quote.money.deliveryFee) : null;
+      final full = known ? BigInt.parse(quote.money.fullDeliveryFee) : null;
+      final free = fee == BigInt.zero;
+      final was = oldFee ?? (free && full! > fee! ? full : null);
       value = Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: FoxSpace.sm,
         children: [
           if (was != null)
             StruckAmount(
-              money(was),
+              fromLeft(money(was)),
               style: changed ? small.copyWith(color: colors.warn) : small,
             ),
-          Text(
-            fee == BigInt.zero ? l10n.customerFree : money(fee),
-            style: fee == BigInt.zero && !changed
-                ? FoxType.strong.copyWith(color: colors.ok)
-                : ink,
-          ),
+          if (free)
+            Text(
+              l10n.customerFree,
+              style: changed ? ink : FoxType.strong.copyWith(color: colors.ok),
+            )
+          else
+            WaitedAmount(
+              key: const ValueKey('fee'),
+              fee == null ? null : money(fee),
+              style: ink,
+              waits: const ReceiptBone(),
+            ),
         ],
       );
     }
@@ -319,8 +350,12 @@ class _CheckoutReceiptState extends ConsumerState<CheckoutReceipt> {
                     ],
                   ),
                 ),
-                RotatedBox(
-                  quarterTurns: _open ? 2 : 0,
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : FoxMotion.swap,
+                  curve: FoxMotion.out,
                   child: FoxIcon(
                     FoxGlyph.chevronDown,
                     size: FoxSize.iconSm,

@@ -7,6 +7,7 @@ import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/orders/captain_map.dart';
 import 'package:customer/src/orders/door_ring.dart';
 import 'package:customer/src/orders/order_live.dart';
+import 'package:customer/src/home/order_card.dart';
 import 'package:customer/src/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,20 +74,10 @@ void main() {
         ),
       }),
     ]);
-    expect(
-      _status(tester),
-      'بانتظار تأكيد المطعم — أرسلنا طلبك إلى مطعم الشام',
-    );
-    expect(find.text('يصل خلال 30–40 د'), findsOneWidget);
-    // The restaurant has not confirmed yet: its step is current, not done.
-    Icon icon(String step) => tester.widget<Icon>(
-      find.descendant(
-        of: find.byKey(Key('step-$step')),
-        matching: find.byType(Icon),
-      ),
-    );
-    expect(icon('confirm').icon, Icons.radio_button_checked);
-    expect(icon('preparing').icon, Icons.radio_button_unchecked);
+    // Until it answers, the head of a sent order says it.
+    expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
+    expect(find.textContaining('30–40'), findsOneWidget);
+    expect(tester.widget<OrderSteps>(find.byType(OrderSteps)).reached, 1);
 
     const channel = 'order:$_orderId';
     app.transport.send(channel, const RealtimeUp(recovered: true));
@@ -99,6 +90,16 @@ void main() {
       _status(tester),
       'المطعم يحضّر طلبك — الكابتن سامر في طريقه إلى المطعم',
     );
+    // The restaurant has confirmed: its step is done, and the next one current.
+    Icon icon(String step) => tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(Key('step-$step')),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(icon('confirm').icon, Icons.check_circle);
+    expect(icon('preparing').icon, Icons.radio_button_checked);
+    expect(icon('onTheWay').icon, Icons.radio_button_unchecked);
     // 12:45 UTC is 3:45 م on Azaz's clock.
     expect(find.text('يصل حوالي 3:45 م'), findsOneWidget);
     expect(find.byKey(const Key('captain-card')), findsOneWidget);
@@ -1524,5 +1525,58 @@ void main() {
       expect(find.byKey(const Key('order-again')), findsNothing);
       await app.done(tester);
     });
+  });
+
+  testWidgets('a restaurant that accepts leaves the customer where they read, '
+      'and the head says its step', (tester) async {
+    final [Map<String, Object?> line] = orderJson()['lines']! as List;
+    final lines = [
+      for (var at = 0; at < 12; at++) {...line, 'position': at},
+    ];
+    final app = TestApp(signedIn: true);
+    app.server
+      ..on('/v1/customer/orders/$runningId', [
+        FakeAnswer(200, {'order': orderJson(lines: lines)}),
+        FakeAnswer(200, {
+          'order': orderJson(status: 'accepted', version: 2, lines: lines),
+        }),
+      ])
+      ..on('/v1/customer/orders/active', [
+        const FakeAnswer(200, {'orders': <Object>[]}),
+      ]);
+    await app.pump(tester, size: homePhone);
+    app.container.read(routerProvider).go('/orders/$runningId');
+    Future<void> rest() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await rest();
+    expect(
+      find.bySemanticsLabel(RegExp('المرحلة 1 من 5.*تأكيد المطعم')),
+      findsOneWidget,
+    );
+    final address = find.byKey(const Key('order-address'));
+    await tester.scrollUntilVisible(
+      address,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await rest();
+    expect(address.hitTestable(), findsOneWidget);
+    app.transport
+      ..send('order:$runningId', const RealtimeUp(recovered: true))
+      ..send(
+        'order:$runningId',
+        const RealtimePublication({'orderId': runningId, 'version': 2}),
+      );
+    await rest();
+    expect(find.byKey(const Key('order-sent')), findsNothing);
+    expect(address.hitTestable(), findsOneWidget);
+    final list = tester.widget<Scrollable>(find.byType(Scrollable).first);
+    expect(list.controller!.offset, greaterThan(0));
+    await app.done(tester);
   });
 }

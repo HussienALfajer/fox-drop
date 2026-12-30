@@ -474,7 +474,7 @@ class _State extends StatelessWidget {
           ),
         ),
         const SizedBox(height: OrderCard._gap),
-        _Steps(reached: words.step),
+        OrderSteps(reached: words.step),
         const SizedBox(height: OrderCard._gap),
         Expanded(
           child: DecoratedBox(
@@ -542,8 +542,8 @@ class _State extends StatelessWidget {
 }
 
 /// The five steps of CU §11.1, filled from the start.
-class _Steps extends StatelessWidget {
-  const _Steps({required this.reached});
+class OrderSteps extends StatelessWidget {
+  const OrderSteps({super.key, required this.reached});
 
   final int reached;
 

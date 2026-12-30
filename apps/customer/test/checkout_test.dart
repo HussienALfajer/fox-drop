@@ -224,7 +224,7 @@ String _whole(String lira) => fromLeft('$lira\u00a0₺');
 
 /// The total on the button that confirms.
 Finder _onButton(String money) =>
-    find.descendant(of: checkoutNext, matching: find.text(fromLeft(money)));
+    find.descendant(of: checkoutNext, matching: rolling(money));
 
 void main() {
   testWidgets('checkout shows the quote of the cart at the point', (
@@ -250,10 +250,10 @@ void main() {
     expect(quote['payIn'], isNull);
     expect(quote['appVersion'], '0.1.0');
 
-    expect(find.text('يصل خلال 30–40 د'), findsOneWidget);
-    expect(find.text(fromLeft('130 ₺')), findsOneWidget);
-    expect(find.text(fromLeft('10 ₺')), findsOneWidget);
-    expect(find.text(fromLeft('3.50 \$')), findsOneWidget);
+    expect(find.text('يصل خلال \u206630–40\u2069 د'), findsOneWidget);
+    expect(rolling('130 ₺'), findsOneWidget);
+    expect(rolling('10 ₺'), findsOneWidget);
+    expect(rolling('3.50 \$'), findsOneWidget);
     expect(find.text('الخصم'), findsNothing);
     expect(find.text('تقريب'), findsNothing);
     expect(find.text('الحي الشمالي'), findsWidgets);
@@ -291,7 +291,7 @@ void main() {
     expect(body['payIn'], isNull);
     expect(find.text('أرسلنا طلبك إلى مطعم الشام'), findsOneWidget);
     expect(find.text('#10423'), findsOneWidget);
-    expect(find.text('بانتظار تأكيد المطعم'), findsOneWidget);
+    expect(find.textContaining('بانتظار تأكيد المطعم'), findsOneWidget);
     expect(app.device.values['cart'], isNull);
     await app.done(tester);
   });

@@ -10,6 +10,7 @@ import 'package:customer/src/api.dart';
 import 'package:customer/src/app.dart';
 import 'package:customer/src/auth.dart';
 import 'package:customer/src/device.dart';
+import 'package:customer/src/home/rolling_digits.dart';
 import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/pin.dart';
 import 'package:customer/src/location/still_map.dart';
@@ -455,3 +456,8 @@ class TestApp {
     return (data is String ? jsonDecode(data) : data) as Map<String, dynamic>;
   }
 }
+
+/// [text], as `formatMoney` gives it, where its digits roll.
+Finder rolling(String text) => find.byWidgetPredicate(
+  (widget) => widget is RollingDigits && widget.text == text,
+);

@@ -2,6 +2,7 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cart/cart_moves.dart';
 import '../cart/cart_tells.dart';
 import '../cart/fox_card.dart';
 import '../fox/fox_head.dart';
@@ -18,15 +19,24 @@ import 'checkout_tells.dart';
 /// order, whose way out stands on the page's button, or several, each with a
 /// small button of its own.
 class CheckoutCard extends StatelessWidget {
-  const CheckoutCard({super.key, required this.tells, required this.onAct});
+  const CheckoutCard({
+    super.key,
+    required this.tells,
+    required this.shake,
+    required this.onAct,
+  });
 
   final CheckoutTells tells;
+
+  /// Once the page came here for them, the lines of several shake.
+  final Animation<double> shake;
   final void Function(CheckoutAct act, CheckoutReason reason) onAct;
 
   static const _gap = 10.0;
   static const _end = 14.0;
   static const _rowHeight = 52.0;
   static const _rowSpace = 6.0;
+  static const _far = 5.0;
   static const _lineStrength = 0.22;
 
   /// The buttons here have whole words, such as «إكمال العنوان».
@@ -69,7 +79,11 @@ class CheckoutCard extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: FoxSize.touch,
-                  child: FoxHead(tells.face, size: FoxSize.touch),
+                  child: Hop(
+                    on: tells.text(l10n),
+                    hops: (_) => true,
+                    child: FoxHead(tells.face, size: FoxSize.touch),
+                  ),
                 ),
                 Expanded(
                   child: Column(
@@ -96,40 +110,46 @@ class CheckoutCard extends StatelessWidget {
             if (single == null) ...[
               const SizedBox(height: _rowSpace),
               for (final (at, reason) in reasons.indexed)
-                Container(
-                  constraints: const BoxConstraints(minHeight: _rowHeight),
-                  padding: const EdgeInsetsDirectional.only(start: FoxSpace.xs),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        color: ink.withValues(alpha: _lineStrength),
-                        width: FoxStroke.thin,
+                Shakes(
+                  way: shake,
+                  far: _far,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: _rowHeight),
+                    padding: const EdgeInsetsDirectional.only(
+                      start: FoxSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          color: ink.withValues(alpha: _lineStrength),
+                          width: FoxStroke.thin,
+                        ),
                       ),
                     ),
-                  ),
-                  child: Row(
-                    spacing: _gap,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: _rowSpace,
-                          ),
-                          child: Text(
-                            _whole(reason.among ?? reason.text),
-                            style: FoxType.label.copyWith(color: ink),
+                    child: Row(
+                      spacing: _gap,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: _rowSpace,
+                            ),
+                            child: Text(
+                              _whole(reason.among ?? reason.text),
+                              style: FoxType.label.copyWith(color: ink),
+                            ),
                           ),
                         ),
-                      ),
-                      if (reason.act case final act?)
-                        SmallWord(
-                          key: Key('checkout-reason-$at'),
-                          reason.word!,
-                          color: ink,
-                          most: _word,
-                          onPressed: () => onAct(act, reason),
-                        ),
-                    ],
+                        if (reason.act case final act?)
+                          SmallWord(
+                            key: Key('checkout-reason-$at'),
+                            reason.word!,
+                            color: ink,
+                            most: _word,
+                            onPressed: () => onAct(act, reason),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
             ],

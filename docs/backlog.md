@@ -13,9 +13,13 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by D.22d (2026-12-30):
+
+- **The rest of checkout's walk on a phone** (T1): the owner's phone was taken off the cable midway. Left: the keyboard over the fields and over the code's sheet, «إعادة المحاولة» after a cut connection (seen in the tests only), a fee that changed at the sending, all of it by day, and the still map (below).
+- **Checkout opens late from the cart's button** (T2): 20 to 22% of its frames, and 5 to 7% on the way back; with the pages that open from a card (D.19d).
+
 Left by D.22c (2026-12-30), from the critique and the review:
 
-- **Checkout on a phone** (T1): the walk was not done, since the owner went on without the phone. In D.22d's walk, by day and by night: the keyboard over the fields and the code's sheet, an order with the connection cut and «إعادة المحاولة» after it, and the still map (below).
 - **A retry that meets its own first request** (T0; review): the server's fallback replay in `orders.service.ts` runs without the customer's lock, so a retry that arrives while the first request is not committed yet can be answered 409 by a price or a closing that changed in between, and the first then commits. Take `customerOrderLock` before the replay in the `catch`, with a test of the two together.
 - **A phone's clock put right between two openings** (T1; review): a kept order's age trusts how far that clock was off at the sending until the server's first answer, so after a correction of a day or more it is let go with its cart, and without a word. No second order comes of it. An "observed" flag on `ServerClock` would let nothing go before that answer.
 - **Android's backup of the phone's store** (T1; review): no manifest sets `allowBackup`, so what `DeviceStore` keeps (the kept place, the cart, now a sent order with its address and number until its answer) may go into the backup of the phone's own account. Decide what may, and exclude the rest, for the three apps.
@@ -24,7 +28,7 @@ Left by D.22c (2026-12-30), from the critique and the review:
 
 Left by D.22b (2026-12-30), from the critique and the review:
 
-- **The still map on a phone** (T1): tried on an emulator only, since no phone was at hand. In D.22d's walk: how long the picture takes in a list that scrolls, by night too (the ground stays dark until it comes), and with the network cut and back (`_take` in `core_maps` runs once, at the first idle, and could keep an empty picture).
+- **The still map on a phone** (T1): tried on an emulator only, since no phone was at hand. The build that is measured has no map style, so D.22d saw none either: give it one (`MAP_STYLE_URL`), then see how long the picture takes in a list that scrolls, by night too (the ground stays dark until it comes), and with the network cut and back (`_take` in `core_maps` runs once, at the first idle, and could keep an empty picture).
 - **A long text of one line stays scrolled to its end** (T2): after «توجيهات للكابتن» is left, the field shows the end of what was typed and not its beginning (`FoxTextField`).
 - **Checkout in a large text** (T2): «تغيير» stands under the address and «اكتب ملاحظة» under its label, while the approved drawing keeps both at the end of the row. No word is broken that way at 360 wide; the owner accepts it or the drawing is followed.
 

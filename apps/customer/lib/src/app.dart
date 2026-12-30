@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'checkout/place_order.dart';
+import 'checkout/quote.dart';
 import 'notifications/push.dart';
 import 'opening_ride/ride_scene.dart';
+import 'orders/order_sent.dart';
 import 'platform.dart';
 import 'router.dart';
 import 'terms.dart';
@@ -32,10 +34,24 @@ class CustomerApp extends ConsumerWidget {
     ref.listen(placeOrderProvider, (previous, next) {
       if (next is PlacePlaced) {
         ref.read(placeOrderProvider.notifier).done();
-        router.go(switch (next.orderId) {
-          final id? => '/orders/$id',
-          null => '/orders',
-        });
+        switch (next) {
+          case PlacePlaced(:final orderId?, :final sent?):
+            openSent(
+              router,
+              orderId,
+              (foot) => JustSent(
+                restaurant: sent.cart.restaurantName,
+                fromMin: sent.quote.estimate.fromMin,
+                toMin: sent.quote.estimate.toMin,
+                foot: foot,
+              ),
+              foot: ref.read(checkoutOpeningProvider).foot,
+            );
+          case PlacePlaced(:final orderId?):
+            router.go('/orders/$orderId');
+          case PlacePlaced():
+            router.go('/orders');
+        }
       }
     });
     final platform = ref.watch(platformCheckProvider);

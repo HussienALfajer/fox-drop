@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../account/addresses.dart';
+import '../cart/cart_moves.dart';
 import '../home/parts.dart';
 import '../home/text_size.dart';
 import 'checkout.dart';
@@ -19,6 +20,7 @@ class AddressForm extends ConsumerStatefulWidget {
     super.key,
     required this.wrong,
     required this.places,
+    required this.shake,
     required this.onEdit,
   });
 
@@ -27,6 +29,9 @@ class AddressForm extends ConsumerStatefulWidget {
 
   /// Where each field is, so that the first wrong one can be shown.
   final Map<FormProblem, GlobalKey> places;
+
+  /// Once the page came to the first wrong one, all of them shake.
+  final Animation<double> shake;
 
   /// Once anything of it is changed.
   final VoidCallback onEdit;
@@ -72,6 +77,15 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       _ => asked,
     };
     final parts = form.parts;
+    // Each opens and closes with the gap over it.
+    Widget folds(bool open, Widget Function() field) => Folds(
+      child: open
+          ? Padding(
+              padding: EdgeInsets.only(top: gap),
+              child: field(),
+            )
+          : null,
+    );
     return Container(
       padding: const EdgeInsets.all(FoxSpace.lg),
       decoration: BoxDecoration(
@@ -87,7 +101,6 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: gap,
         children: [
           _field(
             FormProblem.street,
@@ -99,6 +112,7 @@ class _AddressFormState extends ConsumerState<AddressForm> {
             onChanged: (v) => _edit((f) => f.copyWith(street: v)),
             next: _landmark,
           ),
+          SizedBox(height: gap),
           _field(
             FormProblem.landmark,
             'address-landmark',
@@ -109,8 +123,9 @@ class _AddressFormState extends ConsumerState<AddressForm> {
             onChanged: (v) => _edit((f) => f.copyWith(landmark: v)),
             focusNode: _landmark,
           ),
-          if (parts.contains(AddressPart.floor))
-            _field(
+          folds(
+            parts.contains(AddressPart.floor),
+            () => _field(
               FormProblem.floor,
               'address-floor',
               label: l10n.customerFloor,
@@ -119,10 +134,14 @@ class _AddressFormState extends ConsumerState<AddressForm> {
               error: l10n.customerLengthUpTo(100),
               onChanged: (v) => _edit((f) => f.copyWith(floor: v)),
             ),
-          if (parts.contains(AddressPart.recipient))
-            _recipient(l10n, colors, form),
-          if (parts.contains(AddressPart.directions))
-            _field(
+          ),
+          folds(
+            parts.contains(AddressPart.recipient),
+            () => _recipient(l10n, colors, form),
+          ),
+          folds(
+            parts.contains(AddressPart.directions),
+            () => _field(
               FormProblem.directions,
               'address-directions',
               label: l10n.customerDirections,
@@ -132,8 +151,10 @@ class _AddressFormState extends ConsumerState<AddressForm> {
               error: l10n.customerLengthUpTo(200),
               onChanged: (v) => _edit((f) => f.copyWith(directions: v)),
             ),
-          if (parts.length < AddressPart.values.length)
-            Wrap(
+          ),
+          folds(
+            parts.length < AddressPart.values.length,
+            () => Wrap(
               spacing: FoxSpace.sm,
               runSpacing: FoxSpace.sm,
               children: [
@@ -162,27 +183,29 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                     ),
               ],
             ),
+          ),
+          SizedBox(height: gap),
           FoxTick(
             key: const Key('address-save'),
             label: l10n.customerSaveAddress,
             ticked: form.save,
             onChanged: (save) => _edit((f) => f.copyWith(save: save)),
           ),
-          if (form.save) ...[
-            _names(l10n, form),
-            if (form.label == AddressLabel.other)
-              _field(
-                FormProblem.customLabel,
-                'address-custom-label',
-                label: l10n.customerCustomLabelOwn,
-                hint: l10n.customerCustomLabelHint,
-                value: form.customLabel,
-                error: form.customLabel.trim().isEmpty
-                    ? l10n.customerCustomLabelRequired
-                    : l10n.customerLengthUpTo(30),
-                onChanged: (v) => _edit((f) => f.copyWith(customLabel: v)),
-              ),
-          ],
+          folds(form.save, () => _names(l10n, form)),
+          folds(
+            form.save && form.label == AddressLabel.other,
+            () => _field(
+              FormProblem.customLabel,
+              'address-custom-label',
+              label: l10n.customerCustomLabelOwn,
+              hint: l10n.customerCustomLabelHint,
+              value: form.customLabel,
+              error: form.customLabel.trim().isEmpty
+                  ? l10n.customerCustomLabelRequired
+                  : l10n.customerLengthUpTo(30),
+              onChanged: (v) => _edit((f) => f.copyWith(customLabel: v)),
+            ),
+          ),
         ],
       ),
     );
@@ -269,22 +292,31 @@ class _AddressFormState extends ConsumerState<AddressForm> {
           ),
           KeyedSubtree(
             key: widget.places[FormProblem.contactPhone],
-            child: _RecipientPhone(
-              key: widget.key,
-              form: form,
-              focusNode: _phone,
-              error: widget.wrong.contains(FormProblem.contactPhone)
-                  ? form.contactPhone.trim().isEmpty
-                        ? l10n.customerContactPhoneRequired
-                        : l10n.signInInvalidPhone
-                  : null,
-              onEdit: _edit,
+            child: _shakes(
+              FormProblem.contactPhone,
+              _RecipientPhone(
+                key: widget.key,
+                form: form,
+                focusNode: _phone,
+                error: widget.wrong.contains(FormProblem.contactPhone)
+                    ? form.contactPhone.trim().isEmpty
+                          ? l10n.customerContactPhoneRequired
+                          : l10n.signInInvalidPhone
+                    : null,
+                onEdit: _edit,
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _shakes(FormProblem problem, Widget child) => Shakes(
+    way: widget.shake,
+    far: widget.wrong.contains(problem) ? wrongFieldShakes : 0,
+    child: child,
+  );
 
   Widget _field(
     FormProblem problem,
@@ -301,17 +333,20 @@ class _AddressFormState extends ConsumerState<AddressForm> {
     key: widget.places[problem],
     // The place moves the field into a new form: the form's own key makes it
     // read again what is written.
-    child: _Field(
-      key: widget.key,
-      name: key,
-      label: label,
-      hint: hint,
-      optional: optional,
-      value: value,
-      error: widget.wrong.contains(problem) ? error : null,
-      onChanged: onChanged,
-      focusNode: focusNode,
-      next: next,
+    child: _shakes(
+      problem,
+      _Field(
+        key: widget.key,
+        name: key,
+        label: label,
+        hint: hint,
+        optional: optional,
+        value: value,
+        error: widget.wrong.contains(problem) ? error : null,
+        onChanged: onChanged,
+        focusNode: focusNode,
+        next: next,
+      ),
     ),
   );
 }
@@ -360,7 +395,6 @@ class _FieldState extends State<_Field> {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: FoxSpace.sm,
     children: [
       FoxTextField(
         key: Key(widget.name),
@@ -381,8 +415,26 @@ class _FieldState extends State<_Field> {
           null => FocusManager.instance.primaryFocus?.unfocus(),
         },
       ),
-      if (widget.error case final error?) FoxNote(error, tone: FoxNoteTone.bad),
+      _Why(widget.error),
     ],
+  );
+}
+
+/// Why the field over it was refused.
+class _Why extends StatelessWidget {
+  const _Why(this.error);
+
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => Folds(
+    child: switch (error) {
+      null => null,
+      final error => Padding(
+        padding: const EdgeInsets.only(top: FoxSpace.sm),
+        child: FoxNote(error, tone: FoxNoteTone.bad),
+      ),
+    },
   );
 }
 
@@ -506,10 +558,7 @@ class _RecipientPhoneState extends State<_RecipientPhone> {
           onChanged: _type,
           onSubmitted: (_) => widget.focusNode.unfocus(),
         ),
-        if (widget.error case final error?) ...[
-          const SizedBox(height: FoxSpace.sm),
-          FoxNote(error, tone: FoxNoteTone.bad),
-        ],
+        _Why(widget.error),
       ],
     );
   }

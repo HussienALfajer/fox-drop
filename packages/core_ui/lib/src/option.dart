@@ -16,6 +16,7 @@ class FoxOption extends StatelessWidget {
     required this.onPressed,
     this.several = false,
     this.price,
+    this.priceShown,
     this.reason,
   });
 
@@ -25,6 +26,10 @@ class FoxOption extends StatelessWidget {
 
   /// What it adds, such as «+150 ₺».
   final String? price;
+
+  /// Shows the price in place of its plain text, in the style given to it: an
+  /// amount that rolls. [price] is still what is read out.
+  final Widget Function(TextStyle style)? priceShown;
 
   /// Why it cannot be chosen, under its name.
   final String? reason;
@@ -36,6 +41,15 @@ class FoxOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<FoxColors>()!;
     final off = onPressed == null;
+    final priceStyle = FoxType.label.copyWith(
+      color: chosen && !off ? colors.text : colors.text2,
+    );
+    final shown =
+        priceShown?.call(priceStyle) ??
+        switch (price) {
+          final price? => Text(price, style: priceStyle),
+          null => null,
+        };
     return FoxPress(
       label: label,
       value: price == null && reason == null
@@ -74,21 +88,13 @@ class FoxOption extends StatelessWidget {
                 ],
               ),
             ),
-            if (price case final price?)
+            if (shown != null)
               // A long one shrinks before it takes the room of the words.
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: MediaQuery.sizeOf(context).width * _most,
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    price,
-                    style: FoxType.label.copyWith(
-                      color: chosen && !off ? colors.text : colors.text2,
-                    ),
-                  ),
-                ),
+                child: FittedBox(fit: BoxFit.scaleDown, child: shown),
               ),
           ],
         ),

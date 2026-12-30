@@ -65,7 +65,7 @@ void main() {
       l10n.customerChosenOf('اختر حتى 3', 2),
       l10n.customerChosenMost(3),
       l10n.customerDecisions(3),
-      l10n.customerGoesTo('البيت', 30, 40),
+      l10n.customerGoesTo('البيت', l10n.customerEstimate(30, 40)),
       l10n.customerPieces(4),
       l10n.customerCodesHave(3),
       l10n.customerNoteLeft(5),

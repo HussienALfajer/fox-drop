@@ -16,7 +16,7 @@ enum OrderStage {
     'waiting',
     head: FoxFace.smile,
     length: Duration(milliseconds: 3200),
-    layers: [(edge, null), ('fox', _nod), ('paper', _paper)],
+    layers: [(edge, null), ('fox', _nod), (paper, _paper)],
   ),
 
   /// He tosses the food in the pan.
@@ -89,6 +89,9 @@ enum OrderStage {
 
   /// What closes a hole of that edge while he moves over it, and only then.
   static const fill = 'fill';
+
+  /// What he holds while he is [waiting].
+  static const paper = 'paper';
 
   final String _file;
   final FoxFace head;

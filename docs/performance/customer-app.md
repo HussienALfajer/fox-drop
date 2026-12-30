@@ -53,6 +53,14 @@ Measured on 2026-12-30 on the same phone, by night, three rounds (flows `cart` a
 - **From the restaurant's bar** the page stands still and only its frame opens (`_Opening` in `home/opening.dart`): 8% late, from its first build, and a raster of at most 9.7 ms. Back: 1.3%.
 - **From the home's button** the page grows (`_Growing`): 40% late, with a raster of 7 to 9 ms on nearly every frame, just over or under the 8.3 of one. Back: 8%. This is problem 1 below, still open.
 
+## Checkout's movements (D.22d)
+
+Measured on 2026-12-30 on the same phone, by night, three rounds (flows `checkout`, `checkoutform` and `sent`); the whole table is in the [slice file](../slices/D.22d-checkout-movements.md).
+
+- **Inside checkout** the code, a currency, the form and what is missing are 0.4 to 2.1% late, with single frames of 17.2 and 20.8 ms. An order that is sent, with the receipt on its way to the fox, is 1.7% late and has no frame over 12 ms.
+- **From the cart's button** the page stands still and only its frame opens: 20 to 22% late, from its first build of 11 to 22 ms and the frames that wait behind it. Back: 5 to 7%. It is the item below.
+- The map was not on the page: this build has no map style.
+
 ## Pages that open from a card (2026-12-30)
 
 What was left of problem 1, on the same phone, by night, profile builds that differ in one thing each. Late share, and the worst raster in ms:
