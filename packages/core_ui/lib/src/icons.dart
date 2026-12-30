@@ -146,6 +146,14 @@ enum FoxGlyph {
   chevronRight('M 9 5 L 15 12 L 9 19'),
   chevronDown('M 5 9 L 12 15 L 19 9'),
   arrowRight('M 4 12 L 20 12 M 14 6 L 20 12 L 14 18'),
+
+  /// Opens a part of the screen over all of it, and closes it.
+  grow(
+    'M 14 4 L 20 4 L 20 10 M 20 4 L 13.5 10.5 M 10 20 L 4 20 L 4 14 M 4 20 L 10.5 13.5',
+  ),
+  shrink(
+    'M 20 10 L 14 10 L 14 4 M 14 10 L 20.5 3.5 M 4 14 L 10 14 L 10 20 M 10 14 L 3.5 20.5',
+  ),
   refresh(
     'M 5 12 C 5 15.87 8.13 19 12 19 C 15.87 19 19 15.87 19 12 C 19 8.13 15.87 5 12 5 C 9.93 5 7.8 6 6.4 7.5 L 5 9 M 5 4.5 L 5 9 L 9.5 9',
   );
