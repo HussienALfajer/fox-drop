@@ -378,6 +378,20 @@ void main() {
       expect(other.sight(second(40))!.left, closeTo(700, 3));
     });
 
+    test('one who turns off it and waits there is beside it', () {
+      final his = ride([at(0, 0), at(0, 1000)]);
+      positions(his, [at(0, 0), at(0, 50), at(60, 100), at(62, 101)]);
+      expect(his.sight(second(40))!.ahead, isNull);
+      expect(his.away, isFalse);
+      positions(his, [at(61, 99)], from: 40);
+      expect(his.away, isTrue);
+      // The new way begins at the street's edge: it stays while he waits.
+      his.follow([at(0, 100), at(0, 1000)]);
+      positions(his, [at(60, 101), at(61, 100), at(60, 99)], from: 50);
+      expect(his.away, isFalse);
+      expect(his.sight(second(80))!.ahead, isNotNull);
+    });
+
     test('a way that does not begin where he is is not trusted', () {
       final his = ride(corner);
       positions(his, [at(60, 0), at(60, 100)]);

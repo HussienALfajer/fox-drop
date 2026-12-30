@@ -131,7 +131,15 @@ class Ride {
     final from = _last;
     final moved = from?.metresTo(point) ?? 0;
     // Against the last place he went to, so that small steps add up.
-    if (from != null && moved < _stepMetres) return;
+    if (from != null && moved < _stepMetres) {
+      // He waits beside a way that he rode, so his place there is no error. A
+      // way read from here may begin a little further: that one is right.
+      if (_beside > 0 && _along > 0) {
+        _beside++;
+        if (_far > 0) _far++;
+      }
+      return;
+    }
 
     final wasHeld = _held;
     final wasAlong = _along;
