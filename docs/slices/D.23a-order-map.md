@@ -78,6 +78,7 @@ Done.
 **Built otherwise than planned:**
 
 - The customer's map is a file of its own, `packages/core_maps/lib/src/ride_map.dart`: `route_map.dart` and `route_view.dart` stay the captain app's, unchanged. What it reads of the captain is `orders/following.dart`.
+- Point 6 also holds nearer to the way: from two positions in a row over 40 m from it he is on another street, so there is only the dotted line, and a third asks for the route again (the review: a street 60 m beside the way drew a line back to it, and a growing distance).
 - The way behind him is drawn only while there is a way ahead: without a route it would be a straight line across the houses.
 - **A visible difference from the drawing, by point 8:** the pale way begins where the customer began to follow, so it does not reach back to the restaurant. The route's answer holds nothing behind him.
 - `scripts/map-pictures.mjs` writes the picture of the real map that the layout tests draw under him.

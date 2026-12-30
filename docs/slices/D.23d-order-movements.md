@@ -61,7 +61,7 @@ Of all four slices (workflow §5). Each slice adds what its building shows; what
 - The open map drags and pinches with him riding: `Ride.sight` runs on each frame, its cost on a cheap phone is unknown (D.23a).
 - The map open or closed while its size changes at once: the platform's view follows without a blank or a stretched picture (D.23a).
 - The phone's theme changed while the map is open: the lines come back in the new colours (D.23a).
-- The names of the streets and places give way to the fox, the pin, the buttons and «آخر موقع قبل …» (D.23a).
+- The names of places give way to the fox, the pin, the buttons and «آخر موقع قبل …» (D.23a).
 - A ride along `tour`: the numbers of D.23a's points 4 and 6 (30 s, 40 m, 12 m, 80 m).
 
 **The walk, on the last build, by day and by night:**

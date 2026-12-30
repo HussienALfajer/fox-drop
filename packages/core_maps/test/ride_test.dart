@@ -355,6 +355,37 @@ void main() {
       expect(his.sight(second(30))!.left, closeTo(790, 3));
     });
 
+    test('along a street beside it there is no way back to it', () {
+      final way = [at(0, 0), at(0, 1000)];
+      final his = ride(way);
+      positions(his, [at(0, 0), at(0, 90), at(60, 190)]);
+      // One may be an error of the phone.
+      expect(his.sight(second(30))!.ahead, isNotNull);
+      positions(his, [at(60, 290)], from: 30);
+      final sight = his.sight(second(40))!;
+      expect(sight.ahead, isNull);
+      expect(sight.left, isNull);
+      expect(his.away, isFalse);
+      // The street is his way by now: it is read again from there.
+      positions(his, [at(60, 390)], from: 40);
+      expect(his.away, isTrue);
+      his.follow([at(60, 390), at(60, 1000), at(0, 1000)]);
+      expect(his.away, isFalse);
+      expect(his.sight(second(50))!.left, closeTo(670, 3));
+      // Back on the first one, it goes on.
+      final other = ride(way);
+      positions(other, [at(0, 0), at(60, 100), at(60, 200), at(0, 300)]);
+      expect(other.sight(second(40))!.left, closeTo(700, 3));
+    });
+
+    test('a way that does not begin where he is is not trusted', () {
+      final his = ride(corner);
+      positions(his, [at(60, 0), at(60, 100)]);
+      his.follow(corner);
+      positions(his, [at(60, 200)], from: 20);
+      expect(his.sight(second(30))!.ahead, isNull);
+    });
+
     test('without a line he is never away from one', () {
       final his = ride(null, to: at(0, 500));
       positions(his, [at(0, 0), at(300, 0), at(600, 0)]);

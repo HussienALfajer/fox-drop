@@ -1,4 +1,5 @@
 import 'package:core_maps/core_maps.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -9,6 +10,7 @@ class _Phone extends MapLibrePlatform {
   final written = <Map<String, dynamic>>[];
   final layers = <String, (String below, Map<String, dynamic> how)>{};
   Map<String, dynamic> options = {};
+  bool refuses = false;
 
   @override
   Widget buildView(
@@ -36,6 +38,9 @@ class _Phone extends MapLibrePlatform {
     final name = '${call.memberName}'.split('"')[1];
     final given = call.positionalArguments;
     asked.add(name);
+    if (refuses && name == 'setGeoJsonSource') {
+      return Future<void>.error(PlatformException(code: 'SOURCE_NOT_FOUND'));
+    }
     switch (name) {
       case 'addGeoJsonSource' || 'setGeoJsonSource':
         written.add(given[1] as Map<String, dynamic>);
@@ -151,6 +156,20 @@ void main() {
     final room = (phone.written.last['features'] as List).last as Map;
     // The empty picture is 16 points wide.
     expect((room['properties'] as Map)['size'], 2);
+  });
+
+  testWidgets('a write that MapLibre refuses does not stop the next', (
+    tester,
+  ) async {
+    await show(tester);
+    await styled(tester);
+    phone.refuses = true;
+    drawing.value = const RideDrawing(dotted: [_a, _b]);
+    await tester.pump();
+    phone.refuses = false;
+    drawing.value = const RideDrawing(behind: [_a, _b]);
+    await tester.pump();
+    expect(kinds(phone.written.last), ['behind']);
   });
 
   testWidgets('a line of one point is no line', (tester) async {

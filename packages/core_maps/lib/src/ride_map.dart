@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -187,6 +188,8 @@ class _MapLibreRideMapState extends State<_MapLibreRideMap> {
           filter: ['==', 'kind', of ?? kind],
           enableInteraction: false,
         );
+    // The approved drawing has the names of places alone under him: those of
+    // the streets would lie along his line.
     await map.setLayerVisibility(_names, false);
     await map.addGeoJsonSource(_source, _json(widget.drawing.value));
     await add(
@@ -228,12 +231,18 @@ class _MapLibreRideMapState extends State<_MapLibreRideMap> {
       return;
     }
     _writing = true;
-    do {
-      _again = false;
-      if (!mounted || !_layered) break;
-      await _map!.setGeoJsonSource(_source, _json(widget.drawing.value));
-    } while (_again);
-    _writing = false;
+    try {
+      do {
+        _again = false;
+        if (!mounted || !_layered) break;
+        await _map!.setGeoJsonSource(_source, _json(widget.drawing.value));
+      } while (_again);
+    } on PlatformException {
+      // MapLibre refuses one while its style goes; the next drawing, at most
+      // one position later, writes it all again.
+    } finally {
+      _writing = false;
+    }
   }
 
   static Map<String, dynamic> _json(RideDrawing drawing) {

@@ -81,6 +81,10 @@ class Ride {
 
   /// Whether he is on [_way], and not beside it.
   bool _held = false;
+
+  /// Positions in a row that were not on the way, and further than
+  /// [_awayMetres] from it.
+  int _beside = 0;
   int _far = 0;
 
   GeoPoint? _last;
@@ -93,18 +97,27 @@ class Ride {
   DateTime? get lastAt => _lastAt;
 
   /// Whether he took another way than the one followed: it is to be read again.
-  bool get away => _way != null && _far >= 2;
+  /// Nearer to it he may ride a street beside it: that takes one position more.
+  bool get away => _way != null && (_far >= 2 || _beside >= 3);
+
+  /// Whether the way no longer says where he goes. One position may be an
+  /// error of the phone.
+  bool get _lost => _far >= 2 || _beside >= 2;
 
   /// Follows [line], read from the captain's newest position, or none.
   void follow(List<GeoPoint>? line) {
     _way = line == null || line.length < 2 ? null : _Line(line);
     _along = 0;
     _far = 0;
+    _beside = 0;
     _held = false;
     final last = _last;
     if (_way == null || last == null) return;
     final found = _find(last, moved: 0);
-    if (found.off > _heldMetres) return;
+    if (found.off > _heldMetres) {
+      _beside = 1;
+      return;
+    }
     _held = true;
     _along = found.along;
   }
@@ -127,6 +140,7 @@ class Ride {
       final found = _find(point, moved: moved);
       _far = found.off > _awayMetres ? _far + 1 : 0;
       _held = found.off <= _heldMetres;
+      _beside = _held ? 0 : _beside + 1;
       if (_held) {
         _along = max(found.along, _along);
         to = way.at(_along);
@@ -174,7 +188,7 @@ class Ride {
     final behind = _joined([..._behind, ...leg.line.cut(0, done)]);
     final way = _way;
     final rest = leg.line.cut(done, leg.line.length);
-    final ahead = way == null || away || old
+    final ahead = way == null || _lost || old
         ? null
         : _joined([
             ...(_held ? rest : [point]),
