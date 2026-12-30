@@ -812,7 +812,7 @@ async function cycle() {
         knownUnitPrice: String(price),
       },
     ],
-    payIn: null,
+    payIn: 'TRY',
     appVersion: '1.0.0',
     code: null,
   };
@@ -820,8 +820,11 @@ async function cycle() {
     headers: customer,
     body: { ...order, location: HOME },
   });
+  // CU §10.5: the customer will have 50 TRY more than the total.
+  const extra = 5_000;
   const placement = {
     ...order,
+    payWith: String(Number(quote.money.total) + extra),
     quoteVersion: quote.version,
     addressId: null,
     unsavedAddress: {
@@ -867,6 +870,13 @@ async function cycle() {
     command: true,
   });
   step('operations assigned the captain, who accepted the offer');
+  const { json: active } = await call('GET', '/v1/captain/orders/active', { headers: captain });
+  assert.deepEqual(
+    active.order?.customer.payWith,
+    { amount: String(total + extra), currency: 'TRY', change: String(extra) },
+    'the captain does not read the change to bring',
+  );
+  step(`the captain reads: the customer has ${(total + extra) / 100} TRY, bring ${extra / 100}`);
 
   const door = {
     received: lira(total),
