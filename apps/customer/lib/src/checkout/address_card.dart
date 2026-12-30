@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../account/addresses.dart';
 import '../account/addresses_screen.dart';
+import '../browsing/browsing.dart' show estimateText;
 import '../home/parts.dart';
 import '../home/place_panel.dart';
 import '../location/delivery_point.dart';
@@ -101,8 +102,7 @@ class AddressCard extends ConsumerWidget {
     final quote = read.hasError ? null : read.value?.quote;
     if (quote == null) return null;
     return l10n.customerArrivesWithin(
-      quote.estimate.fromMin,
-      quote.estimate.toMin,
+      estimateText(l10n, quote.estimate.fromMin, quote.estimate.toMin),
     );
   }
 }

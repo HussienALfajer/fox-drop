@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core_api/core_api.dart';
 import 'package:core_l10n/core_l10n.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../browsing/browsing.dart' show estimateText;
 import '../checkout/codes.dart';
 import '../emergency_stop.dart';
 import '../notifications/notifications_off_banner.dart';
@@ -53,12 +55,28 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   JustSent? _sent;
   final _scroll = ScrollController();
 
+  /// The page under its head: one of it, read or not.
+  final _sky = GlobalKey();
+  final _head = GlobalKey();
+
+  /// Of the list once the head has gone: a customer who reads what is ordered
+  /// stays there.
+  ScrollController? _plain;
+
   /// Whether the sky is scrolled away.
   final _past = ValueNotifier(false);
 
-  void _measure() => _past.value =
-      _scroll.offset >
-      OrderSentHead.skyOf(context) - OrderSentHead.barOf(context);
+  /// How far the customer has read under the head.
+  double _read = 0;
+  double _headHeight = 0;
+
+  void _measure() {
+    final bar = OrderSentHead.barOf(context);
+    _past.value = _scroll.offset > OrderSentHead.skyOf(context) - bar;
+    // Far down, the head is no longer there to be measured.
+    _headHeight = _head.currentContext?.size?.height ?? _headHeight;
+    _read = math.max(0, _scroll.offset + bar - _headHeight);
+  }
 
   String get orderId => widget.orderId;
 
@@ -72,6 +90,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _plain?.dispose();
     _past.dispose();
     super.dispose();
   }
@@ -83,6 +102,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     final colors = theme.extension<FoxColors>()!;
     final bar = OrderSentHead.barOf(context);
     return AnnotatedRegion(
+      key: _sky,
       value: sceneryBars(theme, under: colors.canvas),
       child: Scaffold(
         backgroundColor: colors.canvas,
@@ -97,7 +117,10 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.paddingOf(context).bottom,
                 ),
-                children: [head, ...children],
+                children: [
+                  KeyedSubtree(key: _head, child: head),
+                  ...children,
+                ],
               ),
             ),
             PositionedDirectional(
@@ -337,8 +360,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           title: Text(
             order.promisedAt == null
                 ? l10n.customerArrivesWithin(
-                    order.estimate.fromMin,
-                    order.estimate.toMin,
+                    estimateText(
+                      l10n,
+                      order.estimate.fromMin,
+                      order.estimate.toMin,
+                    ),
                   )
                 : l10n.customerArrivesAbout(l10n.formatTime(order.promisedAt!)),
           ),
@@ -542,6 +568,9 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               body: RefreshIndicator(
                 onRefresh: () => ref.read(orderFeedProvider(orderId)).refresh(),
                 child: ListView(
+                  controller: _plain ??= ScrollController(
+                    initialScrollOffset: _read,
+                  ),
                   children: [
                     ListTile(
                       key: const Key('order-status'),

@@ -1526,4 +1526,57 @@ void main() {
       await app.done(tester);
     });
   });
+
+  testWidgets('a restaurant that accepts leaves the customer where they read, '
+      'and the head says its step', (tester) async {
+    final [Map<String, Object?> line] = orderJson()['lines']! as List;
+    final lines = [
+      for (var at = 0; at < 12; at++) {...line, 'position': at},
+    ];
+    final app = TestApp(signedIn: true);
+    app.server
+      ..on('/v1/customer/orders/$runningId', [
+        FakeAnswer(200, {'order': orderJson(lines: lines)}),
+        FakeAnswer(200, {
+          'order': orderJson(status: 'accepted', version: 2, lines: lines),
+        }),
+      ])
+      ..on('/v1/customer/orders/active', [
+        const FakeAnswer(200, {'orders': <Object>[]}),
+      ]);
+    await app.pump(tester, size: homePhone);
+    app.container.read(routerProvider).go('/orders/$runningId');
+    Future<void> rest() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await rest();
+    expect(
+      find.bySemanticsLabel(RegExp('المرحلة 1 من 5.*تأكيد المطعم')),
+      findsOneWidget,
+    );
+    final address = find.byKey(const Key('order-address'));
+    await tester.scrollUntilVisible(
+      address,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await rest();
+    expect(address.hitTestable(), findsOneWidget);
+    app.transport
+      ..send('order:$runningId', const RealtimeUp(recovered: true))
+      ..send(
+        'order:$runningId',
+        const RealtimePublication({'orderId': runningId, 'version': 2}),
+      );
+    await rest();
+    expect(find.byKey(const Key('order-sent')), findsNothing);
+    expect(address.hitTestable(), findsOneWidget);
+    final list = tester.widget<Scrollable>(find.byType(Scrollable).first);
+    expect(list.controller!.offset, greaterThan(0));
+    await app.done(tester);
+  });
 }

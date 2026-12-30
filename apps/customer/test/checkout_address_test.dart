@@ -938,4 +938,64 @@ void main() {
       await app.done(tester);
     });
   });
+
+  group('while the saved addresses are read', () {
+    void written(TestApp app) => app.container
+        .read(checkoutFormProvider.notifier)
+        .update(
+          (form) => form.copyWith(
+            street: 'شارع آخر، بناء 9',
+            landmark: 'قرب مكان آخر',
+          ),
+        );
+
+    testWidgets('what was written for another place is shown, not sent', (
+      tester,
+    ) async {
+      final read = Completer<List<SavedAddress>>();
+      final app = await checkoutApp(
+        tester,
+        overrides: [savedAddressesProvider.overrideWith((ref) => read.future)],
+      );
+      written(app);
+      await tester.pumpAndSettle();
+      final street = find.byKey(const Key('address-street'));
+      expect(street, findsNothing);
+      await confirmOrder(tester);
+      expect(
+        app.server.requests
+            .where((each) => each.method == 'POST')
+            .where((each) => each.path == ordersPath),
+        isEmpty,
+      );
+      expect(street.hitTestable(), findsOneWidget);
+      read.complete(const []);
+      await tester.pumpAndSettle();
+      expect(street, findsOneWidget);
+      await app.done(tester);
+    });
+
+    testWidgets('one that failed is read again under the open form', (
+      tester,
+    ) async {
+      var reads = 0;
+      final app = await checkoutApp(
+        tester,
+        overrides: [
+          savedAddressesProvider.overrideWith(
+            (ref) => reads++ == 0
+                ? Future.error(Exception('cut'))
+                : Completer<List<SavedAddress>>().future,
+          ),
+        ],
+      );
+      final street = find.byKey(const Key('address-street'));
+      expect(street, findsOneWidget);
+      app.container.invalidate(savedAddressesProvider);
+      await tester.pumpAndSettle();
+      expect(reads, 2);
+      expect(street, findsOneWidget);
+      await app.done(tester);
+    });
+  });
 }

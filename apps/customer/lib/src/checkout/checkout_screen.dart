@@ -100,6 +100,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
   bool _stopped = false;
   bool _formShown = false;
 
+  /// Whether the order was confirmed before it was known if the form is needed.
+  bool _formAsked = false;
+
   /// Whether the page is scrolled under its head, and whether its card, or its
   /// address while there is no card, is out of sight.
   final _left = ValueNotifier(false);
@@ -311,6 +314,24 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
         MediaQuery.disableAnimationsOf(context)
             ? show(Duration.zero)
             : _thenShake(_fieldsShake, show(_glide.time)),
+      );
+    });
+  }
+
+  void _showForm() {
+    setState(() => _formAsked = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final place = _places[FormProblem.street]!.currentContext;
+      if (place == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          place,
+          alignment: _errorAt,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : _glide.time,
+          curve: _glide,
+        ),
       );
     });
   }
@@ -553,6 +574,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
     if (isLoose(point)) return _adjustPin(point.point);
     final problems = _check();
     if (problems.isNotEmpty) return _refuse(problems);
+    // What was written for another place is never sent unseen.
+    if (point.addressId == null && !_formShown) return _showForm();
     final session = ref.read(customerAuth.session).value;
     // CU §10.7 item 2: a guest signs in here and comes back, to confirm what
     // the account's own quote says. This screen waits under the sign-in.
@@ -813,8 +836,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
       goesTo: shown == SumShown.whole && point is PointChecked
           ? l10n.customerGoesTo(
               placeText(l10n, point, saved),
-              quote!.estimate.fromMin,
-              quote.estimate.toMin,
+              estimateText(l10n, quote!.estimate.fromMin, quote.estimate.toMin),
             )
           : null,
       away: _away,
@@ -828,9 +850,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
     final asks =
         unsaved &&
         (_addressSettled ||
+            _formAsked ||
             _wrong.isNotEmpty ||
             addresses.hasValue ||
-            !addresses.isLoading);
+            // Kept while they are read again.
+            addresses.hasError);
     if (asks) _formShown = true;
     _stopped = tells.reasons.isNotEmpty;
     final code = cart.code;

@@ -5,6 +5,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../browsing/browsing.dart' show estimateText;
 import '../cart/cart_foot.dart';
 import '../cart/cart_moves.dart';
 import '../fox/fox.dart';
@@ -14,6 +15,8 @@ import '../home/order_card.dart' show OrderSteps;
 import '../home/parts.dart';
 import '../home/spring.dart';
 import '../scenery/scenery.dart';
+import 'order_live.dart' show OrderStep;
+import 'order_screen.dart' show stepText;
 
 /// An order that was sent a moment ago, as its own screen is opened with it:
 /// what its head says until it is read, and where its receipt comes from.
@@ -401,7 +404,9 @@ class OrderSentHead extends StatelessWidget {
                 children: [
                   for (final sentence in [
                     l10n.customerSentWaits,
-                    l10n.customerArrivesWithin(fromMin, toMin),
+                    l10n.customerArrivesWithin(
+                      estimateText(l10n, fromMin, toMin),
+                    ),
                   ])
                     Text(
                       sentence,
@@ -410,9 +415,16 @@ class OrderSentHead extends StatelessWidget {
                     ),
                 ],
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: FoxSpace.sm),
-                child: SizedBox(width: _steps, child: OrderSteps(reached: 1)),
+              // The bars have no words of their own.
+              Semantics(
+                label: [
+                  l10n.customerOrderStep(1, OrderStep.values.length),
+                  stepText(l10n, OrderStep.values.first),
+                ].join(l10n.listSeparator),
+                child: const Padding(
+                  padding: EdgeInsets.only(top: FoxSpace.sm),
+                  child: SizedBox(width: _steps, child: OrderSteps(reached: 1)),
+                ),
               ),
             ],
           ),
@@ -421,12 +433,15 @@ class OrderSentHead extends StatelessWidget {
     );
   }
 
-  static Widget _coming(double way, Widget fox) => Opacity(
+  static Widget _coming(double way, Widget fox) {
+    final seen = share(way, _seenFrom, 0.25);
     // smooth: one small fox, once for an order.
-    opacity: share(way, _seenFrom, 0.25),
-    child: FractionalTranslation(
-      translation: Offset(0, _under * (1 - share(way, _from, _rises))),
-      child: fox,
-    ),
-  );
+    return Opacity(
+      opacity: seen,
+      child: FractionalTranslation(
+        translation: Offset(0, _under * (1 - share(way, _from, _rises))),
+        child: fox,
+      ),
+    );
+  }
 }
