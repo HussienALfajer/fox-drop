@@ -19,10 +19,10 @@ The customer app is complete when all of the following can be demonstrated on a 
 13. Checkout shows the money lines, including rounding when not 0, and the equivalents in every accepted currency, rounded per currency. «سأدفع بـ» and «كم سيكون معك؟» reach the captain app, with the change to bring, and the panel. Notes with a phone number are refused.
 14. Codes can be typed or picked. The best code is suggested and never applied automatically. Every refusal reason in AP §9.11.1 shows its message. A code never takes the total below 0, and a code used on a rejected or cancelled order comes back.
 15. Every pre-order check in §10.6 refuses with its message, including the capacity check and the atomic restaurant limit. A changed total or exchange rate is never placed without a new confirmation. An order whose answer was lost is never placed twice. The cart empties when the order is placed.
-16. The order screen follows every row of §11.2 in real time, with a polling fallback, and pushes arrive for the rows marked.
-17. The captain card appears at assignment. The map and «اتصال بالكابتن» appear at pickup and disappear at the end. Reassignment and handover update the card.
+16. The order screen follows every row of §11.2 in real time, with a polling fallback, and pushes arrive for the rows marked. Its largest text is the answer of the moment (U58), and without a connection it says when it was last read.
+17. The captain card appears at assignment. The map and «اتصال بالكابتن» appear at pickup and disappear at the end. Reassignment and handover update the card. The captain on the map is never ahead of his last position, and an old position is never shown as a new one (U59, U60).
 18. Self-cancel works only while `placed`, with a reason, and the race with acceptance shows the right message.
-19. Item-unavailable reports, edits, time changes, late apologies, the late code and the emergency delay notice reach the customer as in §11.6.
+19. Item-unavailable reports, edits, time changes, late apologies, the late code and the emergency delay notice reach the customer as in §11.6, in one card.
 20. The arrival push and the door ping ring on both platforms. «أنا قادم», and «سأتصل بالمستلم» for an order with a recipient, reach the captain app.
 21. After delivery, the order detail shows what the captain recorded. Rejected, cancelled and failed orders show the texts in §11.9, with similar restaurants and «اطلب بدون الأصناف غير المتوفرة».
 22. Ratings work for the restaurant and the captain separately, within 3 days, cannot be edited, and appear to each viewer as in §12.1. «جديد» shows below 5 ratings.
