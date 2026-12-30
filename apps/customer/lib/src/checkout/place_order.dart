@@ -87,8 +87,19 @@ class SentOrder {
     'form': form.toJson(),
   });
 
-  /// Null for a value this version cannot read.
-  static SentOrder? decode(String value) {
+  /// Null for a value this version cannot read. What the page shows of it may
+  /// be from an older version of the app: [shown] stands in for a part that
+  /// cannot be read, so the command itself can still go again.
+  static SentOrder? decode(String value, {SentOrder? shown}) {
+    T part<T>(T Function() read, T? instead) {
+      try {
+        return read();
+      } on Object {
+        if (instead == null) rethrow;
+        return instead;
+      }
+    }
+
     try {
       final json = jsonDecode(value) as Map<String, Object?>;
       return SentOrder(
@@ -98,13 +109,25 @@ class SentOrder {
           CustomerPlaceOrderDto.serializer,
           json['body'],
         )!,
-        cart: Cart.fromJson(json['cart']! as Map<String, dynamic>),
-        quote: standardSerializers.deserializeWith(
-          Quote.serializer,
-          json['quote'],
-        )!,
-        place: LastPlace.decode(json['place']! as String)!,
-        form: CheckoutForm.fromJson(json['form']! as Map<String, Object?>),
+        cart: part(
+          () => Cart.fromJson(json['cart']! as Map<String, dynamic>),
+          shown?.cart,
+        ),
+        quote: part(
+          () => standardSerializers.deserializeWith(
+            Quote.serializer,
+            json['quote'],
+          )!,
+          shown?.quote,
+        ),
+        place: part(
+          () => LastPlace.decode(json['place']! as String)!,
+          shown?.place,
+        ),
+        form: part(
+          () => CheckoutForm.fromJson(json['form']! as Map<String, Object?>),
+          shown?.form,
+        ),
       );
     } on Object {
       return null;
@@ -239,13 +262,18 @@ class PlaceOrderController extends Notifier<PlaceState> {
   CartController get _carts => ref.read(cartProvider.notifier);
   static String _keyOf(String account) => 'checkout.sent.$account';
 
-  bool _isOver(SentOrder sent) =>
-      ref.read(clockProvider)().difference(sent.at).abs() >= sentLifetime;
+  /// The server's time, whose day it is: the phone's clock may be set back.
+  DateTime _now() =>
+      ref.read(clockProvider)().add(ref.read(serverClockProvider).offset);
 
-  /// The order [account] has no answer about, if there is one.
-  Future<SentOrder?> _read(String account) async {
+  bool _isOver(SentOrder sent) =>
+      _now().difference(sent.at).abs() >= sentLifetime;
+
+  /// The order [account] has no answer about, if there is one ([shown]:
+  /// [SentOrder.decode]).
+  Future<SentOrder?> _read(String account, {SentOrder? shown}) async {
     final value = await _store.read(_keyOf(account));
-    return value == null ? null : SentOrder.decode(value);
+    return value == null ? null : SentOrder.decode(value, shown: shown);
   }
 
   Future<void> _forget(String account) async {
@@ -273,8 +301,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
   void _lose(SentOrder sent) {
     state = PlaceLost(sent);
     _day?.cancel();
-    final left =
-        sentLifetime - ref.read(clockProvider)().difference(sent.at).abs();
+    final left = sentLifetime - _now().difference(sent.at).abs();
     _day = Timer(left.isNegative ? Duration.zero : left, look);
   }
 
@@ -310,7 +337,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
     // What a refusal before the sending is about.
     var sent = _order(command, command.point);
     try {
-      final kept = await _read(account);
+      final kept = await _read(account, shown: sent);
       if (turn != _turn) return;
       if (kept != null) {
         _lose(kept);
@@ -396,14 +423,15 @@ class PlaceOrderController extends Notifier<PlaceState> {
     int turn,
     String? id,
   ) async {
-    await _forget(account);
-    if (turn != _turn) return;
+    // The cart goes first, whoever is signed in by now: the key is let go only
+    // when nothing is left that could be sent as a second order.
     try {
       final cart = ref.read(cartProvider).value?.cart;
       // One that was changed since is another order.
       if (cart != null && sameOrder(cart, sent.cart)) await _carts.clear();
+      await _forget(account);
     } on Object {
-      // The phone could not empty it; the order stands.
+      // The phone could not empty it: a press asks about the same order.
     }
     if (turn != _turn) return;
     ref.read(checkoutFormProvider.notifier).reset();
@@ -538,7 +566,7 @@ class PlaceOrderController extends Notifier<PlaceState> {
 
   SentOrder _order(PlaceCommand command, PointChecked point) => SentOrder(
     key: uuidV4(),
-    at: ref.read(clockProvider)(),
+    at: _now(),
     body: _body(command, point.addressId),
     cart: command.cart,
     quote: command.quote,

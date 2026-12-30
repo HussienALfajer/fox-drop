@@ -29,6 +29,12 @@ class CheckoutCard extends StatelessWidget {
   static const _rowSpace = 6.0;
   static const _lineStrength = 0.22;
 
+  /// The buttons here have whole words, such as «إكمال العنوان».
+  static const _word = 0.24;
+
+  /// [text] with each amount on one line with its sign.
+  static String _whole(String text) => text.replaceAll(' ₺', '\u00a0₺');
+
   @override
   Widget build(BuildContext context) {
     final reasons = tells.reasons;
@@ -70,11 +76,11 @@ class CheckoutCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        tells.text(l10n),
+                        _whole(tells.text(l10n)),
                         style: FoxType.strong.copyWith(color: ink),
                       ),
                       if (single?.line case final line?)
-                        Text(line, style: small),
+                        Text(_whole(line), style: small),
                       if (single?.second case final second?)
                         _Word(
                           key: const Key('checkout-second'),
@@ -110,7 +116,7 @@ class CheckoutCard extends StatelessWidget {
                             vertical: _rowSpace,
                           ),
                           child: Text(
-                            reason.text,
+                            _whole(reason.among ?? reason.text),
                             style: FoxType.label.copyWith(color: ink),
                           ),
                         ),
@@ -120,6 +126,7 @@ class CheckoutCard extends StatelessWidget {
                           key: Key('checkout-reason-$at'),
                           reason.word!,
                           color: ink,
+                          most: _word,
                           onPressed: () => onAct(act, reason),
                         ),
                     ],
@@ -227,6 +234,7 @@ class SmallWord extends StatelessWidget {
     required this.color,
     required this.onPressed,
     this.spoken,
+    this.most = 0.17,
   });
 
   final String text;
@@ -235,6 +243,9 @@ class SmallWord extends StatelessWidget {
 
   /// What a screen reader says in place of [text].
   final String? spoken;
+
+  /// The part of the screen's width that [text] takes at most.
+  final double most;
 
   static const _inset = 6.0;
 
@@ -264,7 +275,7 @@ class SmallWord extends StatelessWidget {
               // beside it.
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width * _most,
+                  maxWidth: MediaQuery.sizeOf(context).width * most,
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -283,6 +294,4 @@ class SmallWord extends StatelessWidget {
       ),
     ),
   );
-
-  static const _most = 0.17;
 }

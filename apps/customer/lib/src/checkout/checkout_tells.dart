@@ -59,6 +59,7 @@ class CheckoutReason {
     required this.face,
     required this.tone,
     required this.text,
+    this.among,
     this.line,
     this.act,
     String? word,
@@ -74,6 +75,10 @@ class CheckoutReason {
   final FoxFace face;
   final CartTone tone;
   final String text;
+
+  /// What it says beside others, where [line] is not shown, when [text] alone
+  /// does not tell what is wrong.
+  final String? among;
 
   /// A smaller line under it.
   final String? line;
@@ -378,6 +383,9 @@ CheckoutReason? _place(AppLocalizations l10n, DeliveryPointState place) {
       face: FoxFace.smile,
       tone: CartTone.warn,
       text: l10n.customerAccuracy(l10n.formatDistance(metres)),
+      among: l10n.customerAccuracyAmong(
+        l10n.formatDistance(metres).replaceAll(' ', '\u00a0'),
+      ),
       line: l10n.customerAccuracyWhat,
       act: CheckoutAct.adjustPin,
       word: l10n.customerAdjustPin,

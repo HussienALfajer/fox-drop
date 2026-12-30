@@ -549,12 +549,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     // CU §10.7 item 4 (Q11): the first order asks for notifications; the
     // order goes whatever the answer.
     final ask = ref.read(notificationAskProvider);
-    if (await ask.due()) {
-      if (!mounted) return;
-      final allow = await askBell(context, restaurant: cart.restaurantName);
-      await ask.answer(allow: allow);
+    try {
+      if (await ask.due()) {
+        if (!mounted) return;
+        final allow = await askBell(context, restaurant: cart.restaurantName);
+        await ask.answer(allow: allow);
+      }
+    } on Object {
+      // The phone could not ask, or keep the answer.
     }
     if (!mounted) return;
+    // The page could be changed until here: what goes is what was confirmed,
+    // or else the customer confirms what it shows now.
+    if (!_isStill(quote, cart, point)) return;
+    final late = _check();
+    if (late.isNotEmpty) return _refuse(late);
     final form = ref.read(checkoutFormProvider);
     final pay = paySent(
       payRows(quote),
@@ -576,6 +585,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         );
   }
 
+  bool _isStill(Quote quote, Cart cart, PointChecked point) {
+    final cartNow = ref.read(cartProvider).value?.cart;
+    final pointNow = ref.read(deliveryPointProvider);
+    return cartNow != null &&
+        sameOrder(cartNow, cart) &&
+        cartNow.code == cart.code &&
+        pointNow is PointChecked &&
+        pointNow.point == point.point &&
+        pointNow.addressId == point.addressId &&
+        ref.read(quoteProvider).value?.quote.version == quote.version;
+  }
+
   void _placeChanged(PlaceState? was, PlaceState now) {
     if (was case PlaceSending(:final sent?)) _sent = sent;
     if (now case PlaceSending(:final sent?)) _sent = sent;
@@ -583,6 +604,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (was is PlacePlaced || now is PlacePlaced) {
       setState(() => _placed = true);
     }
+    // Marked at once, so the card's words have a field to speak of.
+    if (now case PlaceRefused(:final field?)) setState(() => _wrong = {field});
     // What came of the sending is said at the top.
     if (now is PlaceLost || now is PlaceRefused) _toCard();
   }
@@ -618,7 +641,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHead(title: l10n.customerCheckoutTitle, left: _left),
+            PageHead(
+              // With no cart left it is the cart's own page.
+              title: carts.hasValue && (cart == null || gone)
+                  ? l10n.customerCart
+                  : l10n.customerCheckoutTitle,
+              left: _left,
+            ),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,

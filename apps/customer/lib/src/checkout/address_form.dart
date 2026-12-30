@@ -65,11 +65,12 @@ class _AddressFormState extends ConsumerState<AddressForm> {
     final colors = Theme.of(context).extension<FoxColors>()!;
     final form = ref.watch(checkoutFormProvider);
     final gap = shortPhone(context) ? FoxSpace.md : FoxSpace.lg;
-    String? atLeast(String value, String empty) => value.trim().isEmpty
-        ? empty
-        : value.trim().length < 3
-        ? l10n.customerLengthAtLeast3
-        : l10n.customerLengthUpTo(100);
+    String atLeast(String value, String asked) => switch (value.trim().length) {
+      1 || 2 => l10n.customerLengthAtLeast3,
+      > 100 => l10n.customerLengthUpTo(100),
+      // Empty, or the server refuses it for a reason of its own.
+      _ => asked,
+    };
     final parts = form.parts;
     return Container(
       padding: const EdgeInsets.all(FoxSpace.lg),

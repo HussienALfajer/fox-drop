@@ -345,7 +345,15 @@ final _cases = [
   _case(
     'pAll',
     code: 'HADIYA',
-    discount: 28000,
+    discount: 26000,
+    equivalents: const {},
+    end: true,
+  ),
+  _case(
+    'pNothing',
+    code: 'HADIYA',
+    discount: 26000,
+    fee: 0,
     equivalents: const {},
     end: true,
   ),

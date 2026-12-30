@@ -303,7 +303,22 @@ const _opposites = {'send_cutlery': 'no_cutlery', 'no_cutlery': 'send_cutlery'};
 
 class CheckoutFormController extends Notifier<CheckoutForm> {
   @override
-  CheckoutForm build() => const CheckoutForm();
+  CheckoutForm build() {
+    // What an account wrote (an address, a name, a number) leaves with it.
+    // What a guest wrote stays for the account they sign in to.
+    ref.listen(
+      customerAuth.session.select(
+        (session) => switch (session.value) {
+          SignedIn(:final accountId) => accountId,
+          _ => null,
+        },
+      ),
+      (was, _) {
+        if (was != null) reset();
+      },
+    );
+    return const CheckoutForm();
+  }
 
   void update(CheckoutForm Function(CheckoutForm form) change) =>
       state = change(state);

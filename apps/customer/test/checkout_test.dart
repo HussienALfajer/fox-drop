@@ -219,6 +219,9 @@ Future<void> _confirm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Lira as the card says them: no line parts them from their sign.
+String _whole(String lira) => fromLeft('$lira\u00a0₺');
+
 /// The total on the button that confirms.
 Finder _onButton(String money) =>
     find.descendant(of: checkoutNext, matching: find.text(fromLeft(money)));
@@ -412,7 +415,7 @@ void main() {
       ],
     );
     final said = find.text(
-      'تغيّر سعر شاورما دجاج من ${fromLeft('65 ₺')} إلى ${fromLeft('70 ₺')}',
+      'تغيّر سعر شاورما دجاج من ${_whole('65')} إلى ${_whole('70')}',
     );
     expect(said, findsOneWidget);
     expect(find.text('تأكيد الطلب'), findsNothing);
@@ -724,11 +727,17 @@ void main() {
       quotes: [FakeAnswer(200, _aboveMaximum())],
     );
     // The cart says it too, and goes no further.
+    expect(
+      find.text(
+        'الحد الأعلى للطلب ${_whole('100')}. '
+        'احذف أصنافاً بقيمة ${_whole('30')}.',
+      ),
+      findsOneWidget,
+    );
     final said = find.text(
       'الحد الأعلى للطلب ${fromLeft('100 ₺')}. '
       'احذف أصنافاً بقيمة ${fromLeft('30 ₺')}.',
     );
-    expect(said, findsOneWidget);
     expect(find.text('تأكيد الطلب'), findsNothing);
     await tester.tap(find.text('تعديل السلة'));
     await tester.pumpAndSettle();
@@ -1101,7 +1110,7 @@ void main() {
     );
     expect(
       find.text(
-        'عليك ${fromLeft('244 ₺')} لـ FOX DROP. '
+        'عليك ${_whole('244')} لـ FOX DROP. '
         'ادفعه في المكتب ليُفك الحظر تلقائياً.',
       ),
       findsOneWidget,

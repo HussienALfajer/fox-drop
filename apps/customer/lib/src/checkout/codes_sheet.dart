@@ -241,7 +241,11 @@ class _CodeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: FoxType.strong.copyWith(color: colors.text)),
+                Text(
+                  // The amount at its end stays with its sign.
+                  name.replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0'),
+                  style: FoxType.strong.copyWith(color: colors.text),
+                ),
                 Text(
                   [
                     fromLeft(code.code),
