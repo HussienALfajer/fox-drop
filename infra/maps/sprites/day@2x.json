@@ -1,0 +1,58 @@
+{
+  "castle": {
+    "x": 0,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "mosque": {
+    "x": 36,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "tree": {
+    "x": 72,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "shop": {
+    "x": 108,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "care": {
+    "x": 144,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "school": {
+    "x": 180,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "ring": {
+    "x": 216,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  },
+  "room": {
+    "x": 252,
+    "y": 0,
+    "width": 32,
+    "height": 32,
+    "pixelRatio": 2
+  }
+}

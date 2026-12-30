@@ -25,6 +25,12 @@ beforeAll(async () => {
     join(dir, 'style.json'),
     JSON.stringify({ glyphs: '{{MAPS_URL}}/20261118/fonts/{fontstack}/{range}.pbf' }),
   );
+  for (const name of ['style-day.json', 'style-night.json']) {
+    await writeFile(
+      join(dir, name),
+      JSON.stringify({ sprite: `{{MAPS_URL}}/20261118/sprites/${name}` }),
+    );
+  }
 }, 300_000);
 
 afterAll(async () => {
@@ -63,8 +69,20 @@ const publish = (mapsUrl = 'https://api.example.test/maps/') =>
   });
 
 describe('publishMaps', () => {
+  it('publishes every style of the build with the address, cached for minutes', async () => {
+    await publish();
+    for (const name of ['style-day.json', 'style-night.json']) {
+      const style = await get(`/${name}`);
+      expect(style.status).toBe(200);
+      expect(JSON.parse(style.body.toString())).toEqual({
+        sprite: `https://api.example.test/maps/20261118/sprites/${name}`,
+      });
+      expect(style.headers['cache-control']).toBe('public, max-age=300');
+    }
+  });
+
   it('publishes the style with the environment address, cached for minutes', async () => {
-    expect(await publish()).toBe(3);
+    expect(await publish()).toBe(5);
     const style = await get('/style.json');
     expect(style.status).toBe(200);
     expect(JSON.parse(style.body.toString())).toEqual({

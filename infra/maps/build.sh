@@ -2,9 +2,9 @@
 # Builds the map of V1's region (architecture §7.2) into /data/out, for
 # maps-publish to upload to public-maps: the vector tiles of Azaz's region
 # extracted from the newest Protomaps daily build of OpenStreetMap, the
-# glyphs the style names (Noto Sans, Arabic included) and the light sprite,
-# all under a folder named by the build's date, and style.json naming that
-# folder. Runs in the maps-build image with the maps-data volume at /data.
+# glyphs the styles name (Noto Sans, Arabic included), the light sprite and the
+# customer app's own signs (signs.mjs), all under a folder named by the build's
+# date, and the styles naming that folder. Runs in the maps-build image with the maps-data volume at /data.
 # Nothing here is reached at run time: the phones read only our /maps/.
 set -eu
 
@@ -49,19 +49,24 @@ fi
 tar -xzf "$work/assets.tar.gz" --no-same-owner -C "$work"
 rm "$work/assets.tar.gz"
 source=$(find "$work" -mindepth 1 -maxdepth 1 -type d -name 'basemaps-assets-*')
-# Only the font stacks the style names.
-grep -o '"Noto Sans[^"]*"' /maps/style.json | sort -u | tr -d '"' | while read -r font; do
+# Only the font stacks the styles name.
+grep -oh '"Noto Sans[^"]*"' /maps/style*.json | sort -u | tr -d '"' | while read -r font; do
   cp -r "$source/fonts/$font" "$out/fonts/"
 done
 cp "$source/sprites/v4/light.json" "$source/sprites/v4/light.png" \
   "$source/sprites/v4/light@2x.json" "$source/sprites/v4/light@2x.png" "$out/sprites/"
+cp /maps/sprites/* "$out/sprites/"
 rm -rf "$source"
 
 # Arabic labels need the Arabic block's glyphs (U+0600 to U+06FF).
-[ "$(wc -c <"$out/fonts/Noto Sans Regular/1536-1791.pbf")" -gt 1000 ] ||
-  { echo "the glyphs have no Arabic" >&2; exit 1; }
+for font in Regular Medium; do
+  [ "$(wc -c <"$out/fonts/Noto Sans $font/1536-1791.pbf")" -gt 1000 ] ||
+    { echo "the glyphs of $font have no Arabic" >&2; exit 1; }
+done
 
-sed "s/{{BUILD}}/$build/g" /maps/style.json >"$work/style.json"
+for style in /maps/style*.json; do
+  sed "s/{{BUILD}}/$build/g" "$style" >"$work/$(basename "$style")"
+done
 rm -rf /data/out
 mv "$work" /data/out
 echo "built the map $build of the region $region with basemaps-assets $fetched: $(du -sh /data/out | cut -f1)"

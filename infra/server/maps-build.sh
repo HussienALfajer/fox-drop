@@ -4,7 +4,7 @@
 # environment's current release:
 #   foxdrop-maps-build <environment>              build and publish again
 #   foxdrop-maps-build <environment> --if-missing only when public-maps has
-#                                                 no style yet (provision.sh)
+#                                                 not every style yet (provision.sh)
 # The build downloads Azaz's region from Protomaps' daily OpenStreetMap build
 # and the glyphs and sprite from protomaps/basemaps-assets; the phones then
 # read only /maps/ on our domain. A failed build leaves the published map as
@@ -40,8 +40,11 @@ compose() {
 maps_port=$(sed -n 's/^MAPS_PORT=//p' "$infra/environments/$environment.env")
 [ -n "$maps_port" ] || die "release $release has no MAPS_PORT: deploy a newer commit first"
 published() {
-  [ "$(curl --silent --output /dev/null --write-out '%{http_code}' \
-    --header 'Host: public-maps' "http://127.0.0.1:$maps_port/style.json")" = 200 ]
+  local style
+  for style in "$infra"/maps/style*.json; do
+    [ "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+      --header 'Host: public-maps' "http://127.0.0.1:$maps_port/$(basename "$style")")" = 200 ] || return 1
+  done
 }
 
 if [ "${2:-}" = --if-missing ] && published; then
@@ -51,5 +54,5 @@ fi
 compose build --quiet maps-build
 compose run --rm maps-build
 compose run --rm maps-publish
-published || die "public-maps does not serve style.json"
+published || die "public-maps does not serve every style"
 echo "the map of $environment is published"

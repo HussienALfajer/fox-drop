@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { mapStyle } from './maps/style.mjs';
+import { ratio } from '@fox-drop/tokens/values';
+import { LOOKS, SIGNS, sprite } from './maps/signs.mjs';
+import { colours, mapStyle, orderStyle, STYLES } from './maps/style.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 // An nginx file without its comments.
@@ -330,6 +332,74 @@ test('the map style is the one maps/style.mjs writes, on our own storage only', 
   }
   // Arabic labels first (AP §4.7).
   assert.match(JSON.stringify(style.layers), /"name:ar"/);
+});
+
+test('the customer app has the map in its own colours, by day and by night', () => {
+  for (const look of LOOKS) {
+    // Run `pnpm --filter @fox-drop/infra maps:style` after a change to the
+    // design values or to maps/style.mjs.
+    const style = JSON.parse(read(`maps/style-${look}.json`));
+    assert.deepEqual(style, orderStyle(look), look);
+    const urls = [style.glyphs, style.sprite, ...Object.values(style.sources).map((s) => s.url)];
+    for (const url of urls) {
+      assert.match(url, /^(pmtiles:\/\/)?\{\{MAPS_URL\}\}\/\{\{BUILD\}\}\//, url);
+    }
+    assert.equal(Object.values(style.sources)[0].attribution, '© OpenStreetMap');
+    assert.match(JSON.stringify(style.layers), /"name:ar"/);
+  }
+});
+
+test('the map build takes every style, and the fonts and signs it names', () => {
+  const build = read('maps/build.sh');
+  const image = read('maps/Dockerfile');
+  assert.deepEqual(STYLES, ['style', 'style-day', 'style-night']);
+  // A glob in both, so that a style added later is not forgotten.
+  assert.match(image, /^COPY build\.sh style\*\.json \/maps\/$/m);
+  assert.match(image, /^COPY sprites \/maps\/sprites$/m);
+  assert.match(build, /grep -oh '"Noto Sans\[\^"\]\*"' \/maps\/style\*\.json/);
+  assert.match(build, /cp \/maps\/sprites\/\* "\$out\/sprites\/"/);
+  for (const look of LOOKS) {
+    const style = orderStyle(look);
+    assert.ok(style.sprite.endsWith(`/sprites/${look}`));
+    const signs = JSON.parse(read(`maps/sprites/${look}.json`));
+    const layers = style.layers.filter((layer) => layer.type === 'symbol');
+    for (const { layout } of layers) {
+      // The brand's typeface is licensed: its glyphs never lie in a public bucket.
+      for (const font of layout['text-font'] ?? []) assert.match(font, /^Noto Sans /);
+    }
+    const named = JSON.stringify(layers.map(({ layout }) => layout['icon-image'] ?? ''));
+    for (const sign of Object.keys(SIGNS)) {
+      assert.ok(signs[sign], sign);
+      assert.ok(named.includes(`"${sign}"`), `no layer shows ${sign}`);
+    }
+  }
+});
+
+test('the signs on the map are the ones maps/signs.mjs draws', () => {
+  for (const look of LOOKS) {
+    for (const [scale, suffix] of [
+      [1, ''],
+      [2, '@2x'],
+    ]) {
+      const { index, png } = sprite(look, scale);
+      const file = `maps/sprites/${look}${suffix}`;
+      assert.deepEqual(JSON.parse(read(`${file}.json`)), index, file);
+      assert.ok(png.equals(readFileSync(new URL(`${file}.png`, import.meta.url))), file);
+    }
+  }
+});
+
+test('the way and the names are read on every ground of the map', () => {
+  for (const look of LOOKS) {
+    const { grounds, roads, line, name, sign, tree } = colours(look);
+    for (const [ground, colour] of Object.entries({ ...grounds, roads })) {
+      const where = `${look}, ${ground}`;
+      assert.ok(ratio(line, colour) >= 3, `the way: ${where}`);
+      assert.ok(ratio(name, colour) >= 4.5, `a name: ${where}`);
+      assert.ok(ratio(sign, colour) >= 3, `a sign: ${where}`);
+    }
+    assert.ok(ratio(tree, grounds.green) >= 3, `the tree: ${look}`);
+  }
 });
 
 test('the map covers the region OSRM routes over', () => {

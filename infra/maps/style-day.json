@@ -1,0 +1,799 @@
+{
+  "version": 8,
+  "name": "FOX DROP day",
+  "glyphs": "{{MAPS_URL}}/{{BUILD}}/fonts/{fontstack}/{range}.pbf",
+  "sprite": "{{MAPS_URL}}/{{BUILD}}/sprites/day",
+  "sources": {
+    "protomaps": {
+      "type": "vector",
+      "url": "pmtiles://{{MAPS_URL}}/{{BUILD}}/region.pmtiles",
+      "attribution": "© OpenStreetMap"
+    }
+  },
+  "layers": [
+    {
+      "id": "ground",
+      "type": "background",
+      "paint": {
+        "background-color": "#fffaed"
+      }
+    },
+    {
+      "id": "built",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "residential",
+            "industrial",
+            "commercial"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#f6efe1"
+      }
+    },
+    {
+      "id": "green",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "park",
+            "garden",
+            "pitch",
+            "meadow",
+            "cemetery"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#b9d9c4"
+      }
+    },
+    {
+      "id": "school",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "school",
+            "college",
+            "university"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#ffedb0"
+      }
+    },
+    {
+      "id": "care",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "hospital"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#fdecea"
+      }
+    },
+    {
+      "id": "rock",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "bare_rock"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#e0d2b4"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "Polygon"
+      ],
+      "paint": {
+        "fill-color": "#c9d9f6"
+      }
+    },
+    {
+      "id": "streams",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "stream",
+            "river"
+          ]
+        ]
+      ],
+      "paint": {
+        "line-color": "#c9d9f6",
+        "line-width": 2
+      }
+    },
+    {
+      "id": "houses",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "buildings",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "building",
+            "building_part"
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#eadfc9"
+      }
+    },
+    {
+      "id": "paths",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "path",
+            "other"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": 2,
+        "line-dasharray": [
+          1.5,
+          2
+        ]
+      }
+    },
+    {
+      "id": "streets-small-edge",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "minor_road"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#eadfc9",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            2
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          2.4,
+          14.4,
+          5,
+          16.5,
+          15
+        ]
+      }
+    },
+    {
+      "id": "streets-large-edge",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "major_road",
+            "highway"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#eadfc9",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            2
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          4,
+          14.6,
+          8.5,
+          16.4,
+          23.5
+        ]
+      }
+    },
+    {
+      "id": "streets-small",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "minor_road"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            2
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.4,
+          14.4,
+          3,
+          16.5,
+          13
+        ]
+      }
+    },
+    {
+      "id": "streets-large",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "major_road",
+            "highway"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            2
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.5,
+          14.6,
+          6,
+          16.4,
+          21
+        ]
+      }
+    },
+    {
+      "id": "street-names",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 15,
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "minor_road",
+            "major_road",
+            "highway"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:ar"
+          ],
+          [
+            "get",
+            "name"
+          ],
+          ""
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 12,
+        "symbol-placement": "line"
+      },
+      "paint": {
+        "text-color": "#5b6b8c",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "places",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "pois",
+      "minzoom": 14.4,
+      "filter": [
+        "all",
+        [
+          "has",
+          "name"
+        ],
+        [
+          "!=",
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "kind"
+              ],
+              "castle"
+            ],
+            "castle",
+            [
+              "==",
+              [
+                "get",
+                "kind"
+              ],
+              "place_of_worship"
+            ],
+            "mosque",
+            [
+              "in",
+              [
+                "get",
+                "kind"
+              ],
+              [
+                "literal",
+                [
+                  "park",
+                  "garden"
+                ]
+              ]
+            ],
+            "tree",
+            [
+              "in",
+              [
+                "get",
+                "kind"
+              ],
+              [
+                "literal",
+                [
+                  "hospital",
+                  "clinic"
+                ]
+              ]
+            ],
+            "care",
+            [
+              "in",
+              [
+                "get",
+                "kind"
+              ],
+              [
+                "literal",
+                [
+                  "school",
+                  "kindergarten",
+                  "college",
+                  "university"
+                ]
+              ]
+            ],
+            "school",
+            [
+              "in",
+              [
+                "get",
+                "kind"
+              ],
+              [
+                "literal",
+                [
+                  "marketplace",
+                  "supermarket",
+                  "mall"
+                ]
+              ]
+            ],
+            "shop",
+            [
+              "==",
+              [
+                "slice",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:ar"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ],
+                  ""
+                ],
+                0,
+                4
+              ],
+              "سوق "
+            ],
+            "shop",
+            [
+              "==",
+              [
+                "slice",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:ar"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ],
+                  ""
+                ],
+                0,
+                5
+              ],
+              "دوار "
+            ],
+            "ring",
+            ""
+          ],
+          ""
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:ar"
+          ],
+          [
+            "get",
+            "name"
+          ],
+          ""
+        ],
+        "text-font": [
+          "Noto Sans Medium"
+        ],
+        "text-size": 13,
+        "icon-image": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "kind"
+            ],
+            "castle"
+          ],
+          "castle",
+          [
+            "==",
+            [
+              "get",
+              "kind"
+            ],
+            "place_of_worship"
+          ],
+          "mosque",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "park",
+                "garden"
+              ]
+            ]
+          ],
+          "tree",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "hospital",
+                "clinic"
+              ]
+            ]
+          ],
+          "care",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "school",
+                "kindergarten",
+                "college",
+                "university"
+              ]
+            ]
+          ],
+          "school",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "marketplace",
+                "supermarket",
+                "mall"
+              ]
+            ]
+          ],
+          "shop",
+          [
+            "==",
+            [
+              "slice",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "name:ar"
+                ],
+                [
+                  "get",
+                  "name"
+                ],
+                ""
+              ],
+              0,
+              4
+            ],
+            "سوق "
+          ],
+          "shop",
+          [
+            "==",
+            [
+              "slice",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "name:ar"
+                ],
+                [
+                  "get",
+                  "name"
+                ],
+                ""
+              ],
+              0,
+              5
+            ],
+            "دوار "
+          ],
+          "ring",
+          ""
+        ],
+        "text-anchor": "right",
+        "text-offset": [
+          -0.9,
+          0
+        ],
+        "text-max-width": 14
+      },
+      "paint": {
+        "text-color": "#03428e",
+        "text-halo-color": "#f6efe1",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "towns",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "maxzoom": 14.4,
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "locality"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:ar"
+          ],
+          [
+            "get",
+            "name"
+          ],
+          ""
+        ],
+        "text-font": [
+          "Noto Sans Medium"
+        ],
+        "text-size": 15
+      },
+      "paint": {
+        "text-color": "#03428e",
+        "text-halo-color": "#f6efe1",
+        "text-halo-width": 1.5
+      }
+    }
+  ]
+}
