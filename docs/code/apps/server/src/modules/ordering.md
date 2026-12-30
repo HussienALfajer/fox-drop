@@ -15,7 +15,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   With `payIn` null it is a `400`. It never refuses an order, and it is no part of the quote or of its version: `orders.pay_with` stays null when the currency is no longer accepted, when nothing is due (the app then sends `"0"`) and when the amount is below what is due.
   The command's hash leaves it out when it is null, so a command without it hashes as it did before the slice and its key still replays.
   Reading is one place, `payWithOf` in `order-views.ts`: `{ amount, currency, change }`, the change being the amount less what is due in that currency by the order's own rates, «0» when exact.
-  It is null, and the column stays as it was, while the total is above the amount (an edit), while nothing is due, and from the moment operations set any outcome but the normal one: the total no longer says what is due.
+  It is null, and the column stays as it was, while the total is above the amount (an edit), while nothing is due, once the order is cancelled or rejected, and from the moment operations set any outcome but the normal one: the total no longer says what is due.
   The customer's order (`payWith`), the captain's active order and the panel's detail (`customer.payWith`) answer it; the captain's offer and the restaurant's board never do. A free re-delivery has none.
 - **Lines (`priceLines` in `quote.ts`):** each line at the menu's current prices through `MerchantsService.menu(id, now)`.
   Hidden rows are `item_not_found`;

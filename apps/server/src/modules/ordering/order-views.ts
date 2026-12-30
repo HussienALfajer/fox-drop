@@ -594,7 +594,12 @@ export async function readOrders(
         currency: entry.code,
         amount: equivalent(snapshot, row.total, entry.code),
       }));
-    const normal = !outcome || outcome.outcome === 'normal';
+    // Whether the total still says what is due: not once the order ended
+    // before its pickup, nor with another outcome than the normal one.
+    const totalIsDue =
+      row.status !== 'cancelled' &&
+      row.status !== 'rejected' &&
+      (!outcome || outcome.outcome === 'normal');
     return {
       id: row.id,
       cityId: row.cityId,
@@ -822,8 +827,7 @@ export async function readOrders(
         : [],
       edited: editedIds.has(row.id),
       payIn: row.payIn,
-      // Another outcome than the normal one: the total is not what is due.
-      payWith: normal
+      payWith: totalIsDue
         ? payWithOf(row, [{ currency: row.currency, amount: row.total }, ...equivalents])
         : null,
       note: row.note,
