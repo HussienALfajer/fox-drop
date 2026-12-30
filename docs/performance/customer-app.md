@@ -53,6 +53,31 @@ Measured on 2026-12-30 on the same phone, by night, three rounds (flows `cart` a
 - **From the restaurant's bar** the page stands still and only its frame opens (`_Opening` in `home/opening.dart`): 8% late, from its first build, and a raster of at most 9.7 ms. Back: 1.3%.
 - **From the home's button** the page grows (`_Growing`): 40% late, with a raster of 7 to 9 ms on nearly every frame, just over or under the 8.3 of one. Back: 8%. This is problem 1 below, still open.
 
+## Pages that open from a card (2026-12-30)
+
+What was left of problem 1, on the same phone, by night, profile builds that differ in one thing each. Late share, and the worst raster in ms:
+
+| Movement                        | Before            | After             | What did it                   |
+| ------------------------------- | ----------------- | ----------------- | ----------------------------- |
+| Cart closes to the home         | 7–8%, 11.6–15.2   | 2–5%, 10.1–16.6   | drawn at its own size         |
+| Restaurant closes               | 13%, 21.4         | 1–4%, 11.8–13.5   | one picture                   |
+| Cart opens from its wide button | 27–29%, 11.1–13.2 | 4–11%, 11.0–11.4  | drawn at its own size         |
+| Restaurant opens                | 21%, 13.5         | 22–25%, 13.6–13.9 | nothing: it looks as approved |
+
+The cart's opening was measured four times after the fix: 4, 6, 11 and 36%. The 36% was the first flow after the phone was unlocked; the same build did not repeat it, and the old build between two of the others gave 27%. The changes inside the cart stayed at 2 to 3%, and `cart/open` at 6% (8% before) with one build of 31.7 ms. One restaurant closing of the two runs is at 3.6%, over the target.
+
+**The causes, each proven by a build without it:**
+
+- **A page that changes size has all its letters drawn anew in every frame.** Impeller keeps its letters for one scale. In the trace its atlas of letters was made again in 58 of the 69 frames of the cart's opening, for up to 5.9 ms. With the page at its own size the median raster falls from 7.5 to 4.7 ms. So the cart's page does not grow out of its wide button (`OpenFrom.wide`, the owner's choice: it looks almost the same), and a page that gets smaller is one still picture (`LeavesStill`).
+- **Every card of the home was built in the frame in which a page came or went,** 8 to 12 ms: `OpenFrom` and `ItemFrom` asked for `TickerMode` in the card's own context, and the banners did too. `BackInFront` asks alone now. The longest build of a closing went from 17–23 to 11–17 ms.
+
+**The restaurant's page still opens late.** At its own size it would be at 6%, but out of a narrow card its sides are cut until the frame is wide; the owner kept it growing (2026-12-30).
+
+**What the late share does not say:**
+
+- In the middle of an opening the raster thread works 3 to 5 ms of its 8 and waits for its turn on the screen for the rest, since the first frames filled the queue. Many frames are thus counted a little over 8.33 ms that the eye never misses. The refreshes really lost, from the gaps between frames, are 5 to 12 of about 115 in an opening (27 in one, in the run of 36%), and 3 to 10 of about 80 in a closing. The fixes hardly changed them on this phone: what they take away is half of the raster's work, which a weaker phone should feel; that was not measured.
+- Taking a picture of a page costs about 19 ms on the raster thread that Flutter counts in no frame: the two or three refreshes lost at the start of a closing.
+
 ## Problems with a proven cause
 
 Late share before → after, and the worst raster or build in ms where that is what changed. Line numbers are those of the commit studied.
@@ -88,6 +113,8 @@ On the weak setting the fixes of 1 and 2 together, with a still picture of the p
 - Closed cards without `ColorFiltered`; a `RepaintBoundary` around the courier fox and the road; tabs loaded ahead; the next fox scenes drawn ahead.
 - The foxes as live vector drawings: raster 4 → 32 ms. The raster drawing of today must stay.
 
+- For a page that opens (2026-12-30): without the logo's and the fox's travel, 21 → 20% and 28 → 24%, within what two runs differ by; the page as a picture taken again as it changes, fewer late frames but 14 to 53 refreshes lost; the page scaled through a filter layer, 59 to 81% late; its size changed in steps, no change.
+
 ## Good already, keep it
 
 Start in 0.62 s. The home scrolls at 0% and flings at 1%; so do the restaurant with 60 items, the search, the orders and every list of the account but for the frame at the end. Nav bar, heart, counter, options, ticks, rating stars, the map under a finger, dialogs opening, and an order that arrives, changes or goes: 0–3%.
@@ -105,7 +132,7 @@ They are in force: `apps/customer/CLAUDE.md`, "Smooth movements". Each comes fro
 ## Checks
 
 - **`scripts/smoothness.mjs`**, run by `verify.mjs`, refuses `MediaQuery.of(` and the five widgets of rule 1 in the customer app and `core_ui`, unless a `// smooth: <why>` is right above. It reads text and cannot see a size: the reason is for the reviewer.
-- **Widget tests** (`apps/customer/test/`): the keyboard over a covered home builds nothing of it, a page is never drawn half seen through (`opening_test.dart`), an endless movement draws at most 60 times a second (`loop_test.dart`), a text is laid out once (`text_size_test.dart`), a drawing is made at the size shown (`drawn_at_test.dart`).
+- **Widget tests** (`apps/customer/test/`): the keyboard over a covered home builds nothing of it, a page is never drawn half seen through, is a picture only on its way out, and builds no other card (`opening_test.dart`, `item_route_test.dart`, `banners_test.dart`), what is still is not drawn again (`still_picture_test.dart`), an endless movement draws at most 60 times a second (`loop_test.dart`), a text is laid out once (`text_size_test.dart`), a drawing is made at the size shown (`drawn_at_test.dart`).
 - **The measuring tool**, `scripts/smoothness/measure.mjs`: runs flows on a phone, with its own answers, and prints the table. A new screen adds a flow of a few lines to `flows.mjs`.
 - **A step in `/build-slice` §4**, through `.claude/skills/verify/references/phone-screens.md`: run the slice's flow, put the table in the slice file, and explain anything over the target.
 

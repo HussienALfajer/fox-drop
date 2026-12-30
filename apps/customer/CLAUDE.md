@@ -13,6 +13,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
   4. A movement without an end runs on `EndlessLoop`, not on an `AnimationController`, and only while it is in sight (`InSight`).
   5. A drawing is made at the size it is shown at (`DrawnAt`).
   6. A new or changed screen's movements are measured on the phone, once, in a profile build of the finished slice (`local-run.mjs profile`, `scripts/smoothness/measure.mjs`); the table goes in the slice file. Target: at most 3% late and no frame over 16.7 ms.
+  7. Do not scale a page or a long text as it moves: its letters are drawn anew at every size. Open its frame (`OpenFrom.wide`), or show a still picture on its way out (`LeavesStill`).
 
 ## More
 
