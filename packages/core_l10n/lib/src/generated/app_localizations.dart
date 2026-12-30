@@ -2668,11 +2668,11 @@ abstract class AppLocalizations {
   /// **'نقداً عند الاستلام'**
   String get customerCashOnDelivery;
 
-  /// The checkout's estimate (CU §10.3).
+  /// An estimate (CU §10.3, §11.1); time as estimateText gives it.
   ///
   /// In ar, this message translates to:
-  /// **'يصل خلال ⁦{from}–{to}⁩ د'**
-  String customerArrivesWithin(int from, int to);
+  /// **'يصل خلال {time}'**
+  String customerArrivesWithin(String time);
 
   /// A money line (CU §10.3).
   ///
@@ -3205,8 +3205,8 @@ abstract class AppLocalizations {
   /// Over checkout's button, further down its page.
   ///
   /// In ar, this message translates to:
-  /// **'{place}، خلال ⁦{from}–{to}⁩ د'**
-  String customerGoesTo(String place, int from, int to);
+  /// **'{place}، خلال {time}'**
+  String customerGoesTo(String place, String time);
 
   /// How many things the order has, on the receipt's head.
   ///
