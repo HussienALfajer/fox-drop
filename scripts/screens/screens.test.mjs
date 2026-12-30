@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { answers, session } from '../smoothness/answers.mjs';
 import { answerApart, answerServer } from '../smoothness/server.mjs';
-import { nameOf, rowsOf, screensOf, testsOf } from './draw.mjs';
+import { firstAlone, nameOf, rowsOf, screensOf, testsOf } from './draw.mjs';
 import { changed, png, settle } from './pictures.mjs';
 import { chosen, waitFor } from './run.mjs';
 import { asks } from './steps.mjs';
@@ -219,6 +219,33 @@ test('the states asked for are the tests that start with their names', () => {
   assert.ok(runs(['place'], 'film: place'));
   assert.ok(!runs(['open'], 'opens, 390 × 844'));
   assert.ok(!runs(['a.b'], 'acb, 390 × 844'));
+});
+
+test('the other parts start once the first has what they share', async () => {
+  const started = [];
+  const ends = [];
+  let begun = false;
+  const run = (i) => {
+    started.push(i);
+    return new Promise((done) => (ends[i] = done));
+  };
+  const all = firstAlone(3, run, () => begun);
+  await new Promise((done) => setTimeout(done, 150));
+  assert.deepEqual(started, [0]);
+  begun = true;
+  await waitFor('all', () => (started.length === 3 ? [{ text: 'all' }] : []), 2);
+  ends.forEach((end, i) => end(i === 1 ? 'a fault' : null));
+  assert.deepEqual(await all, [null, 'a fault', null]);
+});
+
+test('a first part that fails before that is told, and the others never start', async () => {
+  const started = [];
+  const run = async (i) => {
+    started.push(i);
+    return 'exit code 1';
+  };
+  assert.deepEqual(await firstAlone(3, run, () => false), ['exit code 1']);
+  assert.deepEqual(started, [0]);
 });
 
 test('the sheet has a row for each look that was drawn', () => {
