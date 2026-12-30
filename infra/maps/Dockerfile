@@ -10,4 +10,5 @@ RUN apt-get update \
   && apt-get install --yes --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=pmtiles /go/bin/go-pmtiles /usr/local/bin/pmtiles
-COPY build.sh style.json /maps/
+COPY build.sh style*.json /maps/
+COPY sprites /maps/sprites

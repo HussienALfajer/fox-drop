@@ -2,6 +2,7 @@ import 'package:core_api/core_api.dart';
 import 'package:core_auth/testing.dart';
 import 'package:core_maps/core_maps.dart';
 import 'package:core_realtime/core_realtime.dart';
+import 'package:core_time/core_time.dart';
 import 'package:customer/src/api.dart';
 import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/orders/captain_map.dart';
@@ -39,8 +40,23 @@ void main() {
     WidgetTester tester,
     List<FakeAnswer> answers, {
     void Function(TestApp app)? before,
+    bool follows = false,
   }) async {
-    final app = TestApp(signedIn: true);
+    // The captain stands at each position, a few seconds after it.
+    if (follows) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+    }
+    final app = TestApp(
+      signedIn: true,
+      overrides: [
+        if (follows)
+          serverClockProvider.overrideWithValue(
+            ServerClock(deviceNow: () => DateTime.utc(2026, 11, 7, 12, 30, 20)),
+          ),
+      ],
+    );
     app.server.on('/v1/customer/orders/$_orderId', answers);
     before?.call(app);
     app.server.on('/v1/customer/orders/active', [
@@ -607,6 +623,9 @@ void main() {
     const channel = 'order:$_orderId';
     const pin = GeoPoint(36.59, 37.046);
     const start = GeoPoint(36.587, 37.046);
+    Matcher at(double latitude) => isA<GeoPoint>()
+        .having((p) => p.latitude, 'latitude', closeTo(latitude, 1e-6))
+        .having((p) => p.longitude, 'longitude', closeTo(37.046, 1e-6));
     Map<String, Object?> routeJson({bool line = true}) => {
       'captain': {
         'latitude': start.latitude,
@@ -614,6 +633,7 @@ void main() {
         'recordedAt': '2026-11-07T12:30:00.000Z',
       },
       'destination': {'latitude': pin.latitude, 'longitude': pin.longitude},
+      'restaurant': {'latitude': 36.5862, 'longitude': 37.0463},
       'route': {
         'metres': 400,
         'seconds': 80,
@@ -648,21 +668,22 @@ void main() {
 
     testWidgets('shows the captain, the pin and the line, and follows the '
         'captain live', (tester) async {
-      final app = await open(tester, [
-        FakeAnswer(200, {
-          'order': orderJson(
-            status: 'picked_up',
-            version: 6,
-            captain: _captain,
-          ),
-        }),
-      ], before: (app) => app.server.on(route, [FakeAnswer(200, routeJson())]));
+      final app = await open(
+        tester,
+        [
+          FakeAnswer(200, {
+            'order': orderJson(
+              status: 'picked_up',
+              version: 6,
+              captain: _captain,
+            ),
+          }),
+        ],
+        follows: true,
+        before: (app) => app.server.on(route, [FakeAnswer(200, routeJson())]),
+      );
       expect(find.byKey(const Key('captain-map')), findsOneWidget);
-      expect(app.mapViews.last.markers, const [
-        MapMarker(MapMarkerKind.destination, pin),
-        MapMarker(MapMarkerKind.captain, start),
-      ]);
-      expect(app.mapViews.last.line, const [start, pin]);
+      expect(app.rideMap.drawing.ahead, const [start, pin]);
 
       // A new position moves the captain; an older one is dropped; the
       // order is not read again (a position has no version).
@@ -672,19 +693,14 @@ void main() {
         RealtimePublication(position(36.588, '2026-11-07T12:30:10.000Z')),
       );
       await tester.pumpAndSettle();
-      expect(
-        app.mapViews.last.markers.last,
-        const MapMarker(MapMarkerKind.captain, GeoPoint(36.588, 37.046)),
-      );
+      expect(app.rideMap.drawing.ahead!.first, at(36.588));
+      expect(app.rideMap.drawing.behind.last, at(36.588));
       app.transport.send(
         channel,
         RealtimePublication(position(36.5875, '2026-11-07T12:30:05.000Z')),
       );
       await tester.pumpAndSettle();
-      expect(
-        app.mapViews.last.markers.last,
-        const MapMarker(MapMarkerKind.captain, GeoPoint(36.588, 37.046)),
-      );
+      expect(app.rideMap.drawing.ahead!.first, at(36.588));
       expect(app.server.to('/v1/customer/orders/$_orderId'), hasLength(reads));
       expect(app.server.to(route), hasLength(1));
 
@@ -697,12 +713,9 @@ void main() {
       app.transport.send(channel, const RealtimeUp(recovered: false));
       await tester.pumpAndSettle();
       expect(app.server.to(route), hasLength(2));
-      expect(app.mapViews.last.line, isNull);
-      // The newer point it had stays.
-      expect(
-        app.mapViews.last.markers.last,
-        const MapMarker(MapMarkerKind.captain, GeoPoint(36.588, 37.046)),
-      );
+      expect(app.rideMap.drawing.ahead, isNull);
+      // The newer point it had stays, and no way is invented from it.
+      expect(app.rideMap.drawing.dotted, [at(36.588), pin]);
 
       // A handover reads the new captain's way.
       app.server.on(route, [FakeAnswer(200, routeJson())]);
@@ -716,17 +729,26 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(app.server.to(route), hasLength(3));
-      expect(app.mapViews.last.line, const [start, pin]);
+      expect(app.rideMap.drawing.ahead, const [start, pin]);
       await app.done(tester);
     });
 
     testWidgets('a failed read shows no map, and reads again 30 seconds '
         'later', (tester) async {
-      final app = await open(tester, [
-        FakeAnswer(200, {
-          'order': orderJson(status: 'arrived', version: 7, captain: _captain),
-        }),
-      ], before: (app) => app.server.on(route, [const FakeAnswer(500, {})]));
+      final app = await open(
+        tester,
+        [
+          FakeAnswer(200, {
+            'order': orderJson(
+              status: 'arrived',
+              version: 7,
+              captain: _captain,
+            ),
+          }),
+        ],
+        follows: true,
+        before: (app) => app.server.on(route, [const FakeAnswer(500, {})]),
+      );
       expect(find.byKey(const Key('captain-map')), findsNothing);
       app.server.on(route, [FakeAnswer(200, routeJson())]);
       await tester.pump(followRetry);
@@ -1280,6 +1302,7 @@ void main() {
             ),
           }),
         ],
+        follows: true,
         before: (app) => app.server
           ..on('/v1/customer/contact', [
             const FakeAnswer(200, {'phone': '+963944000000'}),
@@ -1292,6 +1315,7 @@ void main() {
                 'recordedAt': '2026-11-07T12:30:00.000Z',
               },
               'destination': {'latitude': 36.59, 'longitude': 37.046},
+              'restaurant': {'latitude': 36.5862, 'longitude': 37.0463},
               'route': {
                 'metres': 400,
                 'seconds': 80,

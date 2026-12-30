@@ -16,6 +16,7 @@ part 'customer_order_route_dto_output.g.dart';
 /// Properties:
 /// * [captain]
 /// * [destination]
+/// * [restaurant]
 /// * [route]
 @BuiltValue()
 abstract class CustomerOrderRouteDtoOutput
@@ -26,6 +27,9 @@ abstract class CustomerOrderRouteDtoOutput
 
   @BuiltValueField(wireName: r'destination')
   AdminCustomerDtoOutputAddressesInnerLocation get destination;
+
+  @BuiltValueField(wireName: r'restaurant')
+  AdminCustomerDtoOutputAddressesInnerLocation get restaurant;
 
   @BuiltValueField(wireName: r'route')
   CaptainOrderRouteDtoOutputRoute? get route;
@@ -72,6 +76,13 @@ class _$CustomerOrderRouteDtoOutputSerializer
     yield r'destination';
     yield serializers.serialize(
       object.destination,
+      specifiedType: const FullType(
+        AdminCustomerDtoOutputAddressesInnerLocation,
+      ),
+    );
+    yield r'restaurant';
+    yield serializers.serialize(
+      object.restaurant,
       specifiedType: const FullType(
         AdminCustomerDtoOutputAddressesInnerLocation,
       ),
@@ -134,6 +145,17 @@ class _$CustomerOrderRouteDtoOutputSerializer
                   )
                   as AdminCustomerDtoOutputAddressesInnerLocation;
           result.destination.replace(valueDes);
+          break;
+        case r'restaurant':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(
+                      AdminCustomerDtoOutputAddressesInnerLocation,
+                    ),
+                  )
+                  as AdminCustomerDtoOutputAddressesInnerLocation;
+          result.restaurant.replace(valueDes);
           break;
         case r'route':
           final valueDes =

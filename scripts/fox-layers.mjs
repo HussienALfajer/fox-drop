@@ -312,6 +312,9 @@ export const HEADS = [
   'wink',
 ];
 
+/** The rider on the order's map, from his back to his front. They are not cut either. */
+const RIDER = ['n', 'nnw', 'nw', 'wnw', 'w', 'wsw', 'sw', 'ssw', 's'];
+
 export const FOODS = [
   'shawarma',
   'burger',
@@ -478,6 +481,7 @@ export function allLayers() {
         ...stageLayersOf(stage, read(`character/order-stages/fox-order-${stage}`)),
       ]),
       ...HEADS.map((head) => [`head-${head}.svg`, read(`character/heads/fox-head-${head}`)]),
+      ...RIDER.map((side) => [`ride-${side}.svg`, read(`character/ride/fox-ride-${side}`)]),
     ]),
     [FOOD_OUTPUT]: new Map(
       FOODS.flatMap((food) => [...foodLayersOf(food, read(`food/food-${food}`))]),

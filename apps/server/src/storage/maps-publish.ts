@@ -4,10 +4,10 @@ import { extname, join, relative, sep } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { PUBLIC_MAPS_BUCKET } from './storage-setup.js';
 
-// The style names the map's public address as {{MAPS_URL}} (infra/maps/
-// style.json); publishing writes the environment's in its place.
+// A style names the map's public address as {{MAPS_URL}} (infra/maps/
+// style*.json); publishing writes the environment's in its place.
 const MAPS_URL_PLACEHOLDER = '{{MAPS_URL}}';
-const STYLE = 'style.json';
+const STYLE = /^style[a-z-]*\.json$/;
 
 const CONTENT_TYPES: Record<string, string> = {
   '.json': 'application/json',
@@ -16,14 +16,14 @@ const CONTENT_TYPES: Record<string, string> = {
   '.pmtiles': 'application/vnd.pmtiles',
 };
 
-// Everything but the style sits under its build's folder and never changes,
-// so the phones keep it a year; the style names the newest build and changes
+// Everything but the styles sits under its build's folder and never changes,
+// so the phones keep it a year; the styles name the newest build and change
 // with each one.
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const STYLE_CACHE = 'public, max-age=300';
 
 export interface MapsPublishOptions {
-  // The folder infra/maps/build.sh filled: style.json and the build's folder.
+  // The folder infra/maps/build.sh filled: the styles and the build's folder.
   dir: string;
   // The map's public address, such as https://<api host>/maps.
   mapsUrl: string;
@@ -33,18 +33,21 @@ export interface MapsPublishOptions {
 }
 
 // Uploads a map build to public-maps (architecture §7.2): each file of the
-// build's folder, then the style with the environment's address, last, so it
-// never names a file that is not there yet. Older builds stay; they are a few
+// build's folder, then the styles with the environment's address, last, so
+// they never name a file that is not there yet. Older builds stay; they are a few
 // megabytes. Run by `run --rm maps-publish` (infra/server/maps-build.sh).
 export async function publishMaps(options: MapsPublishOptions): Promise<number> {
   const mapsUrl = new URL(options.mapsUrl).href.replace(/\/+$/, '');
-  const style = (await readFile(join(options.dir, STYLE), 'utf8')).replaceAll(
-    MAPS_URL_PLACEHOLDER,
-    mapsUrl,
-  );
-  if (style.includes('{{')) throw new Error(`${STYLE} has a placeholder left`);
-  const files = (await filesUnder(options.dir)).filter((file) => file !== STYLE);
-  if (files.length === 0) throw new Error(`no map build in ${options.dir}`);
+  const all = await filesUnder(options.dir);
+  const styles: { name: string; body: string }[] = [];
+  for (const name of all.filter((file) => STYLE.test(file))) {
+    const text = await readFile(join(options.dir, name), 'utf8');
+    const body = text.replaceAll(MAPS_URL_PLACEHOLDER, mapsUrl);
+    if (body.includes('{{')) throw new Error(`${name} has a placeholder left`);
+    styles.push({ name, body });
+  }
+  const files = all.filter((file) => !STYLE.test(file));
+  if (files.length === 0 || styles.length === 0) throw new Error(`no map build in ${options.dir}`);
 
   const s3 = new S3Client({
     endpoint: options.storageUrl,
@@ -68,19 +71,21 @@ export async function publishMaps(options: MapsPublishOptions): Promise<number> 
         }),
       );
     }
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: PUBLIC_MAPS_BUCKET,
-        Key: STYLE,
-        Body: style,
-        ContentType: CONTENT_TYPES['.json'],
-        CacheControl: STYLE_CACHE,
-      }),
-    );
+    for (const { name, body } of styles) {
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: PUBLIC_MAPS_BUCKET,
+          Key: name,
+          Body: body,
+          ContentType: CONTENT_TYPES['.json'],
+          CacheControl: STYLE_CACHE,
+        }),
+      );
+    }
   } finally {
     s3.destroy();
   }
-  return files.length + 1;
+  return files.length + styles.length;
 }
 
 // The files under [dir] as keys: relative, with forward slashes.

@@ -84,13 +84,17 @@ void main() {
   });
   tearDown(() => MapLibrePlatform.createInstance = before);
 
-  Future<void> show(WidgetTester tester) async {
-    final still = maplibreStillMap('https://example.test/maps/style.json');
+  // The pictures are kept from one map to the next, by the look too.
+  Future<void> show(WidgetTester tester, {MapLook look = MapLook.day}) async {
+    final still = maplibreStillMap(
+      (look) => 'https://example.test/maps/style-${look.name}.json',
+    );
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.rtl,
         child: Center(
           child: still(
+            look: look,
             frame: const MapFrame(
               MapCamera(GeoPoint(36.58, 37.04), 16),
               Size(300, 120),

@@ -7,7 +7,9 @@
     "maps:style": "node maps/style.mjs"
   },
   "devDependencies": {
+    "@fox-drop/tokens": "workspace:*",
     "@protomaps/basemaps": "5.7.2",
+    "@resvg/resvg-js": "2.6.2",
     "yaml": "2.9.1"
   }
 }

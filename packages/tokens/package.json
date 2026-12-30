@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tokens.css": "./generated/tokens.css"
+    "./tokens.css": "./generated/tokens.css",
+    "./values": "./src/tokens.mjs"
   },
   "scripts": {
     "generate": "node src/outputs.mjs",

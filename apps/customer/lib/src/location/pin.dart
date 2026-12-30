@@ -1,12 +1,23 @@
 import 'package:core_maps/core_maps.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 
+/// Where the style of the app's maps is.
+String mapStyleOf(MapLook look) =>
+    mapStyleUrl(apiBaseUrl(), debug: kDebugMode, look: look);
+
+/// The map's look in this theme.
+MapLook mapLookOf(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? MapLook.night
+    : MapLook.day;
+
 /// The map under the fixed pin (`packages/core_maps`); tests draw a fake.
 final pinMapProvider = Provider<PinMapBuilder>(
-  (ref) => maplibrePinMap(mapStyleUrl(apiBaseUrl(), debug: kDebugMode)),
+  (ref) => maplibrePinMap(mapStyleOf),
 );
 
 /// Where the map opens when no point is known yet: Azaz's centre, the city

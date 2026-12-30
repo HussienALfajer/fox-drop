@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'geo_point.dart';
 import 'map_camera.dart';
+import 'route_view.dart';
 
 /// A flat, north-up piece of the map: where it looks and how large it is, so
 /// that what is drawn over it stands on its place.
@@ -46,6 +47,32 @@ class MapFrame {
     return MapFrame(MapCamera(_pointAt(centre, world), zoom), size);
   }
 
+  /// Shows the box around [points] in the middle of [free], a part of [size],
+  /// between the zooms [farthest] and [closest].
+  factory MapFrame.around(
+    Iterable<GeoPoint> points, {
+    required Size size,
+    required Rect free,
+    required double farthest,
+    required double closest,
+  }) {
+    final box = GeoBounds.around(points, minSpan: 0);
+    final whole = MapFrame.both(
+      box.southwest,
+      box.northeast,
+      size: size,
+      free: free,
+      closest: closest,
+    );
+    if (whole.camera.zoom >= farthest) return whole;
+    // It is larger than what is free: its middle still stands in the middle.
+    final world = _worldAt(farthest);
+    final middle =
+        (_onWorld(box.southwest, world) + _onWorld(box.northeast, world)) / 2;
+    final centre = middle + size.center(Offset.zero) - free.center;
+    return MapFrame(MapCamera(_pointAt(centre, world), farthest), size);
+  }
+
   final MapCamera camera;
   final Size size;
 
@@ -55,6 +82,15 @@ class MapFrame {
     return _onWorld(point, world) -
         _onWorld(camera.centre, world) +
         size.center(Offset.zero);
+  }
+
+  /// What stands at [place], from its top left.
+  GeoPoint pointAt(Offset place) {
+    final world = _worldAt(camera.zoom);
+    return _pointAt(
+      place + _onWorld(camera.centre, world) - size.center(Offset.zero),
+      world,
+    );
   }
 
   /// How long [metres] are on it.

@@ -3,6 +3,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'geo_point.dart';
 import 'map_camera.dart';
+import 'map_style.dart';
 
 /// Draws a map the customer moves under a fixed centre pin (CU §7.1),
 /// starting at [initial] and reporting each camera as it moves. An app holds
@@ -10,17 +11,18 @@ import 'map_camera.dart';
 /// platform view.
 typedef PinMapBuilder =
     Widget Function({
+      required MapLook look,
       required MapCamera initial,
       required ValueChanged<MapCamera> onCamera,
     });
 
-/// The [PinMapBuilder] on MapLibre, drawing the style at [styleUrl]
-/// ([mapStyleUrl]). MapLibre keeps the tiles, glyphs and sprite it reads in
+/// The [PinMapBuilder] on MapLibre, drawing the style that [styleOf] gives for
+/// a look ([mapStyleUrl]). MapLibre keeps the tiles, glyphs and sprite it reads in
 /// its ambient cache on the phone, for as long as their `Cache-Control`
 /// says (a year for a build's files, 5 minutes for the style).
-PinMapBuilder maplibrePinMap(String styleUrl) =>
-    ({required initial, required onCamera}) => _MapLibrePinMap(
-      styleUrl: styleUrl,
+PinMapBuilder maplibrePinMap(String Function(MapLook look) styleOf) =>
+    ({required look, required initial, required onCamera}) => _MapLibrePinMap(
+      styleUrl: styleOf(look),
       initial: initial,
       onCamera: onCamera,
     );

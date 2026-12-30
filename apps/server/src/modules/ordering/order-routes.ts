@@ -29,6 +29,7 @@ export interface CustomerLegRoute {
   // The captain's newest point, null without one.
   captain: (Point & { recordedAt: Date }) | null;
   destination: Point;
+  restaurant: Point;
   route: Route | null;
 }
 
@@ -81,7 +82,7 @@ export class OrderRoutes implements OnModuleInit {
   }
 
   // CU §11.3: the customer's own order from the pickup until it ends: the
-  // captain's newest point and the route from it to the pin.
+  // captain's newest point, the route from it to the pin, and the restaurant.
   async customerLeg(accountId: string, orderId: string, now: Date): Promise<CustomerLegRoute> {
     const order = await this.order(orderId);
     if (!order || order.customerAccountId !== accountId) {
@@ -98,6 +99,7 @@ export class OrderRoutes implements OnModuleInit {
     return {
       captain: from,
       destination: order.location,
+      restaurant: await this.restaurantPoint(order.restaurantId, now),
       route: from
         ? await this.route(order.cityId, order.captainId, from, order.location, now)
         : null,

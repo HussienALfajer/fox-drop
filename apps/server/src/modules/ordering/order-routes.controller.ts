@@ -37,6 +37,7 @@ class CustomerOrderRouteDto extends createZodDto(
   z.object({
     captain: mapPoint.extend({ recordedAt: z.iso.datetime() }).nullable(),
     destination: mapPoint,
+    restaurant: mapPoint,
     route: legRoute.nullable(),
   }),
 ) {}
@@ -73,8 +74,8 @@ export class CaptainOrderRouteController {
 }
 
 // CU §11.3: the map from the pickup until the order ends: the captain's
-// newest point and the route from it to the pin, read when the map opens and
-// after a reconnect; the position then follows order:{id}. 404 unknown_order
+// newest point, the route from it to the pin and the restaurant, read when the
+// map opens and after a reconnect; the position then follows order:{id}. 404 unknown_order
 // for another's order; 409 order_state_changed before the pickup or once it
 // ended.
 @CustomerController()
@@ -95,6 +96,7 @@ export class CustomerOrderRouteController {
         recordedAt: leg.captain.recordedAt.toISOString(),
       },
       destination: leg.destination,
+      restaurant: leg.restaurant,
       route: leg.route,
     };
   }

@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:core_maps/core_maps.dart';
 import 'package:core_realtime/core_realtime.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:customer/src/location/position.dart';
+
+import 'ride_map_picture.dart';
 
 /// Azaz's centre, inside the test zone.
 const azaz = GeoPoint(36.5862, 37.0463);
@@ -70,34 +73,42 @@ class FakeStillMap {
   bool comes = true;
 
   Widget build({
+    required MapLook look,
     required MapFrame frame,
     required Color ground,
-    ColorFilter? filter,
   }) {
+    this.look = look;
     if (frames.lastOrNull != frame) frames.add(frame);
-    Widget map = CustomPaint(
-      key: const Key('still-map'),
+    return SizedBox.fromSize(
       size: frame.size,
-      painter: comes ? const _Streets() : null,
-      child: comes ? null : ColoredBox(color: ground),
+      child: CustomPaint(
+        key: const Key('still-map'),
+        size: frame.size,
+        painter: comes ? _Streets(look) : null,
+        child: comes ? null : ColoredBox(color: ground),
+      ),
     );
-    if (filter != null && comes) {
-      map = ColorFiltered(colorFilter: filter, child: map);
-    }
-    return SizedBox.fromSize(size: frame.size, child: map);
   }
+
+  MapLook? look;
 }
 
 class _Streets extends CustomPainter {
-  const _Streets();
+  const _Streets(this.look);
+
+  final MapLook look;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final night = look == MapLook.night;
     canvas
       ..clipRect(Offset.zero & size)
-      ..drawRect(Offset.zero & size, Paint()..color = const Color(0xfff2efe9));
+      ..drawRect(
+        Offset.zero & size,
+        Paint()..color = Color(night ? 0xff1a1a1a : 0xfff2efe9),
+      );
     final road = Paint()
-      ..color = const Color(0xffffffff)
+      ..color = Color(night ? 0xff333333 : 0xffffffff)
       ..strokeWidth = 12;
     for (var x = 30.0; x < size.width; x += 74) {
       canvas.drawLine(Offset(x, 0), Offset(x + 16, size.height), road);
@@ -108,7 +119,7 @@ class _Streets extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Streets old) => false;
+  bool shouldRepaint(_Streets old) => old.look != look;
 }
 
 /// The map under the pin without MapLibre's platform view: it records where
@@ -118,6 +129,7 @@ class FakePinMap {
   ValueChanged<MapCamera>? _onCamera;
 
   Widget build({
+    required MapLook look,
     required MapCamera initial,
     required ValueChanged<MapCamera> onCamera,
   }) {
@@ -127,4 +139,77 @@ class FakePinMap {
   }
 
   void move(MapCamera camera) => _onCamera!(camera);
+}
+
+/// The map under the captain without MapLibre: it records what it was given and
+/// where it was sent, and stands there at once. One that is drawn shows a
+/// picture of the real style (`ride_map_picture.dart`).
+class FakeRideMap {
+  /// Each camera it was sent to, the latest last.
+  final moves = <({MapCamera camera, Duration? over})>[];
+  MapLook? look;
+  final _camera = ValueNotifier(const MapCamera(azaz, 0));
+  ValueListenable<RideDrawing>? _drawing;
+  ValueChanged<MapCamera>? _onCamera;
+
+  MapCamera get camera => _camera.value;
+
+  /// What lies on the map now.
+  RideDrawing get drawing => _drawing!.value;
+
+  Widget build({
+    required MapLook look,
+    required RideColours colours,
+    required MapCamera initial,
+    required ValueListenable<RideDrawing> drawing,
+    required ValueChanged<MoveMap> onReady,
+    required ValueChanged<MapCamera> onCamera,
+  }) {
+    this.look = look;
+    _drawing = drawing;
+    _onCamera = onCamera;
+    return _RideMap(
+      key: const Key('ride-map'),
+      onCreated: () {
+        _camera.value = initial;
+        onReady((to, {over}) {
+          moves.add((camera: to, over: over));
+          move(to);
+        });
+      },
+      child: RideMapPicture(
+        look: look,
+        colours: colours,
+        camera: _camera,
+        drawing: drawing,
+      ),
+    );
+  }
+
+  /// The map now looks at [to], as after a finger on it.
+  void move(MapCamera to) {
+    _camera.value = to;
+    _onCamera!(to);
+  }
+}
+
+class _RideMap extends StatefulWidget {
+  const _RideMap({super.key, required this.onCreated, required this.child});
+
+  final VoidCallback onCreated;
+  final Widget child;
+
+  @override
+  State<_RideMap> createState() => _RideMapState();
+}
+
+class _RideMapState extends State<_RideMap> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onCreated();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

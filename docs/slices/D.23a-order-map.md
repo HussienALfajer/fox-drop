@@ -1,6 +1,6 @@
 # D.23a The map, and the captain who rides on it
 
-Status: Planned · Tier: T1 (tricky logic: effort high) · Branch: `feat/order-map`
+Status: Done · Tier: T1 (tricky logic: effort high) · Branch: `feat/order-map`
 Spec: CU U12, U59, U60, §11.3; [architecture](../architecture/07-maps-routing-and-location.md) §7.1, §7.2; [brand](../brand/README.md) «How the fox moves» · Definition of done: CU §19 item 17 (the map)
 
 ## Goal
@@ -73,13 +73,30 @@ Checkpoints: the server's part; the styles and the sprite; where he is; the nine
 
 ## Stopped at
 
-Not started.
+Done.
+
+**Built otherwise than planned:**
+
+- The customer's map is a file of its own, `packages/core_maps/lib/src/ride_map.dart`: `route_map.dart` and `route_view.dart` stay the captain app's, unchanged. What it reads of the captain is `orders/following.dart`.
+- Point 6 also holds nearer to the way: from two positions in a row over 40 m from it he is on another street, so there is only the dotted line, and a third asks for the route again (the review: a street 60 m beside the way drew a line back to it, and a growing distance).
+- The way behind him is drawn only while there is a way ahead: without a route it would be a straight line across the houses.
+- **A visible difference from the drawing, by point 8:** the pale way begins where the customer began to follow, so it does not reach back to the restaurant. The route's answer holds nothing behind him.
+- `scripts/map-pictures.mjs` writes the picture of the real map that the layout tests draw under him.
 
 ## Evidence
 
+2026-12-31, on the final code:
+
+- `node scripts/verify.mjs --changed`: every step passed, the server's tests, the Dart and Flutter tests of the 10 changed or dependent packages (2,266 in the customer app, 70 in `core_maps`) and the web apps' smoke tests among them.
+- `docker compose run --rm --build maps-build`: both new styles and the signs' sprite are in the build. Without `--build` an older image leaves them out without a word, so the development command has it now.
+- `node scripts/local-run.mjs pictures order_map`: 30 pictures, ten states by day, by night and on a small phone at 130%, looked at beside the approved drawing. The critic's round: the pale way without a route, the age beside the fox and not under him, and the age touching the head were fixed; the pale way that does not reach the restaurant stays, by point 8.
+- The review (T1), two rounds: a captain on a street 60 m beside the way got a line back to it and a growing distance (blocking, fixed with tests), and one who waits there; one refused write stopped the lines (fixed).
+- Not tried on a phone, by plan: [D.23d](D.23d-order-movements.md), "The phone's list".
+- Time: about 75 minutes and two compactions.
+
 ## Before deploying
 
-The map is built and published again on each environment (`foxdrop-maps-build`) before the new customer app: without it the app asks for a style that is not there. In development: `docker compose run --rm maps-build`, then `maps:publish`.
+The map is built and published again on each environment (`foxdrop-maps-build`) before the new customer app: without it the app asks for a style that is not there. In development: `docker compose run --rm --build maps-build`, then `maps:publish`.
 
 ## To check on staging
 

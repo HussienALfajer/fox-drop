@@ -223,6 +223,11 @@ void main() {
     expect(l10n.captainStatementOrders(12), 'عدد الطلبات: 12');
     expect(l10n.formatDistance(850), '850 م');
     expect(l10n.formatDistance(2400), '2.4 كم');
+    expect(
+      l10n.customerCaptainAway(l10n.formatDistance(450)),
+      'الكابتن على بُعد 450 م',
+    );
+    expect(l10n.customerCaptainLastSeen(4), 'آخر موقع قبل 4 د');
     for (final text in [
       l10n.formatMoney('123456789', 'SYP'),
       l10n.formatTime(DateTime(2026, 11, 5, 18, 30)),

@@ -2,13 +2,23 @@ import 'reflect-metadata';
 import { describe, expect, it, vi } from 'vitest';
 import { CaptainsService } from '../captains/index.js';
 import { RealtimePublisher } from '../notifications/index.js';
-import { app, besideThem, home, onlineCaptain, pickedUpOrder } from './handover-flow.fixture.js';
+import {
+  app,
+  besideThem,
+  centre,
+  home,
+  onlineCaptain,
+  pickedUpOrder,
+} from './handover-flow.fixture.js';
 import { OrderRoutes } from './order-routes.js';
 
 // CA §9.10.1, CU §11.3 (slice 2.29b): after a handover the second captain's
 // route and position, from the receipt only.
 const captainRoute = (orderId: string, headers: Record<string, string>) =>
   app.inject({ method: 'GET', url: `/v1/captain/orders/${orderId}/route`, headers });
+
+const customerRoute = (orderId: string, headers: Record<string, string>) =>
+  app.inject({ method: 'GET', url: `/v1/customer/orders/${orderId}/route`, headers });
 
 describe('the route and the position after a handover (CA §9.10.1, CU §11.3)', () => {
   it("routes the second captain only from the receipt, and publishes only the carrier's points", async () => {
@@ -49,6 +59,11 @@ describe('the route and the position after a handover (CA §9.10.1, CU §11.3)',
       expect(route.statusCode).toBe(200);
       expect(route.json()).toMatchObject({ leg: 'to_customer', destination: home });
       expect((await captainRoute(order.id, first.headers)).statusCode).toBe(404);
+      // CU §11.3: the restaurant stays on the customer's map.
+      expect((await customerRoute(order.id, order.customer)).json()).toMatchObject({
+        destination: home,
+        restaurant: centre,
+      });
 
       // The second captain's points now go to the customer.
       broadcast.mockClear();

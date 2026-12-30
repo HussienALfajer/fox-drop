@@ -34,6 +34,8 @@ const DESIGNED = [
   'apps/customer/lib/src/home',
   'apps/customer/lib/src/item',
   'apps/customer/lib/src/location/still_map.dart',
+  'apps/customer/lib/src/orders/captain_map.dart',
+  'apps/customer/lib/src/orders/rider.dart',
   'apps/customer/lib/src/profile',
   'apps/customer/lib/src/restaurant',
   'apps/customer/lib/src/scenery',

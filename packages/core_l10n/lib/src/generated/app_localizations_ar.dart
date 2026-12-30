@@ -4185,6 +4185,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerCallingRecipient => 'سأتصل بالمستلم';
 
   @override
+  String get customerMapOpen => 'تكبير الخريطة';
+
+  @override
+  String get customerMapClose => 'تصغير الخريطة';
+
+  @override
+  String get customerMapToCaptain => 'العودة إلى الكابتن';
+
+  @override
+  String customerCaptainAway(String distance) {
+    return 'الكابتن على بُعد $distance';
+  }
+
+  @override
+  String get customerCaptainOnMap => 'خريطة طريق الكابتن إليك';
+
+  @override
+  String customerCaptainLastSeen(int minutes) {
+    return 'آخر موقع قبل $minutes د';
+  }
+
+  @override
   String get customerCallCaptain => 'اتصال بالكابتن';
 
   @override

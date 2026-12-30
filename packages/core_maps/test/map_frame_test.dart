@@ -73,6 +73,44 @@ void main() {
     expect(frame.place(_azaz), _near(const Offset(179, 90)));
   });
 
+  test('many points stand in the free part, between two zooms', () {
+    const size = Size(390, 300);
+    const free = Rect.fromLTRB(58, 70, 292, 250);
+    const points = [
+      GeoPoint(36.58365, 37.050054),
+      GeoPoint(36.584785, 37.047793),
+      GeoPoint(36.585922, 37.043718),
+    ];
+    MapFrame around(double farthest, double closest) => MapFrame.around(
+      points,
+      size: size,
+      free: free,
+      farthest: farthest,
+      closest: closest,
+    );
+    final whole = around(10, 20);
+    for (final point in points) {
+      expect(free.inflate(0.1).contains(whole.place(point)), isTrue);
+    }
+    expect(around(10, 13).camera.zoom, 13);
+    // Too close to hold them: their middle is still in the middle.
+    final close = around(18, 20);
+    expect(close.camera.zoom, 18);
+    final middle = (close.place(points.first) + close.place(points.last)) / 2;
+    expect(middle, _near(free.center));
+  });
+
+  test('what stands at a place is the point that is placed there', () {
+    final frame = MapFrame.at(
+      _azaz,
+      size: _size,
+      at: const Offset(0.5, 0.5),
+      zoom: 15.3,
+    );
+    const place = Offset(31, 77);
+    expect(frame.place(frame.pointAt(place)), _near(place));
+  });
+
   test('the same piece of the map is the same frame', () {
     MapFrame frame(double zoom) =>
         MapFrame.at(_azaz, size: _size, at: const Offset(0.5, 0.5), zoom: zoom);

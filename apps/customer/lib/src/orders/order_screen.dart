@@ -70,6 +70,26 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   double _read = 0;
   double _headHeight = 0;
 
+  /// The captain's map: whether it is open over the page, and where the page
+  /// was before.
+  final _map = GlobalKey();
+  bool _wide = false;
+  double _beforeMap = 0;
+  static const _mapHeight = 300.0;
+
+  void _openMap(bool wide) {
+    if (wide) _beforeMap = _plain!.offset;
+    setState(() => _wide = wide);
+    // Once the map has its new height.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final map = _map.currentContext;
+      if (!mounted || map == null) return;
+      wide
+          ? unawaited(Scrollable.ensureVisible(map))
+          : _plain!.jumpTo(_beforeMap);
+    });
+  }
+
   void _measure() {
     final bar = OrderSentHead.barOf(context);
     _past.value = _scroll.offset > OrderSentHead.skyOf(context) - bar;
@@ -220,6 +240,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     final step = stepOf(order.status.name);
     final captain = order.captain;
     final ended = endedStatuses.contains(order.status.name);
+    final followed = followedStatuses.contains(order.status.name);
+    // The map goes with the order's end, also while it is open.
+    if (!followed) _wide = false;
+    // The list takes it from what is in it.
+    final bottom = MediaQuery.paddingOf(context).bottom;
     String total() => [
       l10n.formatMoney(order.money.total, order.currency),
       for (final e in order.equivalents) l10n.formatMoney(e.amount, e.currency),
@@ -385,8 +410,20 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               : null,
         ),
       // CU §11.3 (slice 2.29b): from the pickup until the order ends.
-      if (followedStatuses.contains(order.status.name))
-        CaptainMap(orderId: order.id),
+      if (followed)
+        LayoutBuilder(
+          builder: (context, _) => CaptainMap(
+            key: _map,
+            orderId: order.id,
+            rides: captain?.vehicle.name == 'motorbike',
+            height: _wide
+                ? Scrollable.of(context).position.viewportDimension
+                : _mapHeight,
+            wide: _wide,
+            onWide: _openMap,
+            covered: EdgeInsets.only(bottom: _wide ? bottom : 0),
+          ),
+        ),
       // CU §11.7: at the door, the amount due large, with equivalents.
       if (order.status.name == 'arrived')
         ListTile(
@@ -571,6 +608,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                   controller: _plain ??= ScrollController(
                     initialScrollOffset: _read,
                   ),
+                  physics: _wide ? const NeverScrollableScrollPhysics() : null,
                   children: [
                     ListTile(
                       key: const Key('order-status'),

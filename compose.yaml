@@ -5,7 +5,7 @@
 # object storage (its layout, keys and buckets; safe to run again):
 #   pnpm --filter @fox-drop/server storage:setup
 # The map starts empty; build and publish it (it downloads Azaz's region):
-#   docker compose run --rm maps-build
+#   docker compose run --rm --build maps-build
 #   pnpm --filter @fox-drop/server maps:publish
 name: fox-drop
 

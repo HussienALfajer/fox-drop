@@ -2,16 +2,15 @@ import 'dart:math' as math;
 
 import 'package:core_maps/core_maps.dart';
 import 'package:core_ui/core_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../api.dart';
 import '../home/parts.dart';
+import 'pin.dart';
 
 /// The map that does not move (`packages/core_maps`); tests draw a fake.
 final stillMapProvider = Provider<StillMapBuilder>(
-  (ref) => maplibreStillMap(mapStyleUrl(apiBaseUrl(), debug: kDebugMode)),
+  (ref) => maplibreStillMap(mapStyleOf),
 );
 
 /// How close the piece of the map over an address is: a few streets.
@@ -49,28 +48,9 @@ class PlaceMap extends ConsumerWidget {
   static const tallPin = 50.0;
   static const lowPin = 42.0;
 
-  /// The tiles have one look, a light one: by night what is light in them takes
-  /// the ground's colour, and what is dark the text's.
-  static ColorFilter _night(Color ground, Color ink) {
-    List<double> row(double g, double i) => [
-      0.2126 * (g - i),
-      0.7152 * (g - i),
-      0.0722 * (g - i),
-      0,
-      i * 255,
-    ];
-    return ColorFilter.matrix([
-      ...row(ground.r, ink.r),
-      ...row(ground.g, ink.g),
-      ...row(ground.b, ink.b),
-      ...const [0, 0, 0, 1, 0],
-    ]);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colors = theme.extension<FoxColors>()!;
+    final colors = Theme.of(context).extension<FoxColors>()!;
     final at = pin == null ? null : frame.place(pin!);
     return SizedBox.fromSize(
       size: frame.size,
@@ -78,11 +58,9 @@ class PlaceMap extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           ref.watch(stillMapProvider)(
+            look: mapLookOf(context),
             frame: frame,
             ground: colors.sunken,
-            filter: theme.brightness == Brightness.dark
-                ? _night(colors.canvas, colors.text)
-                : null,
           ),
           if (dim) ColoredBox(color: colors.surface.withValues(alpha: 0.5)),
           CustomPaint(
@@ -99,24 +77,37 @@ class PlaceMap extends ConsumerWidget {
           ),
           Align(
             alignment: AlignmentDirectional.bottomStart,
-            child: Container(
-              margin: const EdgeInsets.symmetric(
+            child: const Padding(
+              padding: EdgeInsets.symmetric(
                 horizontal: FoxSpace.sm,
                 vertical: FoxSpace.xs,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-              decoration: BoxDecoration(
-                color: colors.surface.withValues(alpha: 0.82),
-                borderRadius: BorderRadius.circular(FoxSpace.xs),
-              ),
-              child: Text(
-                fromLeft('© OpenStreetMap'),
-                style: FoxType.caption.copyWith(color: colors.text),
-              ),
+              child: MapCredit(),
             ),
           ),
           ?child,
         ],
+      ),
+    );
+  }
+}
+
+/// What the map's data asks for, on every map.
+class MapCredit extends StatelessWidget {
+  const MapCredit({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<FoxColors>()!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
+      decoration: BoxDecoration(
+        color: colors.surface.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(FoxSpace.xs),
+      ),
+      child: Text(
+        fromLeft('© OpenStreetMap'),
+        style: FoxType.caption.copyWith(color: colors.text),
       ),
     );
   }
@@ -150,6 +141,31 @@ class MapPill extends StatelessWidget {
   }
 }
 
+const _shadowWidth = 12.0;
+const _shadowHeight = 5.0;
+
+/// The customer's place on a map: the brand's mark with its tip on [at].
+void paintPin(
+  Canvas canvas,
+  Offset at, {
+  required double height,
+  required FoxColors colors,
+}) {
+  canvas.drawOval(
+    Rect.fromCenter(center: at, width: _shadowWidth, height: _shadowHeight),
+    Paint()..color = colors.text.withValues(alpha: 0.28),
+  );
+  final scale = height / foxMarkSize.height;
+  canvas
+    ..save()
+    ..translate(at.dx - foxMarkSize.width * scale / 2, at.dy - height)
+    ..scale(scale)
+    // The fox is ivory by night too, as on the app's icon.
+    ..drawPath(_pinShape, Paint()..color = FoxColors.day.canvas)
+    ..drawPath(foxMarkShape, Paint()..color = colors.action)
+    ..restore();
+}
+
 class _MarksPainter extends CustomPainter {
   const _MarksPainter({
     required this.pin,
@@ -165,8 +181,6 @@ class _MarksPainter extends CustomPainter {
   final Offset? phone;
   final FoxColors colors;
 
-  static const _shadowWidth = 12.0;
-  static const _shadowHeight = 5.0;
   static const _line = 2.5;
   static const _dot = 2.0;
   static const _gap = 7.0;
@@ -210,19 +224,7 @@ class _MarksPainter extends CustomPainter {
         )
         ..drawCircle(phone, _phone, Paint()..color = colors.pick);
     }
-    canvas.drawOval(
-      Rect.fromCenter(center: pin, width: _shadowWidth, height: _shadowHeight),
-      Paint()..color = colors.text.withValues(alpha: 0.28),
-    );
-    final scale = pinHeight / foxMarkSize.height;
-    canvas
-      ..save()
-      ..translate(pin.dx - foxMarkSize.width * scale / 2, pin.dy - pinHeight)
-      ..scale(scale)
-      // The fox is ivory by night too, as on the app's icon.
-      ..drawPath(_pinShape, Paint()..color = FoxColors.day.canvas)
-      ..drawPath(foxMarkShape, Paint()..color = colors.action)
-      ..restore();
+    paintPin(canvas, pin, height: pinHeight, colors: colors);
   }
 
   void _dots(Canvas canvas, Offset from, Offset to) {
