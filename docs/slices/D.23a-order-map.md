@@ -1,6 +1,6 @@
 # D.23a The map, and the captain who rides on it
 
-Status: Planned · Tier: T1 (tricky logic: effort high) · Branch: `feat/order-map`
+Status: Done · Tier: T1 (tricky logic: effort high) · Branch: `feat/order-map`
 Spec: CU U12, U59, U60, §11.3; [architecture](../architecture/07-maps-routing-and-location.md) §7.1, §7.2; [brand](../brand/README.md) «How the fox moves» · Definition of done: CU §19 item 17 (the map)
 
 ## Goal
@@ -73,7 +73,14 @@ Checkpoints: the server's part; the styles and the sprite; where he is; the nine
 
 ## Stopped at
 
-Not started.
+Done.
+
+**Built otherwise than planned:**
+
+- The customer's map is a file of its own, `packages/core_maps/lib/src/ride_map.dart`: `route_map.dart` and `route_view.dart` stay the captain app's, unchanged. What it reads of the captain is `orders/following.dart`.
+- The way behind him is drawn only while there is a way ahead: without a route it would be a straight line across the houses.
+- **A visible difference from the drawing, by point 8:** the pale way begins where the customer began to follow, so it does not reach back to the restaurant. The route's answer holds nothing behind him.
+- `scripts/map-pictures.mjs` writes the picture of the real map that the layout tests draw under him.
 
 ## Evidence
 

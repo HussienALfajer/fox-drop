@@ -13,7 +13,7 @@ The approved drawing is `.claude/state/order/` (owner, 2026-12-30), on the owner
 
 **First, the unknown** (about 20 minutes, and a build of what is merged): the first part of "The phone's list" below, on the owner's phone, before anything here is built. The captain who rides for it is a command of `local-run.mjs`, which sends the way of `tour` in real time.
 
-- If the fox slides against the street: while a finger is on the map he is drawn by the map itself, as an image of a symbol layer, and by the widget when it is still. Only `route_map.dart`, `captain_map.dart` and `rider.dart` change. If that is not enough either, stop and ask the owner.
+- If the fox slides against the street: while a finger is on the map he is drawn by the map itself, as an image of a symbol layer, and by the widget when it is still. Only `ride_map.dart`, `captain_map.dart` and `rider.dart` change. If that is not enough either, stop and ask the owner.
 
 1. **The head goes from scene to scene** (`orders/order_head.dart`): the sent scene shrinks into the street; the street moves on by one place; it slides off the map, and comes back over it at the door; an end takes the middle. One value drives the height, the fox, the sun and the town, from where they are, so a second change while the first still moves does not jump.
    - The map is made while the street still covers it, and the street leaves only when it is drawn.
@@ -33,7 +33,7 @@ Size (workflow §3.1): 140 to 180 minutes and three compactions: 90 to 120 as me
 Files:
 
 - `apps/customer/lib/src`: `orders/order_head.dart`, `orders/order_sent.dart`, `orders/order_screen.dart`, `orders/captain_map.dart`, `orders/captain_card.dart`, `orders/money_part.dart`, `orders/order_receipt.dart`, `orders/order_notices.dart`, `orders/order_end.dart`, `orders/rating_part.dart`, `orders/door_ring.dart`, `fox/order_fox.dart`.
-- `apps/customer/lib/src/orders/rider.dart` and `packages/core_maps/lib/src/route_map.dart`, if the trial asks for it.
+- `apps/customer/lib/src/orders/rider.dart` and `packages/core_maps/lib/src/ride_map.dart`, if the trial asks for it.
 - `scripts`: `local-run.mjs` (a captain who rides); `smoothness/flows.mjs`, `smoothness/answers.mjs`, `smoothness/smoothness.test.mjs`.
 - `apps/customer/test`: `order_moves_test.dart` (new), `order_layout_test.dart`, `order_sent_test.dart`.
 - Docs: those of point 10.
@@ -58,6 +58,10 @@ Of all four slices (workflow §5). Each slice adds what its building shows; what
 
 - The map dragged and pinched, open: the fox does not slide against the street (D.23a, point 1).
 - The app's own map by day and by night, its names and signs, on the order and on the still map of checkout (D.23a; [how it comes back](../code/packages/core_maps.md)).
+- The open map drags and pinches with him riding: `Ride.sight` runs on each frame, its cost on a cheap phone is unknown (D.23a).
+- The map open or closed while its size changes at once: the platform's view follows without a blank or a stretched picture (D.23a).
+- The phone's theme changed while the map is open: the lines come back in the new colours (D.23a).
+- The names of the streets and places give way to the fox, the pin, the buttons and «آخر موقع قبل …» (D.23a).
 - A ride along `tour`: the numbers of D.23a's points 4 and 6 (30 s, 40 m, 12 m, 80 m).
 
 **The walk, on the last build, by day and by night:**
