@@ -56,12 +56,16 @@ class FoxTextField extends StatelessWidget {
     this.error,
     this.busy = false,
     this.autofocus = false,
+    this.latin = false,
     this.keyboardType,
     this.textInputAction = TextInputAction.done,
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
   });
+
+  /// Capital letters read from the left, such as a discount code.
+  final bool latin;
 
   final TextEditingController controller;
   final FocusNode? focusNode;
@@ -118,6 +122,10 @@ class FoxTextField extends StatelessWidget {
               readOnly: busy,
               canRequestFocus: !busy,
               autocorrect: false,
+              textDirection: latin ? TextDirection.ltr : null,
+              textCapitalization: latin
+                  ? TextCapitalization.characters
+                  : TextCapitalization.none,
               keyboardType: keyboardType,
               textInputAction: textInputAction,
               autofillHints: autofillHints,

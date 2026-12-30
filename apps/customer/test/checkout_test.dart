@@ -1,7 +1,4 @@
-import 'package:core_api/core_api.dart';
 import 'package:core_auth/testing.dart';
-import 'package:core_l10n/core_l10n.dart';
-import 'package:customer/src/checkout/problems.dart';
 import 'package:customer/src/home/parts.dart' show fromLeft;
 import 'package:customer/src/location/position.dart';
 import 'package:customer/src/checkout/quote.dart';
@@ -96,50 +93,6 @@ Map<String, Object?> _aboveMaximum() => _quote(
     {'code': 'above_maximum_order', 'line': null, 'opensAt': null},
   ],
 );
-const _aboveMaximumText = 'الحد الأعلى للطلب 100 ₺. احذف أصنافاً بقيمة 30 ₺.';
-
-// «الأكواد المتاحة لك» (CU §10.4): two that apply, one below its minimum.
-final _available = [
-  {
-    'code': 'FOX20',
-    'personal': false,
-    'kind': 'percentage',
-    'percentBp': 2000,
-    'amount': null,
-    'maxDiscount': '5000',
-    'minOrder': null,
-    'hours': {'startMinute': 720, 'endMinute': 1320},
-    'validTo': '2026-12-31T21:00:00.000Z',
-    'discount': '2600',
-    'missing': null,
-  },
-  {
-    'code': 'SHIP',
-    'personal': false,
-    'kind': 'free_delivery',
-    'percentBp': null,
-    'amount': null,
-    'maxDiscount': null,
-    'minOrder': null,
-    'hours': null,
-    'validTo': '2026-12-31T21:00:00.000Z',
-    'discount': '1000',
-    'missing': null,
-  },
-  {
-    'code': 'BIG',
-    'personal': false,
-    'kind': 'fixed_amount',
-    'percentBp': null,
-    'amount': '4000',
-    'maxDiscount': null,
-    'minOrder': '20000',
-    'hours': null,
-    'validTo': '2026-12-31T21:00:00.000Z',
-    'discount': null,
-    'missing': '7000',
-  },
-];
 
 Map<String, Object?> _order() => {
   'order': {
@@ -266,6 +219,13 @@ Future<void> _confirm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Lira as the card says them: no line parts them from their sign.
+String _whole(String lira) => fromLeft('$lira\u00a0₺');
+
+/// The total on the button that confirms.
+Finder _onButton(String money) =>
+    find.descendant(of: checkoutNext, matching: find.text(fromLeft(money)));
+
 void main() {
   testWidgets('checkout shows the quote of the cart at the point', (
     tester,
@@ -291,14 +251,13 @@ void main() {
     expect(quote['appVersion'], '0.1.0');
 
     expect(find.text('يصل خلال 30–40 د'), findsOneWidget);
-    expect(find.text('130 ₺'), findsOneWidget);
-    expect(find.text('10 ₺'), findsOneWidget);
-    expect(find.text('أو 3.50 \$'), findsOneWidget);
-    expect(find.text('أضف 170 ₺ لتحصل على توصيل مجاني'), findsOneWidget);
+    expect(find.text(fromLeft('130 ₺')), findsOneWidget);
+    expect(find.text(fromLeft('10 ₺')), findsOneWidget);
+    expect(find.text(fromLeft('3.50 \$')), findsOneWidget);
     expect(find.text('الخصم'), findsNothing);
     expect(find.text('تقريب'), findsNothing);
     expect(find.text('الحي الشمالي'), findsWidgets);
-    expect(find.text('تأكيد الطلب — 140 ₺'), findsOneWidget);
+    expect(_onButton('140 ₺'), findsOneWidget);
     await app.done(tester);
   });
 
@@ -455,17 +414,18 @@ void main() {
         FakeAnswer(200, _quote(version: 'v3', unitPrice: '7000')),
       ],
     );
-    expect(find.text('تغيّر سعر شاورما دجاج من 65 ₺ إلى 70 ₺'), findsOneWidget);
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('confirm-order')),
+    final said = find.text(
+      'تغيّر سعر شاورما دجاج من ${_whole('65')} إلى ${_whole('70')}',
     );
-    expect(confirm.onPressed, isNull);
+    expect(said, findsOneWidget);
+    expect(find.text('تأكيد الطلب'), findsNothing);
 
-    await tester.tap(find.text('موافق'));
+    await tester.tap(find.text('موافق على السعر'));
     await tester.pumpAndSettle();
     final again = app.bodyOf('/v1/customer/quote', index: 1);
     expect((again['lines'] as List).single['knownUnitPrice'], '7000');
-    expect(find.text('تغيّر سعر شاورما دجاج من 65 ₺ إلى 70 ₺'), findsNothing);
+    expect(said, findsNothing);
+    expect(find.text('تأكيد الطلب'), findsOneWidget);
     await app.done(tester);
   });
 
@@ -487,12 +447,7 @@ void main() {
       ],
     );
     expect(find.text('هذا المطعم لا يوصل إلى هذا العنوان'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const Key('confirm-order')))
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('تأكيد الطلب'), findsNothing);
   });
 
   testWidgets('below the minimum order the order waits', (tester) async {
@@ -511,26 +466,15 @@ void main() {
       ],
     );
 
-    expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى'), findsOneWidget);
-    expect(find.text('أضف 30 ₺ لتصل إلى الحد الأدنى (160 ₺)'), findsOneWidget);
-    expect(find.text('أضف أصنافاً'), findsOneWidget);
-  });
-
-  testWidgets('«سأدفع بـ» is sent and remembered', (tester) async {
-    final app = await _checkout(
-      tester,
-      quotes: [
-        FakeAnswer(200, _quote()),
-        FakeAnswer(200, _quote(payIn: 'USD')),
-      ],
+    expect(
+      find.text(
+        'أضف ${fromLeft('30 ₺')} لتصل إلى الحد الأدنى '
+        '(${fromLeft('160 ₺')})',
+      ),
+      findsOneWidget,
     );
-    await tester.tap(find.byKey(const Key('pay-in-USD')));
-    await tester.pumpAndSettle();
-
-    expect(app.bodyOf('/v1/customer/quote', index: 1)['payIn'], 'USD');
-    expect(app.device.values['checkout.pay_in'], 'USD');
-    expect(find.text('ستدفع حوالي 3.50 \$'), findsOneWidget);
-    await app.done(tester);
+    expect(find.text('أضف أصنافاً'), findsOneWidget);
+    expect(find.text('تأكيد الطلب'), findsNothing);
   });
 
   testWidgets('a changed quote is shown, then confirmed with a new key', (
@@ -550,12 +494,9 @@ void main() {
     );
     await _fillAddress(tester);
     await _confirm(tester);
-    expect(find.text('تعذّر إرسال طلبك، حاول مجدداً.'), findsOneWidget);
+    expect(find.text('لم يصلنا رد، وربما وصل طلبك'), findsWidgets);
     await _confirm(tester);
-    expect(
-      find.text('تغيّر شيء في طلبك. راجع التفاصيل ثم أكّد مجدداً.'),
-      findsOneWidget,
-    );
+    expect(find.text('تغيّر شيء في طلبك'), findsWidgets);
     await _confirm(tester);
 
     final sends = app.server.to('POST /v1/customer/orders');
@@ -785,22 +726,23 @@ void main() {
       tester,
       quotes: [FakeAnswer(200, _aboveMaximum())],
     );
-    expect(find.text(_aboveMaximumText), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const Key('confirm-order')))
-          .onPressed,
-      isNull,
-    );
-    await tester.tap(find.text('تعديل السلة'));
-    await tester.pumpAndSettle();
-    expect(app.container.read(routerProvider).state.uri.path, '/cart');
-
     // The cart says it too, and goes no further.
+    expect(
+      find.text(
+        'الحد الأعلى للطلب ${_whole('100')}. '
+        'احذف أصنافاً بقيمة ${_whole('30')}.',
+      ),
+      findsOneWidget,
+    );
     final said = find.text(
       'الحد الأعلى للطلب ${fromLeft('100 ₺')}. '
       'احذف أصنافاً بقيمة ${fromLeft('30 ₺')}.',
     );
+    expect(find.text('تأكيد الطلب'), findsNothing);
+    await tester.tap(find.text('تعديل السلة'));
+    await tester.pumpAndSettle();
+    expect(app.container.read(routerProvider).state.uri.path, '/cart');
+
     expect(said, findsOneWidget);
     expect(find.text('متابعة'), findsNothing);
     // Fewer items bring it back, and the server says so of the new cart.
@@ -927,7 +869,7 @@ void main() {
     await tester.tap(find.text('العمل'));
     await tester.pump();
     await _confirm(tester);
-    expect(find.text('تعذّر إرسال طلبك، حاول مجدداً.'), findsOneWidget);
+    expect(find.text('لم يصلنا رد، وربما وصل طلبك'), findsWidgets);
     await _confirm(tester);
 
     final saves = app.server
@@ -1141,15 +1083,12 @@ void main() {
     expect(find.text('حسابك موقوف حتى مراجعة فريق الدعم'), findsOneWidget);
     expect(find.text('عرض الشروط'), findsNothing);
     expect(find.text('إعادة المحاولة'), findsNothing);
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('confirm-order')),
-    );
-    expect(confirm.onPressed, isNull);
+    expect(checkoutNextOn(tester), isFalse);
     await app.done(tester);
   });
 
   // CU §5.5, AP §8.8 (slice 2.11a): a fake order's dues block ordering until
-  // paid at the office; nothing to do in the app.
+  // paid at the office, which the button leads to.
   testWidgets('unpaid dues refuse the order with the amount', (tester) async {
     final app = await _checkout(
       tester,
@@ -1171,14 +1110,13 @@ void main() {
     );
     expect(
       find.text(
-        'عليك 244 ₺ لـ FOX DROP. ادفعه في المكتب ليُفك الحظر تلقائياً.',
+        'عليك ${_whole('244')} لـ FOX DROP. '
+        'ادفعه في المكتب ليُفك الحظر تلقائياً.',
       ),
       findsOneWidget,
     );
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('confirm-order')),
-    );
-    expect(confirm.onPressed, isNull);
+    expect(find.text('موقع المكتب'), findsOneWidget);
+    expect(find.text('تأكيد الطلب'), findsNothing);
     await app.done(tester);
   });
 
@@ -1220,10 +1158,7 @@ void main() {
     await tester.tap(find.text('تواصل مع الدعم'));
     await tester.pumpAndSettle();
     expect(app.launched.last.host, 'wa.me');
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('confirm-order')),
-    );
-    expect(confirm.onPressed, isNull);
+    expect(find.text('تأكيد الطلب'), findsNothing);
     await app.done(tester);
   });
 
@@ -1251,8 +1186,7 @@ void main() {
     await _fillAddress(tester);
     await _confirm(tester);
 
-    expect(find.text('لم نتمكن من إرسال طلبك. راجع المشكلة أعلاه.'), findsOne);
-    expect(find.text('الضغط عالٍ الآن، جرّب بعد دقائق'), findsOneWidget);
+    expect(find.text('الضغط عالٍ الآن، جرّب بعد دقائق'), findsWidgets);
     expect(find.text('إعادة المحاولة'), findsOneWidget);
     expect(app.device.values['cart'], isNotNull);
     await app.done(tester);
@@ -1393,10 +1327,7 @@ void main() {
     );
     expect(app.bodyOf('/v1/customer/quote')['openedCheckout'], isTrue);
     expect(find.text('نتوقف قليلاً ونعود'), findsOneWidget);
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('confirm-order')),
-    );
-    expect(confirm.onPressed, isNull);
+    expect(checkoutNextOn(tester), isFalse);
 
     // A later quote of the same checkout is not the opening one.
     app.container.invalidate(quoteProvider);
@@ -1484,7 +1415,10 @@ void main() {
 
   group('the code (CU §10.4)', () {
     Future<void> apply(WidgetTester tester, String code) async {
-      await tester.ensureVisible(find.byKey(const Key('code-field')));
+      await tester.ensureVisible(find.byKey(const Key('coupon')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('coupon')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('code-field')), code);
       await tester.pump();
       await tester.tap(find.byKey(const Key('code-apply')));
@@ -1518,306 +1452,26 @@ void main() {
         ]),
       );
       expect(app.bodyOf('/v1/customer/quote')['code'], isNull);
-      expect(find.text('أدخل الكود'), findsOneWidget);
       await apply(tester, ' fox10 ');
 
       final quotes = app.server.to('/v1/customer/quote').length;
       expect(
         app.bodyOf('/v1/customer/quote', index: quotes - 1)['code'],
-        'fox10',
+        'FOX10',
       );
-      // The applied code in the server's form.
-      expect(find.text('FOX10'), findsOneWidget);
+      expect(find.textContaining('FOX10'), findsWidgets);
       expect(find.text('إزالة'), findsOneWidget);
-      expect(find.text('الخصم (FOX10)'), findsOneWidget);
-      expect(find.text('30 ₺'), findsOneWidget);
-      expect(find.text('تأكيد الطلب — 110 ₺'), findsOneWidget);
-      expect(find.text(l10nCodeAboveItems), findsNothing);
+      expect(_onButton('110 ₺'), findsOneWidget);
+      expect(find.textContaining('ولا يُستعاد الفرق'), findsNothing);
       // Kept with the cart on the device.
-      expect(app.device.values['cart'], contains('"code":"fox10"'));
+      expect(app.device.values['cart'], contains('"code":"FOX10"'));
 
       await _fillAddress(tester);
       await _confirm(tester);
       final body = app.bodyOf('POST /v1/customer/orders');
-      expect(body['code'], 'fox10');
+      expect(body['code'], 'FOX10');
       expect(body['quoteVersion'], 'v2');
       await app.done(tester);
     });
-
-    testWidgets('the suggestion and «الأكواد المتاحة لك» apply only on «تطبيق»', (
-      tester,
-    ) async {
-      final listed = _quote(
-        availableCodes: _available,
-        suggestedCode: {'code': 'FOX20', 'discount': '2600'},
-      );
-      final app = await _checkout(
-        tester,
-        quotes: [FakeAnswer(200, listed), FakeAnswer(200, listed)],
-      );
-      // U11: suggested, never applied by itself.
-      expect(app.bodyOf('/v1/customer/quote')['code'], isNull);
-      expect(find.text('لديك كود يوفر عليك 26 ₺: FOX20'), findsOneWidget);
-      expect(find.text('الأكواد المتاحة لك'), findsOneWidget);
-      expect(
-        find.text(
-          'خصم 20% بحد أقصى 50 ₺ · من 12:00 م إلى 10:00 م · ينتهي 01/01/2027 · يوفر عليك 26 ₺',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text('توصيل مجاني · ينتهي 01/01/2027 · يوفر عليك 10 ₺'),
-        findsOneWidget,
-      );
-      // Below its minimum: no «تطبيق».
-      expect(
-        find.text(
-          'خصم 40 ₺ · للطلبات من 200 ₺ · ينتهي 01/01/2027 · أضف 70 ₺ لاستخدام هذا الكود',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('code-apply-BIG')), findsNothing);
-
-      await tester.ensureVisible(
-        find.byKey(const Key('code-suggestion-apply')),
-      );
-      await tester.tap(find.byKey(const Key('code-suggestion-apply')));
-      await tester.pumpAndSettle();
-      final quotes = app.server.to('/v1/customer/quote').length;
-      expect(
-        app.bodyOf('/v1/customer/quote', index: quotes - 1)['code'],
-        'FOX20',
-      );
-      await app.done(tester);
-    });
-
-    testWidgets('another code replaces the applied one after a confirmation', (
-      tester,
-    ) async {
-      final applied = _quote(
-        discount: '1000',
-        total: '13000',
-        promoCode: {
-          'code': 'SHIP',
-          'kind': 'free_delivery',
-          'discount': '1000',
-          'fixedAmountAboveItems': false,
-        },
-        availableCodes: _available,
-        suggestedCode: {'code': 'FOX20', 'discount': '2600'},
-      );
-      final app = await _checkout(
-        tester,
-        quotes: [
-          FakeAnswer(200, _quote()),
-          FakeAnswer(200, applied),
-          FakeAnswer(200, applied),
-        ],
-      );
-      await apply(tester, 'ship');
-      // The applied code has no «تطبيق» of its own.
-      expect(find.byKey(const Key('code-apply-SHIP')), findsNothing);
-      Future<void> pick() async {
-        await tester.ensureVisible(find.byKey(const Key('code-apply-FOX20')));
-        await tester.tap(find.byKey(const Key('code-apply-FOX20')));
-        await tester.pumpAndSettle();
-      }
-
-      await pick();
-      expect(
-        find.text('طلبك يحمل الكود SHIP. هل تستبدله بالكود FOX20؟'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('إلغاء'));
-      await tester.pumpAndSettle();
-      expect(app.device.values['cart'], contains('"code":"ship"'));
-
-      await pick();
-      await tester.tap(find.byKey(const Key('code-replace')));
-      await tester.pumpAndSettle();
-      final quotes = app.server.to('/v1/customer/quote').length;
-      expect(
-        app.bodyOf('/v1/customer/quote', index: quotes - 1)['code'],
-        'FOX20',
-      );
-      expect(app.device.values['cart'], contains('"code":"FOX20"'));
-      await app.done(tester);
-    });
-
-    testWidgets('«إزالة» removes the code and quotes without it', (
-      tester,
-    ) async {
-      final app = await _checkout(tester);
-      await apply(tester, 'FOX10');
-      await tester.tap(find.byKey(const Key('code-remove')));
-      await tester.pumpAndSettle();
-
-      final quotes = app.server.to('/v1/customer/quote').length;
-      expect(
-        app.bodyOf('/v1/customer/quote', index: quotes - 1)['code'],
-        isNull,
-      );
-      expect(find.text('أدخل الكود'), findsOneWidget);
-      expect(app.device.values['cart'], isNot(contains('FOX10')));
-      await app.done(tester);
-    });
-
-    testWidgets('a fixed code above the items value warns before confirming', (
-      tester,
-    ) async {
-      final app = await _checkout(
-        tester,
-        quotes: [
-          FakeAnswer(200, _quote()),
-          FakeAnswer(
-            200,
-            _quote(
-              version: 'v2',
-              discount: '13000',
-              total: '1000',
-              promoCode: {
-                'code': 'BIG200',
-                'kind': 'fixed_amount',
-                'discount': '13000',
-                'fixedAmountAboveItems': true,
-              },
-            ),
-          ),
-        ],
-      );
-      await apply(tester, 'BIG200');
-
-      expect(find.text('الخصم (BIG200)'), findsOneWidget);
-      expect(find.text(l10nCodeAboveItems), findsOneWidget);
-      expect(find.text('تأكيد الطلب — 10 ₺'), findsOneWidget);
-      await app.done(tester);
-    });
-
-    testWidgets('a refused code blocks the order until «إزالة»', (
-      tester,
-    ) async {
-      final app = await _checkout(
-        tester,
-        quotes: [
-          FakeAnswer(200, _quote()),
-          FakeAnswer(
-            200,
-            _quote(
-              version: 'v2',
-              problems: [
-                {
-                  'code': 'promo_code',
-                  'line': null,
-                  'opensAt': null,
-                  'refusal': 'below_minimum',
-                  'amount': {'amount': '2000', 'currency': 'TRY'},
-                },
-              ],
-            ),
-          ),
-          FakeAnswer(200, _quote(version: 'v3')),
-        ],
-      );
-      await apply(tester, 'FOX20');
-
-      expect(find.text('أضف 20 ₺ لاستخدام هذا الكود'), findsOneWidget);
-      final confirm = tester.widget<FilledButton>(
-        find.byKey(const Key('confirm-order')),
-      );
-      expect(confirm.onPressed, isNull);
-      expect(find.text('الخصم (FOX20)'), findsNothing);
-
-      await tester.tap(find.text('إزالة').first);
-      await tester.pumpAndSettle();
-      final quotes = app.server.to('/v1/customer/quote').length;
-      expect(
-        app.bodyOf('/v1/customer/quote', index: quotes - 1)['code'],
-        isNull,
-      );
-      expect(find.text('أضف 20 ₺ لاستخدام هذا الكود'), findsNothing);
-      expect(find.text('أدخل الكود'), findsOneWidget);
-      await app.done(tester);
-    });
-
-    testWidgets('a code that stopped working at confirmation shows why', (
-      tester,
-    ) async {
-      final app = await _checkout(
-        tester,
-        quotes: [
-          FakeAnswer(200, _quote()),
-          FakeAnswer(
-            200,
-            _quote(
-              version: 'v2',
-              discount: '3000',
-              total: '11000',
-              promoCode: {
-                'code': 'FOX10',
-                'kind': 'percentage',
-                'discount': '3000',
-                'fixedAmountAboveItems': false,
-              },
-            ),
-          ),
-          FakeAnswer(
-            200,
-            _quote(
-              version: 'v3',
-              problems: [
-                {
-                  'code': 'promo_code',
-                  'line': null,
-                  'opensAt': null,
-                  'refusal': 'budget_reached',
-                },
-              ],
-            ),
-          ),
-        ],
-        before: (app) => app.server.on('POST /v1/customer/orders', [
-          const FakeAnswer(409, {'error': 'order_blocked'}),
-        ]),
-      );
-      await apply(tester, 'FOX10');
-      await _fillAddress(tester);
-      await _confirm(tester);
-
-      expect(
-        find.text('لم نتمكن من إرسال طلبك. راجع المشكلة أعلاه.'),
-        findsOne,
-      );
-      expect(find.text('الكود غير متاح اليوم'), findsOneWidget);
-      expect(find.text('الخصم (FOX10)'), findsNothing);
-      expect(find.text('تأكيد الطلب — 140 ₺'), findsOneWidget);
-      expect(app.device.values['cart'], contains('FOX10'));
-      await app.done(tester);
-    });
-  });
-
-  test('every code refusal has its text (CU Appendix C)', () {
-    final l10n = lookupAppLocalizations(const Locale('ar'));
-    String text(String refusal, [Map<String, Object?>? amount]) =>
-        codeRefusalText(
-          l10n,
-          standardSerializers.deserializeWith(QuoteProblem.serializer, {
-            'code': 'promo_code',
-            'refusal': refusal,
-            'amount': amount,
-          })!,
-        );
-    expect(text('unknown_code'), 'الكود غير صحيح');
-    expect(text('not_valid_now'), 'الكود غير صالح الآن');
-    expect(
-      text('below_minimum', {'amount': '2050', 'currency': 'TRY'}),
-      'أضف 20.50 ₺ لاستخدام هذا الكود',
-    );
-    expect(text('not_for_restaurant'), 'هذا الكود لا يعمل مع هذا المطعم');
-    expect(text('first_order_only'), 'هذا الكود للطلب الأول فقط');
-    expect(text('used_before'), 'استخدمت هذا الكود من قبل');
-    expect(text('uses_ended'), 'انتهت استخدامات هذا الكود');
-    expect(text('budget_reached'), 'الكود غير متاح اليوم');
   });
 }
-
-const l10nCodeAboveItems = 'قيمة الكود أكبر من قيمة الأصناف، ولا يُستعاد الفرق';

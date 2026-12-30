@@ -70,6 +70,22 @@ test('the made-up quote can say that the last line is gone', () => {
   );
 });
 
+test('the made-up quote suggests one code, takes it, and refuses another', () => {
+  const sent = {
+    restaurantId: 'r',
+    lines: [{ itemId: 'i', quantity: 1, knownUnitPrice: '20000' }],
+  };
+  assert.equal(quoteOf(sent).suggestedCode.code, 'FOX20');
+  const taken = quoteOf({ ...sent, code: 'FOX20' });
+  assert.deepEqual(
+    [taken.promoCode.discount, taken.money.discount, taken.money.total],
+    ['4000', '4000', '17500'],
+  );
+  assert.equal(taken.suggestedCode, null);
+  const { problems, promoCode } = quoteOf({ ...sent, code: 'FOX99' });
+  assert.deepEqual([problems[0].refusal, promoCode], ['unknown_code', null]);
+});
+
 test('nothing is written on the server', () => {
   const rules = answers();
   const first = (method, url) =>

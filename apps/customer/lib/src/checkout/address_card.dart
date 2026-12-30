@@ -9,21 +9,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../account/addresses.dart';
 import '../account/addresses_screen.dart';
-import '../fox/fox_head.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
 import '../location/delivery_point.dart';
 import '../location/pin.dart';
 import '../location/still_map.dart';
 import 'checkout.dart';
+import 'place_order.dart';
 import 'quote.dart';
 
-/// Whether the order may go to the point as it is: one from the phone that is
-/// worse than [accurateMetres] is set on the map first (CU §7.4).
-bool isLoose(DeliveryPointState point) =>
-    point is PointChecked &&
-    point.addressId == null &&
-    (point.accuracyMetres ?? 0) > accurateMetres;
+/// What [state] is called on checkout's card.
+String placeText(
+  AppLocalizations l10n,
+  DeliveryPointState state,
+  List<SavedAddress> saved,
+) => _Place.of(l10n, state, saved).name;
 
 /// Where the order goes (CU §7.3, §10.3 item 1), on its piece of the map: one
 /// button, which the panel of places opens out of.
@@ -33,7 +33,16 @@ class AddressCard extends ConsumerWidget {
     required this.panel,
     required this.onChosen,
     this.above = false,
+    this.sent,
+    this.arrives = true,
   });
+
+  /// Whether an order can go now: a restaurant that is closed, or does not
+  /// deliver there, has no time of arrival.
+  final bool arrives;
+
+  /// An order that is sent, or has no answer: it is where that one goes.
+  final SentOrder? sent;
 
   final GlobalKey<PlacePanelOriginState> panel;
 
@@ -55,13 +64,18 @@ class AddressCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(deliveryPointProvider);
+    final sent = this.sent;
+    final now = ref.watch(deliveryPointProvider);
+    final state = sent?.point ?? now;
     final place = _Place.of(
       l10n,
       state,
       ref.watch(savedAddressesProvider).value ?? const [],
     );
-    final quote = ref.watch(quoteProvider);
+    final asked = ref.watch(quoteProvider);
+    final quote = sent == null
+        ? asked
+        : AsyncData<CartQuote?>(CartQuote(sent.cart, sent.quote));
     final arrival = state is PointChecked ? _arrival(l10n, quote) : null;
     final waits =
         state is PointLocating || state is PointChecked && quote.isLoading;
@@ -75,7 +89,7 @@ class AddressCard extends ConsumerWidget {
       builder: (context, open) => _Card(
         place: place,
         state: state,
-        arrival: served && !waits ? arrival : null,
+        arrival: arrives && served && !waits ? arrival : null,
         waits: served && waits,
         above: above,
         onPressed: open,
@@ -86,11 +100,6 @@ class AddressCard extends ConsumerWidget {
   static String? _arrival(AppLocalizations l10n, AsyncValue<CartQuote?> read) {
     final quote = read.hasError ? null : read.value?.quote;
     if (quote == null) return null;
-    // A restaurant that does not deliver there never arrives.
-    const elsewhere = {ProblemCode.notCovered, ProblemCode.outsideZones};
-    if (quote.problems.any((problem) => elsewhere.contains(problem.code))) {
-      return null;
-    }
     return l10n.customerArrivesWithin(
       quote.estimate.fromMin,
       quote.estimate.toMin,
@@ -110,6 +119,9 @@ class _Place {
     switch (state) {
       case PointRestoring() || PointLocating():
         return _Place(l10n.customerPlaceSeeking);
+      // The place is known; only the server did not answer about it.
+      case PointUnavailable(failure: null):
+        return _Place(l10n.customerPlaceUnchecked);
       case PointUnset() || PointUnavailable():
         return _Place(l10n.customerPlaceUnknown);
       case PointChecked():
@@ -394,134 +406,6 @@ class _Card extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// What keeps the order from the place as it is, over its card: a position that
-/// is not exact enough, or none.
-class AddressTell extends StatelessWidget {
-  const AddressTell({
-    super.key,
-    required this.point,
-    required this.onRetry,
-    required this.onChange,
-    required this.onAdjust,
-  });
-
-  final DeliveryPointState point;
-  final VoidCallback onRetry;
-  final VoidCallback onChange;
-
-  /// Sets the pin of a loose position on the map.
-  final VoidCallback onAdjust;
-
-  static const _gap = 10.0;
-
-  static Widget _word(String word, Color color, VoidCallback onPressed) =>
-      FoxPress(
-        label: word,
-        radius: FoxRadius.sm,
-        onPressed: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: FoxSize.touch,
-            minHeight: FoxSize.touch,
-          ),
-          child: Align(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              word,
-              style: FoxType.label.copyWith(
-                color: color,
-                decoration: TextDecoration.underline,
-                decorationColor: color,
-              ),
-            ),
-          ),
-        ),
-      );
-
-  /// Whether there is something to say about [point].
-  static bool says(DeliveryPointState point) =>
-      isLoose(point) || point is PointUnavailable || point is PointUnset;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<FoxColors>()!;
-    final point = this.point;
-    final loose = isLoose(point);
-    final (title, line) = loose
-        ? (
-            l10n.customerAccuracy(
-              l10n.formatDistance(
-                (point as PointChecked).accuracyMetres!.round(),
-              ),
-            ),
-            l10n.customerAccuracyWhat,
-          )
-        : point is PointUnavailable && point.failure == null
-        ? (l10n.customerServerFailed, l10n.customerServerFailedLine)
-        : (l10n.customerPlaceLost, l10n.customerPlaceLostWhat);
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FoxSpace.md,
-          vertical: _gap,
-        ),
-        decoration: BoxDecoration(
-          color: colors.warnGround,
-          borderRadius: BorderRadius.circular(FoxRadius.lg),
-        ),
-        child: Row(
-          spacing: _gap,
-          children: [
-            SizedBox.square(
-              dimension: FoxSize.touch,
-              child: FoxHead(
-                loose ? FoxFace.smile : FoxFace.sorry,
-                size: FoxSize.touch,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: FoxType.strong.copyWith(color: colors.warn),
-                  ),
-                  Text(
-                    line,
-                    style: FoxType.label.copyWith(
-                      color: colors.warn,
-                      fontWeight: FoxType.book,
-                    ),
-                  ),
-                  if (loose)
-                    _word(l10n.customerAdjustPin, colors.warn, onAdjust)
-                  else
-                    Wrap(
-                      spacing: FoxSpace.xl,
-                      children: [
-                        _word(l10n.customerRetry, colors.warn, onRetry),
-                        _word(
-                          l10n.customerChangeAddress,
-                          colors.warn,
-                          onChange,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

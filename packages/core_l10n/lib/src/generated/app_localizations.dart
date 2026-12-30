@@ -2368,6 +2368,12 @@ abstract class AppLocalizations {
   /// **'نحدّد موقعك…'**
   String get customerPlaceSeeking;
 
+  /// Checkout's address while the server cannot be reached to check the place.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتحقق من المكان بعد'**
+  String get customerPlaceUnchecked;
+
   /// Checkout's address when no position was found.
   ///
   /// In ar, this message translates to:
@@ -2475,6 +2481,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'دقة موقعك {distance}'**
   String customerAccuracy(String distance);
+
+  /// customerAccuracy in a list of reasons, where customerAccuracyWhat is not shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعك غير دقيق ({distance})'**
+  String customerAccuracyAmong(String distance);
 
   /// What to do about customerAccuracy (CU §7.4).
   ///
@@ -2770,12 +2782,6 @@ abstract class AppLocalizations {
   /// **'الأكواد المتاحة لك'**
   String get customerCodesAvailable;
 
-  /// The suggested code with the largest discount, with «تطبيق»; never applied by itself (CU §10.4, Q19, U11).
-  ///
-  /// In ar, this message translates to:
-  /// **'لديك كود يوفر عليك {amount}: {code}'**
-  String customerCodeSuggestion(String amount, String code);
-
   /// What an available code takes off this cart (CU §10.4; our words, to confirm with the owner).
   ///
   /// In ar, this message translates to:
@@ -2956,23 +2962,11 @@ abstract class AppLocalizations {
   /// **'المجموع'**
   String get customerTotal;
 
-  /// The total in the other accepted currencies (CU §10.3).
-  ///
-  /// In ar, this message translates to:
-  /// **'أو {amounts}'**
-  String customerOrEquivalents(String amounts);
-
-  /// Places the order before the quote is known.
+  /// Places the order (CU §10.3).
   ///
   /// In ar, this message translates to:
   /// **'تأكيد الطلب'**
   String get customerConfirm;
-
-  /// Places the order (CU §10.3).
-  ///
-  /// In ar, this message translates to:
-  /// **'تأكيد الطلب — {total}'**
-  String customerConfirmFor(String total);
 
   /// While the order command is sent (CU §10.7).
   ///
@@ -2998,17 +2992,395 @@ abstract class AppLocalizations {
   /// **'نعم، أرسل إلى هذا العنوان'**
   String get customerFarPinSend;
 
-  /// 409 quote_changed (CU §10.7, Q10); the spec gives no wording.
+  /// Checkout without a connection.
   ///
   /// In ar, this message translates to:
-  /// **'تغيّر شيء في طلبك. راجع التفاصيل ثم أكّد مجدداً.'**
+  /// **'ما كتبته محفوظ. نحسب المجموع حين يعود الاتصال.'**
+  String get customerSumOfflineLine;
+
+  /// The server did not answer checkout's quote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب المجموع'**
+  String get customerSumFailed;
+
+  /// Under customerSumFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كتبته محفوظ. حاول مرة أخرى.'**
+  String get customerSumFailedLine;
+
+  /// Several things stop the order at once.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{أمر يحتاج إلى قرارك} =2{أمران يحتاجان إلى قرارك} few{{count} أمور تحتاج إلى قرارك} many{{count} أمراً يحتاج إلى قرارك} other{{count} أمر يحتاج إلى قرارك}}'**
+  String customerDecisions(int count);
+
+  /// Checkout's button once what stops the order is scrolled away.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعها'**
+  String get customerDecisionsReview;
+
+  /// Checkout's button for one new price (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق على السعر'**
+  String get customerPriceAccept;
+
+  /// Checkout's button for one item that is gone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصنف'**
+  String get customerItemRemove;
+
+  /// The quote names a problem this version has no words for.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تأكيد طلبك الآن'**
+  String get customerCannotConfirm;
+
+  /// Under customerCannotConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى بعد قليل، أو تواصل مع الدعم إن تكرر ذلك.'**
+  String get customerCannotConfirmLine;
+
+  /// Opens the office's sheet from unpaid dues (CU §5.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع المكتب'**
+  String get customerOfficeWhere;
+
+  /// Opens the store from checkout (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التطبيق'**
+  String get customerUpdateApp;
+
+  /// The order was sent and no answer came (U22).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصلنا رد، وربما وصل طلبك'**
+  String get customerSendLost;
+
+  /// Under customerSendLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة كما هو، ولن يُرسل مرتين.'**
+  String get customerSendLostLine;
+
+  /// Orders without saving the address, whose saving failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل من دون حفظ'**
+  String get customerSendUnsaved;
+
+  /// Under customerSaveAddressFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة، أو أرسل الطلب من دون حفظ العنوان.'**
+  String get customerSaveAddressFailedLine;
+
+  /// The server refused a field of the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب، لأن العنوان ناقص'**
+  String get customerSendIncomplete;
+
+  /// Under customerSendIncomplete, for the landmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف علامة قريبة يعرفها الكابتن.'**
+  String get customerSendLandmark;
+
+  /// Under customerSendIncomplete, for any other field.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع خانات العنوان وصحّح الخانة المحددة.'**
+  String get customerSendField;
+
+  /// Leads to the refused field.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال العنوان'**
+  String get customerAddressComplete;
+
+  /// The order was refused with no words of its own.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب'**
+  String get customerNotSent;
+
+  /// Under customerNotSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلتك وما كتبته كما هي. حاول مرة أخرى.'**
+  String get customerNotSentLine;
+
+  /// The saved address was deleted, on another phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا العنوان محفوظاً'**
+  String get customerAddressGone;
+
+  /// Under customerAddressGone and customerAddressOutside in checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب. اختر عنواناً آخر، ثم أكّد.'**
+  String get customerAddressOther;
+
+  /// 409 quote_changed (CU §10.7, Q10).
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت رسوم التوصيل من {old} إلى {now}'**
+  String customerFeeChanged(String old, String now);
+
+  /// The same for the code's discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر الخصم من {old} إلى {now}'**
+  String customerDiscountChanged(String old, String now);
+
+  /// The same for more than the fee.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر المجموع من {old} إلى {now}'**
+  String customerTotalChanged(String old, String now);
+
+  /// Under a changed amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب. راجع المجموع الجديد، ثم أكّد.'**
+  String get customerCheckTotal;
+
+  /// The same with what changed, in whole sentences.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب. {why} راجع المجموع الجديد، ثم أكّد.'**
+  String customerCheckTotalWhy(String why);
+
+  /// Only the exchange rates changed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت المبالغ بالعملات الأخرى'**
+  String get customerCashChanged;
+
+  /// Under customerCashChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل الطلب. المجموع {total} كما هو. راجعها، ثم أكّد.'**
+  String customerCashChangedLine(String total);
+
+  /// 409 quote_changed, when no amount says what.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر شيء في طلبك'**
   String get customerQuoteChanged;
 
-  /// 409 order_blocked (CU §10.7); the spec gives no wording.
+  /// Under customerQuoteChanged.
   ///
   /// In ar, this message translates to:
-  /// **'لم نتمكن من إرسال طلبك. راجع المشكلة أعلاه.'**
-  String get customerOrderBlocked;
+  /// **'لم يُرسل الطلب. راجع التفاصيل، ثم أكّد.'**
+  String get customerQuoteChangedLine;
+
+  /// Over checkout's button when the answer takes long.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بطيء، وما زلنا نرسل. خروجك من هنا لا يلغي الطلب.'**
+  String get customerSendingSlow;
+
+  /// Over checkout's button for a guest (CU §10.7).
+  ///
+  /// In ar, this message translates to:
+  /// **'نطلب رقمك بعد هذا، ثم تعود إلى هنا لتؤكد'**
+  String get customerGuestNext;
+
+  /// Over checkout's button (CU §10.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'تدفع نقداً عند الاستلام'**
+  String get customerPaysCash;
+
+  /// Over checkout's button, further down its page.
+  ///
+  /// In ar, this message translates to:
+  /// **'{place}، خلال {from}–{to} د'**
+  String customerGoesTo(String place, int from, int to);
+
+  /// How many things the order has, on the receipt's head.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قطعة واحدة} =2{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}'**
+  String customerPieces(int count);
+
+  /// A currency in «سأدفع بـ» (CU §10.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'{currency, select, TRY{ليرة تركية} USD{دولار أمريكي} SYP{ليرة سورية} other{{currency}}}'**
+  String customerCurrencyName(String currency);
+
+  /// Under the currencies while none is chosen (U13).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر العملة ليجهّز الكابتن الباقي. اختيارك لا يُلزمك.'**
+  String get customerPayInWhy;
+
+  /// The amount the customer will pay with (CU §10.5).
+  ///
+  /// In ar, this message translates to:
+  /// **'كم سيكون معك؟'**
+  String get customerHaveAsk;
+
+  /// The customer will have the exact amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ تماماً'**
+  String get customerHaveExact;
+
+  /// What is due in the base currency; customerPayAbout in another.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستدفع {amount}'**
+  String customerWillPay(String amount);
+
+  /// Under a chosen currency; pay is customerWillPay or customerPayAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pay}. اختيارك لا يُلزمك.'**
+  String customerPayFree(String pay);
+
+  /// The same with the exact amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pay}. لن تحتاج إلى باقٍ.'**
+  String customerPayExact(String pay);
+
+  /// The change in customerPayChange when it is counted from another currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالي {amount}'**
+  String customerPayNear(String amount);
+
+  /// The same with a larger amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pay}. نطلب من الكابتن تجهيز الباقي: {change}'**
+  String customerPayChange(String pay, String change);
+
+  /// Checkout's coupon, and its sheet (CU §10.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الخصم'**
+  String get customerCodeTitle;
+
+  /// Under customerCodeTitle, with codes in the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{لديك كود متاح} =2{لديك كودان متاحان} few{لديك {count} أكواد متاحة} many{لديك {count} كوداً متاحاً} other{لديك {count} كود متاح}}'**
+  String customerCodesHave(int count);
+
+  /// The same without any.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الكود إن كان لديك'**
+  String get customerCodeOwn;
+
+  /// The suggestion (CU §10.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك كود يوفر عليك {amount}'**
+  String customerCodeCouldSave(String amount);
+
+  /// An applied code.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّرت {amount}'**
+  String customerCodeSaved(String amount);
+
+  /// Under customerCodeSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالكود {code}'**
+  String customerCodeWith(String code);
+
+  /// «تطبيق» with an empty field.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكود أولاً'**
+  String get customerCodeEmpty;
+
+  /// No answer about a typed code, which is not a refusal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من الكود. حاول مرة أخرى.'**
+  String get customerCodeUnchecked;
+
+  /// The sheet of codes without any.
+  ///
+  /// In ar, this message translates to:
+  /// **'حين يصلك كود من FOX DROP ستجده هنا.'**
+  String get customerCodesNone;
+
+  /// The title over customerCodeReplaceAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل الكود'**
+  String get customerCodeSwap;
+
+  /// The code that applies, among the available ones.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطبّق'**
+  String get customerCodeApplied;
+
+  /// A code for this customer alone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كودك الشخصي'**
+  String get customerCodePersonal;
+
+  /// The refused code of the cart (CU Appendix C).
+  ///
+  /// In ar, this message translates to:
+  /// **'{reason}: {code}'**
+  String customerCodeRefused(String reason, String code);
+
+  /// Under customerCodeRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزله لترسل الطلب من دونه، أو اختر كوداً آخر.'**
+  String get customerCodeRefusedLine;
+
+  /// The code of the cart under its minimum.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف {amount} لاستخدام الكود {code}'**
+  String customerCodeNeeds(String amount, String code);
+
+  /// Checkout's button for a refused code.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الكود'**
+  String get customerCodeDrop;
+
+  /// The sample notification of the permission's sheet (Q11).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكابتن عند الباب'**
+  String get customerSamplePush;
+
+  /// Under customerSamplePush.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك من {restaurant} وصل'**
+  String customerSamplePushLine(String restaurant);
+
+  /// When the sample notification came.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get customerSamplePushNow;
 
   /// The address left every zone (CU Appendix C).
   ///
@@ -3019,14 +3391,8 @@ abstract class AppLocalizations {
   /// «احفظ هذا العنوان» failed; the spec gives no wording.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر حفظ العنوان، ولم يُرسل الطلب.'**
+  /// **'تعذّر حفظ العنوان، ولم يُرسل الطلب'**
   String get customerSaveAddressFailed;
-
-  /// No answer to the order command; the spec gives no wording.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر إرسال طلبك، حاول مجدداً.'**
-  String get customerSendFailed;
 
   /// An order number (CU §4.6).
   ///
@@ -3081,12 +3447,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يصل حوالي {time}'**
   String customerArrivesAbout(String time);
-
-  /// A 400 answer to the order command; the spec gives no wording.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحقق من بيانات العنوان والملاحظة ثم أكّد مجدداً.'**
-  String get customerOrderInvalid;
 
   /// A duration in seconds (RA §4.8).
   ///

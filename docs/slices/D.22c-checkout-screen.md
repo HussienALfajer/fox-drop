@@ -1,6 +1,6 @@
 # D.22c The checkout's screen
 
-Status: Planned · Tier: T1 (tricky logic: effort high) · Branch: `feat/checkout-screen`
+Status: Done · Tier: T1 (tricky logic: effort high) · Branch: `feat/checkout-screen`
 Spec: CU U50, U52 to U56, §5.5, §10.2 to §10.7, Appendices B and C; [design method](../process/design-method.md) §4, §5 · Definition of done: CU §19 items 12 to 15 and 26 (checkout)
 
 ## Goal
@@ -72,13 +72,18 @@ Checkpoints: what it says; the receipt and the money; the sums; the code; the fo
 
 ## Stopped at
 
-Not started.
+Done, but for the walk on the phone, which D.22d does.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: —
-- Took: —
-- Review: —
+2026-12-30, on the owner's machine.
+
+- **The check** (`node scripts/verify.mjs --changed`): passed, 3 min 28 s; the customer app's tests 2133 of 2133. Its first run failed on one test, `last_place_test.dart`: its server gave no sum, and a sum that failed is now said before a loose position. The test's server answers now; what it expects did not change.
+- **Not walked on a phone:** none was connected, and the owner chose to go on without one. The profile build was made and not installed. What to look at is in the backlog, for D.22d's walk.
+- **Pictures:** 312 (`local-run.mjs pictures checkout`), compared with the drawing. The critic, one round, eight findings, none blocking. Six fixed: an amount parted from its sign, a refused field not marked, «دقة موقعك 180 م» alone in a list, a drawing's state with impossible amounts, small words in a large text, the title of an expired cart. The hour of a block is in the backlog. The white mark of the notification's sample by night stays: the logo is ivory on a dark ground (`FoxMark`).
+- **Review:** `reviewer` (medium), three rounds. One blocking: an account that signed out while its order was on the way left a full cart with nothing that says it was sent, so it could go twice. Fixed with nine others, in `place_order_once_test.dart`; the tests of the two worst were seen to fail without their fix. Two are left, in the backlog: a retry that meets its own first request, on the server, and a phone's clock that is put right between two openings.
+- Took: about 95 minutes; 6 compactions, twice the three that were planned.
+- **Beyond the files of the plan:** `checkout_card.dart`, `address_form.dart` and `address_card.dart`, `FoxTextField.latin`, `FoxOption`'s price that shrinks, `badNoteOn(over:)`, `place_order_once_test.dart`.
 
 ## Before deploying
 

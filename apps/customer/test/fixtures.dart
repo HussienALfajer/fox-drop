@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core_auth/testing.dart';
+import 'package:core_push/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:customer/src/location/position.dart';
@@ -667,19 +668,60 @@ Map<String, Object?> problem(
   List<String> options = const [],
   DateTime? opensAt,
   String? message,
+  String? refusal,
+  int? amount,
+  DateTime? until,
 }) => {
   'code': code,
   'line': line,
   'optionIds': options,
   'opensAt': opensAt?.toIso8601String(),
   'message': message,
+  'refusal': refusal,
+  'amount': amount == null ? null : try_(amount),
+  'until': until?.toIso8601String(),
+};
+
+/// A code of «الأكواد المتاحة لك»: what it [saves] on this cart, or what its
+/// minimum still lacks.
+Map<String, Object?> codeJson(
+  String code, {
+  String kind = 'percentage',
+  int? percentBp,
+  int? amount,
+  int? maxDiscount,
+  int? minOrder,
+  Map<String, Object?>? hours,
+  bool personal = false,
+  int? saves,
+  int? lacks,
+}) => {
+  'code': code,
+  'personal': personal,
+  'kind': kind,
+  'percentBp': percentBp,
+  'amount': amount?.toString(),
+  'maxDiscount': maxDiscount?.toString(),
+  'minOrder': minOrder?.toString(),
+  'hours': hours,
+  'validTo': '2027-01-15T18:00:00.000Z',
+  'discount': saves?.toString(),
+  'missing': lacks?.toString(),
 };
 
 /// The server's answer for [lines], counted as it counts (`quote.ts`): a line
 /// without a price in [prices] is in no amount. [prices] are by the line's
-/// place, where they are not the ones the phone knows.
+/// place, where they are not the ones the phone knows, [equivalents] the total in
+/// the other currencies, and [code] the one that applies, with its [discount].
 Map<String, Object?> quoteFor(
   List<CartLine> lines, {
+  String version = 'v1',
+  Map<String, int> equivalents = const {},
+  String? code,
+  int discount = 0,
+  bool codeAboveItems = false,
+  List<Map<String, Object?>> codes = const [],
+  (String, int)? suggested,
   Map<int, int?> prices = const {},
   List<Map<String, Object?>> problems = const [],
   int fee = 2000,
@@ -700,7 +742,7 @@ Map<String, Object?> quoteFor(
   final paid = free != null && worth >= free ? 0 : fee;
   int left(int limit) => worth < limit ? limit - worth : 0;
   return {
-    'version': 'v1',
+    'version': version,
     'restaurant': {
       'id': shamId,
       ..._state(
@@ -728,14 +770,27 @@ Map<String, Object?> quoteFor(
       'deliveryFee': '$paid',
       'fullDeliveryFee': '$fee',
       'deliveryFree': paid == 0,
-      'discount': '0',
+      'discount': '$discount',
       'rounding': '$rounding',
-      'total': '${worth + paid + rounding}',
+      'total': '${worth + paid - discount + rounding}',
     },
-    'promoCode': null,
-    'availableCodes': <Object>[],
-    'suggestedCode': null,
-    'equivalents': <Object>[],
+    'promoCode': code == null
+        ? null
+        : {
+            'code': code,
+            'kind': 'fixed_amount',
+            'discount': '$discount',
+            'fixedAmountAboveItems': codeAboveItems,
+          },
+    'availableCodes': codes,
+    'suggestedCode': switch (suggested) {
+      (final code, final saves) => {'code': code, 'discount': '$saves'},
+      null => null,
+    },
+    'equivalents': [
+      for (final MapEntry(key: currency, value: amount) in equivalents.entries)
+        {'amount': '$amount', 'currency': currency},
+    ],
     'payIn': null,
     'estimate': {'fromMin': 30, 'toMin': 40},
     'minimumOrder': {
@@ -840,9 +895,14 @@ Future<TestApp> checkoutApp(
   List<CartLine>? lines,
   Map<String, String> notes = readyNotes,
   FakePositionSource? position,
+  String restaurant = 'مطعم الشام',
+  String? code,
   Size size = homePhone,
   double textScale = 1,
   MemoryDeviceStore? device,
+  FakeNotificationPermission? permission,
+  List<Override> overrides = const [],
+  bool rests = true,
   void Function(TestApp app)? before,
 }) async {
   final platform = tester.platformDispatcher
@@ -852,10 +912,12 @@ Future<TestApp> checkoutApp(
       TestApp(
           signedIn: signedIn,
           device: device,
+          permission: permission,
           overrides: [
             positionSourceProvider.overrideWithValue(
               position ?? FakePositionSource(),
             ),
+            ...overrides,
           ],
         )
         ..keepPlace(zone: zone, accuracyMetres: accuracy)
@@ -868,32 +930,40 @@ Future<TestApp> checkoutApp(
     ..on(ordersPath, [const FakeAnswer.none()]);
   before?.call(app);
   await app.pump(tester, size: size);
-  await fillCart(app, lines: cart);
+  if (cart.isNotEmpty) {
+    await fillCart(app, restaurant: restaurant, lines: cart);
+    await app.container.read(cartProvider.notifier).setCode(code);
+  }
   final router = app.container.read(routerProvider);
   unawaited(router.push('/cart'));
   await tester.pumpAndSettle();
   unawaited(router.push('/checkout'));
-  await tester.pumpAndSettle();
+  rests ? await tester.pumpAndSettle() : await settle(tester);
   return app;
 }
 
 const ordersPath = 'POST /v1/customer/orders';
 
-/// Checkout's own button, wherever its page is scrolled.
+/// Checkout's one button, over the foot of its page.
+final checkoutNext = find.byKey(const Key('confirm-order'));
+bool checkoutNextOn(WidgetTester tester) =>
+    tester.widget<FoxPress>(checkoutNext).onPressed != null;
+
 Future<void> confirmOrder(WidgetTester tester) async {
-  final confirm = find.byKey(const Key('confirm-order'));
-  await tester.scrollUntilVisible(
-    confirm,
-    200,
-    scrollable: find
-        .descendant(
-          of: find.byKey(const Key('checkout-page')),
-          matching: find.byType(Scrollable),
-        )
-        .first,
-  );
+  await tester.tap(checkoutNext);
   await tester.pumpAndSettle();
-  await tester.tap(confirm);
+}
+
+/// The two fields that every address has.
+Future<void> fillAddress(WidgetTester tester) async {
+  for (final (key, text) in [
+    ('address-street', 'شارع القلعة، بناء 4'),
+    ('address-landmark', 'قرب جامع النور'),
+  ]) {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.enterText(find.byKey(Key(key)), text);
+  }
+  FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
 }
 

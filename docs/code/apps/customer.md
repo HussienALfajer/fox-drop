@@ -126,7 +126,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 
 ## Checkout's address and note (`checkout/`, slice D.22b)
 
-What is under the note is unstyled until D.22c, and everything changes at once until D.22d.
+What is under the note is the next section. Everything changes at once until D.22d.
 
 - **The card (`address_card.dart`):** one button over the whole address, the panel of places opens out of it (`PlacePanelOrigin` with its `radius`, `checkout: true`, `onChosen`). The estimate is on its map, not among the amounts, and is left out where the restaurant does not deliver. `isLoose` alone says that a position must be set on the map first. In a large text «تغيير» stands under the place.
 - **The map (`location/still_map.dart`):** `PlaceMap` draws the pin, the ring, the phone's dot and the credit over `stillMapProvider`'s picture, on places a `MapFrame` gives; tests read `TestApp.stillMap.frames`. By night a colour matrix puts the ground's colour for what is light in the tiles and the text's for what is dark.
@@ -137,6 +137,19 @@ What is under the note is unstyled until D.22c, and everything changes at once u
 - **The order of the checks** (owner, 2026-12-30): a loose position, the address and the note, the sign-in, «أكمل بياناتك», the far pin, the notifications.
 - **The icon of a place** is `addressGlyph(nameOf(address))`, everywhere.
 - **`place-add`** pushes `/account/addresses/new`, which answers an `AddedAddress` when it is saved.
+
+## Checkout's money, its reasons and the sending (`checkout/`, slice D.22c)
+
+- **What stops the order (`checkout_tells.dart`):** `checkoutTells` is pure: from the cart, the quote, the place and the sending it gives the reasons in their order, and the button's word and `CheckoutAct`. One reason is on the button; several are one card that counts them (`checkout_card.dart`), each with its small button. `CheckoutReason.closed` marks what stops the whole order: no time of arrival is said then. A problem the app does not know has a general text and «إعادة المحاولة», never silence.
+- **The code (`coupon.dart`, `codes_sheet.dart`):** a typed one is asked about by `codeCheckProvider`, a quote of its own, before it touches the cart; only an accepted one goes in, in capitals with its spaces gone.
+- **«سأدفع بـ» (`pay_part.dart`, `pay_with.dart`):** the rows are the quote's equivalents, so a choice asks for no new quote, and `payIn` is not sent with one. `payNotes` holds the notes of each currency. The amount is in `CheckoutForm.have` only, and is let go when it no longer covers what is due.
+- **Sending (`place_order.dart`):** `SentOrder` is written on the phone before the command goes: the body, its key, and the cart, quote, place and form the page then shows. `PlaceLost` is an order without an answer: nothing on the page can be changed, and «إعادة المحاولة» sends that very body with that very key, whatever changed since. Only an answer to it settles it. It belongs to its account: another one on the phone neither sees nor sends it. After `sentLifetime` (the server's 24 hours less a minute, on the server's clock) it is let go with its cart, never sent. Once placed, the cart is emptied before the key is let go, also when the account has signed out meanwhile: the other way round left a full cart with nothing that says it was sent. A quote, place or form that a newer version cannot read is taken from the page (`SentOrder.decode(shown:)`), so the command still goes; the cart never is, since it is what is emptied.
+- **What was confirmed is what goes:** the profile, the far pin and the bell take time after the press, so `_isStill` compares the cart, the place and the quote's version again right before `place`; if one changed, nothing is sent and the customer confirms what the page shows.
+- **`CheckoutForm` empties when a signed-in account leaves,** and stays when a guest signs in. The page's fields hold a copy of it and move with their `GlobalKey`, so the account is in the key of each.
+- **Whatever `_confirm` waits for must end:** `_busy` holds the button meanwhile. The sign-in is pushed and not waited for, since it goes back by `go` and its push never answers.
+- **`badNoteOn(over:)`** lifts the note of a failure over the foot, or it lies on the button that is pressed again. The cart's does not have it yet.
+- **The feet share `FootFrame`** (`cart/cart_foot.dart`); what stands over the button changes with `away`.
+- **«طلباتي» is a tab:** `go`, never `push`: a second shell over the first has the same keys.
 
 ## The cart (`cart/`, `checkout/quote.dart`, slice D.20b)
 
@@ -192,7 +205,7 @@ What is under the note is unstyled until D.22c, and everything changes at once u
   `lib/src/device.dart` (customer): the device store, the clock and the app version.
   One screen per file next to them, until a feature needs a folder.
 - Feature folders (customer, slice 1.14d): `profile/`, `location/`, `browsing/`, `cart/`, `checkout/`, `orders/`, `notifications/` (slice 2.3b) and `search/` (slice 2.28a).
-  Each keeps its logic (providers, notifiers, pure functions such as `ItemChoice` or `problemViews`) in plain files and each screen in a `*_screen.dart` or `*_sheet.dart` that only reads that state and calls it (the design stop).
+  Each keeps its logic (providers, notifiers, pure functions such as `ItemChoice` or `checkoutTells`) in plain files and each screen in a `*_screen.dart` or `*_sheet.dart` that only reads that state and calls it (the design stop).
 - `test/`: widget tests, run by `flutter test`.
 - `android/`, `ios/`, `windows/`: written by `flutter create` with the app ID `com.foxdrop.<app>` (owner decision 2026-11-05). Edit them only for a reason, and say it in a comment.
 
@@ -222,11 +235,11 @@ What is under the note is unstyled until D.22c, and everything changes at once u
   The cart is the only state kept on the device (`DeviceStore`, 24 hours), with each line's `unitPrice` as the quote's `knownUnitPrice`;
   «موافق» on a new price updates it;
   the order's code (CU §10.4, slice 2.21c) is kept in the cart (`Cart.code`, set by «تطبيق», cleared by «إزالة», dropped by a new cart) and sent with every quote and the order command, and the quote names it (`promoCode`) only while it applies;
-  a refused code is the problem `promo_code` (`codeRefusalText` maps its `refusal` to CU Appendix C, with the missing `amount` for `below_minimum`) with «إزالة», blocking like every problem, and checkout lists the quote's `availableCodes` under «الأكواد المتاحة لك» (each with `codeValueText`, its minimum, «ينتهي {التاريخ}», and «يوفر عليك {المبلغ}» or what its minimum lacks) and its `suggestedCode` as «لديك كود يوفر عليك {المبلغ}: {الكود}»;
+  a refused code is the problem `promo_code` (`codeRefusalText` maps its `refusal` to CU Appendix C, with the missing `amount` for `below_minimum`) with «إزالة», blocking like every problem, and checkout lists the quote's `availableCodes` under «الأكواد المتاحة لك» (each with `codeValueText`, its minimum, «ينتهي {التاريخ}», and «يوفر عليك {المبلغ}» or what its minimum lacks) and its `suggestedCode` on the coupon (slice D.22c);
   only the customer's «تطبيق» applies one (U11), and a code that replaces the applied one asks first (`replacesCode`, slice 2.21d), and a code that stopped working at «تأكيد الطلب» comes back as `409 order_blocked` with the new quote showing it;
   a problem's action finds its line by `CartLine.key`, never by index.
   Above the maximum order (CU §10.2, slice D.20a) checkout says how much must go, with «تعديل السلة» (`backToCart` in `router.dart`): the cart under checkout, or, after «أكمل بياناتك», one with home under it. The cart says it on its card, and its button brings the counters in sight. A line with several choice problems is one tile.
-  `quoteProvider` re-asks on every change of the cart, the point or «سأدفع بـ», and every problem it lists blocks «تأكيد الطلب» (`problemViews` maps them to CU Appendix C).
+  `quoteProvider` re-asks on every change of the cart or the point, and every problem it lists blocks «تأكيد الطلب» (`checkoutTells` gives each its text and way out).
   `placeOrderProvider` is kept alive, so leaving checkout never cancels a command, and `CustomerApp` opens the placed order wherever the customer is;
   its `Idempotency-Key` belongs to one command body (a lost answer resends the same key, a refusal or another body takes a new one).
   The far-pin check (`farPinMetres`) runs on the device only and never asks for the permission.

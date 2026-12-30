@@ -14,6 +14,7 @@ import '../location/delivery_point.dart';
 
 typedef Quote = CustomerQuoteDtoOutput;
 typedef QuoteProblem = CustomerQuoteDtoOutputProblemsInner;
+typedef QuoteCode = CustomerQuoteDtoOutputAvailableCodesInner;
 typedef ProblemCode = CustomerQuoteDtoOutputProblemsInnerCodeEnum;
 
 /// A quote and what it was asked for: its problems name the lines of that cart
@@ -115,53 +116,65 @@ final checkoutOpeningProvider = Provider<CheckoutOpening>(
 );
 
 /// Checkout's quote of the cart at the delivery point (CU §10.6): asked again
-/// whenever the cart, the point or «سأدفع بـ» changes, and on opening
-/// checkout, and after sign-in, so a signed-in customer's quote checks their
-/// active orders (CU §5.1). Null while the cart is empty or no point is
-/// checked.
+/// whenever the cart or the point changes, on opening checkout, and after
+/// sign-in, so a signed-in customer's quote checks their active orders
+/// (CU §5.1). «سأدفع بـ» changes nothing in it. Null while the cart is empty or
+/// no point is checked.
 final quoteProvider = FutureProvider.autoDispose<CartQuote?>((ref) async {
   await ref.watch(customerAuth.session.future);
   final cart = (await ref.watch(cartProvider.future)).cart;
   final point = ref.watch(deliveryPointProvider);
-  final payIn = await ref.watch(payInProvider.future);
   if (cart == null || point is! PointChecked) return null;
   // Taken right before the request, so a run that returns early or is
   // superseded during its waits leaves it to the next one.
   final openedCheckout = ref.read(checkoutOpeningProvider).take();
   return _ask(
-    ref,
+    ref.watch(coreApiProvider),
     cart,
     point.point,
-    payIn: payIn,
     code: cart.code,
     openedCheckout: openedCheckout,
   );
 });
 
+/// What a code would do to the order as it is (CU §10.4), before it goes into
+/// the cart.
+final codeCheckProvider = Provider<Future<Quote> Function(String code)>(
+  (ref) => (code) async {
+    final cart = ref.read(cartProvider).value?.cart;
+    final point = ref.read(deliveryPointProvider);
+    if (cart == null || point is! PointChecked) {
+      throw StateError('nothing to try the code on');
+    }
+    final asked = await _ask(
+      ref.read(coreApiProvider),
+      cart,
+      point.point,
+      code: code,
+    );
+    return asked.quote;
+  },
+);
+
 Future<CartQuote> _ask(
-  Ref ref,
+  CoreApi api,
   Cart cart,
   GeoPoint point, {
-  String? payIn,
   String? code,
   bool openedCheckout = false,
 }) async {
-  final response = await ref
-      .watch(coreApiProvider)
-      .getCustomerApi()
-      .customerQuoteQuote(
-        customerQuoteRequestDto: CustomerQuoteRequestDto(
-          (b) => b
-            ..restaurantId = cart.restaurantId
-            ..location.latitude = point.latitude
-            ..location.longitude = point.longitude
-            ..lines.replace(requestLines(cart))
-            ..payIn = payIn
-            ..code = code
-            ..appVersion = appVersion
-            ..openedCheckout = openedCheckout,
-        ),
-      );
+  final response = await api.getCustomerApi().customerQuoteQuote(
+    customerQuoteRequestDto: CustomerQuoteRequestDto(
+      (b) => b
+        ..restaurantId = cart.restaurantId
+        ..location.latitude = point.latitude
+        ..location.longitude = point.longitude
+        ..lines.replace(requestLines(cart))
+        ..code = code
+        ..appVersion = appVersion
+        ..openedCheckout = openedCheckout,
+    ),
+  );
   return CartQuote(cart, response.data!, point: point);
 }
 
@@ -200,5 +213,7 @@ final cartQuoteProvider = FutureProvider.autoDispose<CartQuote?>((ref) async {
     await quiet.future;
   }
   final cart = ref.read(cartProvider).value?.cart;
-  return cart == null || point == null ? null : _ask(ref, cart, point);
+  return cart == null || point == null
+      ? null
+      : _ask(ref.watch(coreApiProvider), cart, point);
 });

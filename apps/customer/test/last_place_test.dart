@@ -5,6 +5,7 @@ import 'package:core_auth/testing.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:customer/src/account/addresses.dart';
 import 'package:customer/src/auth.dart';
+import 'package:customer/src/cart/cart.dart';
 import 'package:customer/src/checkout/checkout.dart';
 import 'package:customer/src/location/delivery_point.dart';
 import 'package:customer/src/location/last_place.dart';
@@ -430,6 +431,9 @@ void main() {
     await again.pump(tester);
     await openSham(tester);
     await addShawarma(tester);
+    // A sum that failed would be said before it.
+    final lines = again.container.read(cartProvider).value!.cart!.lines;
+    again.server.on(quotePath, [FakeAnswer(200, quoteFor(lines))]);
     again.container.read(routerProvider).go('/checkout');
     await tester.pumpAndSettle();
     expect(find.textContaining('دقة موقعك'), findsOneWidget);

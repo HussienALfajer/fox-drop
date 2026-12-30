@@ -259,8 +259,9 @@ class BadNote extends StatelessWidget {
 }
 
 /// Shows a text over the page for a while, near the tabs' bar; ready for after
-/// a wait in which [context] may go.
-void Function(String text) badNoteOn(BuildContext context) {
+/// a wait in which [context] may go. [over] is the height of what stands at the
+/// page's foot, which it must not cover.
+void Function(String text) badNoteOn(BuildContext context, {double over = 0}) {
   final messenger = ScaffoldMessenger.of(context);
   final colors = Theme.of(context).extension<FoxColors>()!;
   return (text) => messenger
@@ -271,9 +272,11 @@ void Function(String text) badNoteOn(BuildContext context) {
         backgroundColor: colors.surface.withValues(alpha: 0),
         elevation: 0,
         padding: EdgeInsets.zero,
-        margin: const EdgeInsets.symmetric(
-          horizontal: FoxSpace.lg,
-          vertical: FoxSpace.sm,
+        margin: EdgeInsets.fromLTRB(
+          FoxSpace.lg,
+          FoxSpace.sm,
+          FoxSpace.lg,
+          FoxSpace.sm + over,
         ),
         content: BadNote(text, floats: true),
       ),
