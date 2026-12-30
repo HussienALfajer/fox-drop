@@ -1,3 +1,4 @@
+import 'package:customer/src/item/item_route.dart';
 import 'package:customer/src/item/item_screen.dart';
 import 'package:customer/src/media_image.dart';
 import 'package:customer/src/router.dart';
@@ -66,6 +67,24 @@ bool _drawn(WidgetTester tester) => tester
 // D.19b, from the drawing of 2026-12-28: the photo that was pressed travels to
 // the top of the item's page, and back.
 void main() {
+  // docs/performance/customer-app.md, problem 1.
+  testWidgets('a page that comes or goes builds no other row', (tester) async {
+    final app = await _open(tester);
+    final built = <Element>{};
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is ItemFrom) built.add(element);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    await _press(tester);
+    await tester.pumpAndSettle();
+    _back(app);
+    await tester.pumpAndSettle();
+    debugOnRebuildDirtyWidget = null;
+    // Only the one whose photo travels.
+    expect(built, hasLength(1));
+    await app.done(tester);
+  });
+
   testWidgets('the photo goes from the row to the top, then back', (
     tester,
   ) async {

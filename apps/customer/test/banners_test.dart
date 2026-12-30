@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:core_api/core_api.dart' show standardSerializers;
 import 'package:core_auth/testing.dart';
+import 'package:customer/src/browsing/banner_strip.dart';
 import 'package:customer/src/browsing/browsing.dart';
 import 'package:customer/src/browsing/categories.dart';
 import 'package:customer/src/browsing/restaurant_screen.dart';
@@ -133,6 +136,34 @@ void main() {
           .restaurantId,
       shamId,
     );
+    await app.done(tester);
+  });
+
+  // docs/performance/customer-app.md, problem 1.
+  testWidgets('a page that comes or goes does not build the banners', (
+    tester,
+  ) async {
+    final app = await _home(tester, [
+      _banner('b1', 'شاورما الشتاء', 'restaurant', restaurantIds: [shamId]),
+      _banner('b2', 'مشاوي', 'category', categoryId: _grills),
+    ]);
+    // It asks whether it is seen from its first turn on.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    var built = 0;
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is BannerStrip) built++;
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    final router = app.container.read(routerProvider);
+    unawaited(router.push('/restaurants/$shamId'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RestaurantScreen), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    debugOnRebuildDirtyWidget = null;
+    expect(find.byType(RestaurantScreen), findsNothing);
+    expect(built, 0);
     await app.done(tester);
   });
 

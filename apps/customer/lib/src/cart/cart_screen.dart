@@ -13,6 +13,7 @@ import '../checkout/quote.dart';
 import '../device.dart';
 import '../emergency_stop.dart';
 import '../home/notices.dart';
+import '../home/opening.dart';
 import '../home/parts.dart';
 import '../home/spring.dart';
 import '../item/item_photo.dart' show rowPhotoSide;
@@ -529,79 +530,81 @@ class _CartScreenState extends ConsumerState<CartScreen>
       key: _page,
       fit: StackFit.expand,
       children: [
-        SingleChildScrollView(
-          key: const Key('cart-page'),
-          controller: _scroll,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: FoxSpace.xs),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Folds(
-                      child: switch (tells.card) {
-                        null => null,
-                        final card => KeyedSubtree(
-                          key: _card,
-                          child: _inset(
-                            FoxCard(
-                              key: const Key('cart-card'),
-                              card: card,
-                              onAdd: () => _addMore(cart),
+        LeavesStill(
+          child: SingleChildScrollView(
+            key: const Key('cart-page'),
+            controller: _scroll,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: FoxSpace.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Folds(
+                        child: switch (tells.card) {
+                          null => null,
+                          final card => KeyedSubtree(
+                            key: _card,
+                            child: _inset(
+                              FoxCard(
+                                key: const Key('cart-card'),
+                                card: card,
+                                onAdd: () => _addMore(cart),
+                              ),
                             ),
                           ),
-                        ),
-                      },
-                    ),
-                    Column(
-                      key: const Key('cart-lines'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ...rows,
-                        Folds(
-                          child: tells.blocked || tells.act == CartAct.add
-                              ? null
-                              : _inset(
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      const _Rule(),
-                                      _AddMore(
-                                        restaurant: cart.restaurantName,
-                                        onPressed: () => _addMore(cart),
-                                      ),
-                                    ],
+                        },
+                      ),
+                      Column(
+                        key: const Key('cart-lines'),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...rows,
+                          Folds(
+                            child: tells.blocked || tells.act == CartAct.add
+                                ? null
+                                : _inset(
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        const _Rule(),
+                                        _AddMore(
+                                          restaurant: cart.restaurantName,
+                                          onPressed: () => _addMore(cart),
+                                        ),
+                                      ],
+                                    ),
                                   ),
+                          ),
+                        ],
+                      ),
+                      Folds(
+                        child: sum.value == BigInt.zero
+                            ? null
+                            : Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  FoxSpace.lg,
+                                  FoxSpace.xs,
+                                  FoxSpace.lg,
+                                  0,
                                 ),
-                        ),
-                      ],
-                    ),
-                    Folds(
-                      child: sum.value == BigInt.zero
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                FoxSpace.lg,
-                                FoxSpace.xs,
-                                FoxSpace.lg,
-                                0,
+                                child: CartReceipt(
+                                  key: const Key('cart-receipt'),
+                                  sum: sum,
+                                  fee: fee,
+                                  code: cart.code,
+                                ),
                               ),
-                              child: CartReceipt(
-                                key: const Key('cart-receipt'),
-                                sum: sum,
-                                fee: fee,
-                                code: cart.code,
-                              ),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              foot.room(context),
-            ],
+                foot.room(context),
+              ],
+            ),
           ),
         ),
         Align(

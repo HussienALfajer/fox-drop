@@ -42,6 +42,10 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
   Timer? _next;
   int _fingers = 0;
 
+  /// What asks whether it is seen, so that only this builds again when another
+  /// page comes over it or goes.
+  final _place = GlobalKey();
+
   double get _step =>
       (shortPhone(context) ? _shortWidth : _width).roundToDouble() + _gap;
 
@@ -98,10 +102,10 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
   bool get _seen {
     final life = WidgetsBinding.instance.lifecycleState;
     if (life != null && life != AppLifecycleState.resumed) return false;
-    if (!_rail.hasClients || !TickerMode.valuesOf(context).enabled) {
-      return false;
-    }
-    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    final place = _place.currentContext;
+    if (place == null || !_rail.hasClients) return false;
+    if (!TickerMode.valuesOf(place).enabled) return false;
+    if (!(ModalRoute.of(place)?.isCurrent ?? true)) return false;
     final box = context.findRenderObject()! as RenderBox;
     final middle = box.localToGlobal(box.size.center(Offset.zero)).dy;
     return middle > 0 && middle < MediaQuery.sizeOf(context).height;
@@ -136,6 +140,7 @@ class _BannerStripState extends ConsumerState<BannerStrip> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Listener(
+            key: _place,
             onPointerDown: (_) => _hold(1),
             onPointerUp: (_) => _hold(-1),
             onPointerCancel: (_) => _hold(-1),

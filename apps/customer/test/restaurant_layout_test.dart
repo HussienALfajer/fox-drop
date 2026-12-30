@@ -381,6 +381,29 @@ void main() {
     await app.done(tester);
   });
 
+  // A card is narrower than the page, which grows with it; a row is as wide.
+  testWidgets('film: opens from a card, and closes', (tester) async {
+    final app = await homeApp(
+      tester,
+      home: homeAnswer(
+        [card(shamId, 'مطعم الشام'), card(nourId, 'مطعم النور')],
+        sections: [
+          section('nearest', ids: [shamId, nourId]),
+        ],
+      ),
+      before: (app) =>
+          app.server.on(_path, [FakeAnswer(200, shamPage(more: _dear))]),
+    );
+    await film(
+      tester,
+      'opens from a card',
+      (_) => tester.tap(find.byKey(const Key('card-$shamId'))),
+    );
+    await settle(tester);
+    await film(tester, 'closes to a card', (_) => tester.tap(back));
+    await app.done(tester);
+  });
+
   /// A movement on the page itself.
   void onPage(
     String name,

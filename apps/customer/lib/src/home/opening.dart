@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../still_fade.dart';
+import '../still_picture.dart';
+import 'covered.dart';
 import 'spring.dart';
 
 /// Something whose page grows out of it when it is pressed, and goes back into
@@ -23,12 +25,19 @@ class OpenFrom extends StatefulWidget {
     this.ground,
     this.stands = false,
     this.filled = false,
+    this.wide = false,
     required this.builder,
   });
 
   /// A button full of [ground]: it grows whole before the page comes in it, or
   /// it looks like two buttons, one on the other.
   final bool filled;
+
+  /// Nearly as wide as the page, which is then at its own size from the start
+  /// and does not grow: its letters are drawn once, and it looks almost the
+  /// same (the owner, 2026-12-30). Out of something narrow its sides would be
+  /// cut.
+  final bool wide;
 
   /// The corners of what is pressed.
   final double radius;
@@ -55,22 +64,12 @@ class OpenFromState extends State<OpenFrom> {
 
   /// Its page stands in its place.
   bool _out = false;
-  bool _seen = true;
 
   Future<void> open(String path) async {
     if (_asked) return;
     _asked = true;
     await context.push<void>(path, extra: this);
     _asked = false;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final seen = TickerMode.valuesOf(context).enabled;
-    // Back in front: a page taken away by `go` never ends its `push`.
-    if (seen && !_seen) _asked = false;
-    _seen = seen;
   }
 
   void _left() => _set(true);
@@ -91,8 +90,14 @@ class OpenFromState extends State<OpenFrom> {
       _copyOf(context, _Copied(child: widget.builder(context, (_) async {})));
 
   @override
-  Widget build(BuildContext context) =>
-      Visibility.maintain(visible: !_out, child: widget.builder(context, open));
+  Widget build(BuildContext context) => BackInFront(
+    // A page taken away by `go` never ends its `push`.
+    onBack: () => _asked = false,
+    child: Visibility.maintain(
+      visible: !_out,
+      child: widget.builder(context, open),
+    ),
+  );
 }
 
 /// Over the copy of what was pressed.
@@ -276,6 +281,7 @@ class _OpenedRoute extends PageRoute<void> {
       super(settings: page) {
     final from = _origin;
     if (from == null || !from.mounted) return;
+    _wide = from.widget.wide;
     _from = _placeOn(context, from.context);
     if (_from != null) _pressed = from._copy();
     if (from._traveller case final traveller? when !_still && _from != null) {
@@ -402,7 +408,9 @@ class _OpenedRoute extends PageRoute<void> {
       // What was pressed was not laid out under the page: after this frame it
       // is as it will be found.
       SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!_gone && navigator.mounted) _aim(navigator, origin);
+        if (_gone) return;
+        if (navigator.mounted) _aim(navigator, origin);
+        _leaves.value = _from != null && !_still && !_stands && !_wide;
       });
     }
     return super.didPop(result);
@@ -411,11 +419,16 @@ class _OpenedRoute extends PageRoute<void> {
   /// Back to what was pressed, as it is now and not as it was then.
   void _aim(NavigatorState navigator, OpenFromState origin) {
     _from = origin.mounted ? _placeOn(navigator.context, origin.context) : null;
+    if (origin.mounted) _wide = origin.widget.wide;
     if (_from != null && !_still) _pressed = origin._copy();
     final flies = _from != null && _fliesBack(navigator.context);
     afterBuild(() => _fly(flies));
     changedInternalState();
   }
+
+  /// Whether it is on its way out, getting smaller, and what travels has left
+  /// its place on it.
+  final _leaves = ValueNotifier(false);
 
   bool _gone = false;
 
@@ -424,6 +437,9 @@ class _OpenedRoute extends PageRoute<void> {
   /// One tree for the whole way, also when what was pressed is gone.
   late final bool _stands = _origin!.widget.stands;
   late final bool _filled = _origin!.widget.filled;
+
+  /// Asked for again as the page leaves: the button may be narrow by then.
+  bool _wide = false;
 
   Widget? _seenPressed(bool flying) => switch (_pressed) {
     final pressed? when flying => _Without(child: pressed),
@@ -439,6 +455,7 @@ class _OpenedRoute extends PageRoute<void> {
     _origin?._back();
     _gone = true;
     _flying.dispose();
+    _leaves.dispose();
     super.dispose();
   }
 
@@ -485,6 +502,7 @@ class _OpenedRoute extends PageRoute<void> {
               radius: _radius,
               ground: origin.mounted ? origin.widget.ground : null,
               filled: _filled,
+              wide: _wide,
               pressed: _seenPressed(flying),
               child: page,
             ),
@@ -500,6 +518,26 @@ class _OpenedRoute extends PageRoute<void> {
       ),
     );
   }
+}
+
+/// What of a page does not move while the page goes back into what it came out
+/// of: it is drawn once, and not anew at each size the page has on its way
+/// (docs/performance/customer-app.md, problem 1).
+class LeavesStill extends StatelessWidget {
+  const LeavesStill({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (ModalRoute.of(context)) {
+    final _OpenedRoute route => ValueListenableBuilder(
+      valueListenable: route._leaves,
+      child: child,
+      builder: (context, leaves, child) =>
+          StillPicture(still: leaves, child: child!),
+    ),
+    _ => child,
+  };
 }
 
 /// What travels, over the page: from its place in what was pressed to its place
@@ -650,6 +688,7 @@ class _Growing extends StatelessWidget {
     required this.radius,
     required this.ground,
     required this.filled,
+    required this.wide,
     required this.pressed,
     required this.child,
   });
@@ -659,6 +698,7 @@ class _Growing extends StatelessWidget {
   final double radius;
   final Color? ground;
   final bool filled;
+  final bool wide;
   final Widget? pressed;
   final Widget child;
 
@@ -677,7 +717,9 @@ class _Growing extends StatelessWidget {
           builder: (context, child) {
             final p = animation.value.clamp(0.0, 1.0);
             final frame = Rect.lerp(from, screen, p)!;
-            final scale = math.max(_least, frame.width / screen.width);
+            final scale = wide
+                ? 1.0
+                : math.max(_least, frame.width / screen.width);
             final left = frame.center.dx - screen.width * scale / 2;
             final corner = math.min(radius, from.shortestSide / 2);
             // Never seen through: only what is in it fades.

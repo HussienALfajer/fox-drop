@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../home/covered.dart';
 import '../home/spring.dart';
 import 'item_photo.dart';
 
@@ -52,22 +53,12 @@ class ItemFromState extends State<ItemFrom> {
 
   /// Its photo is on the page.
   bool _out = false;
-  bool _seen = true;
 
   Future<void> _open(String path) async {
     if (_asked) return;
     _asked = true;
     await context.push<void>(path, extra: this);
     _asked = false;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final seen = TickerMode.valuesOf(context).enabled;
-    // Back in front: a page taken away by `go` never ends its `push`.
-    if (seen && !_seen) _asked = false;
-    _seen = seen;
   }
 
   void _left() => _set(true);
@@ -100,12 +91,16 @@ class ItemFromState extends State<ItemFrom> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-    context,
-    _open,
-    (photo) => KeyedSubtree(
-      key: _photo,
-      child: Visibility.maintain(visible: !_out, child: photo),
+  Widget build(BuildContext context) => BackInFront(
+    // A page taken away by `go` never ends its `push`.
+    onBack: () => _asked = false,
+    child: widget.builder(
+      context,
+      _open,
+      (photo) => KeyedSubtree(
+        key: _photo,
+        child: Visibility.maintain(visible: !_out, child: photo),
+      ),
     ),
   );
 }
