@@ -11,7 +11,7 @@ import 'press.dart';
 ///
 /// It shows [controller]'s text as it is. The caller reads the number, moves to
 /// another country or drops a leading 0 by changing the text and the values.
-class FoxPhoneField extends StatelessWidget {
+class FoxPhoneField extends StatefulWidget {
   const FoxPhoneField({
     super.key,
     required this.controller,
@@ -22,6 +22,7 @@ class FoxPhoneField extends StatelessWidget {
     required this.length,
     this.focusNode,
     this.autofocus = false,
+    this.thin = false,
     this.bad = false,
     this.complete = false,
     this.busy = false,
@@ -46,6 +47,10 @@ class FoxPhoneField extends StatelessWidget {
   /// How many digits a whole number of this country has, without a leading 0.
   final int length;
 
+  /// Whether its edge is thin until it is typed in, as the fields beside it. On
+  /// a page of its own it is what the page is about, and always strong.
+  final bool thin;
+
   /// Whether the number was refused. It only colours the edge, so the caller
   /// says why in a bad [FoxNote], whose icon tells it without the colour.
   final bool bad;
@@ -66,20 +71,49 @@ class FoxPhoneField extends StatelessWidget {
   static const _most = 18;
 
   @override
+  State<FoxPhoneField> createState() => _FoxPhoneFieldState();
+}
+
+class _FoxPhoneFieldState extends State<FoxPhoneField> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
+    final FoxPhoneField(
+      :controller,
+      :focusNode,
+      :label,
+      :callingCode,
+      :countryLabel,
+      :onCountry,
+      :length,
+      :autofocus,
+      :bad,
+      :complete,
+      :busy,
+      :onChanged,
+      :onSubmitted,
+    ) = widget;
     final colors = Theme.of(context).extension<FoxColors>()!;
+    final thin = widget.thin && !_focused && !bad;
+    final edge = thin ? FoxStroke.thin : FoxStroke.thick;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: AnimatedContainer(
         duration: FoxMotion.fade,
         constraints: const BoxConstraints(minHeight: FoxSize.main),
-        padding: const EdgeInsets.all(FoxSpace.xs + FoxStroke.thick),
+        // With its edge it is always the same, so nothing moves.
+        padding: EdgeInsets.all(FoxSpace.xs + 2 * FoxStroke.thick - edge),
         decoration: BoxDecoration(
           color: colors.sunken,
           borderRadius: BorderRadius.circular(FoxRadius.full),
           border: Border.all(
-            color: bad ? colors.bad : colors.pick,
-            width: FoxStroke.thick,
+            color: bad
+                ? colors.bad
+                : thin
+                ? colors.outline
+                : colors.pick,
+            width: edge,
           ),
         ),
         child: Row(
@@ -91,27 +125,32 @@ class FoxPhoneField extends StatelessWidget {
             ),
             const SizedBox(width: FoxSpace.md),
             Expanded(
-              child: DigitEntry(
-                controller: controller,
-                focusNode: focusNode,
-                label: label,
-                maxLength: _most,
-                wholeLength: length,
-                plus: true,
-                autofocus: autofocus,
-                busy: busy,
-                bad: bad,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                builder: (context, text, {required focused}) => Row(
-                  children: [
-                    Expanded(
-                      child: _Number(text, length: length, focused: focused),
-                    ),
-                    _Tick(shown: complete),
-                  ],
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onFocusChange: (focused) => setState(() => _focused = focused),
+                child: DigitEntry(
+                  controller: controller,
+                  focusNode: focusNode,
+                  label: label,
+                  maxLength: FoxPhoneField._most,
+                  wholeLength: length,
+                  plus: true,
+                  autofocus: autofocus,
+                  busy: busy,
+                  bad: bad,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  builder: (context, text, {required focused}) => Row(
+                    children: [
+                      Expanded(
+                        child: _Number(text, length: length, focused: focused),
+                      ),
+                      _Tick(shown: complete),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -240,7 +279,11 @@ class _Place extends StatelessWidget {
       height: scaler.scale(style.fontSize! * style.height!),
       alignment: Alignment.center,
       child: digit != null
-          ? DigitGlyph(digit, style: style)
+          // Never broken, whatever the font.
+          ? OverflowBox(
+              maxWidth: double.infinity,
+              child: DigitGlyph(digit, style: style),
+            )
           : Stack(
               alignment: Alignment.center,
               children: [

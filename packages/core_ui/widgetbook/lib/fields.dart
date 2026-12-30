@@ -36,6 +36,7 @@ Widget _phone(
   bool bad = false,
   bool busy = false,
   bool autofocus = false,
+  bool thin = false,
 }) => _Typed(
   text,
   (controller) => FoxPhoneField(
@@ -45,6 +46,7 @@ Widget _phone(
     countryLabel: 'الدولة: سوريا، +963. اضغط لتغييرها',
     onCountry: () {},
     length: length,
+    thin: thin,
     bad: bad,
     busy: busy,
     autofocus: autofocus,
@@ -64,12 +66,14 @@ Widget phoneFieldPage(BuildContext context) => StatesPage([
   ('يعمل الآن', _phone('944123456', busy: true)),
   ('تركيا', _phone('5321234567', length: 10)),
   ('رقم دولي طويل', _phone('+491512345678901')),
+  ('بين حقول أخرى', _phone('', thin: true)),
 ]);
 
 Widget _text(
   String text, {
   String label = 'الاسم',
   String? note,
+  String? hint,
   String? error,
   bool busy = false,
   bool autofocus = false,
@@ -79,6 +83,7 @@ Widget _text(
     controller: controller,
     label: label,
     note: note,
+    hint: hint,
     error: error,
     busy: busy,
     autofocus: autofocus,
@@ -99,6 +104,7 @@ Widget _date({String? value, String? error, bool enabled = true}) =>
 Widget textFieldPage(BuildContext context) => StatesPage([
   ('جرّبه', _text('', autofocus: true)),
   ('مكتوب', _text('ليان')),
+  ('مع مثال', _text('', label: 'بالقرب من', hint: 'مثلاً: قرب جامع النور')),
   ('اختياري', _text('', label: 'الكنية', note: '(اختياري)')),
   ('خطأ', _text('الحلبي2', label: 'الكنية', error: 'حروف فقط')),
   ('يعمل الآن', _text('ليان', busy: true)),
@@ -230,6 +236,7 @@ class _Choices extends StatefulWidget {
 
 class _ChoicesState extends State<_Choices> {
   String? _chosen;
+  String _name = 'home';
   bool _ticked = false;
 
   Widget _choice({String? chosen, String? error, bool busy = false}) =>
@@ -241,6 +248,25 @@ class _ChoicesState extends State<_Choices> {
         busy: busy,
         onChosen: (value) => setState(() => _chosen = value),
       );
+
+  Widget _names() => FoxChoice(
+    label: 'اسم العنوان',
+    options: const [
+      ('home', 'البيت'),
+      ('work', 'العمل'),
+      ('family', 'الأهل'),
+      ('other', 'آخر'),
+    ],
+    glyph: (value) => switch (value) {
+      'home' => FoxGlyph.home,
+      'work' => FoxGlyph.work,
+      'family' => FoxGlyph.family,
+      _ => FoxGlyph.pin,
+    },
+    perRow: 2,
+    chosen: _name,
+    onChosen: (value) => setState(() => _name = value),
+  );
 
   Widget _tick({required bool ticked, String? error, bool busy = false}) =>
       FoxTick(
@@ -256,6 +282,7 @@ class _ChoicesState extends State<_Choices> {
     ('جرّبه', _choice(chosen: _chosen)),
     ('خطأ', _choice(error: 'اختر الجنس')),
     ('يعمل الآن', _choice(chosen: 'f', busy: true)),
+    ('بأيقونات، اثنتان في الصف', _names()),
     ('جرّبه', _tick(ticked: _ticked)),
     ('خطأ', _tick(ticked: false, error: 'وافق على الشروط')),
     ('يعمل الآن', _tick(ticked: true, busy: true)),

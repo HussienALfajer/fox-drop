@@ -8,6 +8,8 @@ The map of the three Flutter apps (architecture §7.2, §11.2) on `maplibre_gl`,
 - `map_camera.dart`: `MapCamera` (the centre and the zoom), `pinZoom` (16, fixed) and `pinConfirmable` (CU §7.1).
 - `map_style.dart`: `mapStyleUrl(apiBaseUrl, debug:)`: `--dart-define=MAP_STYLE_URL`, else `/maps/style.json` on the API's host, or on port 8089 (compose's `maps` service) in a debug build against a plain-HTTP (development) API. The iOS Simulator reaches the development machine at `localhost`, while `.env.example`'s `MAPS_URL` names the Android emulator's `10.0.2.2`: publish with `MAPS_URL=http://localhost:8089/maps` for it.
 - `pin_map.dart`: `PinMapBuilder`, a map under a fixed centre pin reporting each camera, and `maplibrePinMap(styleUrl)`, the real one.
+- `map_frame.dart`: `MapFrame`, a camera and a size, and where a point stands on that piece of the map: for what the caller draws over a picture.
+- `still_map.dart`: `StillMapBuilder`, a piece of the map as a picture, and `maplibreStillMap(styleUrl)`, the real one (`docs/code/packages/core_maps.md`).
 - `route_view.dart`: `RouteView` (the markers, `MapMarker` of a `MapMarkerKind`: captain, restaurant or destination, and the route line or null), `GeoBounds.around` (the box the map first fits, at least `minSpan` degrees a side).
 - `route_map.dart`: `RouteMapBuilder`, a map of a `RouteView` with no fixed pin (CA §9.2, §9.5, CU §11.3), and `maplibreRouteMap(styleUrl)`, the real one: fitted to the view's bounds when the style loads and once more when the captain first appears (a phone without a fix yet), then a new view (the captain moved) redraws the markers and the line without moving the camera, so the reader's pan stays.
 
