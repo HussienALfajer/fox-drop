@@ -4,7 +4,7 @@
 //
 // A flow never presses what leaves the app (a call, WhatsApp, a store) or asks
 // the phone for a permission.
-import { cooking, longMenu, riding, session } from './answers.mjs';
+import { cooking, longMenu, noAddresses, riding, session, takes } from './answers.mjs';
 
 const swipe = (from, to, ms) => `input swipe 577 ${from} 577 ${to} ${ms}`;
 
@@ -143,8 +143,42 @@ export const flows = {
       way(cartBar, 1500),
       step('open', /^متابعة/, 1800),
       scroll,
+      step('code', /^تطبيق/, 1500),
+      step('code-off', /^إزالة/, 1500),
+      way(swipe(1743, 1043, 600), 900),
+      step('currency', /^دولار أمريكي/, 1300),
+      way(swipe(1043, 1743, 600), 900),
       step('close', back, 1300),
       step('close-cart', back, 1300),
+    ],
+  },
+  /** The same cart, for a place that is not saved: its form, and what is missing in it. */
+  checkoutform: {
+    extra: [noAddresses],
+    steps: [
+      way(cartBar, 1500),
+      way(/^متابعة/, 1800),
+      way(swipe(1743, 1343, 600), 900),
+      step('recipient', /شخص آخر يستلم$/, 1300),
+      step('missing', /^تأكيد الطلب/, 1700),
+    ],
+  },
+  /**
+   * An order that is sent, to the made-up answers only. It leaves the cart empty, so
+   * each round fills it first, and the flows over a cart run before this one.
+   */
+  sent: {
+    extra: [...takes],
+    steps: [
+      down,
+      way(firstCard, 1600),
+      down,
+      way(/^أضف برغر لحم دبل 2/, 1500),
+      way(/^السلة، العدد/, 1500),
+      way(/^متابعة/, 1800),
+      step('send', /^تأكيد الطلب/, 2600),
+      scroll,
+      step('close', back, 1300),
     ],
   },
   search: {

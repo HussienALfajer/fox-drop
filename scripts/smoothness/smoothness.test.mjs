@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { answers, quoteOf } from './answers.mjs';
+import { answers, quoteOf, takes } from './answers.mjs';
 import { stats, table } from './frames.mjs';
 import { guarded } from './phone.mjs';
 import { answerServer } from './server.mjs';
@@ -84,6 +84,21 @@ test('the made-up quote suggests one code, takes it, and refuses another', () =>
   assert.equal(taken.suggestedCode, null);
   const { problems, promoCode } = quoteOf({ ...sent, code: 'FOX99' });
   assert.deepEqual([problems[0].refusal, promoCode], ['unknown_code', null]);
+});
+
+test('an order that is sent is taken here, and read as it was taken', async () => {
+  const server = await answerServer();
+  server.answer(answers({ extra: takes }));
+  const at = `http://127.0.0.1:${server.port}/v1/customer/orders`;
+  try {
+    const { order } = await (await fetch(at, { method: 'POST', body: '{}' })).json();
+    assert.equal(order.status, 'placed');
+    const read = await (await fetch(`${at}/${order.id}`)).json();
+    assert.equal(read.order.id, order.id);
+    assert.equal((await fetch(`${at}/${order.id}/cancel`, { method: 'POST' })).status, 503);
+  } finally {
+    await server.close();
+  }
 });
 
 test('nothing is written on the server', () => {

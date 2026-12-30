@@ -332,6 +332,18 @@ void main() {
       );
       expect(rolling('195 ₺'), findsWidgets);
       expect(rolling('−39 ₺'), findsOneWidget);
+      // One under the other, at the end of the paper.
+      final receipt = find.byKey(const Key('checkout-receipt'));
+      final ends = {
+        for (final amount in ['195 ₺', '20 ₺', '−39 ₺', '−1 ₺', '175 ₺'])
+          tester
+              .getRect(
+                find.descendant(of: receipt, matching: rolling(amount)).first,
+              )
+              .left
+              .round(),
+      };
+      expect(ends, hasLength(1));
       expect(rolling('−1 ₺'), findsOneWidget);
       await app.done(tester);
     });
@@ -653,6 +665,29 @@ void main() {
     );
     expect(find.byKey(const Key('cart-browse')), findsOneWidget);
     expect(find.byType(FoxButton), findsOneWidget);
+    await app.done(tester);
+  });
+
+  testWidgets('the form never shows for a place that is saved', (tester) async {
+    final app = await itemApp(
+      tester,
+      open: null,
+      signedIn: true,
+      before: (app) {
+        app.addresses([savedAddress(homeAddressId)]);
+        app.server.on(quotePath, [FakeAnswer(200, _quote())]);
+      },
+      cart: (app) => fillCart(app, lines: _lines),
+    );
+    await tester.tap(find.byKey(const Key('open-cart')));
+    await tester.pumpAndSettle();
+    await tester.tap(cartNext);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const Key('address-street')), findsNothing);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('address-card')), findsOneWidget);
     await app.done(tester);
   });
 }

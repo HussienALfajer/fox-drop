@@ -772,7 +772,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
     final form = ref.watch(checkoutFormProvider);
     final rows = quote == null ? const <PayRow>[] : payRows(quote);
     final signedIn = ref.watch(customerAuth.session).value is SignedIn;
-    final saved = ref.watch(savedAddressesProvider).value ?? const [];
+    final addresses = ref.watch(savedAddressesProvider);
+    final saved = addresses.value ?? const [];
     // While it is sent, or has no answer, a press leads to what says why.
     Widget locks(Widget child) => GestureDetector(
       behavior: locked ? HitTestBehavior.opaque : HitTestBehavior.deferToChild,
@@ -811,7 +812,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
     );
     final gap = SizedBox(height: shortPhone(context) ? _lowGap : FoxSpace.xl);
     final unsaved = point is PointChecked && point.addressId == null;
-    if (unsaved) _formShown = true;
+    // Until the saved addresses are read the place may still be one of them:
+    // the form would open only to close.
+    final asks =
+        unsaved &&
+        (_addressSettled ||
+            _wrong.isNotEmpty ||
+            addresses.hasValue ||
+            !addresses.isLoading);
+    if (asks) _formShown = true;
     _stopped = tells.reasons.isNotEmpty;
     final code = cart.code;
     Widget inset(Widget child) => Padding(
@@ -890,7 +899,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
                       ),
                       Folds(
                         onClosed: () => setState(() => _formShown = false),
-                        child: unsaved
+                        child: asks
                             ? AddressForm(
                                 key: ValueKey(('address', kept)),
                                 wrong: _wrong,

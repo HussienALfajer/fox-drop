@@ -161,10 +161,18 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           padding: const EdgeInsets.all(FoxSpace.lg),
           child: Center(
             child: state?.failed ?? false
-                ? TextButton(
-                    onPressed: () =>
-                        ref.read(orderFeedProvider(orderId)).refresh(),
-                    child: Text(l10n.customerRetry),
+                ? Column(
+                    children: [
+                      Text(
+                        l10n.customerOrderUnread,
+                        textAlign: TextAlign.center,
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            ref.read(orderFeedProvider(orderId)).refresh(),
+                        child: Text(l10n.customerRetry),
+                      ),
+                    ],
                   )
                 : FoxLoader(label: l10n.customerOrderLoading),
           ),

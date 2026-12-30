@@ -477,6 +477,16 @@ export const session = [
   }),
 ];
 
+/** An account without a saved address. */
+export const noAddresses = answer('/customer/addresses', { addresses: [] });
+
+const taken = order(603, 'placed', 0, 0);
+/** An order is taken, and waits for its restaurant: nothing reaches the server. */
+export const takes = [
+  answer('/customer/orders$', { order: taken }, 'POST'),
+  answer(`/customer/orders/${taken.id}$`, { order: taken }),
+];
+
 /**
  * What is answered in place of the server, the first match first, while
  * [running] are the orders on their way: { path, method, body | merge | refuse }.

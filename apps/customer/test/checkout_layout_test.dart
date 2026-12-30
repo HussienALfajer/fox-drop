@@ -15,6 +15,7 @@ import 'package:customer/src/checkout/quote.dart';
 import 'package:customer/src/device.dart';
 import 'package:customer/src/location/last_place.dart';
 import 'package:customer/src/location/position.dart';
+import 'package:customer/src/router.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -748,4 +749,152 @@ void main() {
     expect(card, isSemantics(isLiveRegion: true));
     await app.done(tester);
   });
+
+  // The movements (`MOVES` of the drawing), by their names in it.
+
+  /// Over the restaurant's page; [open] when checkout is there already.
+  void moves(
+    String name,
+    Future<void> Function(
+      WidgetTester tester,
+      TestApp app,
+      Future<void> Function() frame,
+    )
+    does, {
+    bool open = true,
+    bool saved = true,
+    Map<String, Object?>? quote,
+    Future<void> Function(WidgetTester tester, TestApp app)? first,
+    Duration lasts = const Duration(milliseconds: 700),
+    int every = 1,
+  }) => testWidgets('film: $name', (tester) async {
+    final app = await itemApp(
+      tester,
+      open: null,
+      signedIn: true,
+      overrides: [
+        positionSourceProvider.overrideWithValue(FakePositionSource()),
+      ],
+      before: (app) {
+        app
+          ..addresses([if (saved) savedAddress(homeAddressId)])
+          ..readyNotes(readyNotes);
+        app.server
+          ..on(quotePath, [
+            FakeAnswer(
+              200,
+              quote ?? quoteFor(_main, equivalents: _cash, codes: _codes),
+            ),
+          ])
+          ..on(ordersPath, [
+            FakeAnswer(200, {'order': orderJson()}),
+          ])
+          ..on('/v1/customer/orders/$runningId', [
+            FakeAnswer(200, {'order': orderJson()}),
+          ])
+          ..on('/v1/customer/orders/active', [
+            const FakeAnswer(200, {'orders': <Object>[]}),
+          ]);
+      },
+      cart: (app) => fillCart(app, restaurant: 'بيت المشاوي', lines: _main),
+    );
+    await tester.tap(find.byKey(const Key('open-cart')));
+    await tester.pumpAndSettle();
+    if (open) {
+      await tester.tap(cartNext);
+      await tester.pumpAndSettle();
+    }
+    await first?.call(tester, app);
+    await film(
+      tester,
+      name,
+      (frame) => does(tester, app, frame),
+      lasts: lasts,
+      every: every,
+    );
+    await app.done(tester);
+  });
+
+  Future<void> tap(WidgetTester tester, String key) =>
+      tester.tap(find.byKey(Key(key)));
+  Future<void> show(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  moves('opens', open: false, (tester, _, _) => tester.tap(cartNext));
+  moves('closes', (tester, _, _) => tap(tester, 'page-back'));
+  moves('back midway', open: false, (tester, app, frame) async {
+    await tester.tap(cartNext);
+    for (var i = 0; i < 9; i++) {
+      await frame();
+    }
+    app.container.read(routerProvider).pop();
+  });
+  moves(
+    'the code',
+    quote: quoteFor(
+      _main,
+      equivalents: _cash,
+      codes: _codes,
+      suggested: ('FOX20', 5200),
+    ),
+    first: (tester, app) async {
+      app.server.on(quotePath, [
+        FakeAnswer(
+          200,
+          quoteFor(
+            _main,
+            equivalents: _cash,
+            codes: _codes,
+            code: 'FOX20',
+            discount: 5200,
+          ),
+        ),
+      ]);
+      await show(tester, 'coupon-act');
+    },
+    (tester, _, _) => tap(tester, 'coupon-act'),
+  );
+  moves(
+    'another receives it',
+    saved: false,
+    first: (tester, _) => show(tester, 'add-recipient'),
+    (tester, _, _) => tap(tester, 'add-recipient'),
+  );
+  moves(
+    'the items open',
+    first: (tester, _) => show(tester, 'receipt-items'),
+    (tester, _, _) => tap(tester, 'receipt-items'),
+  );
+  moves(
+    'a currency',
+    first: (tester, _) => show(tester, 'pay-in-USD'),
+    (tester, _, _) => tap(tester, 'pay-in-USD'),
+  );
+  moves(
+    'what stops it',
+    first: (_, app) async => app.server.on(quotePath, [
+      FakeAnswer(
+        200,
+        quoteFor(_main, codes: _codes, problems: [problem('terms_pending')]),
+      ),
+    ]),
+    (_, app, _) => app.container.read(cartProvider.notifier).setCode('X'),
+  );
+  moves(
+    'what is missing',
+    saved: false,
+    lasts: const Duration(milliseconds: 1300),
+    every: 2,
+    first: (tester, _) => _roll(tester, end: true),
+    (tester, _, _) => tester.tap(checkoutNext),
+  );
+  moves(
+    'sent',
+    lasts: const Duration(milliseconds: 1500),
+    every: 2,
+    first: (tester, _) => _roll(tester, end: true),
+    (tester, _, _) => tester.tap(checkoutNext),
+  );
 }

@@ -66,7 +66,11 @@ class _FoldsState extends State<Folds> {
         child: Align(
           alignment: widget.from,
           heightFactor: shut ? 0 : 1,
-          child: _held,
+          // As wide as the place, whatever it holds.
+          child: switch (_held) {
+            null => null,
+            final held => SizedBox(width: double.infinity, child: held),
+          },
         ),
       ),
     );
