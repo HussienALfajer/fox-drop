@@ -44,7 +44,7 @@ Checkpoints: opening and going back; the parts; what is missing; sent; films; th
 
 ## Stopped at
 
-Built and reviewed. Of point 7's walk, what the backlog lists under D.22d is left.
+Built and reviewed. The walk of point 7 is closed (Evidence).
 
 ## Evidence
 
@@ -76,7 +76,11 @@ Measured on the owner's Galaxy A56, by night, three rounds, on the last build; `
 - **The opening and the way back are over the target,** and stay the backlog's item (D.19d): four more rounds gave 20% and 5%. Frame by frame, the first builds the whole page (11 to 22 ms), and those after it wait for their turn and count a little over 8.33 ms; once the frame is wide open every frame takes 3 to 5 ms.
 - `sent/scroll`: long lists of the unstyled screen under the drawing of the head; one frame in fifty.
 - **No map was drawn:** a profile build that asks the local server has no map style, so `checkout/scroll` passed plain ground.
-- **The walk:** an order cut on its way shows «لم يصلنا رد، وربما وصل طلبك» and «إعادة المحاولة». The phone was then taken off the cable.
+- **The walk,** closed on the evening of 2026-12-30 on the owner's Galaxy A56, by night and by day, on a build with the real map style:
+  - The keyboard: the street, the landmark, the note and the code's sheet stay above it.
+  - An order cut on its way says «لم يصلنا رد، وربما وصل طلبك» after 20 s; «إعادة المحاولة» sends the same body with the same key. One cut hours earlier was still kept after the app's restart, and was sent the same way.
+  - A fee that changed at the sending: nothing is sent, the note and the receipt show both fees, and the next press sends.
+  - The still map comes in under a second, by night in the night's colours. **One fault:** without a connection it stayed empty until the page was opened again, 32 s after the network was back. It is made anew now (`docs/code/packages/core_maps.md`), and on the final build it came back by itself, about 30 s after the network.
 
 ## Before deploying
 
