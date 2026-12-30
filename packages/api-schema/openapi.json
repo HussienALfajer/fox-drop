@@ -69926,6 +69926,22 @@
             ],
             "additionalProperties": false
           },
+          "restaurant": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "additionalProperties": false
+          },
           "route": {
             "anyOf": [
               {
@@ -69992,6 +70008,7 @@
         "required": [
           "captain",
           "destination",
+          "restaurant",
           "route"
         ],
         "additionalProperties": false

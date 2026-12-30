@@ -18983,6 +18983,10 @@ export interface components {
                 latitude: number;
                 longitude: number;
             };
+            restaurant: {
+                latitude: number;
+                longitude: number;
+            };
             route: {
                 metres: number;
                 seconds: number;
