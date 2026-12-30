@@ -1,6 +1,6 @@
 # D.22b The delivery address and the note in checkout
 
-Status: Planned · Tier: T1 · Branch: `feat/checkout-address`
+Status: Done · Tier: T1 · Branch: `feat/checkout-address`
 Spec: CU U50, U51, U52, §7.1, §7.3, §7.4, §7.5, §10.3, §10.7, Appendix B; [design method](../process/design-method.md) §4, §5; [icons](../brand/icons.md) · Definition of done: CU §19 items 1, 5 and 6
 
 ## Goal
@@ -62,13 +62,18 @@ Checkpoints: the map tried; the components and icons; the names in the panel; th
 
 ## Stopped at
 
-Not started.
+Done: every point of the plan is built, with the fixes of the critique and the review. The still map was tried on an emulator only.
 
 ## Evidence
 
-- `node scripts/verify.mjs --changed`: —
-- Took: —
-- Review: —
+2026-12-30, on the owner's machine.
+
+- **The check** (`node scripts/verify.mjs --changed`): passed whole on its first run, 3 min 41 s; the customer app's tests 1713 of 1713. The server's tests were skipped: nothing they read changed.
+- **The still map:** `takeSnapshot` works; on an emulator 1.9 s for the first picture and about 0.9 s for the next ones. **Not tried on a phone:** none was connected, and the owner chose to go on without one. So the walk on the phone was not done and no movement was measured; what to look at is in the backlog, for D.22d's walk.
+- **Pictures:** 66 (`local-run.mjs pictures checkout_address`), compared with the drawing. The critic, one round: seven findings, five fixed, two in the backlog (a long line that stays scrolled to its end, two buttons under their labels in a large text).
+- **Three locked tests** were wrong in their setup and changed with the owner's yes: the restaurant's page has the button to another place only where it does not deliver, and it is pressed without scrolling; the point of the map has no accuracy; the full note is long enough for its count. No expectation changed.
+- **Review:** `reviewer` (medium), two rounds. Three to fix and two minor, all closed: by night the map's ground was turned light; a pin that could not be checked was lost on «إعادة المحاولة» (`checkout_place_test.dart`); the word that opens the map for a loose position was missing; ready notes of 200 characters were called too long; the map's credit was placed by left and right. One minor is left, in the backlog. The night's ground has no test: the fake map replaces the real one.
+- Took: about 85 minutes, with the waits for the owner; 4 compactions.
 
 ## Before deploying
 
@@ -81,6 +86,7 @@ On a phone: change the place from checkout and from the home, and see the icons;
 ## Notes for the next session
 
 - After D.22a.
+- D.22c: the card of a place that was not checked needs its own line (backlog, D.22b).
 - **Between this slice and D.22c** checkout is half designed: the top on its drawing, the rest unstyled. No app is released, and staging works throughout.
 - Build it with `pictures` and `window` (workflow §5), and one short walk on the phone for the map.
 - An address edited from its state «ناقص» (`pInvalid`) is D.22c's, with the other failures of sending.
