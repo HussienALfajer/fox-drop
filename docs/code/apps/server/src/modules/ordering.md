@@ -11,6 +11,12 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   The app asks again whenever the cart, the address or the code changes, and on opening checkout.
   A restaurant customers do not see (`seenByCustomer`: an admin test account also sees those in test mode, slice 2.25b), or one suspended while the quote is computed, answers `404 unknown_restaurant`.
   «سأدفع بـ» is not binding (CU §10.5): a currency the city no longer accepts gives `payIn: null`, never a refusal.
+- **«كم سيكون معك؟» (CU U54, CA §9.5, AP §9.3.1; slice D.22a):** the order command alone takes `payWith`, the amount the customer will have, in minor units of `payIn`: digits only, 12 at most, null for "not said".
+  With `payIn` null it is a `400`. It never refuses an order, and it is no part of the quote or of its version: `orders.pay_with` stays null when the currency is no longer accepted, when nothing is due (the app then sends `"0"`) and when the amount is below what is due.
+  The command's hash leaves it out when it is null, so a command without it hashes as it did before the slice and its key still replays.
+  Reading is one place, `payWithOf` in `order-views.ts`: `{ amount, currency, change }`, the change being the amount less what is due in that currency by the order's own rates, «0» when exact.
+  It is null, and the column stays as it was, while the total is above the amount (an edit), while nothing is due, and from the moment operations set any outcome but the normal one: the total no longer says what is due.
+  The customer's order (`payWith`), the captain's active order and the panel's detail (`customer.payWith`) answer it; the captain's offer and the restaurant's board never do. A free re-delivery has none.
 - **Lines (`priceLines` in `quote.ts`):** each line at the menu's current prices through `MerchantsService.menu(id, now)`.
   Hidden rows are `item_not_found`;
   an unavailable item `item_unavailable`;
@@ -31,6 +37,7 @@ So far the versioned quote of a cart (CU §10.1–10.6; AP §8.4, §8.6), placin
   The version counts the problems' refusals and the code.
   Every quote with a base currency also answers `availableCodes` («الأكواد المتاحة لك», `PromoCodeUsesService.available` for the same cart and customer) and `suggestedCode` (Q19, marketing's `suggestedCode`: «لديك كود يوفر عليك {المبلغ}: {الكود}», never applied, U11; slice 2.21d);
   neither changes the version.
+  Each code says whether it is the customer's own compensation or late code (`personal`, «كودك الشخصي», CU §10.4; slice D.22a).
 - **«أكوادي» (CU §12.4; slice 2.21d, `customer-codes.controller.ts`):** `GET /v1/customer/promo-codes?latitude=&longitude=` (`@AppSignedIn()`) finds the city of the selected point (`GeoService.locate`, as the emergency stop's read) and answers marketing's `mine` for the session's customer (`codeCustomer`), with each code's restaurants by name (only those customers see: active and visible; `MerchantsService.restaurantsById`, read together), its active zones by name, its hours and the city's base `currency`;
   a code whose restaurants or zones are all hidden or gone is left out, so a restricted code never reads as working everywhere;
   outside every city, or before the city has a base, no codes and `currency` null.

@@ -49,6 +49,28 @@ export const payInCurrency = z
     '«سأدفع بـ»: an accepted currency, or null for «لم أحدد» (CU §10.5); one no longer accepted gives payIn null.',
   );
 
+// CU U54: «كم سيكون معك؟», of the order alone: the quote does not know it.
+export const payWithAmount = z
+  .string()
+  .regex(/^\d{1,12}$/)
+  .nullable()
+  .default(null)
+  .describe(
+    'What the customer will have in hand, in minor units of payIn, or null when not said (CU §10.5). It never refuses an order: it is kept as null when payIn is no longer accepted, when it is below what is due, or when nothing is due.',
+  );
+
+// The same amount as the customer, the captain and the panel read it.
+export const payWithShown = z
+  .object({
+    amount: minor,
+    currency: z.string().length(3),
+    change: minor.describe("The amount less what is due, by the order's own rates; 0 when exact."),
+  })
+  .nullable()
+  .describe(
+    'What the customer will have in hand, and the change to bring (CU §10.5, CA §9.5). Null when not said, when it no longer covers what is due, when nothing is due, and once operations set another outcome.',
+  );
+
 // CU §10.4: «أدخل الكود»; trimmed and upper-cased by the server.
 export const promoCodeInput = z
   .string()
@@ -166,6 +188,9 @@ class CustomerQuoteDto extends createZodDto(
       .array(
         z.object({
           code: z.string(),
+          personal: z
+            .boolean()
+            .describe('«كودك الشخصي»: a compensation or a late code of this customer (CU §10.4).'),
           kind: z.enum(['percentage', 'fixed_amount', 'free_delivery']),
           percentBp: z.int().nullable().describe('A percentage in basis points (2000 is 20%).'),
           amount: minor.nullable().describe('A fixed amount.'),
@@ -380,6 +405,7 @@ export function quoteBody(quote: Quote) {
     },
     availableCodes: quote.availableCodes.map((entry) => ({
       code: entry.code,
+      personal: entry.personal,
       kind: entry.kind,
       percentBp: entry.percentBp,
       amount: textOrNull(entry.amount),

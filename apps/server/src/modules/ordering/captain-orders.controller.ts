@@ -30,7 +30,8 @@ import {
   type DeliverySummary,
   WEAK_GPS_METRES,
 } from './captain-orders.js';
-import { minor } from './customer-quote.controller.js';
+import { minor, payWithShown } from './customer-quote.controller.js';
+import { payWithBody } from './order-views.js';
 import { captainTracks, cashAnswers, orderStatuses } from './schema.js';
 
 const money = z.object({ amount: minor, currency: z.string().length(3) });
@@ -216,6 +217,7 @@ const activeOrder = z
           .string()
           .nullable()
           .describe('«الزبون سيدفع بـ {العملة}», an indication only (CU U10).'),
+        payWith: payWithShown,
         collectEquivalents: z
           .array(money)
           .describe('«تقبض من الزبون» in the other accepted currencies, each by its rounding.'),
@@ -787,6 +789,7 @@ function activeOrderBody({
         directions: order.address.directions,
       },
       payIn: order.payIn,
+      payWith: payWithBody(order.payWith),
       collectEquivalents: order.equivalents.map((each) => ({
         amount: each.amount.toString(),
         currency: each.currency,

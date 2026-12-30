@@ -38,7 +38,7 @@ import {
 import { ORDER_ALERT_CODES } from './order-alerts.js';
 import type { EditChange } from './order-edits.js';
 import { AFTER_PICKUP_PARTIES } from './order-edits.js';
-import { AFTER_PICKUP, EDITABLE } from './order-views.js';
+import { AFTER_PICKUP, EDITABLE, payWithBody } from './order-views.js';
 import {
   CANCELLABLE,
   TIME_CHANGEABLE,
@@ -56,7 +56,7 @@ import { PickupCommands } from './pickup-commands.js';
 import { REASSIGNABLE } from './reassignment.js';
 import { shortfallParties } from './shortfall.js';
 import { ResendNotification, ResendRefusedError } from './resend-notification.js';
-import { minor } from './customer-quote.controller.js';
+import { minor, payWithShown } from './customer-quote.controller.js';
 import { SupportService } from '../support/index.js';
 import { type OperationsOrder, OperationsViews } from './operations-views.js';
 import {
@@ -1142,6 +1142,7 @@ class AdminOrderDto extends createZodDto(
           }),
           recipientName: z.string().nullable(),
           payIn: z.string().nullable().describe('«سأدفع بـ».'),
+          payWith: payWithShown,
           arrival: z
             .object({
               at: z.iso.datetime(),
@@ -2567,6 +2568,7 @@ export class AdminOrdersController {
           },
           recipientName: order.address.recipientName,
           payIn: order.payIn,
+          payWith: payWithBody(order.payWith),
           arrival: order.customerArrival && {
             at: order.customerArrival.at.toISOString(),
             away: order.away,

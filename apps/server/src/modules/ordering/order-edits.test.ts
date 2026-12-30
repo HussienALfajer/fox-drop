@@ -447,6 +447,73 @@ describe('POST /v1/admin/orders/{orderId}/edit before the pickup (AP §9.3.3)', 
     expect(new Date(preparation.prepDueAt).getTime() - Date.now()).toBeGreaterThan(14 * MINUTE);
     expect((await customerOrder(order.customer, order.id)).edited).toBe(true);
   });
+
+  // CU §10.5, AP §9.3.1 (slice D.22a): the order's total is 280.00.
+  it('counts the change again from the new total, and hides an amount it no longer covers', async () => {
+    const { order, captain, ops } = await captainAtRestaurant(undefined, {
+      payIn: 'TRY',
+      payWith: '30000',
+    });
+    const seen = async () => [
+      (await customerOrder(order.customer, order.id)).payWith,
+      (await captain.active()).json().order.customer.payWith,
+      (await ops.detail(order.id)).customer.payWith,
+    ];
+    const with300 = (change: string) => Array(3).fill({ amount: '30000', currency: 'TRY', change });
+    expect(await seen()).toEqual(with300('2000'));
+    // One shawarma out: 120.00 and the fee.
+    expect((await ops.edit(order.id, oneShawarma)).statusCode).toBe(200);
+    expect(await seen()).toEqual(with300('14000'));
+    expect((await ops.edit(order.id, addFries)).statusCode).toBe(200);
+    expect(BigInt((await money(order.id)).total)).toBeGreaterThan(30_000n);
+    expect(await seen()).toEqual([null, null, null]);
+    // The choice of the currency stays (U10).
+    expect((await captain.active()).json().order.customer.payIn).toBe('TRY');
+    // It is hidden, not lost: a total it covers again shows it again.
+    expect(
+      (
+        await ops.edit(order.id, {
+          keep: [{ position: 0, quantity: 2 }],
+          add: [],
+          deliveryFee: null,
+          extraPrepMin: null,
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(await seen()).toEqual(with300('2000'));
+  });
+
+  it('shows no amount once an edit leaves nothing to pay', async () => {
+    await sql.query(
+      `INSERT INTO marketing.promo_codes (city_id, code, kind, percent_bp, currency, valid_from,
+         valid_to, audience, restaurant_ids, zone_ids, funding, merchant_share_bp, visibility,
+         created_by, updated_by)
+       VALUES ($1, 'ITEMSFREE', 'percentage', 10000, 'TRY', now() - interval '1 day',
+         now() + interval '1 day', 'everyone', '{}', '{}', 'platform', 0, 'secret', $2, $2)`,
+      [azaz, randomUUID()],
+    );
+    const order = await acceptedOrder(undefined, {
+      payIn: 'TRY',
+      payWith: '5000',
+      code: 'ITEMSFREE',
+    });
+    const ops = await admin(['OPS']);
+    expect((await customerOrder(order.customer, order.id)).payWith).toEqual({
+      amount: '5000',
+      currency: 'TRY',
+      change: '1000',
+    });
+    const answer = await ops.edit(order.id, {
+      keep: [{ position: 0, quantity: 2 }],
+      add: [],
+      deliveryFee: '0',
+      extraPrepMin: null,
+    });
+    expect(answer.statusCode).toBe(200);
+    expect((await money(order.id)).total).toBe('0');
+    expect((await customerOrder(order.customer, order.id)).payWith).toBeNull();
+    expect((await ops.detail(order.id)).customer.payWith).toBeNull();
+  });
 });
 
 describe('POST /v1/admin/orders/{orderId}/edit after the pickup (AP §9.3.3)', () => {

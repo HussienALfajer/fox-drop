@@ -55,7 +55,8 @@ export const captainTracks = [
   'done',
 ] as const;
 
-export const addressLabels = ['home', 'work', 'other'] as const;
+// The names an address had when it was copied: the customers module's list.
+export const addressLabels = ['home', 'work', 'family', 'other'] as const;
 
 // docs/domain/09, AP §8.1 (slice 2.8b): operations' cancellation's
 // responsible party and the cash question's answer.
@@ -131,6 +132,9 @@ export const orders = ordering.table(
     rateSnapshot: jsonb('rate_snapshot').notNull(),
     // «سأدفع بـ» (CU §10.5); null for «لم أحدد».
     payIn: text('pay_in'),
+    // «كم سيكون معك؟» (CU U54): what the customer will have, in minor units of
+    // pay_in; null for not said.
+    payWith: bigint('pay_with', { mode: 'bigint' }),
     // CU §10.3: to the restaurant and the captain, up to 200 characters.
     note: text('note'),
     // RA §8.2–8.3, by the settings in force at placing; null for an order
@@ -323,7 +327,11 @@ export const orders = ordering.table(
     check('orders_note', sql`char_length(${table.note}) BETWEEN 1 AND 200`),
     check(
       'orders_label_values',
-      sql`${table.label} IS NULL OR ${table.label} IN ('home', 'work', 'other')`,
+      sql`${table.label} IS NULL OR ${table.label} IN ('home', 'work', 'family', 'other')`,
+    ),
+    check(
+      'orders_pay_with',
+      sql`${table.payWith} IS NULL OR (${table.payWith} > 0 AND ${table.payIn} IS NOT NULL)`,
     ),
     check(
       'orders_acceptance',

@@ -185,6 +185,38 @@ describe('a code in the quote', () => {
   });
 });
 
+// CU §10.4 «كودك الشخصي» (slice D.22a).
+describe('a personal code in the quote', () => {
+  it('is told apart from the visible ones, to its customer only, and leaves the version alone', async () => {
+    await sql.query("UPDATE marketing.promo_codes SET status = 'paused'");
+    const visible = await promoCode();
+    const headers = await appSignIn('customer', phoneNumber());
+    const personalOf = (body: { availableCodes: { code: string; personal: boolean }[] }) =>
+      body.availableCodes.map((entry) => [entry.code, entry.personal]);
+    const before = await quote(null, headers);
+    expect(personalOf(before)).toEqual([[visible, false]]);
+    const accountId = JSON.parse(
+      Buffer.from(headers.authorization.split('.')[1]!, 'base64url').toString(),
+    ).sub;
+    await sql.query(
+      `INSERT INTO marketing.promo_codes (city_id, code, kind, amount, currency, valid_from,
+         valid_to, total_limit, per_customer_limit, audience, restaurant_ids, zone_ids, funding,
+         merchant_share_bp, visibility, customer_account_id)
+       SELECT city_id, 'MYOWNCODE', 'fixed_amount', 5000, currency, valid_from, valid_to, 1, 1,
+         'everyone', '{}', '{}', 'platform', 0, 'personal', $2
+       FROM marketing.promo_codes WHERE code = $1`,
+      [visible, accountId],
+    );
+    const after = await quote(null, headers);
+    expect(personalOf(after)).toEqual([
+      ['MYOWNCODE', true],
+      [visible, false],
+    ]);
+    expect(after.version).toBe(before.version);
+    expect(personalOf(await quote(null))).toEqual([[visible, false]]);
+  });
+});
+
 describe('a code in the order', () => {
   it('keeps the discount and the code, and holds the use', async () => {
     const code = await promoCode({

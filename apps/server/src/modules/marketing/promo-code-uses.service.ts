@@ -486,6 +486,7 @@ export class PromoCodeUsesService {
       listed.push({
         codeId: row.id,
         code: row.code,
+        personal: row.visibility === 'personal',
         kind: row.kind,
         percentBp: row.percentBp,
         amount: row.amount,

@@ -238,6 +238,8 @@ export async function placedOrder(
   code: string | null = null,
   // A customer signed in beforehand, to set up their profile first.
   signedIn?: SignedIn,
+  // CU §10.5: «سأدفع بـ» and «كم سيكون معك؟» (slice D.22a).
+  paying: { payIn: string; payWith?: string } | null = null,
 ) {
   const customer = signedIn ?? (await appSignIn('customer', phoneNumber()));
   const lines = [
@@ -269,6 +271,7 @@ export async function placedOrder(
       restaurantId: restaurant,
       lines,
       payIn: null,
+      ...paying,
       appVersion: '1.0.0',
       code,
       quoteVersion: quote.json().version,
@@ -306,8 +309,9 @@ export async function acceptedOrder(
   dish: Dish = { itemId: item, unitPrice: '12000' },
   code: string | null = null,
   signedIn?: SignedIn,
+  paying: { payIn: string; payWith?: string } | null = null,
 ) {
-  const order = await placedOrder(recipient, dish, code, signedIn);
+  const order = await placedOrder(recipient, dish, code, signedIn, paying);
   const accepted = await app.inject({
     method: 'POST',
     url: `/v1/merchant/orders/${order.id}/accept`,

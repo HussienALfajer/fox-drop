@@ -22,6 +22,8 @@ The late-cancellation strikes and review stop (docs/domain/08), the blocks and t
   the city comes from `GeoService.locate`.
   «الحي» is not stored: each read names the active zone at the pin, and null is «خارج منطقة التوصيل حالياً» (Q6).
   Changes of one customer's addresses take turns on an advisory lock.
+  The label is one of `addressLabels` in `schema.ts`: `home` «البيت», `work` «العمل», `family` «الأهل» (CU U51; slice D.22a) or `other` «آخر», and only «آخر» has a name of its own (`addresses_custom_label`).
+  Ordering keeps a list of its own for its copies: a new label goes in both, each with a migration.
 - **A save retried (CU §19 item 28, slice L.1c):** `POST /v1/customer/addresses` needs `Idempotency-Key`; the key and a SHA-256 of the body without the other contact number (an unkeyed hash of it would undo its encryption; a repeat compares it with the row's, decrypted) sit on the address row (`idempotency_key`, `request_hash`, null on older rows; unique per account where set).
   The key is looked up before the zone check and again under the address lock, before the limit: a repeat answers the first save (`201`, even at 10 addresses), `404 unknown_address` once it was deleted, and another body is `422 idempotency_key_reused`.
   `PUT` and `DELETE` take no key (they set a value, or name their target and a repeat is refused).

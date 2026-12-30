@@ -18,6 +18,7 @@ import type { ResponsibleParty } from './cancellation.js';
 import type { OutcomeFood, SetOutcome } from './outcome.js';
 import type { QuoteMoney } from './quote.js';
 import {
+  type addressLabels,
   collections,
   orderOutcomeRows,
   type orderOutcomes,
@@ -271,12 +272,14 @@ export interface OrderView {
   // CU §11.6: operations edited the order at least once.
   edited: boolean;
   payIn: string | null;
+  // CU U54, CA §9.5: what the customer will have in it, and the change.
+  payWith: PayWith | null;
   note: string | null;
   estimate: { fromMin: number; toMin: number };
   address: {
     location: Point;
     neighbourhood: string;
-    label: 'home' | 'work' | 'other' | null;
+    label: (typeof addressLabels)[number] | null;
     customLabel: string | null;
     street: string;
     floor: string | null;
@@ -284,6 +287,35 @@ export interface OrderView {
     recipientName: string | null;
     directions: string | null;
   };
+}
+
+export interface PayWith {
+  amount: bigint;
+  currency: string;
+  change: bigint;
+}
+
+// CU §10.5: the change of what the customer will have, from what is due now
+// in its currency; null when not said, when an edit raised the total above it
+// or when nothing is due.
+function payWithOf(
+  { payIn, payWith }: { payIn: string | null; payWith: bigint | null },
+  due: PaymentLine[],
+): PayWith | null {
+  const owed = due.find((entry) => entry.currency === payIn)?.amount;
+  if (payIn === null || payWith === null || !owed || payWith < owed) return null;
+  return { amount: payWith, currency: payIn, change: payWith - owed };
+}
+
+// What the customer's order, the captain's and the panel's answer of it.
+export function payWithBody(payWith: PayWith | null) {
+  return (
+    payWith && {
+      amount: payWith.amount.toString(),
+      currency: payWith.currency,
+      change: payWith.change.toString(),
+    }
+  );
 }
 
 // The orders matching `where` with their lines, oldest first, or newest
@@ -364,6 +396,7 @@ export async function readOrders(
       deliveryFree: orders.deliveryFree,
       rateSnapshot: orders.rateSnapshot,
       payIn: orders.payIn,
+      payWith: orders.payWith,
       note: orders.note,
       estimateFromMin: orders.estimateFromMin,
       estimateToMin: orders.estimateToMin,
@@ -555,6 +588,13 @@ export async function readOrders(
     const report = reports.find((each) => each.orderId === row.id);
     const ownLines = lines.filter((line) => line.orderId === row.id);
     const snapshot = snapshotOf(row.rateSnapshot);
+    const equivalents = snapshot.currencies
+      .filter((entry) => entry.code !== snapshot.baseCurrency)
+      .map((entry) => ({
+        currency: entry.code,
+        amount: equivalent(snapshot, row.total, entry.code),
+      }));
+    const normal = !outcome || outcome.outcome === 'normal';
     return {
       id: row.id,
       cityId: row.cityId,
@@ -750,12 +790,7 @@ export async function readOrders(
       discountMerchant: row.discountMerchant,
       discountOnDelivery: storedTerms(row.promoTerms)?.kind === 'free_delivery',
       deliveryFree: row.deliveryFree,
-      equivalents: snapshot.currencies
-        .filter((entry) => entry.code !== snapshot.baseCurrency)
-        .map((entry) => ({
-          currency: entry.code,
-          amount: equivalent(snapshot, row.total, entry.code),
-        })),
+      equivalents,
       lines: ownLines
         .filter((line) => line.removedByEdit === null)
         .map((line) => ({
@@ -787,6 +822,10 @@ export async function readOrders(
         : [],
       edited: editedIds.has(row.id),
       payIn: row.payIn,
+      // Another outcome than the normal one: the total is not what is due.
+      payWith: normal
+        ? payWithOf(row, [{ currency: row.currency, amount: row.total }, ...equivalents])
+        : null,
       note: row.note,
       estimate: { fromMin: row.estimateFromMin, toMin: row.estimateToMin },
       address: {

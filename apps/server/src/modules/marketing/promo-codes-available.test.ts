@@ -8,6 +8,8 @@ import { createDatabase, type Database } from '../../database/database.js';
 import { startTestDatabase, type TestDatabase } from '../../database/test-database.js';
 import { createApiApp } from '../../http/create-api-app.js';
 import { startTestValkey, type TestValkey } from '../../valkey/test-valkey.js';
+import { SettingsService } from '../settings/index.js';
+import { createPersonalCode } from './personal-codes.js';
 import { type CodeCart, PromoCodeUsesService } from './promo-code-uses.service.js';
 import { suggestedCode } from './promo-codes.js';
 
@@ -153,6 +155,38 @@ describe('PromoCodeUsesService.available', () => {
       minOrder: null,
       validTo: new Date('2027-01-01T00:00:00Z'),
     });
+  });
+
+  // CU §10.4 «كودك الشخصي» (slice D.22a).
+  it("tells a compensation's code from the visible ones", async () => {
+    const accountId = randomUUID();
+    const personal = await db.db.transaction((tx) =>
+      createPersonalCode(
+        tx,
+        app.get(SettingsService),
+        {
+          kind: 'fixed_amount',
+          amount: 1_000n,
+          percentBp: null,
+          maxDiscount: null,
+          currency: 'TRY',
+          cityId: azaz,
+          customerAccountId: accountId,
+        },
+        randomUUID(),
+        now,
+      ),
+    );
+    const theirs = { ...who, accountId, accountIds: [accountId], deviceId: randomUUID() };
+    const listed = await uses.available(cart(theirs), now);
+    expect(listed.filter((entry) => entry.personal).map((entry) => entry.code)).toEqual([
+      personal.code,
+    ]);
+    expect(listed.find((entry) => entry.code === 'TEN')).toMatchObject({ personal: false });
+    // Nobody else's list has it.
+    const others = await uses.available(cart(), now);
+    expect(others.map((entry) => entry.code)).not.toContain(personal.code);
+    expect(others.every((entry) => !entry.personal)).toBe(true);
   });
 
   it('shows a guest the codes whose audience and limits wait for placing', async () => {

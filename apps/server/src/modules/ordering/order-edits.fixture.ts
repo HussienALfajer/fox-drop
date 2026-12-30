@@ -305,7 +305,14 @@ export function cartLines() {
   return [{ itemId: item, optionIds: [], quantity: 2, note: null, knownUnitPrice: '12000' }];
 }
 
-export const quoteFor = (customer: Record<string, string>) =>
+// How the customer says they will pay (CU §10.4–10.5): nothing by default.
+export interface Paying {
+  payIn?: string;
+  payWith?: string;
+  code?: string;
+}
+
+export const quoteFor = (customer: Record<string, string>, paying: Paying = {}) =>
   app.inject({
     method: 'POST',
     url: '/v1/customer/quote',
@@ -314,13 +321,14 @@ export const quoteFor = (customer: Record<string, string>) =>
       restaurantId: restaurant,
       location: home,
       lines: cartLines(),
-      payIn: null,
+      payIn: paying.payIn ?? null,
+      code: paying.code ?? null,
       appVersion: '1.0.0',
     },
   });
 
-export async function place(customer: Record<string, string>) {
-  const quote = await quoteFor(customer);
+export async function place(customer: Record<string, string>, paying: Paying = {}) {
+  const quote = await quoteFor(customer, paying);
   return app.inject({
     method: 'POST',
     url: '/v1/customer/orders',
@@ -329,6 +337,7 @@ export async function place(customer: Record<string, string>) {
       restaurantId: restaurant,
       lines: cartLines(),
       payIn: null,
+      ...paying,
       appVersion: '1.0.0',
       quoteVersion: quote.json().version,
       addressId: null,
@@ -362,16 +371,16 @@ export async function cashier(restaurantId: string = restaurant) {
 }
 
 // A placed order, and its customer.
-export async function placedOrder(customer?: Record<string, string>) {
+export async function placedOrder(customer?: Record<string, string>, paying: Paying = {}) {
   const headers = customer ?? (await appSignIn('customer', phoneNumber()));
-  const placed = await place(headers);
+  const placed = await place(headers, paying);
   expect(placed.statusCode).toBe(201);
   return { id: placed.json().order.id as string, customer: headers };
 }
 
 // A placed order the restaurant accepted, with the cashier who accepted it.
-export async function acceptedOrder(customer?: Record<string, string>) {
-  const order = await placedOrder(customer);
+export async function acceptedOrder(customer?: Record<string, string>, paying: Paying = {}) {
+  const order = await placedOrder(customer, paying);
   const restaurantUser = await cashier();
   const accepted = await app.inject({
     method: 'POST',
@@ -436,8 +445,8 @@ export async function onlineCaptain(point: Point = captainSpot) {
 }
 
 // An accepted order whose captain is at the restaurant.
-export async function captainAtRestaurant(customer?: Record<string, string>) {
-  const order = await acceptedOrder(customer);
+export async function captainAtRestaurant(customer?: Record<string, string>, paying: Paying = {}) {
+  const order = await acceptedOrder(customer, paying);
   const captain = await onlineCaptain();
   const ops = await admin(['OPS']);
   expect((await ops.assign(order.id, captain.captainId)).statusCode).toBe(200);
@@ -576,8 +585,8 @@ export const atCustomer = { latitude: 36.5905, longitude: 37.046 };
 
 // An order the captain picked up (two shawarma, 24000; fee 4000; total
 // 28000), with the commands of the door.
-export async function pickedUpOrder(customer?: Record<string, string>) {
-  const at = await captainAtRestaurant(customer);
+export async function pickedUpOrder(customer?: Record<string, string>, paying: Paying = {}) {
+  const at = await captainAtRestaurant(customer, paying);
   expect((await at.captain.requestPickup(at.order.id, '24000')).statusCode).toBe(200);
   const confirmed = await app.inject({
     method: 'POST',

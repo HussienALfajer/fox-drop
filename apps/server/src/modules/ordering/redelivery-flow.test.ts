@@ -176,6 +176,11 @@ async function deliverRedelivery(orderId: string, pickupAmount: string) {
 describe('«إعادة توصيل مجانية» with the restaurant responsible', () => {
   it('places the linked order at 0, which the restaurant replaces for free', async () => {
     const original = await deliveredOrder();
+    // CU U51, U54 (slice D.22a): placed to «الأهل», with an amount.
+    await sql.query(
+      "UPDATE ordering.orders SET label = 'family', pay_in = 'TRY', pay_with = 30000 WHERE id = $1",
+      [original.order.id],
+    );
     const ticket = await ticketOn(original.order.id);
 
     const preview = await ticket.preview({
@@ -233,10 +238,17 @@ describe('«إعادة توصيل مجانية» with the restaurant responsible
       url: `/v1/customer/orders/${orderId}`,
       headers: original.order.customer,
     });
+    // The label is copied; what the customer would pay with is not.
     expect(shown.json().order).toMatchObject({
       redeliveryOf: { orderId: original.order.id },
       money: expect.objectContaining({ total: '0' }),
+      address: expect.objectContaining({ label: 'family', customLabel: null }),
+      payIn: null,
+      payWith: null,
     });
+    expect(
+      (await sql.query('SELECT pay_with FROM ordering.orders WHERE id = $1', [orderId])).rows,
+    ).toEqual([{ pay_with: null }]);
     // CU §12.3 (slice 2.24a): the original order links its re-delivery.
     const originalShown = await app.inject({
       method: 'GET',

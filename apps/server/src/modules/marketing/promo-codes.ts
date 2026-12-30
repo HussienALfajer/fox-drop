@@ -324,6 +324,8 @@ export function minuteOfDay(instant: Date, timeZone: string): number {
 export interface AvailableCode {
   codeId: string;
   code: string;
+  // «كودك الشخصي»: the customer's own compensation or late code.
+  personal: boolean;
   kind: PromoCodeKind;
   percentBp: number | null;
   amount: bigint | null;

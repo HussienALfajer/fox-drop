@@ -123,6 +123,7 @@ export async function placeRedelivery(
       testOrder: original.testOrder,
       rateSnapshot: plain(snapshot),
       payIn: null,
+      payWith: null,
       note: null,
       acceptAlertAt: new Date(now.getTime() + input.basis.acceptAlertMin * 60_000),
       autoCancelAt,
