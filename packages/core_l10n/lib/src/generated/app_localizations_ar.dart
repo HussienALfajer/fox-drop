@@ -2161,8 +2161,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerOrderLoading => 'جارٍ فتح طلبك';
 
   @override
+  String get customerOrderUnread =>
+      'تعذّر تحميل تفاصيل طلبك. تحقق من اتصالك وحاول مجدداً.';
+
+  @override
   String customerSentWaits(int from, int to) {
-    return 'بانتظار تأكيد المطعم. يصل خلال ⁦$from–$to⁩ د';
+    return 'بانتظار تأكيد المطعم. يصل خلال ⁦$from–$to⁩ د';
   }
 
   @override

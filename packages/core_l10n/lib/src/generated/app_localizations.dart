@@ -3412,10 +3412,16 @@ abstract class AppLocalizations {
   /// **'جارٍ فتح طلبك'**
   String get customerOrderLoading;
 
+  /// Under the head of an order that was just sent and could not be read (CU §11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل تفاصيل طلبك. تحقق من اتصالك وحاول مجدداً.'**
+  String get customerOrderUnread;
+
   /// Under the name of the restaurant that a sent order waits for (CU §11.1).
   ///
   /// In ar, this message translates to:
-  /// **'بانتظار تأكيد المطعم. يصل خلال ⁦{from}–{to}⁩ د'**
+  /// **'بانتظار تأكيد المطعم. يصل خلال ⁦{from}–{to}⁩ د'**
   String customerSentWaits(int from, int to);
 
   /// Order status (CU Appendix B).
