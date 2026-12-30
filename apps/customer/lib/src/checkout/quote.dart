@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:core_api/core_api.dart';
 import 'package:core_maps/core_maps.dart' show GeoPoint;
 import 'package:core_storage/core_storage.dart';
+import 'package:flutter/widgets.dart' show GlobalKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api.dart';
@@ -98,6 +99,10 @@ List<CustomerQuoteRequestDtoLinesInner> requestLines(Cart cart) => [
 /// marking it rebuilds nothing.
 class CheckoutOpening {
   bool _pending = false;
+
+  /// The button's foot on the checkout that is there: the sent order's receipt
+  /// leaves from it.
+  GlobalKey? foot;
 
   void mark() => _pending = true;
 

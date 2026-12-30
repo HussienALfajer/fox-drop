@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:core_l10n/core_l10n.dart';
@@ -19,14 +20,39 @@ import 'fox_card.dart';
 
 /// What floats over the foot of a page, for its one button.
 class FootFrame extends StatelessWidget {
-  const FootFrame({super.key, required this.name, required this.child});
+  const FootFrame({
+    super.key,
+    required this.name,
+    this.place,
+    required Widget this.child,
+  }) : opens = null;
+
+  /// A page grows out of it, whose own foot stands in its place.
+  const FootFrame.opens({
+    super.key,
+    required this.name,
+    required Widget Function(
+      BuildContext context,
+      Future<void> Function(String path) open,
+    )
+    this.opens,
+  }) : place = null,
+       child = null;
 
   /// Of what floats, without what it covers round it.
   final Key name;
-  final Widget child;
+
+  /// Where that is.
+  final GlobalKey? place;
+  final Widget? child;
+  final Widget Function(
+    BuildContext context,
+    Future<void> Function(String path) open,
+  )?
+  opens;
 
   static const pad = 6.0;
-  static const _radius = 36.0;
+  static const radius = 36.0;
   static const _shortUnder = 10.0;
 
   /// As over the tabs' bar: there is no room for more.
@@ -61,25 +87,32 @@ class FootFrame extends StatelessWidget {
                 _side(context),
                 _under(context),
               ),
-              child: DecoratedBox(
-                key: name,
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(_radius),
-                  border: Border.all(color: colors.line, width: FoxStroke.thin),
-                  boxShadow: [colors.float],
+              child: switch (opens) {
+                null => KeyedSubtree(key: place, child: _frame(colors, child!)),
+                final opens => OpenFrom(
+                  radius: radius,
+                  stands: true,
+                  builder: (context, open) =>
+                      _frame(colors, opens(context, open)),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(pad),
-                  child: child,
-                ),
-              ),
+              },
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _frame(FoxColors colors, Widget child) => DecoratedBox(
+    key: name,
+    decoration: BoxDecoration(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: colors.line, width: FoxStroke.thin),
+      boxShadow: [colors.float],
+    ),
+    child: Padding(padding: const EdgeInsets.all(pad), child: child),
+  );
 }
 
 /// What a [FootFrame] takes of the page's end with what [builder] puts over the
@@ -142,12 +175,14 @@ class CartFoot extends StatelessWidget {
 
   /// Whether the page's own card is out of sight.
   final ValueListenable<bool> away;
+
+  /// [CartAct.next] opens checkout out of the foot by itself.
   final void Function(CartAct act) onAct;
 
   @override
-  Widget build(BuildContext context) => FootFrame(
+  Widget build(BuildContext context) => FootFrame.opens(
     name: const Key('cart-foot'),
-    child: _OnItsWay(
+    opens: (context, open) => OnItsWay(
       builder: (context, way) => ValueListenableBuilder(
         valueListenable: away,
         builder: (context, away, _) => Column(
@@ -158,9 +193,9 @@ class CartFoot extends StatelessWidget {
             Folds(
               from: Alignment.bottomCenter,
               // The bar brings its own words over it.
-              child: way == _Way.leaving ? null : _over(context, away: away),
+              child: way == PageWay.leaving ? null : _over(context, away: away),
             ),
-            _next(context, way),
+            _next(context, way, open),
           ],
         ),
       ),
@@ -217,7 +252,11 @@ class CartFoot extends StatelessWidget {
     );
   }
 
-  Widget _next(BuildContext context, _Way way) {
+  Widget _next(
+    BuildContext context,
+    PageWay way,
+    Future<void> Function(String path) open,
+  ) {
     final act = tells.act;
     // The place's panel grows out of what was pressed.
     if (act == CartAct.place) {
@@ -225,10 +264,14 @@ class CartFoot extends StatelessWidget {
         builder: (context, open) => _button(context, way, open),
       );
     }
-    return _button(context, way, act == null ? null : () => onAct(act));
+    return _button(context, way, switch (act) {
+      null => null,
+      CartAct.next => () => unawaited(open('/checkout')),
+      final act => () => onAct(act),
+    });
   }
 
-  Widget _button(BuildContext context, _Way way, VoidCallback? onPressed) {
+  Widget _button(BuildContext context, PageWay way, VoidCallback? onPressed) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<FoxColors>()!;
     final counts = _counts(l10n);
@@ -239,9 +282,9 @@ class CartFoot extends StatelessWidget {
     // The bar's word and value stay until the total can roll in their place,
     // or until the page is there: «متابعة» never stands beside the value.
     final asBar = switch (way) {
-      _Way.begun || _Way.leaving => true,
-      _Way.coming => counts && counting,
-      _Way.there => false,
+      PageWay.begun || PageWay.leaving => true,
+      PageWay.coming => counts && counting,
+      PageWay.there => false,
     };
     final off = onPressed == null && !asBar;
     final bar = cartSum(cart);
@@ -378,8 +421,8 @@ class CartFoot extends StatelessWidget {
   );
 }
 
-/// Where the cart's page is on its way in or out.
-enum _Way {
+/// Where a page is on its way in or out.
+enum PageWay {
   /// What was pressed still lies over the button.
   begun,
   coming,
@@ -387,29 +430,30 @@ enum _Way {
   leaving,
 }
 
-/// Builds again when the page's [_Way] changes, not on each of its frames.
-class _OnItsWay extends StatefulWidget {
-  const _OnItsWay({required this.builder});
+/// Builds again when the page's [PageWay] changes, not on each of its frames.
+class OnItsWay extends StatefulWidget {
+  const OnItsWay({super.key, required this.builder});
 
-  final Widget Function(BuildContext context, _Way way) builder;
+  final Widget Function(BuildContext context, PageWay way) builder;
 
   @override
-  State<_OnItsWay> createState() => _OnItsWayState();
+  State<OnItsWay> createState() => _OnItsWayState();
 }
 
-class _OnItsWayState extends State<_OnItsWay> {
+class _OnItsWayState extends State<OnItsWay> {
   /// By then the bar that was pressed no longer lies over the button.
   static const _uncovered = 0.4;
 
   Animation<double>? _page;
-  _Way _way = _Way.there;
+  PageWay _way = PageWay.there;
 
-  _Way get _now => switch (_page?.status) {
-    _ when MediaQuery.disableAnimationsOf(context) => _Way.there,
-    AnimationStatus.reverse => _Way.leaving,
+  PageWay get _now => switch (_page?.status) {
+    _ when MediaQuery.disableAnimationsOf(context) || inCopy(context) =>
+      PageWay.there,
+    AnimationStatus.reverse => PageWay.leaving,
     AnimationStatus.forward =>
-      _page!.value < _uncovered ? _Way.begun : _Way.coming,
-    _ => _Way.there,
+      _page!.value < _uncovered ? PageWay.begun : PageWay.coming,
+    _ => PageWay.there,
   };
 
   @override

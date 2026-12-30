@@ -108,6 +108,11 @@ class _Copied extends InheritedWidget {
   bool updateShouldNotify(_Copied old) => false;
 }
 
+/// Whether [context] is in the copy of what was pressed, which stands over the
+/// page: its own page's way in or out is not the copy's.
+bool inCopy(BuildContext context) =>
+    context.getInheritedWidgetOfExactType<_Copied>() != null;
+
 /// Inside an [OpenFrom]: [child] under [id], which its copy leaves out, since a
 /// global key has one place.
 class KeyedOnce extends StatelessWidget {
@@ -117,8 +122,7 @@ class KeyedOnce extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      id == null || context.getInheritedWidgetOfExactType<_Copied>() != null
+  Widget build(BuildContext context) => id == null || inCopy(context)
       ? child
       : KeyedSubtree(key: id, child: child);
 }
@@ -247,37 +251,45 @@ class _TravelsToState extends State<TravelsTo> {
   };
 }
 
-/// The page of a route that may have been opened by an [OpenFrom]; without one
-/// it only appears, as the app's other pages do.
-Page<void> openedPage(GoRouterState state, Widget child) => _OpenedPage(
+/// The page of a route that may have been opened by an [OpenFrom], or by a
+/// [PageEntrance]; without one it only appears, as the app's other pages do.
+Page<void> openedPage(GoRouterState state, Widget child) => OpenedPage._(
   key: state.pageKey,
   name: state.name ?? state.path,
-  from: switch (state.extra) {
-    final OpenFromState from => from,
-    _ => null,
-  },
+  extra: state.extra,
   child: child,
 );
 
-class _OpenedPage extends Page<void> {
-  const _OpenedPage({
+/// What a path is opened with when its page comes in a way of its own.
+abstract interface class PageEntrance {
+  /// Null when it only appears.
+  Route<void>? route(OpenedPage page);
+}
+
+class OpenedPage extends Page<void> {
+  const OpenedPage._({
     super.key,
     super.name,
-    required this.from,
+    required Object? extra,
     required this.child,
-  });
+  }) : _extra = extra;
 
-  final OpenFromState? from;
+  final Object? _extra;
   final Widget child;
 
   @override
-  Route<void> createRoute(BuildContext context) => _OpenedRoute(this, context);
+  Route<void> createRoute(BuildContext context) => switch (_extra) {
+    final PageEntrance entrance =>
+      entrance.route(this) ?? _OpenedRoute(this, null, context),
+    final OpenFromState from => _OpenedRoute(this, from, context),
+    _ => _OpenedRoute(this, null, context),
+  };
 }
 
 class _OpenedRoute extends PageRoute<void> {
-  _OpenedRoute(_OpenedPage page, BuildContext context)
+  _OpenedRoute(OpenedPage page, OpenFromState? from, BuildContext context)
     : _still = MediaQuery.disableAnimationsOf(context),
-      _origin = page.from,
+      _origin = from,
       super(settings: page) {
     final from = _origin;
     if (from == null || !from.mounted) return;
@@ -361,7 +373,7 @@ class _OpenedRoute extends PageRoute<void> {
   Rect? _from;
   Widget? _pressed;
 
-  _OpenedPage get _page => settings as _OpenedPage;
+  OpenedPage get _page => settings as OpenedPage;
 
   @override
   Color? get barrierColor => null;
@@ -641,7 +653,7 @@ class _Opening extends StatelessWidget {
                 child: IgnorePointer(
                   ignoring: p < 0.75,
                   child: ClipRRect(
-                    clipper: _Frame(
+                    clipper: FrameClip(
                       Rect.lerp(from, screen, p)!,
                       math.min(radius, from.shortestSide / 2) * (1 - p),
                     ),
@@ -736,7 +748,7 @@ class _Growing extends StatelessWidget {
                   child: IgnorePointer(
                     ignoring: p < 0.75,
                     child: ClipRRect(
-                      clipper: _Frame(
+                      clipper: FrameClip(
                         frame,
                         p == 1 ? 0 : lerpDouble(corner, FoxRadius.xl, p)!,
                       ),
@@ -795,8 +807,9 @@ class _Growing extends StatelessWidget {
   }
 }
 
-class _Frame extends CustomClipper<RRect> {
-  const _Frame(this.frame, this.radius);
+/// Cuts a page to a frame on its way.
+class FrameClip extends CustomClipper<RRect> {
+  const FrameClip(this.frame, this.radius);
 
   final Rect frame;
   final double radius;
@@ -806,5 +819,6 @@ class _Frame extends CustomClipper<RRect> {
       RRect.fromRectAndRadius(frame, Radius.circular(radius));
 
   @override
-  bool shouldReclip(_Frame old) => old.frame != frame || old.radius != radius;
+  bool shouldReclip(FrameClip old) =>
+      old.frame != frame || old.radius != radius;
 }

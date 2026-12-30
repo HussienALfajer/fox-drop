@@ -18,6 +18,7 @@ import '../browsing/browsing.dart';
 import '../cart/cart.dart';
 import '../cart/cart_bare.dart';
 import '../cart/cart_expiry.dart';
+import '../cart/cart_moves.dart';
 import '../cart/cart_sum.dart';
 import '../content.dart';
 import '../device.dart';
@@ -25,6 +26,7 @@ import '../emergency_stop.dart';
 import '../home/page_head.dart';
 import '../home/parts.dart';
 import '../home/place_panel.dart';
+import '../home/spring.dart';
 import '../location/delivery_point.dart';
 import '../location/pin.dart';
 import '../location/position.dart';
@@ -64,7 +66,8 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 /// A line that was deleted from here: the cart it was in, and its place there.
 typedef _Lost = ({Cart from, int at});
 
-class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
+    with TickerProviderStateMixin {
   /// What was refused and is not mended yet.
   Set<FormProblem> _wrong = const {};
 
@@ -79,6 +82,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _card = GlobalKey();
   final _address = GlobalKey();
 
+  /// The wrong fields and the card's lines, once the page has come to them.
+  late final _fieldsShake = AnimationController(
+    vsync: this,
+    duration: Shakes.time,
+  );
+  late final _cardShakes = AnimationController(
+    vsync: this,
+    duration: Shakes.time,
+  );
+  static final _glide = SpringCurve(FoxMotion.sheet);
+
+  /// Whether something stops the order, and whether the form is still there:
+  /// both close over what they held.
+  bool _stopped = false;
+  bool _formShown = false;
+
   /// Whether the page is scrolled under its head, and whether its card, or its
   /// address while there is no card, is out of sight.
   final _left = ValueNotifier(false);
@@ -92,6 +111,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   /// Whether a press of the button is still on its way through its questions.
   bool _busy = false;
   final _foot = GlobalKey();
+  final _footPlace = GlobalKey();
 
   /// The order as it was sent, shown until its own screen comes: the cart is
   /// already empty then.
@@ -113,7 +133,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
     // CU §4.7: the quote asked on opening checkout says so. When the cart's
     // quote is still alive, none would be asked: ask it again.
-    _opening = ref.read(checkoutOpeningProvider)..mark();
+    _opening = ref.read(checkoutOpeningProvider)
+      ..mark()
+      ..foot = _footPlace;
     final alive = ref.exists(quoteProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (alive) ref.invalidate(quoteProvider);
@@ -130,6 +152,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   void dispose() {
     _opening.clear();
+    if (_opening.foot == _footPlace) _opening.foot = null;
+    _fieldsShake.dispose();
+    _cardShakes.dispose();
     _lifecycle.dispose();
     _forget?.cancel();
     _scroll.dispose();
@@ -154,18 +179,31 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   void _measure() {
     if (!mounted || !_scroll.hasClients) return;
     _left.value = _scroll.offset > FoxStroke.thick;
-    final shown = _at(_card) ?? _at(_address);
+    final shown = _at(_stopped ? _card : _address);
     // Half of it is enough to be read.
     _away.value = shown != null && shown.center.dy < 0;
   }
 
   /// Brings what the fox says into sight.
   void _toCard() {
-    if (!_scroll.hasClients || _scroll.offset == 0) return;
+    if (!_scroll.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) return _scroll.jumpTo(0);
     unawaited(
-      _scroll.animateTo(0, duration: FoxMotion.swap, curve: FoxMotion.out),
+      _thenShake(
+        _cardShakes,
+        _scroll.offset == 0
+            ? null
+            : _scroll.animateTo(0, duration: _glide.time, curve: _glide),
+      ),
     );
+  }
+
+  Future<void> _thenShake(
+    AnimationController shake,
+    Future<void>? glide,
+  ) async {
+    await glide;
+    if (mounted) unawaited(shake.forward(from: 0));
   }
 
   // The place.
@@ -261,15 +299,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   : first]!
               .currentContext;
       if (place == null) return;
+      Future<void> show(Duration time) => Scrollable.ensureVisible(
+        place,
+        alignment: _errorAt,
+        duration: time,
+        curve: _glide,
+      );
       unawaited(
-        Scrollable.ensureVisible(
-          place,
-          alignment: _errorAt,
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : FoxMotion.swap,
-          curve: FoxMotion.out,
-        ),
+        MediaQuery.disableAnimationsOf(context)
+            ? show(Duration.zero)
+            : _thenShake(_fieldsShake, show(_glide.time)),
       );
     });
   }
@@ -741,7 +780,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       onTap: locked ? _toCard : null,
       child: IgnorePointer(ignoring: locked, child: child),
     );
+    // The cart's own, while its page is under this one.
+    final under = ref.exists(cartQuoteProvider)
+        ? ref.watch(cartQuoteProvider).value?.quote
+        : null;
     final foot = CheckoutFoot(
+      place: _footPlace,
+      cartTotal: under == null
+          ? null
+          : l10n.formatMoney(under.money.total, under.currency),
       tells: tells,
       total: shown == SumShown.whole
           ? l10n.formatMoney(quote!.money.total, quote.currency)
@@ -764,9 +811,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
     final gap = SizedBox(height: shortPhone(context) ? _lowGap : FoxSpace.xl);
     final unsaved = point is PointChecked && point.addressId == null;
+    if (unsaved) _formShown = true;
+    _stopped = tells.reasons.isNotEmpty;
     final code = cart.code;
     Widget inset(Widget child) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: FoxSpace.lg),
+      child: child,
+    );
+    Widget card(Widget child) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        FoxSpace.lg,
+        0,
+        FoxSpace.lg,
+        FoxSpace.md,
+      ),
       child: child,
     );
     // Read again from the start once an order that waited is there, and when
@@ -787,38 +845,34 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (tells.reasons.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    FoxSpace.lg,
-                    0,
-                    FoxSpace.lg,
-                    FoxSpace.md,
-                  ),
-                  child: KeyedSubtree(
-                    key: _card,
-                    child: CheckoutCard(
-                      key: const Key('checkout-card'),
-                      tells: tells,
-                      onAct: (act, reason) =>
-                          unawaited(_act(act, reason, asked)),
+              Folds(
+                child: _stopped
+                    ? card(
+                        KeyedSubtree(
+                          key: _card,
+                          child: CheckoutCard(
+                            key: const Key('checkout-card'),
+                            tells: tells,
+                            shake: _cardShakes,
+                            onAct: (act, reason) =>
+                                unawaited(_act(act, reason, asked)),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              Folds(
+                child: switch (_lost) {
+                  final lost? when !locked => card(
+                    RemovedCard(
+                      key: const Key('checkout-undo'),
+                      name: lost.from.lines[lost.at].name,
+                      onUndo: _undo,
                     ),
                   ),
-                ),
-              if (_lost case final lost? when !locked)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    FoxSpace.lg,
-                    0,
-                    FoxSpace.lg,
-                    FoxSpace.md,
-                  ),
-                  child: RemovedCard(
-                    key: const Key('checkout-undo'),
-                    name: lost.from.lines[lost.at].name,
-                    onUndo: _undo,
-                  ),
-                ),
+                  _ => null,
+                },
+              ),
               locks(
                 inset(
                   Column(
@@ -829,18 +883,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         child: AddressCard(
                           panel: _panel,
                           onChosen: () => _addressSettled = true,
-                          above: unsaved,
+                          above: _formShown,
                           sent: sent,
                           arrives: !tells.reasons.any((each) => each.closed),
                         ),
                       ),
-                      if (unsaved)
-                        AddressForm(
-                          key: ValueKey(('address', kept)),
-                          wrong: _wrong,
-                          places: _places,
-                          onEdit: () => _addressSettled = true,
-                        ),
+                      Folds(
+                        onClosed: () => setState(() => _formShown = false),
+                        child: unsaved
+                            ? AddressForm(
+                                key: ValueKey(('address', kept)),
+                                wrong: _wrong,
+                                places: _places,
+                                shake: _fieldsShake,
+                                onEdit: () => _addressSettled = true,
+                              )
+                            : null,
+                      ),
                     ],
                   ),
                 ),
@@ -852,6 +911,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: NotePart(
                     key: ValueKey(('note', kept)),
                     wrong: _wrong,
+                    shake: _fieldsShake,
                     onLeft: _noteLeft,
                   ),
                 ),

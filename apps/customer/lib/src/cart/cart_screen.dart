@@ -280,8 +280,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
   void _act(CartAct act, Cart cart, Map<String, LineTrouble> troubles) {
     switch (act) {
-      case CartAct.next:
-        unawaited(context.push<void>('/checkout'));
       case CartAct.retry:
         ref.invalidate(cartQuoteProvider);
       case CartAct.browse:
@@ -296,8 +294,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
         );
         setState(() => _hot = first.key);
         unawaited(_lead(act, first));
-      // The place's panel opens from the button itself.
-      case CartAct.place:
+      // Checkout and the place's panel open from the button itself.
+      case CartAct.next || CartAct.place:
     }
   }
 

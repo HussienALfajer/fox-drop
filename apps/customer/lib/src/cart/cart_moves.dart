@@ -42,8 +42,11 @@ class _FoldsState extends State<Folds> {
     super.didUpdateWidget(old);
     if (widget.child != null) {
       _held = widget.child;
-    } else if (old.child != null && MediaQuery.disableAnimationsOf(context)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _rested());
+    } else if (old.child != null) {
+      // Shut as soon as it opened, it closes without a movement and its end.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && context.size!.height == 0) _rested();
+      });
     }
   }
 
@@ -97,6 +100,51 @@ class RollingAmount extends StatelessWidget {
   );
 }
 
+/// A [RollingAmount] that may be waited for: [waits] stands in its place
+/// meanwhile, and the digits then roll from the last amount to the new one.
+class WaitedAmount extends StatefulWidget {
+  const WaitedAmount(
+    this.text, {
+    super.key,
+    required this.style,
+    required this.waits,
+  });
+
+  /// Null while it is on its way.
+  final String? text;
+  final TextStyle style;
+  final Widget waits;
+
+  @override
+  State<WaitedAmount> createState() => _WaitedAmountState();
+}
+
+class _WaitedAmountState extends State<WaitedAmount> {
+  late String? _last = widget.text;
+
+  @override
+  void didUpdateWidget(WaitedAmount old) {
+    super.didUpdateWidget(old);
+    _last = widget.text ?? _last;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final waits = widget.text == null;
+    return Stack(
+      alignment: AlignmentDirectional.centerEnd,
+      children: [
+        if (_last case final last?)
+          Offstage(
+            offstage: waits,
+            child: RollingAmount(last, style: widget.style),
+          ),
+        if (waits) widget.waits,
+      ],
+    );
+  }
+}
+
 /// [child] answers with one small hop when [on] changes and [hops] says so of
 /// what it was.
 class Hop<T> extends StatefulWidget {
@@ -147,6 +195,9 @@ class _HopState<T> extends State<Hop<T>> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) =>
       ScaleTransition(scale: _size, child: widget.child);
 }
+
+/// How far a field that was refused shakes, as [Shakes.far].
+const wrongFieldShakes = 6.0;
 
 /// [child] shakes its head as [way] goes from 0 to 1, up to [far] to each side.
 class Shakes extends StatelessWidget {

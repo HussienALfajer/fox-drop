@@ -2,6 +2,7 @@ import 'package:core_l10n/core_l10n.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../cart/cart_moves.dart';
 import '../home/parts.dart';
 import 'checkout_card.dart';
 import 'problems.dart';
@@ -133,87 +134,100 @@ class _Shape extends StatelessWidget {
     final ink = this.ink ?? colors.text;
     final plain = ground == null;
     final act = this.act;
-    return CustomPaint(
-      painter: _Paint(
-        ground: ground ?? colors.surface,
-        edge: plain ? colors.line : null,
-        dashes: plain ? colors.line : ink.withValues(alpha: _Paint._faint),
-        at: _strip,
-        side: Directionality.of(context),
+    return TweenAnimationBuilder(
+      tween: ColorTween(end: ground ?? colors.surface),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : FoxMotion.swap,
+      builder: (context, ground, child) => CustomPaint(
+        painter: _Paint(
+          ground: ground!,
+          edge: plain ? colors.line : null,
+          dashes: plain ? colors.line : ink.withValues(alpha: _Paint._faint),
+          at: _strip,
+          side: Directionality.of(context),
+        ),
+        child: child,
       ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(end: FoxSpace.sm),
-        child: Row(
-          children: [
-            Expanded(
-              child: FoxPress(
-                key: const Key('coupon'),
-                label:
-                    '$title${AppLocalizations.of(context).listSeparator}'
-                    '$line',
-                radius: FoxRadius.md,
-                onPressed: onOpen,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _height),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: _strip,
-                        child: Center(
-                          child: FoxIcon(glyph, color: ink, ember: plain),
-                        ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: _beside,
-                            vertical: FoxSpace.sm,
+      child: Folds(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: FoxSpace.sm),
+          child: Row(
+            children: [
+              Expanded(
+                child: FoxPress(
+                  key: const Key('coupon'),
+                  label:
+                      '$title${AppLocalizations.of(context).listSeparator}'
+                      '$line',
+                  radius: FoxRadius.md,
+                  onPressed: onOpen,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: _height),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: _strip,
+                          child: Center(
+                            child: Hop(
+                              on: glyph,
+                              hops: (_) => glyph == FoxGlyph.check,
+                              child: FoxIcon(glyph, color: ink, ember: plain),
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                title,
-                                style: FoxType.strong.copyWith(color: ink),
-                              ),
-                              Text(
-                                line,
-                                style: FoxType.label.copyWith(
-                                  color: plain ? colors.text2 : ink,
-                                  fontWeight: plain
-                                      ? FoxType.book
-                                      : FoxType.medium,
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: _beside,
+                              vertical: FoxSpace.sm,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  title,
+                                  style: FoxType.strong.copyWith(color: ink),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  line,
+                                  style: FoxType.label.copyWith(
+                                    color: plain ? colors.text2 : ink,
+                                    fontWeight: plain
+                                        ? FoxType.book
+                                        : FoxType.medium,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      if (act == null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: FoxSpace.sm,
+                        if (act == null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: FoxSpace.sm,
+                            ),
+                            child: FoxIcon(
+                              FoxGlyph.chevronLeft,
+                              size: FoxSize.iconSm,
+                              color: ink,
+                            ),
                           ),
-                          child: FoxIcon(
-                            FoxGlyph.chevronLeft,
-                            size: FoxSize.iconSm,
-                            color: ink,
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (act != null)
-              SmallWord(
-                key: const Key('coupon-act'),
-                act.word,
-                color: ink,
-                onPressed: act.act,
-              ),
-          ],
+              if (act != null)
+                SmallWord(
+                  key: const Key('coupon-act'),
+                  act.word,
+                  color: ink,
+                  onPressed: act.act,
+                ),
+            ],
+          ),
         ),
       ),
     );

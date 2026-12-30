@@ -44,7 +44,7 @@ Checkpoints: opening and going back; the parts; what is missing; sent; films; th
 
 ## Stopped at
 
-Not started.
+Opening and going back, the parts and what is missing are built and tested. Next: the sent order (`orders/order_sent.dart`, `test/order_sent_test.dart` not committed yet).
 
 ## Evidence
 

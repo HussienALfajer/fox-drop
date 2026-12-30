@@ -236,9 +236,12 @@ class ReceiptTotal extends StatelessWidget {
         color: Theme.of(context).extension<FoxColors>()!.text,
       );
       final amount = this.amount;
-      final value = amount == null
-          ? const ReceiptBone()
-          : RollingAmount(key: amountKey, amount, style: style);
+      final value = WaitedAmount(
+        key: amountKey,
+        amount,
+        style: style,
+        waits: const ReceiptBone(),
+      );
       final beside = amount == null
           ? ReceiptBone.width
           : RollingDigits.widthOf(context, amount, style);

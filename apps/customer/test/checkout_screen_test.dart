@@ -330,9 +330,9 @@ void main() {
           quoteFor(_lines, code: 'FOX20', discount: 3900, rounding: -100),
         ],
       );
-      expect(_in('checkout-receipt', '195 ₺'), findsWidgets);
-      expect(_in('checkout-receipt', '−39 ₺'), findsOneWidget);
-      expect(_in('checkout-receipt', '−1 ₺'), findsOneWidget);
+      expect(rolling('195 ₺'), findsWidgets);
+      expect(rolling('−39 ₺'), findsOneWidget);
+      expect(rolling('−1 ₺'), findsOneWidget);
       await app.done(tester);
     });
 
