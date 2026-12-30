@@ -95,6 +95,8 @@ class _NotePartState extends ConsumerState<NotePart> {
             // The button goes under a label that leaves it no room.
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
+              // The label stays where it is when the button goes.
+              runAlignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FoxFieldLabel(

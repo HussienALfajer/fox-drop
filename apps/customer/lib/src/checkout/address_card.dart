@@ -407,11 +407,15 @@ class AddressTell extends StatelessWidget {
     required this.point,
     required this.onRetry,
     required this.onChange,
+    required this.onAdjust,
   });
 
   final DeliveryPointState point;
   final VoidCallback onRetry;
   final VoidCallback onChange;
+
+  /// Sets the pin of a loose position on the map.
+  final VoidCallback onAdjust;
 
   static const _gap = 10.0;
 
@@ -433,6 +437,7 @@ class AddressTell extends StatelessWidget {
               style: FoxType.label.copyWith(
                 color: color,
                 decoration: TextDecoration.underline,
+                decorationColor: color,
               ),
             ),
           ),
@@ -496,7 +501,9 @@ class AddressTell extends StatelessWidget {
                       fontWeight: FoxType.book,
                     ),
                   ),
-                  if (!loose)
+                  if (loose)
+                    _word(l10n.customerAdjustPin, colors.warn, onAdjust)
+                  else
                     Wrap(
                       spacing: FoxSpace.xl,
                       children: [

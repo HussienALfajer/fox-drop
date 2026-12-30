@@ -13,6 +13,11 @@ Open items that outlive a slice: decisions waiting for the owner, non-blocking r
 
 ## Follow-ups
 
+Left by D.22b (2026-12-30), from the critique:
+
+- **A long text of one line stays scrolled to its end** (T2): after «توجيهات للكابتن» is left, the field shows the end of what was typed and not its beginning (`FoxTextField`).
+- **Checkout in a large text** (T2): «تغيير» stands under the address and «اكتب ملاحظة» under its label, while the approved drawing keeps both at the end of the row. No word is broken that way at 360 wide; the owner accepts it or the drawing is followed.
+
 Left by D.22a (2026-12-30), from the critique:
 
 - **An address with no floor in the panel's customer profile** (T2): «الطابق —، {العلامة} — {المدينة}» uses the dash both for "no floor" and as a separator; leave the floor out when it is empty.

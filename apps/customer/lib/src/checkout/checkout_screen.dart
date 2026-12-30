@@ -420,6 +420,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               point: point,
               onRetry: _useCurrentLocation,
               onChange: () => _panel.currentState?.open(),
+              onAdjust: () {
+                if (point case PointChecked(point: final at)) {
+                  unawaited(_adjustPin(at));
+                }
+              },
             ),
           ),
         AddressCard(
