@@ -17,6 +17,7 @@ part 'customer_place_order_dto.g.dart';
 /// * [restaurantId]
 /// * [lines]
 /// * [payIn] - «سأدفع بـ»: an accepted currency, or null for «لم أحدد» (CU §10.5); one no longer accepted gives payIn null.
+/// * [payWith] - What the customer will have in hand, in minor units of payIn, or null when not said (CU §10.5). It never refuses an order: it is kept as null when payIn is no longer accepted, when it is below what is due, or when nothing is due.
 /// * [appVersion]
 /// * [code] - The code typed («تطبيق»), or null; validated by every rule of AP §9.11.1.
 /// * [quoteVersion] - The version of the quote the customer confirmed (CU §10.7).
@@ -35,6 +36,10 @@ abstract class CustomerPlaceOrderDto
   /// «سأدفع بـ»: an accepted currency, or null for «لم أحدد» (CU §10.5); one no longer accepted gives payIn null.
   @BuiltValueField(wireName: r'payIn')
   String? get payIn;
+
+  /// What the customer will have in hand, in minor units of payIn, or null when not said (CU §10.5). It never refuses an order: it is kept as null when payIn is no longer accepted, when it is below what is due, or when nothing is due.
+  @BuiltValueField(wireName: r'payWith')
+  String? get payWith;
 
   @BuiltValueField(wireName: r'appVersion')
   String get appVersion;
@@ -107,6 +112,13 @@ class _$CustomerPlaceOrderDtoSerializer
             object.payIn,
             specifiedType: const FullType.nullable(String),
           );
+    if (object.payWith != null) {
+      yield r'payWith';
+      yield serializers.serialize(
+        object.payWith,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'appVersion';
     yield serializers.serialize(
       object.appVersion,
@@ -203,6 +215,16 @@ class _$CustomerPlaceOrderDtoSerializer
                   as String?;
           if (valueDes == null) continue;
           result.payIn = valueDes;
+          break;
+        case r'payWith':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(String),
+                  )
+                  as String?;
+          if (valueDes == null) continue;
+          result.payWith = valueDes;
           break;
         case r'appVersion':
           final valueDes =

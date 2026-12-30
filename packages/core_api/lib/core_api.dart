@@ -958,6 +958,7 @@ export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inne
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_money.dart';
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_outcome.dart';
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_outcome_amount_to_collect.dart';
+export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_pay_with.dart';
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating.dart';
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating_captain.dart';
 export 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_rating_restaurant.dart';

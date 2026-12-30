@@ -1619,6 +1619,7 @@ Serializers _$serializers =
             CustomerActiveOrdersDtoOutputOrdersInnerOutcomeStatusEnum
                 .serializer,
           )
+          ..add(CustomerActiveOrdersDtoOutputOrdersInnerPayWith.serializer)
           ..add(CustomerActiveOrdersDtoOutputOrdersInnerRating.serializer)
           ..add(
             CustomerActiveOrdersDtoOutputOrdersInnerRatingCaptain.serializer,

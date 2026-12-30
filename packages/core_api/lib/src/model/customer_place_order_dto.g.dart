@@ -14,6 +14,8 @@ class _$CustomerPlaceOrderDto extends CustomerPlaceOrderDto {
   @override
   final String? payIn;
   @override
+  final String? payWith;
+  @override
   final String appVersion;
   @override
   final String? code;
@@ -34,6 +36,7 @@ class _$CustomerPlaceOrderDto extends CustomerPlaceOrderDto {
     required this.restaurantId,
     required this.lines,
     this.payIn,
+    this.payWith,
     required this.appVersion,
     this.code,
     required this.quoteVersion,
@@ -57,6 +60,7 @@ class _$CustomerPlaceOrderDto extends CustomerPlaceOrderDto {
         restaurantId == other.restaurantId &&
         lines == other.lines &&
         payIn == other.payIn &&
+        payWith == other.payWith &&
         appVersion == other.appVersion &&
         code == other.code &&
         quoteVersion == other.quoteVersion &&
@@ -71,6 +75,7 @@ class _$CustomerPlaceOrderDto extends CustomerPlaceOrderDto {
     _$hash = $jc(_$hash, restaurantId.hashCode);
     _$hash = $jc(_$hash, lines.hashCode);
     _$hash = $jc(_$hash, payIn.hashCode);
+    _$hash = $jc(_$hash, payWith.hashCode);
     _$hash = $jc(_$hash, appVersion.hashCode);
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, quoteVersion.hashCode);
@@ -87,6 +92,7 @@ class _$CustomerPlaceOrderDto extends CustomerPlaceOrderDto {
           ..add('restaurantId', restaurantId)
           ..add('lines', lines)
           ..add('payIn', payIn)
+          ..add('payWith', payWith)
           ..add('appVersion', appVersion)
           ..add('code', code)
           ..add('quoteVersion', quoteVersion)
@@ -114,6 +120,10 @@ class CustomerPlaceOrderDtoBuilder
   String? _payIn;
   String? get payIn => _$this._payIn;
   set payIn(String? payIn) => _$this._payIn = payIn;
+
+  String? _payWith;
+  String? get payWith => _$this._payWith;
+  set payWith(String? payWith) => _$this._payWith = payWith;
 
   String? _appVersion;
   String? get appVersion => _$this._appVersion;
@@ -152,6 +162,7 @@ class CustomerPlaceOrderDtoBuilder
       _restaurantId = $v.restaurantId;
       _lines = $v.lines.toBuilder();
       _payIn = $v.payIn;
+      _payWith = $v.payWith;
       _appVersion = $v.appVersion;
       _code = $v.code;
       _quoteVersion = $v.quoteVersion;
@@ -189,6 +200,7 @@ class CustomerPlaceOrderDtoBuilder
             ),
             lines: lines.build(),
             payIn: payIn,
+            payWith: payWith,
             appVersion: BuiltValueNullFieldError.checkNotNull(
               appVersion,
               r'CustomerPlaceOrderDto',

@@ -7,6 +7,7 @@ import 'package:core_api/src/model/captain_active_order_dto_output_order_custome
 import 'package:core_api/src/model/captain_availability_dto_output_custody_limit.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:core_api/src/model/captain_active_order_dto_output_order_customer_address.dart';
+import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_pay_with.dart';
 import 'package:core_api/src/model/captain_active_order_dto_output_order_customer_location.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -20,6 +21,7 @@ part 'captain_order_dto_output_order_customer.g.dart';
 /// * [location]
 /// * [address]
 /// * [payIn] - «الزبون سيدفع بـ {العملة}», an indication only (CU U10).
+/// * [payWith]
 /// * [collectEquivalents] - «تقبض من الزبون» in the other accepted currencies, each by its rounding.
 /// * [promisedAt] - «التسليم المتوقع قبل {الساعة}».
 /// * [arrival]
@@ -43,6 +45,9 @@ abstract class CaptainOrderDtoOutputOrderCustomer
   /// «الزبون سيدفع بـ {العملة}», an indication only (CU U10).
   @BuiltValueField(wireName: r'payIn')
   String? get payIn;
+
+  @BuiltValueField(wireName: r'payWith')
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWith? get payWith;
 
   /// «تقبض من الزبون» in the other accepted currencies, each by its rounding.
   @BuiltValueField(wireName: r'collectEquivalents')
@@ -112,6 +117,15 @@ class _$CaptainOrderDtoOutputOrderCustomerSerializer
         : serializers.serialize(
             object.payIn,
             specifiedType: const FullType.nullable(String),
+          );
+    yield r'payWith';
+    yield object.payWith == null
+        ? null
+        : serializers.serialize(
+            object.payWith,
+            specifiedType: const FullType.nullable(
+              CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+            ),
           );
     yield r'collectEquivalents';
     yield serializers.serialize(
@@ -202,6 +216,18 @@ class _$CaptainOrderDtoOutputOrderCustomerSerializer
                   as String?;
           if (valueDes == null) continue;
           result.payIn = valueDes;
+          break;
+        case r'payWith':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(
+                      CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+                    ),
+                  )
+                  as CustomerActiveOrdersDtoOutputOrdersInnerPayWith?;
+          if (valueDes == null) continue;
+          result.payWith.replace(valueDes);
           break;
         case r'collectEquivalents':
           final valueDes =

@@ -17,6 +17,8 @@ class _$AdminOrderDtoOutputOrderCustomer
   @override
   final String? payIn;
   @override
+  final CustomerActiveOrdersDtoOutputOrdersInnerPayWith? payWith;
+  @override
   final AdminOrderDtoOutputOrderCustomerArrival? arrival;
 
   factory _$AdminOrderDtoOutputOrderCustomer([
@@ -28,6 +30,7 @@ class _$AdminOrderDtoOutputOrderCustomer
     required this.address,
     this.recipientName,
     this.payIn,
+    this.payWith,
     this.arrival,
   }) : super._();
   @override
@@ -47,6 +50,7 @@ class _$AdminOrderDtoOutputOrderCustomer
         address == other.address &&
         recipientName == other.recipientName &&
         payIn == other.payIn &&
+        payWith == other.payWith &&
         arrival == other.arrival;
   }
 
@@ -57,6 +61,7 @@ class _$AdminOrderDtoOutputOrderCustomer
     _$hash = $jc(_$hash, address.hashCode);
     _$hash = $jc(_$hash, recipientName.hashCode);
     _$hash = $jc(_$hash, payIn.hashCode);
+    _$hash = $jc(_$hash, payWith.hashCode);
     _$hash = $jc(_$hash, arrival.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -69,6 +74,7 @@ class _$AdminOrderDtoOutputOrderCustomer
           ..add('address', address)
           ..add('recipientName', recipientName)
           ..add('payIn', payIn)
+          ..add('payWith', payWith)
           ..add('arrival', arrival))
         .toString();
   }
@@ -101,6 +107,14 @@ class AdminOrderDtoOutputOrderCustomerBuilder
   String? get payIn => _$this._payIn;
   set payIn(String? payIn) => _$this._payIn = payIn;
 
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? _payWith;
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder get payWith =>
+      _$this._payWith ??=
+          CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder();
+  set payWith(
+    CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? payWith,
+  ) => _$this._payWith = payWith;
+
   AdminOrderDtoOutputOrderCustomerArrivalBuilder? _arrival;
   AdminOrderDtoOutputOrderCustomerArrivalBuilder get arrival =>
       _$this._arrival ??= AdminOrderDtoOutputOrderCustomerArrivalBuilder();
@@ -118,6 +132,7 @@ class AdminOrderDtoOutputOrderCustomerBuilder
       _address = $v.address.toBuilder();
       _recipientName = $v.recipientName;
       _payIn = $v.payIn;
+      _payWith = $v.payWith?.toBuilder();
       _arrival = $v.arrival?.toBuilder();
       _$v = null;
     }
@@ -147,6 +162,7 @@ class AdminOrderDtoOutputOrderCustomerBuilder
             address: address.build(),
             recipientName: recipientName,
             payIn: payIn,
+            payWith: _payWith?.build(),
             arrival: _arrival?.build(),
           );
     } catch (_) {
@@ -155,6 +171,8 @@ class AdminOrderDtoOutputOrderCustomerBuilder
         _$failedField = 'address';
         address.build();
 
+        _$failedField = 'payWith';
+        _payWith?.build();
         _$failedField = 'arrival';
         _arrival?.build();
       } catch (e) {

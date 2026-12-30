@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:core_api/src/model/admin_order_dto_output_order_customer_arrival.dart';
+import 'package:core_api/src/model/customer_active_orders_dto_output_orders_inner_pay_with.dart';
 import 'package:core_api/src/model/admin_order_dto_output_order_customer_address.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -17,6 +18,7 @@ part 'admin_order_dto_output_order_customer.g.dart';
 /// * [address]
 /// * [recipientName]
 /// * [payIn] - «سأدفع بـ».
+/// * [payWith]
 /// * [arrival]
 @BuiltValue()
 abstract class AdminOrderDtoOutputOrderCustomer
@@ -38,6 +40,9 @@ abstract class AdminOrderDtoOutputOrderCustomer
   /// «سأدفع بـ».
   @BuiltValueField(wireName: r'payIn')
   String? get payIn;
+
+  @BuiltValueField(wireName: r'payWith')
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWith? get payWith;
 
   @BuiltValueField(wireName: r'arrival')
   AdminOrderDtoOutputOrderCustomerArrival? get arrival;
@@ -97,6 +102,15 @@ class _$AdminOrderDtoOutputOrderCustomerSerializer
         : serializers.serialize(
             object.payIn,
             specifiedType: const FullType.nullable(String),
+          );
+    yield r'payWith';
+    yield object.payWith == null
+        ? null
+        : serializers.serialize(
+            object.payWith,
+            specifiedType: const FullType.nullable(
+              CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+            ),
           );
     yield r'arrival';
     yield object.arrival == null
@@ -174,6 +188,18 @@ class _$AdminOrderDtoOutputOrderCustomerSerializer
                   as String?;
           if (valueDes == null) continue;
           result.payIn = valueDes;
+          break;
+        case r'payWith':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType.nullable(
+                      CustomerActiveOrdersDtoOutputOrdersInnerPayWith,
+                    ),
+                  )
+                  as CustomerActiveOrdersDtoOutputOrdersInnerPayWith?;
+          if (valueDes == null) continue;
+          result.payWith.replace(valueDes);
           break;
         case r'arrival':
           final valueDes =

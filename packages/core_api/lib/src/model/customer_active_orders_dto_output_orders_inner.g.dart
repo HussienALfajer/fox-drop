@@ -200,6 +200,8 @@ class _$CustomerActiveOrdersDtoOutputOrdersInner
   @override
   final String? payIn;
   @override
+  final CustomerActiveOrdersDtoOutputOrdersInnerPayWith? payWith;
+  @override
   final String? note;
   @override
   final CustomerActiveOrdersDtoOutputOrdersInnerEstimate estimate;
@@ -243,6 +245,7 @@ class _$CustomerActiveOrdersDtoOutputOrdersInner
     required this.removedLines,
     required this.edited,
     this.payIn,
+    this.payWith,
     this.note,
     required this.estimate,
     required this.address,
@@ -291,6 +294,7 @@ class _$CustomerActiveOrdersDtoOutputOrdersInner
         removedLines == other.removedLines &&
         edited == other.edited &&
         payIn == other.payIn &&
+        payWith == other.payWith &&
         note == other.note &&
         estimate == other.estimate &&
         address == other.address;
@@ -330,6 +334,7 @@ class _$CustomerActiveOrdersDtoOutputOrdersInner
     _$hash = $jc(_$hash, removedLines.hashCode);
     _$hash = $jc(_$hash, edited.hashCode);
     _$hash = $jc(_$hash, payIn.hashCode);
+    _$hash = $jc(_$hash, payWith.hashCode);
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, estimate.hashCode);
     _$hash = $jc(_$hash, address.hashCode);
@@ -373,6 +378,7 @@ class _$CustomerActiveOrdersDtoOutputOrdersInner
           ..add('removedLines', removedLines)
           ..add('edited', edited)
           ..add('payIn', payIn)
+          ..add('payWith', payWith)
           ..add('note', note)
           ..add('estimate', estimate)
           ..add('address', address))
@@ -587,6 +593,14 @@ class CustomerActiveOrdersDtoOutputOrdersInnerBuilder
   String? get payIn => _$this._payIn;
   set payIn(String? payIn) => _$this._payIn = payIn;
 
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? _payWith;
+  CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder get payWith =>
+      _$this._payWith ??=
+          CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder();
+  set payWith(
+    CustomerActiveOrdersDtoOutputOrdersInnerPayWithBuilder? payWith,
+  ) => _$this._payWith = payWith;
+
   String? _note;
   String? get note => _$this._note;
   set note(String? note) => _$this._note = note;
@@ -645,6 +659,7 @@ class CustomerActiveOrdersDtoOutputOrdersInnerBuilder
       _removedLines = $v.removedLines.toBuilder();
       _edited = $v.edited;
       _payIn = $v.payIn;
+      _payWith = $v.payWith?.toBuilder();
       _note = $v.note;
       _estimate = $v.estimate.toBuilder();
       _address = $v.address.toBuilder();
@@ -737,6 +752,7 @@ class CustomerActiveOrdersDtoOutputOrdersInnerBuilder
               'edited',
             ),
             payIn: payIn,
+            payWith: _payWith?.build(),
             note: note,
             estimate: estimate.build(),
             address: address.build(),
@@ -786,6 +802,9 @@ class CustomerActiveOrdersDtoOutputOrdersInnerBuilder
         lines.build();
         _$failedField = 'removedLines';
         removedLines.build();
+
+        _$failedField = 'payWith';
+        _payWith?.build();
 
         _$failedField = 'estimate';
         estimate.build();

@@ -39,7 +39,7 @@ abstract class CustomerActiveOrdersDtoOutputOrdersInnerAddress
   /// Null for an unsaved one.
   @BuiltValueField(wireName: r'label')
   CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum? get label;
-  // enum labelEnum {  home,  work,  other,  };
+  // enum labelEnum {  home,  work,  family,  other,  };
 
   @BuiltValueField(wireName: r'customLabel')
   String? get customLabel;
@@ -307,6 +307,9 @@ class CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum
   @BuiltValueEnumConst(wireName: r'work')
   static const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum work =
       _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_work;
+  @BuiltValueEnumConst(wireName: r'family')
+  static const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum family =
+      _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_family;
   @BuiltValueEnumConst(wireName: r'other')
   static const CustomerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum other =
       _$customerActiveOrdersDtoOutputOrdersInnerAddressLabelEnum_other;

@@ -87,6 +87,8 @@ class _$CustomerQuoteDtoOutputAvailableCodesInner
   @override
   final String code;
   @override
+  final bool personal;
+  @override
   final CustomerQuoteDtoOutputAvailableCodesInnerKindEnum kind;
   @override
   final int? percentBp;
@@ -112,6 +114,7 @@ class _$CustomerQuoteDtoOutputAvailableCodesInner
 
   _$CustomerQuoteDtoOutputAvailableCodesInner._({
     required this.code,
+    required this.personal,
     required this.kind,
     this.percentBp,
     this.amount,
@@ -136,6 +139,7 @@ class _$CustomerQuoteDtoOutputAvailableCodesInner
     if (identical(other, this)) return true;
     return other is CustomerQuoteDtoOutputAvailableCodesInner &&
         code == other.code &&
+        personal == other.personal &&
         kind == other.kind &&
         percentBp == other.percentBp &&
         amount == other.amount &&
@@ -151,6 +155,7 @@ class _$CustomerQuoteDtoOutputAvailableCodesInner
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
+    _$hash = $jc(_$hash, personal.hashCode);
     _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, percentBp.hashCode);
     _$hash = $jc(_$hash, amount.hashCode);
@@ -170,6 +175,7 @@ class _$CustomerQuoteDtoOutputAvailableCodesInner
             r'CustomerQuoteDtoOutputAvailableCodesInner',
           )
           ..add('code', code)
+          ..add('personal', personal)
           ..add('kind', kind)
           ..add('percentBp', percentBp)
           ..add('amount', amount)
@@ -194,6 +200,10 @@ class CustomerQuoteDtoOutputAvailableCodesInnerBuilder
   String? _code;
   String? get code => _$this._code;
   set code(String? code) => _$this._code = code;
+
+  bool? _personal;
+  bool? get personal => _$this._personal;
+  set personal(bool? personal) => _$this._personal = personal;
 
   CustomerQuoteDtoOutputAvailableCodesInnerKindEnum? _kind;
   CustomerQuoteDtoOutputAvailableCodesInnerKindEnum? get kind => _$this._kind;
@@ -242,6 +252,7 @@ class CustomerQuoteDtoOutputAvailableCodesInnerBuilder
     final $v = _$v;
     if ($v != null) {
       _code = $v.code;
+      _personal = $v.personal;
       _kind = $v.kind;
       _percentBp = $v.percentBp;
       _amount = $v.amount;
@@ -281,6 +292,11 @@ class CustomerQuoteDtoOutputAvailableCodesInnerBuilder
               code,
               r'CustomerQuoteDtoOutputAvailableCodesInner',
               'code',
+            ),
+            personal: BuiltValueNullFieldError.checkNotNull(
+              personal,
+              r'CustomerQuoteDtoOutputAvailableCodesInner',
+              'personal',
             ),
             kind: BuiltValueNullFieldError.checkNotNull(
               kind,

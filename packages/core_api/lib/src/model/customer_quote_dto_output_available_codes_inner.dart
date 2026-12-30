@@ -14,6 +14,7 @@ part 'customer_quote_dto_output_available_codes_inner.g.dart';
 ///
 /// Properties:
 /// * [code]
+/// * [personal] - «كودك الشخصي»: a compensation or a late code of this customer (CU §10.4).
 /// * [kind]
 /// * [percentBp] - A percentage in basis points (2000 is 20%).
 /// * [amount] - Integer minor units (AP §8.6).
@@ -32,6 +33,10 @@ abstract class CustomerQuoteDtoOutputAvailableCodesInner
         > {
   @BuiltValueField(wireName: r'code')
   String get code;
+
+  /// «كودك الشخصي»: a compensation or a late code of this customer (CU §10.4).
+  @BuiltValueField(wireName: r'personal')
+  bool get personal;
 
   @BuiltValueField(wireName: r'kind')
   CustomerQuoteDtoOutputAvailableCodesInnerKindEnum get kind;
@@ -103,6 +108,11 @@ class _$CustomerQuoteDtoOutputAvailableCodesInnerSerializer
     yield serializers.serialize(
       object.code,
       specifiedType: const FullType(String),
+    );
+    yield r'personal';
+    yield serializers.serialize(
+      object.personal,
+      specifiedType: const FullType(bool),
     );
     yield r'kind';
     yield serializers.serialize(
@@ -202,6 +212,15 @@ class _$CustomerQuoteDtoOutputAvailableCodesInnerSerializer
                   )
                   as String;
           result.code = valueDes;
+          break;
+        case r'personal':
+          final valueDes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )
+                  as bool;
+          result.personal = valueDes;
           break;
         case r'kind':
           final valueDes =
