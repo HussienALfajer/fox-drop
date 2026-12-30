@@ -6580,6 +6580,42 @@ abstract class AppLocalizations {
   /// **'سأتصل بالمستلم'**
   String get customerCallingRecipient;
 
+  /// What a screen reader says for the button that opens the captain's map over the screen (CU §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخريطة'**
+  String get customerMapOpen;
+
+  /// What a screen reader says for the button that closes the captain's map (CU §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخريطة'**
+  String get customerMapClose;
+
+  /// What a screen reader says for the button that brings the map back to the captain (CU §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الكابتن'**
+  String get customerMapToCaptain;
+
+  /// What a screen reader says for the captain's map, while his way is known (CU §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكابتن على بُعد {distance}'**
+  String customerCaptainAway(String distance);
+
+  /// What a screen reader says for the captain's map where no distance is known (CU §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة طريق الكابتن إليك'**
+  String get customerCaptainOnMap;
+
+  /// Under a captain whose last position is older than 2 minutes (CU U59, §11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر موقع قبل {minutes} د'**
+  String customerCaptainLastSeen(int minutes);
+
   /// Dials the captain from the door ping's ring (CU §11.3, §11.7, Appendix B).
   ///
   /// In ar, this message translates to:
