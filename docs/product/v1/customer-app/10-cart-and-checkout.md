@@ -47,32 +47,32 @@
 
 ## 10.3 Checkout
 
-From top to bottom:
+The page opens out of the cart's button, which stays in its place (U50). From top to bottom:
 
-1. **Address:**
+1. **What stops the order,** in one card (§10.6).
+2. **Address:** a still map with the pin and the estimate on it, «يصل خلال {الحد الأدنى}–{الحد الأعلى} د», the address's name with its icon, its street and landmark, and «تغيير».
    - preselected from the point the customer browsed with: that saved address, or else a saved address within 200 m (fixed) of the point, or else the point itself as an unsaved address to complete (§7.4)
-   - «تغيير», «إضافة عنوان» and «التوصيل إلى موقعي الحالي» (§7). Changing the address here also changes the point used for browsing.
+   - the card opens «أين نوصل طلبك؟» (§7.1), with «إضافة عنوان» and «التوصيل إلى موقعي الحالي» (§7). Changing the address here also changes the point used for browsing.
    - the recipient and contact phone, when they are not the account's
-2. **Notes:**
-   - preset chips from Content (AP §9.13, Appendix C)
-   - a free note to the restaurant and the captain, up to 200 characters (fixed). A note with a run of 7 or more digits, also one broken only by spaces, hyphens, dots, parentheses or «+», is refused: «لا تكتب أرقام هواتف في الملاحظة. رقم التواصل يصل إلى الكابتن تلقائياً.» (Q25)
-3. **«سأدفع بـ»** (§10.5).
+3. **Note:**
+   - preset chips from Content (AP §9.13, Appendix C). «أرسلوا أدوات طعام» and «لا أحتاج أدوات طعام» take each other's place.
+   - a free note to the restaurant and the captain, up to 200 characters (fixed) with the presets. A note with a run of 7 or more digits, also one broken only by spaces, hyphens, dots, parentheses or «+», is refused: «لا تكتب أرقام هواتف في الملاحظة. رقم التواصل يصل إلى الكابتن تلقائياً.» (Q25)
 4. **Code** (§10.4).
-5. **Payment:** «نقداً عند الاستلام» (cash on delivery), the only method in V1.
-6. **Estimate:** «يصل خلال {الحد الأدنى}–{الحد الأعلى} د».
-7. **Money:**
+5. **The receipt:**
+   - what the order is made of, closed at first
    - «قيمة الأصناف» (items value)
    - «رسوم التوصيل» (delivery fee), or «مجاني»
    - «الخصم» (discount), with the code
    - «تقريب» (rounding), only when it is not 0 (AP §8.4)
    - «المجموع» (total) in the base currency
-   - under it: «أو {المبلغ} $ · {المبلغ} ل.س» and so on, one equivalent per accepted currency, each rounded by its own rule (AP §8.6)
-8. **«تأكيد الطلب — {المجموع}».**
+   - «سأدفع بـ» with the total in each accepted currency, and «كم سيكون معك؟» (§10.5)
+6. **The button:** «تأكيد الطلب — {المجموع}», or what settles the obstacle (§10.6). Over it stands where the order goes and when, or «تدفع نقداً عند الاستلام»: cash on delivery is the only method in V1. A guest reads there that their number is asked for next.
 
 ## 10.4 Codes (U11, Q19)
 
-- **Entering:** «أدخل الكود» and «تطبيق». Visible and secret codes both work.
-- **«الأكواد المتاحة لك»:** a list of the visible codes this customer is eligible for, and their personal codes (§12.4). Each shows its value, its conditions and its expiry.
+- **Entering:** «أدخل الكود» opens a sheet with the field, «تطبيق» and the list below. Visible and secret codes both work. The server is asked first, and only a code it accepts is applied; a refusal stands under the field, and the code applied before stays (U53).
+- **A guest** sees «سجّل الدخول لاستخدام الأكواد» instead (§5.1).
+- **«الأكواد المتاحة لك»:** a list of the visible codes this customer is eligible for, and their personal codes (§12.4), marked «كودك الشخصي». Each shows its value, its conditions and its expiry.
 - **Suggestion (Q19):** when an eligible code would give a discount, a line shows «لديك كود يوفر عليك {المبلغ}: {الكود}» with «تطبيق».
   - It suggests the code with the largest discount on the current cart.
   - It never applies a code by itself (U11).
@@ -86,11 +86,14 @@ From top to bottom:
 
 ## 10.5 «سأدفع بـ» (U10)
 
-- **Choices:** chips for each accepted currency, plus «لم أحدد» (not set), which is the default.
-- **Choosing a currency** shows the total in it: «ستدفع حوالي {المبلغ} {العملة}».
-- **The choice is saved on the order.** The captain sees it (CA §9.5) and the panel shows it (AP §9.3.1).
-- **It is not binding.** The customer can pay in any accepted currency, and the captain records what they actually received (CA §9.7).
-- The app remembers the last choice on the device.
+- **Choices:** a row for each accepted currency with the total in it, each rounded by its own rule (AP §8.6), plus «لم أحدد» (not set), which is the default. With one accepted currency there is no question of which.
+- **«كم سيكون معك؟» (U54),** optional, once a currency is chosen or when there is only one:
+  - «المبلغ تماماً», or one of up to four round sums over the total. They are made of the currency's notes (fixed): 50, 100 and 200 TRY; 5, 10, 20, 50 and 100 USD; 50, 100, 200 and 500 SYP, the new pound (owner, 2026-12-30).
+  - a round sum says «ستدفع {المبلغ}. نطلب من الكابتن تجهيز الباقي: {الباقي}», with «حوالي» before the amounts of a currency that is not the base one
+  - the amount is let go when the currency changes, or when the total passes it; it is not asked when nothing is due
+- **Both are saved on the order.** The captain sees them (CA §9.5) and the panel shows them (AP §9.3.1). The server keeps no amount that is less than what is due, and stops showing one when an edit raises the total above it.
+- **They are not binding,** and never refuse an order. The customer can pay in any accepted currency, and the captain records what they actually received (CA §9.7).
+- The app remembers the last currency on the device, not the amount.
 
 ## 10.6 The quote and the pre-order checks (Q9, Q10)
 
@@ -105,7 +108,7 @@ From top to bottom:
   - a list of problems, each about a line's choices naming the choices that are gone
   - the exchange-rate version
   - a quote version, which changes only when a money line, an equivalent, the exchange rates or a blocking problem changes. A new estimate alone does not change it.
-- **Problems that block ordering** show at the top of checkout with the action to fix each. The texts are in Appendix C.
+- **Problems that block ordering** show in one card at the top of checkout (U55). The action of the first is also on the page's button. Several stand together as «{العدد} أمور تحتاج إلى قرارك», each with its own action. Scrolled away, the card stands over the button; with several, the button is then «راجعها». The texts are in Appendix C.
 
   | Check                                                            | Source        |
   | ---------------------------------------------------------------- | ------------- |
@@ -126,12 +129,19 @@ From top to bottom:
 ## 10.7 Placing the order (Q10, Q11)
 
 1. The customer taps «تأكيد الطلب — {المجموع}».
-2. A guest signs in here (§5.1), and returns to checkout with the refreshed quote.
-3. The far-pin check runs (§7.5).
+2. The address and the note are checked, also a guest's (U52). What is missing is marked under its field, and the first comes in sight. A position worse than 100 m opens the map (§7.4).
+3. A guest signs in here (§5.1), and returns to checkout with the refreshed quote. The far-pin check then runs (§7.5).
 4. On the first order only, the notification permission is asked (Q11).
-5. **The command** carries the quote version, the address snapshot, the notes, the pay-in currency, the code and an idempotency key.
+5. **The command** carries the quote version, the address snapshot, the notes, the pay-in currency with the amount the customer will have, the code and an idempotency key.
 6. **The server re-runs every check atomically** (AP §1.3 principle 10, RA §7.4). Two customers can never take a restaurant's last place, and a new account can never place two orders at once.
    - **Everything still matches:** the order becomes `placed`, with the quote's exchange rates as its snapshot (AP §8.6). The cart empties, and the app opens the order screen with «أرسلنا طلبك إلى {المطعم}».
    - **The total, a line or an exchange rate changed:** the server refuses, and the app shows the new quote with what changed. The customer confirms again (Q10).
    - **A blocking problem appeared:** the server refuses, and the app shows the problem. The cart stays.
 7. **While sending:** «جارٍ إرسال طلبك…». The button cannot be pressed twice, and leaving the screen does not cancel the command.
+   - When it takes long: «الاتصال بطيء، وما زلنا نرسل. خروجك من هنا لا يلغي الطلب.»
+8. **No answer (U56):** «لم يصلنا رد، وربما وصل طلبك», with «إعادة المحاولة», which sends the same command with the same key. Until it is answered, the order on this page cannot be changed, also when the page or the app is opened again. «طلباتي» stands beside it to look. After 24 hours the command is let go with the cart.
+9. **The order is not sent, and the customer can settle it:**
+   - The address could not be saved: «إعادة المحاولة», or «أرسل من دون حفظ».
+   - A field of the address was refused: «إكمال العنوان».
+   - The address is gone or outside the zones now: «تغيير العنوان».
+10. **Sent (U57):** the receipt goes up into the fox's hand at the head of the order screen (§11.1).

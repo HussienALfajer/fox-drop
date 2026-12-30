@@ -55,7 +55,7 @@ The panel is complete when all of the following can be demonstrated on a staging
     - Re-application and the early-exit approval work.
 33. Customer-app integration:
     - The delivery estimate and the promised time follow §8.3, and late alerts count from the promised time.
-    - The order detail shows the pay-in currency and the recipient of an order for someone else.
+    - The order detail shows the pay-in currency, the amount the customer will have, and the recipient of an order for someone else.
     - Customer problem reports respect the 24-hour window and one report per order. Price reports «سعر مختلف عن المحل» arrive as restaurant-linked tickets.
     - The customer profile shows gender and birthday, and the customers report splits by them.
     - Sign-in codes have 6 digits in every app.

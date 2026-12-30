@@ -13,7 +13,7 @@
   - name and masked phone (reveal is logged, §5.4)
   - address on a mini map, with the details and the nearby landmark
   - the recipient's name and contact phone, when the order is for someone else (customer-app spec Q5). The contact phone is masked and revealed like the customer's phone (§5.4).
-  - the pay-in currency «سأدفع بـ», when the customer chose one (customer-app spec U10)
+  - the pay-in currency «سأدفع بـ», when the customer chose one, with the amount they will have and its change, when they said (customer-app spec U10, U54)
   - delivered-order count and trust level
   - strikes and internal notes
 - **Restaurant:** name, phone and current state.

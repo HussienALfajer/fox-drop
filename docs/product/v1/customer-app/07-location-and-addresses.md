@@ -34,17 +34,17 @@
 
 ## 7.3 Saved addresses (U5, Q5, Q6)
 
-| Field                                        | Rule                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------- |
-| Pin                                          | Required, inside an active zone, at street-level zoom (§7.1)                 |
-| Label                                        | «البيت», «العمل» or «آخر» with a custom name                                 |
-| Neighbourhood «الحي»                         | Filled from the zone name. Read-only                                         |
-| Street and building «الشارع والبناء»         | Required, 3 to 100 characters                                                |
-| Floor and apartment «الطابق والشقة»          | Optional                                                                     |
-| Landmark «بالقرب من»                         | Required, 3 to 100 characters (U5). Placeholder «مثلاً: قرب جامع النور»       |
-| Contact phone «رقم التواصل»                  | The account's phone by default. May be another Syrian or Turkish mobile (U5) |
-| Recipient's name «اسم المستلم»               | Required only when the contact phone is not the account's (Q5)               |
-| Directions for the captain «توجيهات للكابتن» | Optional, up to 200 characters, for example «الباب الأزرق بجانب الصيدلية»    |
+| Field                                        | Rule                                                                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Pin                                          | Required, inside an active zone, at street-level zoom (§7.1)                                                      |
+| Label                                        | «البيت», «العمل», «الأهل», or «آخر» with a custom name. Each of the first three has its icon, «آخر» the pin (U51) |
+| Neighbourhood «الحي»                         | Filled from the zone name. Read-only                                                                              |
+| Street and building «الشارع والبناء»         | Required, 3 to 100 characters                                                                                     |
+| Floor and apartment «الطابق والشقة»          | Optional                                                                                                          |
+| Landmark «بالقرب من»                         | Required, 3 to 100 characters (U5). Placeholder «مثلاً: قرب جامع النور»                                            |
+| Contact phone «رقم التواصل»                  | The account's phone by default. May be another Syrian or Turkish mobile (U5)                                      |
+| Recipient's name «اسم المستلم»               | Required only when the contact phone is not the account's (Q5)                                                    |
+| Directions for the captain «توجيهات للكابتن» | Optional, up to 200 characters, for example «الباب الأزرق بجانب الصيدلية»                                         |
 
 - **Limits:** up to 10 saved addresses (fixed). One is the default.
 - **Editing (U5):** every field can be edited, including the pin. The pin can move only inside active zones.
@@ -55,14 +55,17 @@
 ## 7.4 Deliver to my current location (U5)
 
 - At checkout, «التوصيل إلى موقعي الحالي» takes the GPS position as the pin.
-  - If the accuracy is worse than 100 m (fixed), the app asks the customer to adjust the pin on the map.
-- The form is the same as §7.3, with «احفظ هذا العنوان» off by default.
+  - If the accuracy is worse than 100 m (fixed), the order does not go until the customer sets the pin on the map (U52): «دقة موقعك {المسافة}», with «عدّل الدبوس».
+- The form has the fields and rules of §7.3, with «احفظ هذا العنوان» off by default (U52):
+  - it shows «الشارع والبناء» and «بالقرب من»
+  - «الطابق والشقة», «شخص آخر يستلم» (the recipient's name and contact phone) and «توجيهات للكابتن» each open with their button; «إزالة» on the other person clears both of their fields
+  - the label is asked for only with «احفظ هذا العنوان»
 - An unsaved address belongs to that order only.
 
 ## 7.5 The far-pin check (U5)
 
 - **When:** the customer taps «تأكيد الطلب» and location permission is granted. The app requests a fresh position and waits up to 5 seconds (fixed). The check runs when the position is accurate to 100 m (fixed).
-- **Check:** if the pin is farther than `customer.far_pin_warn_m` (1000) metres from the device, a dialog asks:
+- **Check:** if the pin is farther than `customer.far_pin_warn_m` (1000) metres from the device, a sheet shows both points on the map and asks:
   - «هل أنت متأكد من العنوان؟ النقطة تبعد {المسافة} عن موقعك الحالي.»
   - with «نعم، أرسل إلى هذا العنوان» and «تغيير العنوان»
 - Without permission, or without an accurate position within the 5 seconds, there is no check, and the order continues.
