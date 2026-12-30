@@ -126,7 +126,7 @@ The customer app «تطبيق الزبون» (Android, iOS), a Flutter app in th
 
 ## Checkout's address and note (`checkout/`, slice D.22b)
 
-What is under the note is the next section. Everything changes at once until D.22d.
+What is under the note is the next section, and how it all moves the one after that.
 
 - **The card (`address_card.dart`):** one button over the whole address, the panel of places opens out of it (`PlacePanelOrigin` with its `radius`, `checkout: true`, `onChosen`). The estimate is on its map, not among the amounts, and is left out where the restaurant does not deliver. `isLoose` alone says that a position must be set on the map first. In a large text «تغيير» stands under the place.
 - **The map (`location/still_map.dart`):** `PlaceMap` draws the pin, the ring, the phone's dot and the credit over `stillMapProvider`'s picture, on places a `MapFrame` gives; tests read `TestApp.stillMap.frames`. By night a colour matrix puts the ground's colour for what is light in the tiles and the text's for what is dark.
@@ -150,6 +150,15 @@ What is under the note is the next section. Everything changes at once until D.2
 - **`badNoteOn(over:)`** lifts the note of a failure over the foot, or it lies on the button that is pressed again. The cart's does not have it yet.
 - **The feet share `FootFrame`** (`cart/cart_foot.dart`); what stands over the button changes with `away`.
 - **«طلباتي» is a tab:** `go`, never `push`: a second shell over the first has the same keys.
+
+## Checkout's movements, and the order that is sent (slice D.22d)
+
+- **It opens out of the cart's foot.** `FootFrame` gives both feet one place and one shape; the page's frame opens from there and the page itself stands still (rule 7 of the folder's `CLAUDE.md`). With no cart under it (after the sign-in) it opens as any page. `OpenedPage` and `PageEntrance` (`home/opening.dart`) are how a page asks for an entrance of its own.
+- **Parts open through `Folds`** (`cart/cart_moves.dart`), what they hold as wide as the place. A part shut within a frame or two of its opening closes too. The amounts roll as one with `WaitedAmount`: `rolling(text)` in `test/support.dart` finds them.
+- **The form waits for the saved addresses:** a place that is not among them shows its form only once they are read, else it opened and closed again on each visit.
+- **`_glide`** brings the first wrong field or the card in sight, then what is wrong shakes once.
+- **A sent order (`orders/order_sent.dart`):** `openSent` puts the order's page in the place of the cart and checkout, so one back leaves both. `JustSent` carries what the head says before the order is read, and the foot the receipt leaves; it is not kept, so after a restart the head comes from the order. `_SentRoute` lasts 900 ms. The head stands while the order is `placed`, or until the receipt has landed when the restaurant answers sooner. Under it the screen is the unstyled one.
+- **Its measuring:** the flow `sent` answers the order by itself (`takes`) and empties the phone's cart.
 
 ## The cart (`cart/`, `checkout/quote.dart`, slice D.20b)
 

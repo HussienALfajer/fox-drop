@@ -7,7 +7,7 @@
 - **Top:**
   - the status title and subtitle (§11.2)
   - a five-step progress bar: «تأكيد المطعم» · «التحضير» · «في الطريق» · «عند الباب» · «التسليم»
-- **While `placed`** the top is the fox with the receipt in his hand, «أرسلنا طلبك إلى {المطعم}» and «بانتظار تأكيد المطعم» (U57).
+- **While `placed`** the top is the fox with the receipt in his hand, «أرسلنا طلبك إلى {المطعم}» and «بانتظار تأكيد المطعم» (U57), then the estimate and the progress bar. Right after the sending the receipt goes from the button into his hand; opened any other way it is there at once. «رجوع» leads to the restaurant, or to the home when the cart was opened from it, never to checkout.
 - **Time:** the estimate range while `placed`, then «يصل حوالي {الساعة}» (§8.4).
 - **Captain card:** from assignment (§11.3).
 - **Map:** from pickup (§11.3).

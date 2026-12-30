@@ -17,7 +17,9 @@ import '../auth.dart';
 import '../browsing/browsing.dart';
 import '../cart/cart.dart';
 import '../cart/cart_bare.dart';
+import '../cart/cart_button.dart' show cartSum;
 import '../cart/cart_expiry.dart';
+import '../cart/cart_foot.dart' show CartFoot;
 import '../cart/cart_moves.dart';
 import '../cart/cart_sum.dart';
 import '../content.dart';
@@ -787,9 +789,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
         : null;
     final foot = CheckoutFoot(
       place: _footPlace,
-      cartTotal: under == null
+      cart: under == null
           ? null
-          : l10n.formatMoney(under.money.total, under.currency),
+          : (
+              pieces: cartSum(cart).count,
+              total: l10n.formatMoney(under.money.total, under.currency),
+              line: CartFoot.includes(
+                l10n,
+                code: cart.code,
+                fee: BigInt.parse(under.money.deliveryFee),
+                currency: under.currency,
+              ),
+            ),
       tells: tells,
       total: shown == SumShown.whole
           ? l10n.formatMoney(quote!.money.total, quote.currency)

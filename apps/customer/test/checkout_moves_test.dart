@@ -188,7 +188,10 @@ void main() {
         expect(frames[i].top, greaterThan(0));
       }
       expect(frames[3], Offset.zero & homePhone);
-      expect(buttons.toSet(), {button});
+      for (final each in buttons) {
+        // Sums of doubles, not a movement.
+        expect(each, rectMoreOrLessEquals(button, epsilon: 0.01));
+      }
       await app.done(tester);
     });
 

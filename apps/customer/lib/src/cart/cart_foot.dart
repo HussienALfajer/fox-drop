@@ -226,14 +226,12 @@ class CartFoot extends StatelessWidget {
         ),
       );
     }
-    final fee = sum.fee;
-    final line = [
-      if (cart.code != null) l10n.customerCartBeforeCode,
-      if (fee != null && fee > BigInt.zero)
-        l10n.customerCartIncludes(
-          fromLeft(l10n.formatMoney('$fee', sum.currency)),
-        ),
-    ];
+    final line = includes(
+      l10n,
+      code: cart.code,
+      fee: sum.fee,
+      currency: sum.currency,
+    );
     // Without it, the page's own card said another amount a moment before.
     if (!_counts(l10n) || counting || line.isEmpty) return null;
     return Padding(
@@ -245,12 +243,25 @@ class CartFoot extends StatelessWidget {
         FoxSpace.sm,
       ),
       child: Text(
-        line.join(l10n.listSeparator),
+        line,
         textAlign: TextAlign.center,
         style: FoxType.label.copyWith(color: colors.text),
       ),
     );
   }
+
+  /// What the amount on the button is with and without; empty when nothing is
+  /// to be said.
+  static String includes(
+    AppLocalizations l10n, {
+    required String? code,
+    required BigInt? fee,
+    required String currency,
+  }) => [
+    if (code != null) l10n.customerCartBeforeCode,
+    if (fee != null && fee > BigInt.zero)
+      l10n.customerCartIncludes(fromLeft(l10n.formatMoney('$fee', currency))),
+  ].join(l10n.listSeparator);
 
   Widget _next(
     BuildContext context,
@@ -348,8 +359,6 @@ class CartFoot extends StatelessWidget {
     child: now,
   );
 
-  static const _circle = 32.0;
-
   /// What a long amount leaves for the count and the word.
   static const _forWords = 132.0;
 
@@ -366,25 +375,12 @@ class CartFoot extends StatelessWidget {
     builder: (context, box) => Row(
       spacing: FoxSpace.sm,
       children: [
-        Container(
-          constraints: const BoxConstraints(
-            minWidth: _circle,
-            minHeight: _circle,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(FoxRadius.full),
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: RollingDigits(
-              key: const Key('cart-next-count'),
-              '$pieces',
-              style: FoxType.strong.copyWith(
-                color: off ? colors.text2 : colors.text,
-              ),
+        CountCircle(
+          child: RollingDigits(
+            key: const Key('cart-next-count'),
+            '$pieces',
+            style: FoxType.strong.copyWith(
+              color: off ? colors.text2 : colors.text,
             ),
           ),
         ),
@@ -421,6 +417,26 @@ class CartFoot extends StatelessWidget {
   );
 }
 
+/// How many things are in the cart, before the button's word.
+class CountCircle extends StatelessWidget {
+  const CountCircle({super.key, required this.child});
+
+  final Widget child;
+
+  static const _size = 32.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: _size, minHeight: _size),
+    padding: const EdgeInsets.symmetric(horizontal: FoxSpace.xs),
+    decoration: BoxDecoration(
+      color: Theme.of(context).extension<FoxColors>()!.surface,
+      borderRadius: BorderRadius.circular(FoxRadius.full),
+    ),
+    child: Center(widthFactor: 1, heightFactor: 1, child: child),
+  );
+}
+
 /// Where a page is on its way in or out.
 enum PageWay {
   /// What was pressed still lies over the button.
@@ -450,6 +466,9 @@ class _OnItsWayState extends State<OnItsWay> {
   PageWay get _now => switch (_page?.status) {
     _ when MediaQuery.disableAnimationsOf(context) || inCopy(context) =>
       PageWay.there,
+    // Its first frame is only measured, with its opening taken as over: what
+    // it says there would fade away over the first words that are seen.
+    _ when ModalRoute.of(context)?.offstage ?? false => PageWay.begun,
     AnimationStatus.reverse => PageWay.leaving,
     AnimationStatus.forward =>
       _page!.value < _uncovered ? PageWay.begun : PageWay.coming,
@@ -468,6 +487,8 @@ class _OnItsWayState extends State<OnItsWay> {
         ..addStatusListener(_turned);
     }
     _way = _now;
+    // A page that comes without a movement tells nothing after that frame.
+    if (ModalRoute.of(context)?.offstage ?? false) _look();
   }
 
   void _turned(AnimationStatus status) => _look();

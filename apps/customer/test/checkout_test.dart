@@ -250,7 +250,7 @@ void main() {
     expect(quote['payIn'], isNull);
     expect(quote['appVersion'], '0.1.0');
 
-    expect(find.text('يصل خلال 30–40 د'), findsOneWidget);
+    expect(find.text('يصل خلال \u206630–40\u2069\u00a0د'), findsOneWidget);
     expect(rolling('130 ₺'), findsOneWidget);
     expect(rolling('10 ₺'), findsOneWidget);
     expect(rolling('3.50 \$'), findsOneWidget);

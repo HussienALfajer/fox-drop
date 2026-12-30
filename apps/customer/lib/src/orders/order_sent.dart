@@ -394,10 +394,21 @@ class OrderSentHead extends StatelessWidget {
                   style: FoxType.heading.copyWith(color: colors.text),
                 ),
               ),
-              Text(
-                l10n.customerSentWaits(fromMin, toMin),
-                textAlign: TextAlign.center,
-                style: FoxType.body.copyWith(color: colors.text2),
+              // On two lines, each is a whole sentence.
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: FoxSpace.xs,
+                children: [
+                  for (final sentence in [
+                    l10n.customerSentWaits,
+                    l10n.customerArrivesWithin(fromMin, toMin),
+                  ])
+                    Text(
+                      sentence,
+                      textAlign: TextAlign.center,
+                      style: FoxType.body.copyWith(color: colors.text2),
+                    ),
+                ],
               ),
               const Padding(
                 padding: EdgeInsets.only(top: FoxSpace.sm),

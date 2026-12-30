@@ -690,4 +690,33 @@ void main() {
     expect(find.byKey(const Key('address-card')), findsOneWidget);
     await app.done(tester);
   });
+
+  testWidgets('what stops the order takes the place of its button\'s word, '
+      'which goes first', (tester) async {
+    final app = await _open(
+      tester,
+      quotes: [
+        _quote(),
+        _quote(problems: [problem('terms_pending')]),
+      ],
+    );
+    Finder word(String text) =>
+        find.descendant(of: checkoutNext, matching: find.text(text));
+    expect(word('تأكيد الطلب'), findsOneWidget);
+    await app.container.read(cartProvider.notifier).setCode('AHLAN');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    var both = 0;
+    while (tester.binding.hasScheduledFrame && both < 60) {
+      if (word('تأكيد الطلب').evaluate().isNotEmpty &&
+          word('عرض الشروط').evaluate().isNotEmpty) {
+        both++;
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(both, greaterThan(3));
+    expect(word('تأكيد الطلب'), findsNothing);
+    expect(word('عرض الشروط'), findsOneWidget);
+    await app.done(tester);
+  });
 }

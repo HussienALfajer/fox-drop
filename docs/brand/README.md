@@ -64,9 +64,10 @@ Owner, 2026-12-25: simple, living and polished, and light on a weak phone. It ho
 4. **One short movement for each thing that happens,** under two seconds, then he rests. Nothing loops while the customer waits, and typing and buttons never wait for him.
 5. **When the phone asks for reduced motion he stands still,** and what he holds still shows the right state.
 6. **A head alone** goes whole from the restaurant's bar to its place in the cart and back, one of him all the way, and a new face comes with one small settle (owner, 2026-12-29).
-7. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
+7. **What is handed to him lands in his hand:** a sent order leaves the button as a receipt, turns on its way and settles over his palm, and only then does his waiting movement begin (owner, 2026-12-30). When the screen is opened any other way he holds it already.
+8. No animation tool or package is added for this. Rive was studied and set aside: it is for a character that acts on many screens.
 
-**The one exception, the running order** (owner, 2026-12-27). On the customer's order card the fox goes on doing what the stage is, for as long as the stage lasts: his paper floats while the restaurant answers, he tosses the food in the pan, he bounces with the ready bag, he rides, he rings the bell.
+**The one exception, the running order** (owner, 2026-12-27). On the customer's order card, and on the head of an order that waits for its restaurant, the fox goes on doing what the stage is, for as long as the stage lasts: his paper floats while the restaurant answers, he tosses the food in the pan, he bounces with the ready bag, he rides, he rings the bell.
 
 - What he holds or stands beside moves apart from him (the pan, the food, the wheels, the door); he himself stays one drawing and only leans, bounces or nods. The parts are cut out of the approved drawing, and when he stands still they make that drawing again. While he moves each part has a cream edge of its own; the lines behind the scooter have none, and are ivory at night.
 - One loop is two to three seconds, with a calm part in it or slow all through; only the ride is quicker. It ends where it began, so no jump shows.
