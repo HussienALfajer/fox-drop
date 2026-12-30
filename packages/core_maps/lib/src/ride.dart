@@ -161,18 +161,19 @@ class Ride {
     );
   }
 
-  /// What is to be seen of him at [now]; null before the first position.
-  RideSight? sight(DateTime now) {
+  /// What is to be seen of him at [now]; null before the first position. Where
+  /// nothing may move he is [landed]: at the end of what he rides, at once.
+  RideSight? sight(DateTime now, {bool landed = false}) {
     final leg = _leg;
     final lastAt = _lastAt;
     if (leg == null || lastAt == null) return null;
     final age = now.difference(lastAt);
     final old = age >= oldAfter;
-    final done = leg.done(now);
+    final done = landed ? leg.line.length : leg.done(now);
     final point = leg.line.at(done);
-    final behind = _soFar(now);
+    final behind = _joined([..._behind, ...leg.line.cut(0, done)]);
     final way = _way;
-    final rest = leg.rest(now);
+    final rest = leg.line.cut(done, leg.line.length);
     final ahead = way == null || away || old
         ? null
         : _joined([
@@ -197,7 +198,7 @@ class Ride {
       point: point,
       heading: heading,
       bend: back == null || on == null ? 0 : turnBetween(back, on),
-      speed: old ? 0 : leg.speed(now),
+      speed: old || landed ? 0 : leg.speed(now),
       left: ahead == null ? null : _Line(ahead).length,
       ahead: ahead,
       behind: behind,

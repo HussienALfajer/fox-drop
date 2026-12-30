@@ -43,5 +43,14 @@ void main() {
         'http://10.0.2.2:8089/maps/style.json',
       );
     });
+
+    test("is the customer app's own by day and by night", () {
+      for (final look in MapLook.values) {
+        expect(
+          mapStyleUrl('https://api.example.test', debug: false, look: look),
+          'https://api.example.test/maps/style-${look.name}.json',
+        );
+      }
+    });
   });
 }

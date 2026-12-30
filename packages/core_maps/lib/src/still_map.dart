@@ -5,31 +5,32 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'map_frame.dart';
+import 'map_style.dart';
 
 /// Draws a piece of the map that does not move, on [ground] until it is there.
-/// [filter] gives it the colours of the night: the tiles have only light ones.
 /// What stands on it is the caller's. An app holds one in a provider, so its
 /// widget tests draw a fake instead of the platform view.
 typedef StillMapBuilder =
     Widget Function({
+      required MapLook look,
       required MapFrame frame,
       required Color ground,
-      ColorFilter? filter,
     });
 
-/// The [StillMapBuilder] on MapLibre, drawing the style at [styleUrl]. A map
-/// without gestures reads the tiles out of sight; its picture then takes its
-/// place, and is kept in memory. Where no picture comes, that map stays.
-StillMapBuilder maplibreStillMap(String styleUrl) {
+/// The [StillMapBuilder] on MapLibre, drawing the style that [styleOf] gives for
+/// a look. A map without gestures reads the tiles out of sight; its picture then
+/// takes its place, and is kept in memory. Where no picture comes, that map
+/// stays.
+StillMapBuilder maplibreStillMap(String Function(MapLook look) styleOf) {
   final kept = _Pictures();
-  return ({required frame, required ground, filter}) {
+  return ({required look, required frame, required ground}) {
     return _StillMap(
       // Another piece is another map: never the picture of the one before.
-      key: ValueKey(frame),
-      styleUrl: styleUrl,
+      key: ValueKey((look, frame)),
+      styleUrl: styleOf(look),
+      look: look,
       frame: frame,
       ground: ground,
-      filter: filter,
       kept: kept,
     );
   };
@@ -38,16 +39,16 @@ StillMapBuilder maplibreStillMap(String styleUrl) {
 /// The last few pictures, the newest last.
 class _Pictures {
   static const _most = 6;
-  final _of = <MapFrame, Uint8List>{};
+  final _of = <(MapLook, MapFrame), Uint8List>{};
 
-  Uint8List? operator [](MapFrame frame) {
-    final picture = _of.remove(frame);
-    if (picture != null) _of[frame] = picture;
+  Uint8List? operator []((MapLook, MapFrame) piece) {
+    final picture = _of.remove(piece);
+    if (picture != null) _of[piece] = picture;
     return picture;
   }
 
-  void operator []=(MapFrame frame, Uint8List picture) {
-    _of[frame] = picture;
+  void operator []=((MapLook, MapFrame) piece, Uint8List picture) {
+    _of[piece] = picture;
     if (_of.length > _most) _of.remove(_of.keys.first);
   }
 }
@@ -56,17 +57,19 @@ class _StillMap extends StatefulWidget {
   const _StillMap({
     super.key,
     required this.styleUrl,
+    required this.look,
     required this.frame,
     required this.ground,
-    required this.filter,
     required this.kept,
   });
 
   final String styleUrl;
+  final MapLook look;
   final MapFrame frame;
   final Color ground;
-  final ColorFilter? filter;
   final _Pictures kept;
+
+  (MapLook, MapFrame) get piece => (look, frame);
 
   @override
   State<_StillMap> createState() => _StillMapState();
@@ -87,7 +90,7 @@ class _StillMapState extends State<_StillMap> {
   static const _patience = Duration(seconds: 40);
 
   MapLibreMapController? _map;
-  late Uint8List? _picture = widget.kept[widget.frame];
+  late Uint8List? _picture = widget.kept[widget.piece];
   bool _asked = false;
 
   /// This map came to rest with nothing on it, and waits to be made anew.
@@ -159,7 +162,7 @@ class _StillMapState extends State<_StillMap> {
         width: size.width.ceil(),
         height: size.height.ceil() + 2 * _foot,
       );
-      widget.kept[widget.frame] = picture;
+      widget.kept[widget.piece] = picture;
       if (!mounted) return;
       _again?.cancel();
       setState(() => _picture = picture);
@@ -175,12 +178,6 @@ class _StillMapState extends State<_StillMap> {
     }
   }
 
-  /// The tiles' colours alone change: the ground has the page's already.
-  Widget _coloured(Widget map) => switch (widget.filter) {
-    final filter? => ColorFiltered(colorFilter: filter, child: map),
-    null => map,
-  };
-
   @override
   Widget build(BuildContext context) {
     final camera = widget.frame.camera;
@@ -193,41 +190,37 @@ class _StillMapState extends State<_StillMap> {
               ? ColoredBox(
                   color: widget.ground,
                   child: ClipRect(
-                    child: _coloured(
-                      Image.memory(
-                        picture,
-                        fit: BoxFit.none,
-                        scale: MediaQuery.devicePixelRatioOf(context),
-                      ),
+                    child: Image.memory(
+                      picture,
+                      fit: BoxFit.none,
+                      scale: MediaQuery.devicePixelRatioOf(context),
                     ),
                   ),
                 )
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    _coloured(
-                      MapLibreMap(
-                        key: ValueKey(_made),
-                        styleString: widget.styleUrl,
-                        initialCameraPosition: CameraPosition(
-                          target: LatLng(
-                            camera.centre.latitude,
-                            camera.centre.longitude,
-                          ),
-                          zoom: camera.zoom,
+                    MapLibreMap(
+                      key: ValueKey(_made),
+                      styleString: widget.styleUrl,
+                      initialCameraPosition: CameraPosition(
+                        target: LatLng(
+                          camera.centre.latitude,
+                          camera.centre.longitude,
                         ),
-                        compassEnabled: false,
-                        rotateGesturesEnabled: false,
-                        scrollGesturesEnabled: false,
-                        zoomGesturesEnabled: false,
-                        tiltGesturesEnabled: false,
-                        doubleClickZoomEnabled: false,
-                        dragEnabled: false,
-                        attributionEnabled: false,
-                        annotationOrder: const [],
-                        onMapCreated: (map) => _map = map,
-                        onMapIdle: () => unawaited(_take()),
+                        zoom: camera.zoom,
                       ),
+                      compassEnabled: false,
+                      rotateGesturesEnabled: false,
+                      scrollGesturesEnabled: false,
+                      zoomGesturesEnabled: false,
+                      tiltGesturesEnabled: false,
+                      doubleClickZoomEnabled: false,
+                      dragEnabled: false,
+                      attributionEnabled: false,
+                      annotationOrder: const [],
+                      onMapCreated: (map) => _map = map,
+                      onMapIdle: () => unawaited(_take()),
                     ),
                     if (!_live) ColoredBox(color: widget.ground),
                   ],
