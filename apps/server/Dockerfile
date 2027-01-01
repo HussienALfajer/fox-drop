@@ -2,7 +2,7 @@
 # the role at start. Build from the repository root:
 #   docker build -f apps/server/Dockerfile -t fox-drop-server .
 
-FROM node:26.13.0-trixie-slim AS build
+FROM node:26.15.1-trixie-slim AS build
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 # The pnpm version comes from packageManager, like everywhere else.
@@ -14,7 +14,7 @@ RUN pnpm --filter @fox-drop/server build \
   && pnpm --filter @fox-drop/server deploy --prod /out \
   && cp -r apps/server/dist /out/dist
 
-FROM node:26.13.0-trixie-slim
+FROM node:26.15.1-trixie-slim
 LABEL org.opencontainers.image.source=https://github.com/HussienALfajer/fox-drop
 # The commit the image is built from: Sentry's release (architecture §16).
 ARG FOX_DROP_RELEASE=unknown

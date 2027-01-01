@@ -2,7 +2,7 @@ name: fox_drop_workspace
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: 3.14.5
 
 workspace:
   - apps/captain

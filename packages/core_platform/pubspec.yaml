@@ -3,7 +3,7 @@ description: The forced update, maintenance and terms of the FOX DROP Flutter ap
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: 3.14.5
 
 resolution: workspace
 

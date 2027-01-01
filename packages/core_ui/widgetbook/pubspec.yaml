@@ -3,7 +3,7 @@ description: The workshop, every shared component in its states, by day and by n
 publish_to: none
 
 environment:
-  sdk: ^3.13.0
+  sdk: 3.14.5
 
 resolution: workspace
 
