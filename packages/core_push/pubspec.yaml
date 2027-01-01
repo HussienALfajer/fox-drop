@@ -3,7 +3,7 @@ description: Push notifications of the FOX DROP Flutter apps (architecture §8.1
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: 3.14.5
 
 resolution: workspace
 

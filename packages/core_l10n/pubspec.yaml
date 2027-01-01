@@ -3,7 +3,7 @@ description: The Arabic strings of the FOX DROP Flutter apps (architecture §11.
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
+  sdk: 3.14.5
 
 resolution: workspace
 

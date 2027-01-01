@@ -2,7 +2,7 @@
 # unprivileged nginx. Build from the repository root:
 #   docker build -f infra/web/Dockerfile -t fox-drop-web .
 
-FROM node:26.13.0-trixie-slim AS build
+FROM node:26.15.1-trixie-slim AS build
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 # The pnpm version comes from packageManager, like everywhere else.
